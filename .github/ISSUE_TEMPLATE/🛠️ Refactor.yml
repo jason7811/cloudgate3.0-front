@@ -1,5 +1,5 @@
 name: "🛠️ Refactor"
-description: "코드 리팩터링 이슈를 생성합니다."
+description: "코드 리팩토링 이슈를 생성합니다."
 labels: ["🛠️ Refactor"]
 body:
   - type: textarea

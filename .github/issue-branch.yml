@@ -1,8 +1,8 @@
 branchName: >
   ${{
-    if (issue.labels.*.name contains '🐧 BugFix') {
-      'bugfix/' + inputs.targetBranch + '/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
-     } else if (issue.labels.*.name contains '🚨 HOTFIX') {
+    if (issue.labels.*.name contains '🐧 Bugfix') {
+      'bugfix/' + issue.body.match(/발생 브랜치:\s*(\S+)/)?.[1] + '/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
+    } else if (issue.labels.*.name contains '🚨 HOTFIX') {
       'hotfix/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
     } else if (issue.labels.*.name contains '♻️ Refactor') {
       'refactor/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
@@ -13,13 +13,14 @@ branchName: >
     }
   }}
 
+defaultBranch: 'develop'
 autoCloseIssue: true
 openDraftPR: true
 copyIssueLabelsToPR: true
 copyIssueAssigneeToPR: true
 
 branches:
-  - label: 🐧 BugFix
+  - label: 🐧 Bugfix
     prefix: bugfix/
   - label: 🚨 HOTFIX
     prefix: hotfix/

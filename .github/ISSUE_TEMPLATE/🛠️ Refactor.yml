@@ -1,7 +1,6 @@
 name: "🛠️ Refactor"
 description: "코드 리팩터링 이슈를 생성합니다."
 labels: ["🛠️ Refactor"]
-title: "[Refactor] "
 body:
   - type: textarea
     id: bugDetail

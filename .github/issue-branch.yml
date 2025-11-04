@@ -24,7 +24,3 @@ branches:
     prefix: bugfix/
   - label: 🚨 HOTFIX
     prefix: hotfix/
-  - label: ♻️ Refactor
-    prefix: refactor/
-  - label: ✨ Feature
-    prefix: feature/

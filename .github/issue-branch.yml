@@ -1,16 +1,24 @@
 branchName: >
   ${{
-    if (issue.labels.*.name contains '🐧 Bugfix') {
-      'bugfix/' + issue.body.match(/발생 브랜치:\s*(\S+)/)?.[1] + '/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
-    } else if (issue.labels.*.name contains '🚨 HOTFIX') {
-      'hotfix/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
-    } else if (issue.labels.*.name contains '♻️ Refactor') {
-      'refactor/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
-    } else if (issue.labels.*.name contains '✨ Feature') {
-      'feature/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
-    } else {
-      'feature/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
-    }
+    (
+      issue.labels.*.name contains '🐧 Bugfix' ?
+        'bugfix/' + (
+          issue.body.match(/target_branch: (.*)/)?.[1] ||
+          issue.body.match(/발생 브랜치:\s*(\S+)/)?.[1] ||
+          'develop'
+        ) + '/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
+      :
+      issue.labels.*.name contains '🚨 HOTFIX' ?
+        'hotfix/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
+      :
+      issue.labels.*.name contains '♻️ Refactor' ?
+        'refactor/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
+      :
+      issue.labels.*.name contains '✨ Feature' ?
+        'feature/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
+      :
+        'feature/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
+    )
   }}
 
 defaultBranch: 'develop'

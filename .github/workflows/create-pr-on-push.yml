@@ -1,0 +1,112 @@
+name: 📉 Create PR on Branch Push
+
+on:
+  push:
+    branches:
+      - "feature/**"
+      - "bugfix/**"
+      - "hotfix/**"
+      - "refactor/**"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  create-pr:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Step 1 - 브랜치 정보 구성
+        id: branch-info
+        run: |
+          set -e
+          BRANCH_NAME="${{ github.ref_name }}"
+          echo "🔍 현재 브랜치: $BRANCH_NAME"
+
+          PREFIX=$(echo "$BRANCH_NAME" | cut -d '/' -f1)
+
+          if [[ "$PREFIX" == "bugfix" ]]; then
+            BASE_BRANCH=$(echo "$BRANCH_NAME" | cut -d '/' -f2)
+          else
+            BASE_BRANCH="develop"
+          fi
+
+          echo "prefix=$PREFIX" >> "$GITHUB_OUTPUT"
+          echo "base_branch=$BASE_BRANCH" >> "$GITHUB_OUTPUT"
+          echo "branch_name=$BRANCH_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Step 2 - 관련 이슈 번호 추출 및 유효성 검사
+        id: issue
+        run: |
+          set -e
+          BRANCH_NAME="${{ steps.branch-info.outputs.branch_name }}"
+          ISSUE_NUMBER=$(echo "$BRANCH_NAME" | grep -oE 'issue-([0-9]+)' | cut -d '-' -f2)
+
+          if [ -z "$ISSUE_NUMBER" ]; then
+            echo "❌ 브랜치명에 issue-번호가 없습니다. PR 생성을 중단합니다."
+            exit 1
+          fi
+
+          echo "📎 이슈 번호: $ISSUE_NUMBER"
+          echo "issue_number=$ISSUE_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Step 3 - PR 존재 여부 확인
+        id: check-pr
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          set -e
+          BRANCH_NAME=${{ steps.branch-info.outputs.branch_name }}
+          REPO=${{ github.repository }}
+          RESULT=$(gh pr list --repo "$REPO" --head "$BRANCH_NAME" --state open)
+          if [ -n "$RESULT" ]; then
+            echo "❗ PR이 이미 존재합니다."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Step 4 - PR 자동 생성 (리뷰어 지정 포함)
+        if: steps.check-pr.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          set -e
+
+          # ✅ 리뷰어 자동 지정 (GitHub ID를 쉼표로 구분)
+          REVIEWERS="jason7811,rkdwotn,kystops,swatmj"
+
+          BRANCH_NAME=${{ steps.branch-info.outputs.branch_name }}
+          BASE_BRANCH=${{ steps.branch-info.outputs.base_branch }}
+          ISSUE_NUMBER=${{ steps.issue.outputs.issue_number }}
+          REPO=${{ github.repository }}
+
+          echo "🔃 PR 생성: $BRANCH_NAME → $BASE_BRANCH"
+          echo "👥 리뷰어 자동 지정: $REVIEWERS"
+
+          gh pr create \
+            --repo "$REPO" \
+            --head "$BRANCH_NAME" \
+            --base "$BASE_BRANCH" \
+            --title "[자동 PR] #$ISSUE_NUMBER" \
+            --body "이슈 #$ISSUE_NUMBER 관련 자동 생성 PR입니다. | 브랜치: $BRANCH_NAME → $BASE_BRANCH" \
+            --reviewer "$REVIEWERS"
+
+      - name: Step 5 - PR 라벨 추가
+        if: steps.check-pr.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          set -e
+          PR_NUMBER=$(gh pr list --repo "${{ github.repository }}" --head "${{ steps.branch-info.outputs.branch_name }}" --state open --json number -q '.[0].number')
+          PREFIX=${{ steps.branch-info.outputs.prefix }}
+
+          if [ -n "$PR_NUMBER" ]; then
+            echo "🏷️ PR 라벨 추가: $PREFIX"
+            gh pr edit "$PR_NUMBER" \
+              --repo "${{ github.repository }}" \
+              --add-label "$PREFIX"
+          else
+            echo "❌ PR 번호를 찾을 수 없습니다. 라벨 추가 생략"
+          fi

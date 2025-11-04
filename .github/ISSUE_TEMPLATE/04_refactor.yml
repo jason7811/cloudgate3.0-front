@@ -1,0 +1,11 @@
+name: 🛠️ Refactor
+description: 리팩토링
+labels: [🛠️ Refactor]
+body:
+  - type: textarea
+    id: critical
+    attributes:
+      label: 리팩토링
+      description: 파일/기능을 리팩토링 목적
+    validations:
+      required: true

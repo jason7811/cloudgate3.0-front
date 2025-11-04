@@ -1,0 +1,11 @@
+name: 🔥 Hotfix
+description: 긴급사항
+labels: [🚨 HOTFIX]
+body:
+  - type: textarea
+    id: critical
+    attributes:
+      label: 긴급사항
+      description: 긴급수정이 필요한 이유를 설명해주세요
+    validations:
+      required: true

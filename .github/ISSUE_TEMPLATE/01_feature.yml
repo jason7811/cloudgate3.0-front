@@ -1,0 +1,11 @@
+name: 💡 Feature
+description: 신규기능
+labels: [💡 Feature]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: 신규기능
+      description: 신규기능의 목적
+    validations:
+      required: true

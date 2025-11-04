@@ -1,0 +1,29 @@
+branchName: >
+  ${{
+    if (issue.labels.*.name contains '🐧 BugFix') {
+      'bugfix/' + inputs.targetBranch + '/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
+     } else if (issue.labels.*.name contains '🚨 HOTFIX') {
+      'hotfix/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
+    } else if (issue.labels.*.name contains '♻️ Refactor') {
+      'refactor/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
+    } else if (issue.labels.*.name contains '✨ Feature') {
+      'feature/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
+    } else {
+      'feature/issue-' + issue.number + '-' + issue.title.toLowerCase().replace(/ /g, '-')
+    }
+  }}
+
+autoCloseIssue: true
+openDraftPR: true
+copyIssueLabelsToPR: true
+copyIssueAssigneeToPR: true
+
+branches:
+  - label: 🐧 BugFix
+    prefix: bugfix/
+  - label: 🚨 HOTFIX
+    prefix: hotfix/
+  - label: ♻️ Refactor
+    prefix: refactor/
+  - label: ✨ Feature
+    prefix: feature/

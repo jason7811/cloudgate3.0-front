@@ -1,6 +1,7 @@
 name: "🐧 Bugfix"
 description: "버그 수정 이슈를 생성합니다."
-placeholder: "[Title]"
+title: "" 
+placeholder: "Title"
 labels: ["🐧 Bugfix"]
 body:
   - type: dropdown

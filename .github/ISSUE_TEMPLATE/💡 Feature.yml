@@ -1,5 +1,7 @@
 name: "💡 Feature"
 description: "새로운 기능 개발 이슈를 생성합니다."
+title: "" 
+placeholder: "Title"
 labels: ["💡 Feature"]
 title: "[Feature] "
 body:

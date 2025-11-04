@@ -1,7 +1,8 @@
 name: "🚨 HOTFIX"
 description: "긴급 수정 이슈를 생성합니다."
 labels: ["🚨 HOTFIX"]
-title: "[Hotfix] "
+title: " "
+placeholder: "Title"
 body:
   - type: textarea
     id: bugDetail

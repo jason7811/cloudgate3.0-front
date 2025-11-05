@@ -1,6 +1,6 @@
-name: 🔥 Hotfix
+name: 🚨 HOTFIX
 description: 긴급사항
-labels: [🚨 HOTFIX]
+labels: [hotfix]
 body:
   - type: textarea
     id: critical

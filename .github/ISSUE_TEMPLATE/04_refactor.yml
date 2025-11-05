@@ -1,6 +1,6 @@
 name: 🛠️ Refactor
 description: 리팩토링
-labels: [🛠️ Refactor]
+labels: [refactor]
 body:
   - type: textarea
     id: critical

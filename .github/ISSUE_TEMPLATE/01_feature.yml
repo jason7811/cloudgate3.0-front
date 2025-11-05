@@ -1,6 +1,6 @@
 name: 💡 Feature
 description: 신규기능
-labels: [💡 Feature]
+labels: [feature]
 body:
   - type: textarea
     id: idea

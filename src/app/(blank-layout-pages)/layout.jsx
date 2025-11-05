@@ -5,6 +5,9 @@ import BlankLayout from '@layouts/BlankLayout'
 // Util Imports
 import { getSystemMode } from '@core/utils/serverHelpers'
 
+// MUI Imports
+import Box from '@mui/material/Box'
+
 const Layout = async props => {
   const { children } = props
 
@@ -14,7 +17,18 @@ const Layout = async props => {
 
   return (
     <Providers direction={direction}>
-      <BlankLayout systemMode={systemMode}>{children}</BlankLayout>
+      <BlankLayout systemMode={systemMode}>
+        <Box
+          sx={{
+            minHeight: '100svh',
+            display: 'grid',
+            placeItems: 'center',
+            p: 2
+          }}
+        >
+          {children}
+        </Box>
+      </BlankLayout>
     </Providers>
   )
 }

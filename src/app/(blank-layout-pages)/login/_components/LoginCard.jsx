@@ -87,7 +87,7 @@ export default function LoginCard() {
                   data: [{ key: 'saveEmail', name: '이메일 저장' }]
                 }}
               />
-              <Typography component={CustomLinkStyled} href='/forgot-password'>
+              <Typography component={CustomLinkStyled} href='/find-account'>
                 이메일/비밀번호 찾기
               </Typography>
             </Box>

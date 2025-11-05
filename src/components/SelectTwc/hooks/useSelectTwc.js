@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react'
 /**
  * SelectTwc 상태 관리 훅
  * 셀렉트 박스 상태와 이벤트 핸들링 로직
- * 
+ *
  * @param {object} listData - 셀렉트 박스 데이터 (id, label, data 배열 포함)
  * @param {string} value - 현재 선택된 값
  * @param {boolean} isInit - 초기화 여부
@@ -45,8 +45,9 @@ export const useSelectTwc = (listData, value, isInit, required, callbackData) =>
    *
    * @param {object} event - 셀렉트 박스 이벤트 객체
    */
-  const handleChange = (event) => {
+  const handleChange = event => {
     const selected = event.target.value
+
     callbackData?.({ [listData.id]: selected }) // 선택된 값을 콜백 함수로 전달
   }
 

@@ -28,16 +28,11 @@ export default function LoginCard() {
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: 6, 
+            gap: 6
           }}
         >
           {/* 클라우드게이트 로고 */}
-          <img
-            src='/images/logos/cloudgate_logo.png'
-            alt='cloudgate logo'
-            width={364}
-            height={30}
-          />
+          <img src='/images/logos/cloudgate_logo.png' alt='cloudgate logo' width={364} height={30} />
 
           {/* 하이마트 로고 + 안내문 */}
           <Box
@@ -47,7 +42,7 @@ export default function LoginCard() {
               alignItems: 'flex-start',
               textAlign: 'left',
               gap: 2,
-              width: '100%',
+              width: '100%'
             }}
           >
             <img src='/images/logos/himart_logo.png' alt='himart logo' height={22} />
@@ -66,20 +61,15 @@ export default function LoginCard() {
             sx={{
               display: 'flex',
               flexDirection: 'column',
-              gap: 6, 
+              gap: 6,
               width: '100%',
-              maxWidth: 400,
+              maxWidth: 400
             }}
           >
             {/* 입력 필드 묶음 */}
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <CustomTextField fullWidth label='ID' placeholder='아이디를 입력하세요.' />
-              <CustomTextField
-                fullWidth
-                type='password'
-                label='Password'
-                placeholder='비밀번호를 입력하세요.'
-              />
+              <CustomTextField fullWidth type='password' label='Password' placeholder='비밀번호를 입력하세요.' />
             </Box>
 
             {/* 저장/찾기 */}
@@ -87,14 +77,14 @@ export default function LoginCard() {
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'space-between',
+                justifyContent: 'space-between'
               }}
             >
               <CheckboxTwc
                 listData={{
                   id: 'saveEmail',
                   label: '',
-                  data: [{ key: 'saveEmail', name: '이메일 저장' }],
+                  data: [{ key: 'saveEmail', name: '이메일 저장' }]
                 }}
               />
               <Typography component={CustomLinkStyled} href='/forgot-password'>
@@ -107,13 +97,7 @@ export default function LoginCard() {
               <Button fullWidth type='submit' variant='contained'>
                 로그인
               </Button>
-              <Button
-                fullWidth
-                type='button'
-                variant='text'
-                color='secondary'
-                href='/signup'
-              >
+              <Button fullWidth type='button' variant='text' color='secondary' href='/signup'>
                 회원가입
               </Button>
             </Box>

@@ -1,9 +1,9 @@
+// MUI Imports
+import Box from '@mui/material/Box'
+
 // Server Action Imports
 import { getServerMode } from '@core/utils/serverHelpers'
 import LoginCard from './_components/LoginCard'
-
-// MUI Imports
-import Box from '@mui/material/Box'
 
 export const metadata = {
   title: 'Login',
@@ -13,9 +13,9 @@ export const metadata = {
 const LoginPage = async () => {
   const mode = await getServerMode()
 
-  return(
-    <Box className="content-center">
-      <LoginCard mode={mode}/>
+  return (
+    <Box className='content-center'>
+      <LoginCard mode={mode} />
     </Box>
   )
 }

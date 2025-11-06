@@ -3,7 +3,7 @@ import Box from '@mui/material/Box'
 
 // Server Action Imports
 import { getServerMode } from '@core/utils/serverHelpers'
-import SignupCard from './_components/SignupStep1Card'
+import SignupInterestCard from './_components/SignupInterestCard'
 
 export const metadata = {
   title: 'Login',
@@ -15,7 +15,7 @@ const SignupPage = async () => {
 
   return (
     <Box className='content-center'>
-      <SignupCard mode={mode} />
+      <SignupInterestCard mode={mode} />
     </Box>
   )
 }

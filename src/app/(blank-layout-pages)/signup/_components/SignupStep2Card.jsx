@@ -45,7 +45,7 @@ export default function SignupStep2Card({ onSkip, onNext }) {
             클라우드게이트 관심기능
           </Typography>
           <Typography fontSize='13px' color='secondary' textAlign='center'>
-            클라우드게이트의 기능 중 관심있는 기능을 모두 선택해주세요 (선택사항/복수선택 가능)
+            클라우드게이트의 기능 중 관심 있는 기능을 모두 선택해주세요 (선택사항 / 복수 선택 가능)
           </Typography>
         </Grid>
 
@@ -73,9 +73,9 @@ export default function SignupStep2Card({ onSkip, onNext }) {
             </Box>
           </Grid>
 
-          {/* 버튼 그룹 - x축 정렬 */}
-          <Grid container justifyContent='space-between' alignItems='center' sx={{ width: '100%', mt: 4 }}>
-            <Link color='secondary' underline='hover' href='/login'>
+          {/* 버튼 그룹 */}
+          <Grid container justifyContent='space-between' alignItems='center' sx={{ width: '100%' }}>
+            <Link color='secondary' underline='hover' style={{ cursor: 'pointer' }}>
               건너뛰기
             </Link>
             <Button
@@ -90,7 +90,7 @@ export default function SignupStep2Card({ onSkip, onNext }) {
                 gap: 1.2
               }}
             >
-              클라우드게이트 시작하기
+              <i className='tabler-chevron-right' style={{ fontSize: 18 }} /> 클라우드게이트 이동
             </Button>
           </Grid>
         </Grid>

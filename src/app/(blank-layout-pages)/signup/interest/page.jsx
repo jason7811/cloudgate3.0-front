@@ -10,7 +10,7 @@ export const metadata = {
   description: 'Login to your account'
 }
 
-const SignupPage = async () => {
+const SignupInterestPage = async () => {
   const mode = await getServerMode()
 
   return (
@@ -20,4 +20,4 @@ const SignupPage = async () => {
   )
 }
 
-export default SignupPage
+export default SignupInterestPage

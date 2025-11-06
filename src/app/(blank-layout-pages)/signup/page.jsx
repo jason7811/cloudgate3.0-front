@@ -11,11 +11,9 @@ export const metadata = {
 }
 
 const SignupPage = async () => {
-  const mode = await getServerMode()
-
   return (
     <Box className='content-center'>
-      <SignupCard mode={mode} />
+      <SignupCard mode='owner' />
     </Box>
   )
 }

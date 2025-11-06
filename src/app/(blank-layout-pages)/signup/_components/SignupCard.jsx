@@ -15,16 +15,23 @@ import { SignupCustomCard } from './CustomUI'
 import { CheckboxTwc } from '@/components/Checkbox'
 import { Link } from '@mui/material'
 
-export default function SignupCard() {
+export default function SignupCard({
+  mode: initialMode = 'owner',
+  workspaceName: initialWorkspaceName,
+  email: initialEmail
+}) {
+  // mode prop으로 소유자/초대받은 계정 구분
+  const isInviteMode = initialMode === 'invite'
+
   const { control } = useForm({
     defaultValues: {
-      workspaceName: '',
+      workspaceName: initialWorkspaceName || '',
       userId: '',
       password: '',
       passwordConfirm: '',
       name: '',
       phone: '',
-      email: '',
+      email: initialEmail || '',
       emailVerification: ''
     }
   })
@@ -61,8 +68,10 @@ export default function SignupCard() {
           <Typography variant='h4' sx={{ p: 2 }}>
             클라우드게이트 회원가입
           </Typography>
-          <Typography fontSize='13px' color='secondary'>
-            회원가입 후 14일간 무료로 클라우드게이트의 주요 기능을 체험해보세요.
+          <Typography fontSize='15px' color='secondary'>
+            {isInviteMode
+              ? '초대받은 워크플레이스에 정보를 입력하여 가입을 완료하세요.'
+              : '회원가입 후 14일간 무료로 클라우드게이트의 주요 기능을 체험해보세요.'}
           </Typography>
         </Grid>
 
@@ -75,27 +84,66 @@ export default function SignupCard() {
           autoComplete='off'
           sx={{ px: 4, maxWidth: 900, mx: 'auto' }}
         >
-          {/* 워크플레이스명 + 아이디 */}
+          {/* 워크플레이스명/이메일 + 아이디 */}
           <Grid container spacing={6} sx={{ flexGrow: 2 }}>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Controller
-                name='workspaceName'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    fullWidth
-                    labelText='워크플레이스명'
-                    placeholder='워크플레이스명을 입력하세요.'
-                    maxLength={20}
-                    required
-                    value={field.value || ''}
-                    inputProps={{ maxLength: 20 }}
+            {isInviteMode ? (
+              // 초대받은 계정: 워크플레이스명 + 이메일 (disabled 상태)
+              <>
+                <Grid size={{ xs: 12, md: 6 }}>
+                  <Controller
+                    name='workspaceName'
+                    control={control}
+                    render={({ field }) => (
+                      <CustomTextField
+                        {...field}
+                        fullWidth
+                        labelText='워크플레이스명'
+                        placeholder='워크플레이스명을 입력하세요.'
+                        disabled
+                        value={field.value || ''}
+                      />
+                    )}
                   />
-                )}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', gap: 2 }}>
+                </Grid>
+                <Grid size={{ xs: 12, md: 6 }}>
+                  <Controller
+                    name='email'
+                    control={control}
+                    render={({ field }) => (
+                      <CustomTextField
+                        {...field}
+                        fullWidth
+                        labelText='이메일'
+                        placeholder='이메일을 입력하세요.'
+                        disabled
+                        value={field.value || ''}
+                      />
+                    )}
+                  />
+                </Grid>
+              </>
+            ) : (
+              // 소유자 버전: 워크플레이스명만
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Controller
+                  name='workspaceName'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      fullWidth
+                      labelText='워크플레이스명'
+                      placeholder='워크플레이스명을 입력하세요.'
+                      maxLength={20}
+                      required
+                      value={field.value || ''}
+                      inputProps={{ maxLength: 20 }}
+                    />
+                  )}
+                />
+              </Grid>
+            )}
+            <Grid size={{ xs: 12, md: isInviteMode ? 12 : 6 }} sx={{ display: 'flex', gap: 2 }}>
               <Controller
                 name='userId'
                 control={control}
@@ -196,55 +244,57 @@ export default function SignupCard() {
             </Grid>
           </Grid>
 
-          {/* 이메일 + 인증번호 */}
-          <Grid container spacing={6} sx={{ flexGrow: 2 }}>
-            <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', gap: 2 }}>
-              <Controller
-                name='email'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    fullWidth
-                    labelText='이메일'
-                    placeholder='이메일을 입력하세요.'
-                    required
-                    value={field.value || ''}
-                  />
-                )}
-              />
-              <Button
-                variant='outlined'
-                color='secondary'
-                sx={{ whiteSpace: 'nowrap', px: 6, mt: '18px', height: 'fit-content', alignSelf: 'flex-end' }}
-              >
-                보내기
-              </Button>
+          {/* 소유자 버전: 이메일 + 인증번호 */}
+          {!isInviteMode && (
+            <Grid container spacing={6} sx={{ flexGrow: 2 }}>
+              <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', gap: 2 }}>
+                <Controller
+                  name='email'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      fullWidth
+                      labelText='이메일'
+                      placeholder='이메일을 입력하세요.'
+                      required
+                      value={field.value || ''}
+                    />
+                  )}
+                />
+                <Button
+                  variant='outlined'
+                  color='secondary'
+                  sx={{ whiteSpace: 'nowrap', px: 6, mt: '18px', height: 'fit-content', alignSelf: 'flex-end' }}
+                >
+                  보내기
+                </Button>
+              </Grid>
+              <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', gap: 2 }}>
+                <Controller
+                  name='emailVerification'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      fullWidth
+                      labelText='이메일 인증번호'
+                      placeholder='인증번호를 입력하세요.'
+                      required
+                      value={field.value || ''}
+                    />
+                  )}
+                />
+                <Button
+                  variant='outlined'
+                  color='primary'
+                  sx={{ whiteSpace: 'nowrap', px: 6, mt: '18px', height: 'fit-content', alignSelf: 'flex-end' }}
+                >
+                  인증
+                </Button>
+              </Grid>
             </Grid>
-            <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', gap: 2 }}>
-              <Controller
-                name='emailVerification'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    fullWidth
-                    labelText='이메일 인증번호'
-                    placeholder='인증번호를 입력하세요.'
-                    required
-                    value={field.value || ''}
-                  />
-                )}
-              />
-              <Button
-                variant='outlined'
-                color='primary'
-                sx={{ whiteSpace: 'nowrap', px: 6, mt: '18px', height: 'fit-content', alignSelf: 'flex-end' }}
-              >
-                인증
-              </Button>
-            </Grid>
-          </Grid>
+          )}
 
           {/* 약관 동의 버튼 */}
           <Grid

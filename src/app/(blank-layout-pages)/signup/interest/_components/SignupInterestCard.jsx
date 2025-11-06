@@ -11,7 +11,7 @@ import Grid from '@mui/material/Grid2'
 import { Box } from '@mui/material'
 
 // Components
-import { SignupCustomCard } from './CustomUI'
+import { SignupCustomCard } from '../../_components/CustomUI'
 import { CheckboxTwc } from '@/components/Checkbox'
 
 export default function SignupStep2Card({ onSkip, onNext }) {

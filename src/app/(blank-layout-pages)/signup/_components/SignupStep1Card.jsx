@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 
 // MUI
@@ -14,8 +15,10 @@ import CustomTextField from '@core/components/mui/TextField'
 import { SignupCustomCard } from './CustomUI'
 import { CheckboxTwc } from '@/components/Checkbox'
 import { Link } from '@mui/material'
+import SignupStep2Card from './SignupStep2Card'
 
 export default function SignupCard() {
+  const [step, setStep] = useState(1)
   const { control } = useForm({
     defaultValues: {
       workspaceName: '',
@@ -48,6 +51,23 @@ export default function SignupCard() {
     }
   ]
 
+  // 2단계: 관심기능 선택
+  if (step === 2) {
+    return (
+      <SignupStep2Card
+        onSkip={() => {
+          // 건너뛰기 로직 (예: 회원가입 완료 처리)
+          console.log('건너뛰기')
+        }}
+        onNext={() => {
+          // 다음 단계 로직 (예: 회원가입 완료 처리)
+          console.log('클라우드게이트 시작하기')
+        }}
+      />
+    )
+  }
+
+  // 1단계: 기본 회원가입 폼
   return (
     <SignupCustomCard>
       <CardContent
@@ -308,6 +328,7 @@ export default function SignupCard() {
                 type='button'
                 variant='contained'
                 color='primary'
+                onClick={() => setStep(2)}
                 sx={{
                   px: 5,
                   display: 'flex',

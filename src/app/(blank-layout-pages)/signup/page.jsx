@@ -3,7 +3,7 @@ import Box from '@mui/material/Box'
 
 // Server Action Imports
 import { getServerMode } from '@core/utils/serverHelpers'
-import SignupCard from './_components/SignupCard'
+import SignupCard from './_components/SignupStep1Card'
 
 export const metadata = {
   title: 'Login',

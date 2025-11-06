@@ -19,9 +19,10 @@ import { useCheckboxTwc } from './hooks/useCheckboxTwc'
  * @param {function} callbackData - 선택된 값 변경 시 호출되는 콜백 함수
  * @param {boolean} disabled - 전체 체크박스 비활성화 여부
  * @param {array} disabledList - 개별 체크박스 비활성화 id 배열
+ * @param {function} renderLabel - 커스텀 레이블 렌더링 함수
  */
 const CheckboxTwc = props => {
-  const { listData, value, isRow, setKey, callbackData, disabled = false, disabledList = [] } = props
+  const { listData, value, isRow, setKey, callbackData, disabled = false, disabledList = [], renderLabel } = props
 
   // ** MUI 테마 사용
   const theme = useTheme()
@@ -30,7 +31,7 @@ const CheckboxTwc = props => {
   const { handleChange, processCheckboxData } = useCheckboxTwc(value, listData, setKey, callbackData)
 
   return (
-    <FormControl sx={{ mt: -1, mr: 4 }}>
+    <FormControl sx={{ mt: -1, mr: 4, width: '100%' }}>
       {/* 체크박스 그룹 레이블    ex) 클라우드게이트 연동*/}
       <FormLabel
         sx={{
@@ -50,7 +51,7 @@ const CheckboxTwc = props => {
             return (
               <FormControlLabel
                 key={key || `checkbox-${index}`} // 고유 키 (fallback으로 인덱스 사용)
-                label={name} // 체크박스 레이블
+                label={renderLabel ? renderLabel(data) : name} // 체크박스 레이블 (커스텀 렌더링 또는 기본)
                 control={
                   <Checkbox
                     name={key || `checkbox-${index}`} // 체크박스 이름
@@ -58,6 +59,20 @@ const CheckboxTwc = props => {
                     onChange={handleChange} // 변경 핸들러
                     disabled={isDisabled} // 비활성화 여부
                   />
+                }
+                sx={
+                  renderLabel
+                    ? {
+                        width: '100%',
+                        mr: 0,
+                        position: 'relative',
+                        '& .MuiFormControlLabel-label': {
+                          width: 'calc(100% - 42px)',
+                          marginLeft: '8px',
+                          marginRight: 0
+                        }
+                      }
+                    : {}
                 }
               />
             )

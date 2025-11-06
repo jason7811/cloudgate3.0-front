@@ -7,6 +7,9 @@ import { forwardRef } from 'react'
 import { styled } from '@mui/material/styles'
 import TextField from '@mui/material/TextField'
 
+// Components
+import LabelWithCount from '@/components/LabelWithCount'
+
 const TextFieldStyled = styled(TextField)(({ theme }) => ({
   '& .MuiInputLabel-root': {
     transform: 'none',
@@ -246,13 +249,29 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
 }))
 
 const CustomTextField = forwardRef((props, ref) => {
-  const { size = 'small', slotProps, ...rest } = props
+  const { size = 'small', slotProps, labelText, required, maxLength, value, labelFontSize, ...rest } = props
+
+  // labelText가 있으면 LabelWithCount 사용, 없으면 기존 label 사용
+  const customLabel =
+    labelText !== undefined ? (
+      <LabelWithCount
+        label={labelText}
+        value={value || ''}
+        limit={maxLength}
+        required={required}
+        fontSize={labelFontSize}
+      />
+    ) : (
+      rest.label
+    )
 
   return (
     <TextFieldStyled
       size={size}
       inputRef={ref}
       {...rest}
+      label={customLabel}
+      value={value}
       variant='filled'
       slotProps={{
         ...slotProps,

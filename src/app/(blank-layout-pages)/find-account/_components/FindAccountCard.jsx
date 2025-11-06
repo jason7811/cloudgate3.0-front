@@ -24,7 +24,7 @@ export default function FindAccountCard() {
       <CardContent
         sx={{
           p: 12,
-          '&:last-child': { paddingBottom: theme => `${theme.spacing(12)} !important` },
+          '&:last-child': { paddingBottom: theme => `${theme.spacing(12)} !important` }
         }}
       >
         <Box

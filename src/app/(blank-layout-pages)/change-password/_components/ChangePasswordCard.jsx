@@ -20,7 +20,12 @@ export default function LoginCard() {
 
   return (
     <CustomCard>
-      <CardContent sx={{ p: 12 }}>
+      <CardContent
+        sx={{
+          p: 12,
+          '&:last-child': { paddingBottom: theme => `${theme.spacing(12)} !important` }
+        }}
+      >
         <Box
           sx={{
             display: 'flex',
@@ -47,7 +52,7 @@ export default function LoginCard() {
             <Typography variant='h5'>비밀번호 변경 안내</Typography>
           </Box>
 
-          {/* 로그인 폼 */}
+          {/* 비밀번호 입력 폼 */}
           <Box
             component='form'
             noValidate
@@ -62,7 +67,7 @@ export default function LoginCard() {
           >
             {/* 입력 필드 묶음 */}
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <CustomTextField fullWidth label='Password' placeholder='새 비밀번호를 입력하세요.' />
+              <CustomTextField fullWidth type='Password' label='Password' placeholder='새 비밀번호를 입력하세요.' />
               <CustomTextField fullWidth type='Password' label='Password' placeholder='비밀번호를 확인하세요.' />
             </Box>
 

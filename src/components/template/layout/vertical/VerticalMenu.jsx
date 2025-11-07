@@ -12,7 +12,6 @@ import { GenerateVerticalMenu } from '@/components/template/GenerateMenu'
 
 // Data Imports
 import verticalMenuData from '@data/navigation/verticalMenuData'
-import collapsedMenuData from '@data/navigation/collapsedMenuData'
 
 // Hook Imports
 import useVerticalNav from '@menu/hooks/useVerticalNav'
@@ -36,12 +35,11 @@ const VerticalMenu = ({ scrollMenu, menuData }) => {
   const verticalNavOptions = useVerticalNav()
 
   // Vars
-  const { isBreakpointReached, transitionDuration, isCollapsedOnlyPage } = verticalNavOptions
+  const { isBreakpointReached, transitionDuration } = verticalNavOptions
   const ScrollWrapper = isBreakpointReached ? 'div' : PerfectScrollbar
 
   // menuData가 prop으로 전달되지 않으면 기본 메뉴 데이터 사용
-  // 축소된 상태이고 menuData가 없으면 축소용 메뉴 데이터 사용
-  const dataToUse = menuData || (!isCollapsedOnlyPage ? verticalMenuData() : collapsedMenuData())
+  const dataToUse = menuData || verticalMenuData()
 
   return (
     // eslint-disable-next-line lines-around-comment

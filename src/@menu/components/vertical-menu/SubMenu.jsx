@@ -113,10 +113,6 @@ const SubMenu = (props, ref) => {
   const { isCollapsed, isPopoutWhenCollapsed, isHovered, isBreakpointReached } = useVerticalNav()
   const tree = useFloatingTree()
 
-  // 축소 전용 페이지 확인 (Navigation.jsx와 동일한 로직)
-  const collapsedOnlyPages = ['/consultation-desk']
-  const isCollapsedOnlyPage = collapsedOnlyPages.some(page => pathname?.startsWith(page))
-
   const {
     browserScroll,
     triggerPopout,
@@ -311,8 +307,8 @@ const SubMenu = (props, ref) => {
     </SubMenuContent>
   )
 
-  // 축소 전용 페이지이고 축소 상태일 때 Tooltip으로 label 표시
-  const shouldShowTooltip = isCollapsedOnlyPage && isCollapsed && !isHovered && level === 0
+  // 축소 상태일 때 Tooltip으로 label 표시
+  const shouldShowTooltip = isCollapsed && !isHovered && level === 0
 
   const menuButton = (
     <MenuButton

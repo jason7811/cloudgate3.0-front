@@ -14,8 +14,6 @@ import CustomTextField from '@core/components/mui/TextField'
 import { CustomCard } from './CustomUI'
 
 export default function EmailStep1() {
-  const theme = useTheme()
-
   return (
     <CustomCard>
       <CardContent

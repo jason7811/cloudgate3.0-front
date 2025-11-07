@@ -1,7 +1,5 @@
 'use client'
 
-import { Controller } from 'react-hook-form'
-
 // MUI
 import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
@@ -9,16 +7,10 @@ import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
 
-// Components
-import CustomTextField from '@core/components/mui/TextField'
-import { CheckboxTwc } from '@/components/Checkbox'
-
 // Hooks
-import { CustomCard, CustomLinkStyled } from './CustomUI'
+import { CustomCard } from './CustomUI'
 
 export default function EmailTimeOut() {
-  const theme = useTheme()
-
   return (
     <CustomCard>
       <CardContent

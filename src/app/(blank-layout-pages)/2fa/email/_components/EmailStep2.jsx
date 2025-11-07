@@ -11,10 +11,9 @@ import Box from '@mui/material/Box'
 
 // Components
 import CustomTextField from '@core/components/mui/TextField'
-import { CheckboxTwc } from '@/components/Checkbox'
 
 // Hooks
-import { CustomCard, CustomLinkStyled } from './CustomUI'
+import { CustomCard } from './CustomUI'
 
 export default function EmailStep2() {
   const theme = useTheme()

@@ -1,5 +1,5 @@
 'use client'
-
+import { useState } from 'react'
 import { Controller } from 'react-hook-form'
 
 // MUI
@@ -8,6 +8,8 @@ import Typography from '@mui/material/Typography'
 import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
+import InputAdornment from '@mui/material/InputAdornment'
+import IconButton from '@mui/material/IconButton'
 
 // Components
 import CustomTextField from '@core/components/mui/TextField'
@@ -17,7 +19,10 @@ import { CheckboxTwc } from '@/components/Checkbox'
 import { CustomCard, CustomLinkStyled } from './CustomUI'
 
 export default function LoginCard() {
+  const [isPasswordShown, setIsPasswordShown] = useState(false)
   const theme = useTheme()
+
+  const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
   return (
     <CustomCard>
@@ -69,7 +74,23 @@ export default function LoginCard() {
             {/* 입력 필드 묶음 */}
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <CustomTextField fullWidth label='ID' placeholder='아이디를 입력하세요.' />
-              <CustomTextField fullWidth type='password' label='Password' placeholder='비밀번호를 입력하세요.' />
+              <CustomTextField
+                fullWidth
+                type={isPasswordShown ? 'text' : 'password'}
+                label='Password'
+                placeholder='비밀번호를 입력하세요.'
+                slotProps={{
+                  input: {
+                    endAdornment: (
+                      <InputAdornment position='end'>
+                        <IconButton edge='end' onClick={handleClickShowPassword} onMouseDown={e => e.preventDefault()}>
+                          <i className={isPasswordShown ? 'tabler-eye' : 'tabler-eye-off'} />
+                        </IconButton>
+                      </InputAdornment>
+                    )
+                  }
+                }}
+              />
             </Box>
 
             {/* 저장/찾기 */}
@@ -84,7 +105,7 @@ export default function LoginCard() {
                 listData={{
                   id: 'saveEmail',
                   label: '',
-                  data: [{ key: 'saveEmail', name: '이메일 저장' }]
+                  data: [{ key: 'saveEmail', name: '아이디 저장' }]
                 }}
               />
               <Typography component={CustomLinkStyled} href='/find-account'>

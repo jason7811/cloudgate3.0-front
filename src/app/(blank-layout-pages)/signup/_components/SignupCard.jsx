@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 
 // MUI
@@ -8,6 +9,8 @@ import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Grid from '@mui/material/Grid2'
 import { Box } from '@mui/material'
+import InputAdornment from '@mui/material/InputAdornment'
+import IconButton from '@mui/material/IconButton'
 
 // Components
 import CustomTextField from '@core/components/mui/TextField'
@@ -20,6 +23,9 @@ export default function SignupCard({
   workspaceName: initialWorkspaceName,
   email: initialEmail
 }) {
+  const [isPasswordShown, setIsPasswordShown] = useState(false)
+  const [isPasswordCheckShown, setIsPasswordCheckShown] = useState(false)
+
   // mode prop으로 소유자/초대받은 계정 구분
   const isInviteMode = initialMode === 'invite'
 
@@ -35,6 +41,9 @@ export default function SignupCard({
       emailVerification: ''
     }
   })
+
+  const handleClickShowPassword = () => setIsPasswordShown(show => !show)
+  const handleClickShowPasswordCheck = () => setIsPasswordCheckShown(show => !show)
 
   // 약관 데이터
   const termsList = [
@@ -183,8 +192,23 @@ export default function SignupCard({
                     labelText='비밀번호'
                     placeholder='비밀번호를 입력하세요.'
                     required
-                    type='password'
+                    type={isPasswordShown ? 'text' : 'password'}
                     value={field.value || ''}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position='end'>
+                            <IconButton
+                              edge='end'
+                              onClick={handleClickShowPassword}
+                              onMouseDown={e => e.preventDefault()}
+                            >
+                              <i className={isPasswordShown ? 'tabler-eye' : 'tabler-eye-off'} />
+                            </IconButton>
+                          </InputAdornment>
+                        )
+                      }
+                    }}
                   />
                 )}
               />
@@ -200,8 +224,23 @@ export default function SignupCard({
                     labelText='비밀번호 확인'
                     placeholder='비밀번호를 확인하세요.'
                     required
-                    type='password'
+                    type={isPasswordCheckShown ? 'text' : 'password'}
                     value={field.value || ''}
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position='end'>
+                            <IconButton
+                              edge='end'
+                              onClick={handleClickShowPasswordCheck}
+                              onMouseDown={e => e.preventDefault()}
+                            >
+                              <i className={isPasswordCheckShown ? 'tabler-eye' : 'tabler-eye-off'} />
+                            </IconButton>
+                          </InputAdornment>
+                        )
+                      }
+                    }}
                   />
                 )}
               />

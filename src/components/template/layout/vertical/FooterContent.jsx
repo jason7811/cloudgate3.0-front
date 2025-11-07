@@ -11,6 +11,7 @@ import useVerticalNav from '@menu/hooks/useVerticalNav'
 
 // Util Imports
 import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
+import { Typography } from '@mui/material'
 
 const FooterContent = () => {
   // Hooks
@@ -20,31 +21,33 @@ const FooterContent = () => {
     <div
       className={classnames(verticalLayoutClasses.footerContent, 'flex items-center justify-between flex-wrap gap-4')}
     >
-      <p>
-        <span className='text-textSecondary'>{`© ${new Date().getFullYear()}, Made with `}</span>
-        <span>{`❤️`}</span>
-        <span className='text-textSecondary'>{` by `}</span>
-        <Link href='https://pixinvent.com' target='_blank' className='text-primary uppercase'>
-          Pixinvent
-        </Link>
-      </p>
+      <Typography variant='body1'>The White Communication</Typography>
       {!isBreakpointReached && (
         <div className='flex items-center gap-4'>
-          <Link href='https://themeforest.net/licenses/standard' target='_blank' className='text-primary'>
-            License
+          <Link
+            href='https://themeforest.net/licenses/standard'
+            fontSize='13px'
+            target='_blank'
+            className='text-secondary text-[13px]'
+          >
+            이용가이드
           </Link>
-          <Link href='https://themeforest.net/user/pixinvent/portfolio' target='_blank' className='text-primary'>
-            More Themes
+          <Link
+            href='https://themeforest.net/user/pixinvent/portfolio'
+            target='_blank'
+            className='text-secondary text-[13px]'
+          >
+            서비스 이용약관
           </Link>
           <Link
             href='https://demos.pixinvent.com/vuexy-nextjs-admin-template/documentation'
             target='_blank'
-            className='text-primary'
+            className='text-secondary text-[13px]'
           >
-            Documentation
+            개인정보 처리방침
           </Link>
-          <Link href='https://pixinvent.ticksy.com' target='_blank' className='text-primary'>
-            Support
+          <Link href='https://pixinvent.ticksy.com' target='_blank' className='text-secondary text-[13px]'>
+            개인정보 수집 및 이용
           </Link>
         </div>
       )}

@@ -3,39 +3,30 @@
 // MUI
 import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
-import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
 
 // Components
 import CustomTextField from '@core/components/mui/TextField'
-import CloudgateLogo from '@/components/Logo/CloudgateLogo'
+import {
+  AuthCard,
+  AuthCardContent,
+  AuthForm,
+  AuthFormFields,
+  AuthButtonGroup,
+  AuthHeader,
+  AuthContainer
+} from '@app/(blank-layout-pages)/_components/shared'
 
-// Hooks
-import { CustomCard } from './CustomUI'
-
-export default function OtpStep1() {
+export default function OtpStep2() {
   const theme = useTheme()
 
   return (
-    <CustomCard>
-      <CardContent
-        sx={{
-          p: 12,
-          '&:last-child': { paddingBottom: theme => `${theme.spacing(12)} !important` }
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6
-          }}
-        >
-          {/* 클라우드게이트 로고 */}
-          <CloudgateLogo height={30} />
+    <AuthCard>
+      <AuthCardContent>
+        <AuthContainer>
+          {/* 로고 */}
+          <AuthHeader />
 
           {/* Title */}
           <Box
@@ -65,33 +56,22 @@ export default function OtpStep1() {
               표시되는 인증번호를 입력해주세요.
             </Typography>
             {/* 입력 필드 묶음 */}
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6, width: '100%' }}>
+            <AuthFormFields>
               <CustomTextField fullWidth label='OTP 인증번호' placeholder='인증번호를 입력하세요.' />
-            </Box>
+            </AuthFormFields>
           </Box>
 
-          {/* 로그인 폼 */}
-          <Box
-            component='form'
-            noValidate
-            autoComplete='off'
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 6,
-              width: '100%',
-              maxWidth: 400
-            }}
-          >
+          {/* 폼 */}
+          <AuthForm>
             {/* 버튼 묶음 */}
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <AuthButtonGroup>
               <Button fullWidth type='submit' variant='contained'>
                 확인
               </Button>
-            </Box>
-          </Box>
-        </Box>
-      </CardContent>
-    </CustomCard>
+            </AuthButtonGroup>
+          </AuthForm>
+        </AuthContainer>
+      </AuthCardContent>
+    </AuthCard>
   )
 }

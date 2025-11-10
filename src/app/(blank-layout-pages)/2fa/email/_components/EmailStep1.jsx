@@ -1,41 +1,29 @@
 'use client'
 
 // MUI
-import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
-import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
 
 // Components
-import CloudgateLogo from '@/components/Logo/CloudgateLogo'
-
-// Components
 import CustomTextField from '@core/components/mui/TextField'
-
-// Hooks
-import { CustomCard } from './CustomUI'
+import {
+  AuthCard,
+  AuthCardContent,
+  AuthForm,
+  AuthFormFields,
+  AuthButtonGroup,
+  AuthHeader,
+  AuthContainer
+} from '@app/(blank-layout-pages)/_components/shared'
 
 export default function EmailStep1() {
   return (
-    <CustomCard>
-      <CardContent
-        sx={{
-          p: 12,
-          '&:last-child': { paddingBottom: theme => `${theme.spacing(12)} !important` }
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6
-          }}
-        >
-          {/* 클라우드게이트 로고 */}
-          <CloudgateLogo height={30} />
+    <AuthCard>
+      <AuthCardContent>
+        <AuthContainer>
+          {/* 로고 */}
+          <AuthHeader />
 
           {/* Title */}
           <Box
@@ -51,23 +39,12 @@ export default function EmailStep1() {
             <Typography variant='h5'>2단계 이메일 인증</Typography>
           </Box>
 
-          {/* 로그인 폼 */}
-          <Box
-            component='form'
-            noValidate
-            autoComplete='off'
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 6,
-              width: '100%',
-              maxWidth: 400
-            }}
-          >
+          {/* 폼 */}
+          <AuthForm>
             {/* 입력 필드 묶음 */}
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <AuthFormFields>
               <CustomTextField fullWidth label='이메일' placeholder='이메일을 입력하세요.' />
-            </Box>
+            </AuthFormFields>
 
             <Box
               sx={{
@@ -86,14 +63,14 @@ export default function EmailStep1() {
             </Box>
 
             {/* 버튼 묶음 */}
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <AuthButtonGroup>
               <Button fullWidth type='submit' variant='contained'>
                 동의 후 인증하기
               </Button>
-            </Box>
-          </Box>
-        </Box>
-      </CardContent>
-    </CustomCard>
+            </AuthButtonGroup>
+          </AuthForm>
+        </AuthContainer>
+      </AuthCardContent>
+    </AuthCard>
   )
 }

@@ -5,7 +5,6 @@ import { Controller, useForm } from 'react-hook-form'
 
 // MUI
 import Typography from '@mui/material/Typography'
-import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Grid from '@mui/material/Grid2'
 import { Box } from '@mui/material'
@@ -14,7 +13,7 @@ import IconButton from '@mui/material/IconButton'
 
 // Components
 import CustomTextField from '@core/components/mui/TextField'
-import { SignupCustomCard } from './CustomUI'
+import { SignupAuthCard, AuthCardContent } from '@app/(blank-layout-pages)/_components/shared'
 import { CheckboxTwc } from '@/components/Checkbox'
 import { Link } from '@mui/material'
 
@@ -65,13 +64,8 @@ export default function SignupCard({
   ]
 
   return (
-    <SignupCustomCard>
-      <CardContent
-        sx={{
-          p: 12,
-          '&:last-child': { paddingBottom: theme => `${theme.spacing(12)} !important` }
-        }}
-      >
+    <SignupAuthCard>
+      <AuthCardContent>
         {/* Header */}
         <Grid container direction='column' alignItems='center' justifyContent='center' sx={{ pb: 6 }}>
           <Typography variant='h4' sx={{ p: 2 }}>
@@ -132,7 +126,7 @@ export default function SignupCard({
                 </Grid>
               </>
             ) : (
-              // 소유자 버전: 워크플레이스명만
+              // 소유자 버전: 워크플레이스명
               <Grid size={{ xs: 12, md: 6 }}>
                 <Controller
                   name='workspaceName'
@@ -152,6 +146,7 @@ export default function SignupCard({
                 />
               </Grid>
             )}
+            {/* 아이디 || 오너 버전: size = 6, 초대 버전: size = 12 */}
             <Grid size={{ xs: 12, md: isInviteMode ? 12 : 6 }} sx={{ display: 'flex', gap: 2 }}>
               <Controller
                 name='userId'
@@ -178,8 +173,7 @@ export default function SignupCard({
               </Button>
             </Grid>
           </Grid>
-
-          {/* 비밀번호 + 비밀번호 확인 */}
+          {/* 오너, 초대 버전 공통: 비밀번호 + 비밀번호 확인*/}
           <Grid container spacing={6} sx={{ flexGrow: 2 }}>
             <Grid size={{ xs: 12, md: 6 }}>
               <Controller
@@ -246,7 +240,6 @@ export default function SignupCard({
               />
             </Grid>
           </Grid>
-
           {/* 이름 + 휴대폰 번호 */}
           <Grid container spacing={6} sx={{ flexGrow: 2 }}>
             <Grid size={{ xs: 12, md: 6 }}>
@@ -282,8 +275,7 @@ export default function SignupCard({
               />
             </Grid>
           </Grid>
-
-          {/* 소유자 버전: 이메일 + 인증번호 */}
+          {/* 오너 버전일 경우에만: 이메일 + 인증번호 */}
           {!isInviteMode && (
             <Grid container spacing={6} sx={{ flexGrow: 2 }}>
               <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', gap: 2 }}>
@@ -334,8 +326,7 @@ export default function SignupCard({
               </Grid>
             </Grid>
           )}
-
-          {/* 약관 동의 버튼 */}
+          {/* 공통: 약관 동의 버튼 */}
           <Grid
             container
             ml={2}
@@ -411,7 +402,7 @@ export default function SignupCard({
             </Grid>
           </Grid>
         </Grid>
-      </CardContent>
-    </SignupCustomCard>
+      </AuthCardContent>
+    </SignupAuthCard>
   )
 }

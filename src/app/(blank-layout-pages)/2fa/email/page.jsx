@@ -5,7 +5,7 @@ import EmailStep2 from './_components/EmailStep2'
 import EmailTimeOut from './_components/EmailTimeout'
 
 export const metadata = {
-  title: 'Login',
+  title: 'Check User Email',
   description: 'Login to your account'
 }
 

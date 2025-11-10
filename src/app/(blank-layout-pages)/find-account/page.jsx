@@ -7,7 +7,7 @@ import FindAccountCard from './_components/FindAccountCard'
 
 export const metadata = {
   title: 'Find Account',
-  description: 'Find to your account'
+  description: 'Find your account'
 }
 
 const LoginPage = async () => {

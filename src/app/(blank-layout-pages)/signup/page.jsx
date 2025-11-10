@@ -6,8 +6,8 @@ import { getServerMode } from '@core/utils/serverHelpers'
 import SignupCard from './_components/SignupCard'
 
 export const metadata = {
-  title: 'Login',
-  description: 'Login to your account'
+  title: 'Signup',
+  description: 'Sign up to your account'
 }
 
 const SignupPage = async () => {

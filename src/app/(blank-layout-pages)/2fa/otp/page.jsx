@@ -4,7 +4,7 @@ import OtpStep2 from './_components/OtpStep2'
 import OtpStep1 from './_components/OtpStep1'
 
 export const metadata = {
-  title: 'Login',
+  title: 'Check User OTP',
   description: 'Login to your account'
 }
 

@@ -1,38 +1,20 @@
 'use client'
 
 // MUI
-import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
-import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
 
 // Components
-import CloudgateLogo from '@/components/Logo/CloudgateLogo'
-
-// Hooks
-import { CustomCard } from './CustomUI'
+import { AuthCard, AuthCardContent, AuthHeader, AuthContainer } from '@app/(blank-layout-pages)/_components/shared'
 
 export default function EmailTimeOut() {
   return (
-    <CustomCard>
-      <CardContent
-        sx={{
-          p: 12,
-          '&:last-child': { paddingBottom: theme => `${theme.spacing(12)} !important` }
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6
-          }}
-        >
-          {/* 클라우드게이트 로고 */}
-          <CloudgateLogo height={30} />
+    <AuthCard>
+      <AuthCardContent>
+        <AuthContainer>
+          {/* 로고 */}
+          <AuthHeader />
 
           {/* Title */}
           <Box
@@ -55,8 +37,8 @@ export default function EmailTimeOut() {
           <Button fullWidth type='submit' variant='contained'>
             인증하기
           </Button>
-        </Box>
-      </CardContent>
-    </CustomCard>
+        </AuthContainer>
+      </AuthCardContent>
+    </AuthCard>
   )
 }

@@ -6,8 +6,8 @@ import { getServerMode } from '@core/utils/serverHelpers'
 import ChangePasswordCard from './_components/ChangePasswordCard'
 
 export const metadata = {
-  title: 'Login',
-  description: 'Login to your account'
+  title: 'Change Password',
+  description: 'Change your password'
 }
 
 const ChangePasswordPage = async () => {

@@ -1,95 +1,77 @@
 'use client'
 
-import { Controller } from 'react-hook-form'
-
 // MUI
-import { useTheme } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
-import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
 import { Divider } from '@mui/material'
 
 // Components
 import CustomTextField from '@core/components/mui/TextField'
-import CloudgateLogo from '@/components/Logo/CloudgateLogo'
-
-// Hooks
-import { CustomCard, CustomLinkStyled } from './CustomUI'
+import {
+  AuthCard,
+  AuthLink,
+  AuthCardContent,
+  AuthForm,
+  AuthFormFields,
+  AuthHeader,
+  AuthContainer
+} from '@app/(blank-layout-pages)/_components/shared'
 
 export default function FindAccountCard() {
-  const theme = useTheme()
-
   return (
-    <CustomCard>
-      <CardContent
-        sx={{
-          p: 12,
-          '&:last-child': { paddingBottom: theme => `${theme.spacing(12)} !important` }
-        }}
-      >
-        <Box
+    <AuthCard>
+      <AuthCardContent>
+        <AuthContainer
           sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
             justifyContent: 'space-between',
-            height: '100%',
-            gap: 6
+            height: '100%'
           }}
         >
-          {/* 클라우드게이트 로고 */}
-          <CloudgateLogo height={30} />
+          {/* 로고 */}
+          <AuthHeader />
 
           {/* 아이디/비밀번호 찾기 폼 */}
-          <Box
-            component='form'
-            noValidate
-            autoComplete='off'
+          <AuthForm
             sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 6,
-              width: '100%',
-              maxWidth: 400,
-              flexGrow: 1, // 가운데 영역 확장
+              flexGrow: 1,
               justifyContent: 'center'
             }}
           >
             {/* 아이디 찾기 묶음 */}
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6, width: '100%', maxWidth: 400 }}>
+            <AuthFormFields sx={{ maxWidth: 400 }}>
               <CustomTextField fullWidth placeholder='이름을 입력하세요.' />
               <CustomTextField fullWidth type='email' placeholder='이메일을 입력하세요.' />
               <Button fullWidth type='submit' variant='contained'>
                 아이디 찾기
               </Button>
-            </Box>
+            </AuthFormFields>
 
             <Divider>or</Divider>
 
             {/* 비밀번호 찾기 묶음 */}
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <AuthFormFields>
               <CustomTextField fullWidth placeholder='이름을 입력하세요.' />
               <CustomTextField fullWidth placeholder='아이디를 입력하세요.' />
               <CustomTextField fullWidth type='email' placeholder='이메일을 입력하세요.' />
               <Button fullWidth type='submit' variant='contained'>
                 비밀번호 찾기
               </Button>
-            </Box>
+            </AuthFormFields>
 
             {/* 회원가입 / 로그인 링크 */}
             <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2 }}>
-              <Typography component={CustomLinkStyled} href='/signup' colorType='secondary'>
+              <Typography component={AuthLink} href='/signup' colorType='secondary'>
                 회원가입
               </Typography>
               <Typography color='text.disabled'>|</Typography>
-              <Typography component={CustomLinkStyled} href='/login' colorType='primary'>
+              <Typography component={AuthLink} href='/login' colorType='primary'>
                 로그인
               </Typography>
             </Box>
-          </Box>
-        </Box>
-      </CardContent>
-    </CustomCard>
+          </AuthForm>
+        </AuthContainer>
+      </AuthCardContent>
+    </AuthCard>
   )
 }

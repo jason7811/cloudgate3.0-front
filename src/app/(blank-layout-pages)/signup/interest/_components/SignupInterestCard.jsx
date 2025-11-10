@@ -5,13 +5,12 @@ import { Link } from '@mui/material'
 
 // MUI
 import Typography from '@mui/material/Typography'
-import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Grid from '@mui/material/Grid2'
 import { Box } from '@mui/material'
 
 // Components
-import { SignupCustomCard } from '../../_components/CustomUI'
+import { SignupAuthCard, AuthCardContent } from '@app/(blank-layout-pages)/_components/shared'
 import { CheckboxTwc } from '@/components/Checkbox'
 
 export default function SignupStep2Card({ onSkip, onNext }) {
@@ -32,13 +31,8 @@ export default function SignupStep2Card({ onSkip, onNext }) {
   }
 
   return (
-    <SignupCustomCard>
-      <CardContent
-        sx={{
-          p: 12,
-          '&:last-child': { paddingBottom: theme => `${theme.spacing(12)} !important` }
-        }}
-      >
+    <SignupAuthCard>
+      <AuthCardContent>
         {/* Header */}
         <Grid container direction='column' alignItems='center' justifyContent='center' sx={{ pb: 6 }}>
           <Typography variant='h4' sx={{ p: 2 }}>
@@ -94,7 +88,7 @@ export default function SignupStep2Card({ onSkip, onNext }) {
             </Button>
           </Grid>
         </Grid>
-      </CardContent>
-    </SignupCustomCard>
+      </AuthCardContent>
+    </SignupAuthCard>
   )
 }

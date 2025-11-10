@@ -17,6 +17,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Debug repo variable
+        run: |
+          echo "REPO=${{ steps.branch-info.outputs.repo }}" || echo "Not set"
+          echo "github.repository=${{ github.repository }}"
+
       - name: Step 1 - 브랜치 정보 구성
         id: branch-info
         run: |

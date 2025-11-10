@@ -17,6 +17,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Debug repo variable
         run: |
           echo "REPO=${{ steps.branch-info.outputs.repo }}" || echo "Not set"
@@ -59,12 +62,19 @@ jobs:
       - name: Step 3 - PR 존재 여부 확인
         id: check-pr
         env:
-          GH_TOKEN: ${{ secrets.GH_PAT }}
+          GH_PAT: ${{ secrets.GH_PAT }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -e
           BRANCH_NAME=${{ steps.branch-info.outputs.branch_name }}
           REPO=${{ github.repository }}
+
+          # GH_TOKEN 설정 (GH_PAT가 있으면 사용, 없으면 GITHUB_TOKEN 사용)
+          if [ -n "$GH_PAT" ] && [ "$GH_PAT" != "" ]; then
+            export GH_TOKEN="$GH_PAT"
+          else
+            export GH_TOKEN="$GITHUB_TOKEN"
+          fi
 
           echo "📋 리포지토리: $REPO"
           echo "🌿 브랜치: $BRANCH_NAME"
@@ -82,10 +92,17 @@ jobs:
       - name: Step 4 - PR 자동 생성 (리뷰어 지정 포함)
         if: steps.check-pr.outputs.exists != 'true'
         env:
-          GH_TOKEN: ${{ secrets.GH_PAT }}
+          GH_PAT: ${{ secrets.GH_PAT }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -e
+
+          # GH_TOKEN 설정 (GH_PAT가 있으면 사용, 없으면 GITHUB_TOKEN 사용)
+          if [ -n "$GH_PAT" ] && [ "$GH_PAT" != "" ]; then
+            export GH_TOKEN="$GH_PAT"
+          else
+            export GH_TOKEN="$GITHUB_TOKEN"
+          fi
 
           # ✅ 리뷰어 자동 지정 (GitHub ID를 쉼표로 구분)
           REVIEWERS="jason7811,rkdwotn,kystops,swatmj"
@@ -97,6 +114,7 @@ jobs:
 
           echo "🔃 PR 생성: $BRANCH_NAME → $BASE_BRANCH"
           echo "👥 리뷰어 자동 지정: $REVIEWERS"
+          echo "📦 리포지토리: $REPO"
 
           gh pr create \
             --repo "$REPO" \
@@ -109,10 +127,17 @@ jobs:
       - name: Step 5 - PR 라벨 추가
         if: steps.check-pr.outputs.exists != 'true'
         env:
-          GH_TOKEN: ${{ secrets.GH_PAT }}
+          GH_PAT: ${{ secrets.GH_PAT }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -e
+
+          # GH_TOKEN 설정 (GH_PAT가 있으면 사용, 없으면 GITHUB_TOKEN 사용)
+          if [ -n "$GH_PAT" ] && [ "$GH_PAT" != "" ]; then
+            export GH_TOKEN="$GH_PAT"
+          else
+            export GH_TOKEN="$GITHUB_TOKEN"
+          fi
 
           PR_NUMBER=$(gh pr list --repo "${{ github.repository }}" --head "${{ steps.branch-info.outputs.branch_name }}" --state open --json number -q '.[0].number')
           PREFIX=${{ steps.branch-info.outputs.prefix }}

@@ -12,6 +12,7 @@ import { Divider } from '@mui/material'
 
 // Components
 import CustomTextField from '@core/components/mui/TextField'
+import CloudgateLogo from '@/components/Logo/CloudgateLogo'
 
 // Hooks
 import { CustomCard, CustomLinkStyled } from './CustomUI'
@@ -38,7 +39,7 @@ export default function FindAccountCard() {
           }}
         >
           {/* 클라우드게이트 로고 */}
-          <img src='/images/logos/cloudgate_logo.png' alt='cloudgate logo' width={364} height={30} />
+          <CloudgateLogo height={30} />
 
           {/* 아이디/비밀번호 찾기 폼 */}
           <Box

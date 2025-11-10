@@ -88,8 +88,8 @@ const TabBox = props => {
                       ...(!hideText && { '& svg': { mr: 2 } }) // 텍스트가 숨겨지지 않을 때 아이콘 간격 추가
                     }}
                   >
-                    <i style={{ fontSize: '1rem' }} className={item.icon} /> {/* 탭 아이콘 */}
                     {!hideText && item.label} {/* 화면 크기에 따라 텍스트 표시 */}
+                    <i className='tabler-chevron-down' style={{ fontSize: '1rem' }} /> {/* 탭 아이콘 */}
                   </Box>
                 }
               />

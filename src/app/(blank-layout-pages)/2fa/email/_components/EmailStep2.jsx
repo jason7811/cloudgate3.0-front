@@ -10,6 +10,9 @@ import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
 
 // Components
+import CloudgateLogo from '@/components/Logo/CloudgateLogo'
+
+// Components
 import CustomTextField from '@core/components/mui/TextField'
 
 // Hooks
@@ -36,7 +39,7 @@ export default function EmailStep2() {
           }}
         >
           {/* 클라우드게이트 로고 */}
-          <img src='/images/logos/cloudgate_logo.png' alt='cloudgate logo' width={364} height={30} />
+          <CloudgateLogo height={30} />
 
           {/* Title */}
           <Box

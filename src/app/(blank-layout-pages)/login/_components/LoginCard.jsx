@@ -14,9 +14,11 @@ import IconButton from '@mui/material/IconButton'
 // Components
 import CustomTextField from '@core/components/mui/TextField'
 import { CheckboxTwc } from '@/components/Checkbox'
+import HimartLogo from '@/components/Logo/HimartLogo'
 
 // Hooks
 import { CustomCard, CustomLinkStyled } from './CustomUI'
+import CloudgateLogo from '@/components/Logo/CloudgateLogo'
 
 export default function LoginCard() {
   const [isPasswordShown, setIsPasswordShown] = useState(false)
@@ -37,7 +39,7 @@ export default function LoginCard() {
           }}
         >
           {/* 클라우드게이트 로고 */}
-          <img src='/images/logos/cloudgate_logo.png' alt='cloudgate logo' width={364} height={30} />
+          <CloudgateLogo height={30} />
 
           {/* 하이마트 로고 + 안내문 */}
           <Box
@@ -50,7 +52,7 @@ export default function LoginCard() {
               width: '100%'
             }}
           >
-            <img src='/images/logos/himart_logo.png' alt='himart logo' height={22} />
+            <HimartLogo height={24} />
             <Typography fontSize='13px' color='secondary'>
               본 서비스는 하이마트 계정으로만 로그인할 수 있습니다.
               <br />

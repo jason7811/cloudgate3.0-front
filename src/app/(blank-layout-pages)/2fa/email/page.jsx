@@ -12,7 +12,7 @@ export const metadata = {
 const EmailCertificationPage = async () => {
   return (
     <Box className='content-center'>
-      <EmailTimeOut />
+      <EmailStep2 />
     </Box>
   )
 }

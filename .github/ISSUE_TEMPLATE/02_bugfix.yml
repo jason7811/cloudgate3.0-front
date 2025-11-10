@@ -1,6 +1,6 @@
-name: 🐛 Bugfix
+name: 🐧 Bugfix
 description: 버그사항
-labels: [🐧 Bugfix]
+labels: [bugfix]
 body:
 - type: dropdown
   id: branch

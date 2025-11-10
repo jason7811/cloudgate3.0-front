@@ -14,7 +14,7 @@ jobs:
   delete-branch:
     runs-on: ubuntu-latest
     steps:
-      - name: "Step 1 - 라벨 파악 및 prefix 결정"
+      - name: 'Step 1 - 라벨 파악 및 prefix 결정'
         id: get-prefix
         run: |
           LABELS_JSON='${{ toJson(github.event.issue.labels) }}'
@@ -34,7 +34,7 @@ jobs:
           fi
           echo "prefix=$PREFIX" >> $GITHUB_OUTPUT
 
-      - name: "Step 2 - 브랜치 이름 구성"
+      - name: 'Step 2 - 브랜치 이름 구성'
         id: branch-info
         run: |
           PREFIX="${{ steps.get-prefix.outputs.prefix }}"
@@ -62,7 +62,7 @@ jobs:
 
           echo "branch_name=$BRANCH_NAME" >> $GITHUB_OUTPUT
 
-      - name: "Step 3 - PR 존재 여부 확인"
+      - name: 'Step 3 - PR 존재 여부 확인'
         id: check-pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -80,7 +80,7 @@ jobs:
             echo "skip_deletion=false" >> $GITHUB_OUTPUT
           fi
 
-      - name: "Step 3.5 - 삭제 전 알림 코멘트 작성"
+      - name: 'Step 3.5 - 삭제 전 알림 코멘트 작성'
         if: steps.check-pr.outputs.skip_deletion == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -96,7 +96,7 @@ jobs:
             --repo "$REPO" \
             --body "$COMMENT"
 
-      - name: "Step 4 - 브랜치 삭제"
+      - name: 'Step 4 - 브랜치 삭제'
         if: steps.check-pr.outputs.skip_deletion == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -110,7 +110,7 @@ jobs:
             echo "✅ 브랜치 '$BRANCH_NAME' 삭제 완료" || \
             echo "⚠️ 브랜치 '$BRANCH_NAME' 없음 또는 삭제 실패"
 
-      - name: "Step 5 - 이슈에 삭제 완료 코멘트 남기기"
+      - name: 'Step 5 - 이슈에 삭제 완료 코멘트 남기기'
         if: steps.check-pr.outputs.skip_deletion == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

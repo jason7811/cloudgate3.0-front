@@ -10,6 +10,7 @@
     "lint": "next lint",
     "lint:fix": "next lint --fix",
     "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx}\"",
+    "format:check": "prettier --check \"src/**/*.{js,jsx,ts,tsx}\"",
     "build:icons": "tsx src/assets/iconify-icons/bundle-icons-css.mjs",
     "postinstall": "npm run build:icons"
   },
@@ -21,15 +22,19 @@
     "@mui/lab": "6.0.0-beta.19",
     "@mui/material": "6.2.1",
     "@mui/material-nextjs": "6.2.1",
+    "@mui/utils": "^7.3.5",
     "classnames": "2.5.1",
     "date-fns": "^4.1.0",
     "next": "15.1.2",
     "react": "18.3.1",
     "react-colorful": "5.6.1",
     "react-dom": "18.3.1",
+    "react-hook-form": "^7.66.0",
     "react-perfect-scrollbar": "1.5.8",
     "react-use": "17.6.0",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "styles": "link:@mui/material/styles",
+    "yup": "^1.7.1"
   },
   "devDependencies": {
     "@iconify/json": "2.2.286",

@@ -28,4 +28,6 @@ const dateConvertToList = date => {
   }
 }
 
-export default { dateConvertToList }
+const dateFormatters = { dateConvertToList }
+
+export default dateFormatters

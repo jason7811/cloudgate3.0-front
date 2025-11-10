@@ -1,3 +1,6 @@
+// MUI Imports
+import Box from '@mui/material/Box'
+
 // Component Imports
 import Providers from '@/components/template/Providers'
 import BlankLayout from '@layouts/BlankLayout'
@@ -14,7 +17,18 @@ const Layout = async props => {
 
   return (
     <Providers direction={direction}>
-      <BlankLayout systemMode={systemMode}>{children}</BlankLayout>
+      <BlankLayout systemMode={systemMode}>
+        <Box
+          sx={{
+            minHeight: '100svh',
+            display: 'grid',
+            placeItems: 'center',
+            p: 2
+          }}
+        >
+          {children}
+        </Box>
+      </BlankLayout>
     </Providers>
   )
 }

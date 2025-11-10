@@ -44,7 +44,7 @@ const MenuSection = (props, ref) => {
   const { children, icon, className, prefix, suffix, label, rootStyles, ...rest } = props
 
   // Hooks
-  const { isCollapsed, isHovered, isCollapsedOnlyPage } = useVerticalNav()
+  const { isCollapsed, isHovered } = useVerticalNav()
   const { menuSectionStyles, collapsedMenuSectionLabel, textTruncate } = useVerticalMenu()
 
   const getMenuSectionStyles = element => {

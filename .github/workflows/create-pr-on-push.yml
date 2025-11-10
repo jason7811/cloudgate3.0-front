@@ -3,10 +3,10 @@ name: 📉 Create PR on Branch Push
 on:
   push:
     branches:
-      - "feature/**"
-      - "bugfix/**"
-      - "hotfix/**"
-      - "refactor/**"
+      - 'feature/**'
+      - 'bugfix/**'
+      - 'hotfix/**'
+      - 'refactor/**'
 
 permissions:
   contents: write
@@ -63,6 +63,7 @@ jobs:
           if [ -n "$RESULT" ]; then
             echo "❗ PR이 이미 존재합니다."
             echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "REPO=$REPO"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi

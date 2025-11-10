@@ -54,7 +54,7 @@ export default function OtpStep1() {
             >
               {/* QR 이미지 자리 */}
               <img
-                src='/images/symbol/cloudgate-symbol.png'
+                src='/images/symbol/cloudgate_symbol.svg'
                 alt='cloudgate symbol'
                 width={43}
                 height={42}

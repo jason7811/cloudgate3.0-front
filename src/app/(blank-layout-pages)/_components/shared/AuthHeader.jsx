@@ -1,6 +1,5 @@
 'use client'
 
-// MUI Imports
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 
@@ -26,6 +25,7 @@ export default function AuthHeader({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 6,
+        width: '100%',
         ...sx
       }}
     >
@@ -41,7 +41,9 @@ export default function AuthHeader({
             alignItems: 'flex-start',
             textAlign: 'left',
             gap: 2,
-            width: '100%'
+            width: '100%',
+            maxWidth: 380,
+            mt: 2
           }}
         >
           <HimartLogo height={24} />

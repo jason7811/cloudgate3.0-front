@@ -5,7 +5,7 @@ import OtpStep1 from './_components/OtpStep1'
 
 export const metadata = {
   title: 'Check User OTP',
-  description: 'Login to your account'
+  description: 'Check to your account'
 }
 
 const OtpCertificationPagePage = async () => {

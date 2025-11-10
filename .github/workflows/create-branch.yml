@@ -1,0 +1,110 @@
+name: 🔀 Create Branch from Issue Label
+
+on:
+  issues:
+    types: [labeled]  # 라벨 사용시에만 작동
+
+permissions:
+  contents: write
+
+jobs:
+  create-branch:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Step 1 - Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install jq
+        run: sudo apt-get update && sudo apt-get install -y jq
+
+      - name: Step 2 - 이슈 정보 파싱
+        id: parse
+        run: |
+          echo "issue_number=${{ github.event.issue.number }}" >> "$GITHUB_OUTPUT"
+          echo "title=${{ github.event.issue.title }}" >> "$GITHUB_OUTPUT"
+          CLEAN_BODY=$(echo "${{ github.event.issue.body }}" | tr -d '\r' | tr -d '\n')
+          echo "body=$CLEAN_BODY" >> "$GITHUB_OUTPUT"
+          echo '${{ toJson(github.event.issue.labels) }}' > labels.json
+
+      - name: Step 3 - 라벨 확인 및 prefix 결정
+        id: label-check
+        run: |
+          LABELS=$(cat labels.json | jq -r '.[].name' || echo "")
+          PREFIX="feature"
+          for label in $LABELS; do
+            if [[ "$label" == "bugfix" ]]; then
+              PREFIX="bugfix"; break
+            elif [[ "$label" == "hotfix" ]]; then
+              PREFIX="hotfix"; break
+            elif [[ "$label" == "refactor" ]]; then
+              PREFIX="refactor"; break
+            fi
+          done
+          echo "prefix=$PREFIX" >> "$GITHUB_OUTPUT"
+
+      - name: Step 4 - 기준 브랜치 설정
+        id: base-branch
+        run: |
+          PREFIX="${{ steps.label-check.outputs.prefix }}"
+          BODY="${{ steps.parse.outputs.body }}"
+          BASE_BRANCH=""
+
+          if [ "$PREFIX" == "hotfix" ]; then
+            BASE_BRANCH="main"
+          elif [ "$PREFIX" == "feature" ]; then
+            BASE_BRANCH="develop"
+          elif [ "$PREFIX" == "refactor" ]; then
+            BASE_BRANCH="develop"
+          elif [ "$PREFIX" == "bugfix" ]; then
+            # 정규시 통화로 발생 브랜치 찾기
+            BASE_BRANCH=$(echo "$BODY" | sed -n 's/.*### 발생 브랜치\s*\([^#]*\).*/\1/p' | xargs)
+            if [ -z "$BASE_BRANCH" ]; then
+              echo "❌ bugfix인데 발생 브랜치가 없음. 중단."
+              exit 1
+            fi
+          fi
+
+          echo "📌 기준 브랜치: $BASE_BRANCH"
+          echo "base_branch=$BASE_BRANCH" >> "$GITHUB_OUTPUT"
+
+      - name: Step 5 - 브랜치 이름 생성
+        id: create-name
+        run: |
+          PREFIX="${{ steps.label-check.outputs.prefix }}"
+          ISSUE_NUMBER=${{ steps.parse.outputs.issue_number }}
+          ISSUE_TITLE="${{ steps.parse.outputs.title }}"
+          BASE_BRANCH="${{ steps.base-branch.outputs.base_branch }}"
+
+          SANITIZED_TITLE=$(echo "$ISSUE_TITLE" | tr '[:upper:]' '[:lower:]' | tr ' ' '-' | tr -cd '[:alnum:]-')
+
+          if [ "$PREFIX" == "bugfix" ]; then
+            BRANCH_NAME="${PREFIX}/${BASE_BRANCH}/issue-${ISSUE_NUMBER}-${SANITIZED_TITLE}"
+          else
+            BRANCH_NAME="${PREFIX}/issue-${ISSUE_NUMBER}-${SANITIZED_TITLE}"
+          fi
+
+          echo "branch_name=$BRANCH_NAME" >> "$GITHUB_OUTPUT"
+          echo "✅ 생성할 브랜치 이름: $BRANCH_NAME"
+
+      - name: Step 6 - Git 설정 및 브랜치 생성
+        env:
+          BRANCH_NAME: ${{ steps.create-name.outputs.branch_name }}
+          BASE_BRANCH: ${{ steps.base-branch.outputs.base_branch }}
+        run: |
+          if [ -z "$BASE_BRANCH" ]; then
+            echo "❌ 기준 브랜치 없음. 종료"
+            exit 1
+          fi
+
+          git config --global user.email "you@example.com"
+          git config --global user.name "your-username"
+
+          echo "📥 기준 브랜치 가져오기: $BASE_BRANCH"
+          git fetch origin "$BASE_BRANCH" || {
+            echo "❌ 기준 브랜치 없음. 종료";
+            exit 1;
+          }
+
+          git checkout -b "$BRANCH_NAME" origin/$BASE_BRANCH
+          git push origin "$BRANCH_NAME"

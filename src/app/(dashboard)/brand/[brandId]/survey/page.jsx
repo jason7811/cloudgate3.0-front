@@ -27,6 +27,9 @@ export default function SurveyPage() {
     }
   }
 
+  const tooltipTitle = `∙ 설문조사 알림 톡 템플릿 수정은 기존 알림톡 템플릿 삭제 후, 새로운 템플릿 등록이 가능합니다.
+    ∙ 알림톡 템플릿을 삭제한 경우 설문조사 사용 설정이 ‘사용 안 함’ 상태로 변경됩니다.`
+
   const currentConfig = tabConfig[tab] || tabConfig['survey setting']
 
   // 탭에 따른 컴포넌트 렌더링
@@ -46,7 +49,7 @@ export default function SurveyPage() {
   return (
     <Grid container rowSpacing={6}>
       <Grid size={12}>
-        <TitleHeader title={currentConfig.title} subtitle={currentConfig.subtitle} />
+        <TitleHeader title={currentConfig.title} subtitle={currentConfig.subtitle} tooltipTitle={tooltipTitle} />
       </Grid>
       <Grid size={12}>{renderTabContent()}</Grid>
     </Grid>

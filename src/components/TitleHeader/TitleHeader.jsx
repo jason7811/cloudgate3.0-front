@@ -4,6 +4,7 @@ import { usePathname, useParams, useSearchParams } from 'next/navigation'
 import { Typography } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import Chip from '@core/components/mui/Chip'
+import InfoTooltip from '../InfoTooltip/InfoTooltip'
 
 // 브랜드 관련 (선택적 import)
 import { useBrandName } from './hooks/useBrandName'
@@ -13,7 +14,7 @@ import { getPathLabels } from './utils/getPathLabels'
 // 브랜드 탭 데이터는 동적으로 import
 import tabBoxData from '@brand/config/tabBoxData'
 
-const TitleHeader = ({ title, subtitle }) => {
+const TitleHeader = ({ title, subtitle, tooltipTitle }) => {
   const pathname = usePathname()
   const params = useParams()
   const searchParams = useSearchParams()
@@ -43,7 +44,7 @@ const TitleHeader = ({ title, subtitle }) => {
           <Typography variant='h5'>{title}</Typography>
         </Grid>
         <Grid size='auto' sx={{ display: 'flex', alignItems: 'center' }}>
-          <i className='tabler-info-circle text-[20px] text-secondary' />
+          <InfoTooltip title={tooltipTitle} />
         </Grid>
         <Grid size='auto'>
           <Typography variant='body2' color='text.secondary'>

@@ -1,0 +1,28 @@
+import Tooltip, { tooltipClasses } from '@mui/material/Tooltip'
+import Typography from '@mui/material/Typography'
+import { styled } from '@mui/material'
+
+const NoMaxWidthTooltip = styled(({ className, ...props }) => <Tooltip {...props} classes={{ popper: className }} />)({
+  [`& .${tooltipClasses.tooltip}`]: {
+    maxWidth: 'none'
+  }
+})
+
+const InfoTooltip = ({ title }) => {
+  return (
+    <>
+      <NoMaxWidthTooltip
+        arrow
+        title={
+          <Typography variant='body2 primary.white' sx={{ whiteSpace: 'pre-line' }}>
+            {title}
+          </Typography>
+        }
+      >
+        <i className='tabler-info-circle text-[20px] text-secondary' />
+      </NoMaxWidthTooltip>
+    </>
+  )
+}
+
+export default InfoTooltip

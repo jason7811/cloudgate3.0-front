@@ -67,7 +67,8 @@ const Menu = (props, ref) => {
         const submenuIndex = openSubmenuCopy.findIndex(submenu => submenu.id === id)
         const submenuExists = submenuIndex >= 0
         const isAccordion = subMenuOpenBehavior === 'accordion'
-        const inactiveSubmenuIndex = openSubmenuCopy.findIndex(submenu => !submenu.active && submenu.level === 0)
+        // 같은 level의 비활성 서브메뉴 찾기 (모든 level에 적용)
+        const inactiveSubmenuIndex = openSubmenuCopy.findIndex(submenu => !submenu.active && submenu.level === level)
 
         // Delete submenu if it exists
         if (submenuExists) {
@@ -77,7 +78,8 @@ const Menu = (props, ref) => {
         if (isAccordion) {
           // Add submenu if it doesn't exist
           if (!submenuExists) {
-            if (inactiveSubmenuIndex >= 0 && !active && level === 0) {
+            // 같은 level의 다른 비활성 서브메뉴가 있으면 교체 (모든 level에 적용)
+            if (inactiveSubmenuIndex >= 0 && !active) {
               openSubmenuCopy.splice(inactiveSubmenuIndex, 1, { level, label, active, id })
             } else {
               openSubmenuCopy.push({ level, label, active, id })

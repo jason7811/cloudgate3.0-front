@@ -1,43 +1,11 @@
 'use client'
 
 import { useSearchParams } from 'next/navigation'
+import Grid from '@mui/material/Grid2'
 import TitleHeader from '@/components/TitleHeader/TitleHeader'
-import Box from '@mui/material/Box'
-import Typography from '@mui/material/Typography'
-
-// 각 탭에 해당하는 컴포넌트 (임시 - 실제 컴포넌트로 교체 필요)
-const SurveySetting = () => {
-  return (
-    <Box sx={{ mt: 4 }}>
-      <Typography variant='h6'>설문조사 설정</Typography>
-      <Typography variant='body2' color='text.secondary' sx={{ mt: 2 }}>
-        설문조사 설정 컴포넌트 내용
-      </Typography>
-    </Box>
-  )
-}
-
-const SurveyRegistration = () => {
-  return (
-    <Box sx={{ mt: 4 }}>
-      <Typography variant='h6'>설문조사 등록</Typography>
-      <Typography variant='body2' color='text.secondary' sx={{ mt: 2 }}>
-        설문조사 등록 컴포넌트 내용
-      </Typography>
-    </Box>
-  )
-}
-
-const SurveyProgress = () => {
-  return (
-    <Box sx={{ mt: 4 }}>
-      <Typography variant='h6'>설문조사 진행 상태</Typography>
-      <Typography variant='body2' color='text.secondary' sx={{ mt: 2 }}>
-        설문조사 진행 상태 컴포넌트 내용
-      </Typography>
-    </Box>
-  )
-}
+import SurveySetting from './_components/view/SurveySetting'
+import SurveyRegistration from './_components/view/SurveyRegistration'
+import SurveyProgress from './_components/view/SurveyProgress'
 
 export default function SurveyPage() {
   const searchParams = useSearchParams()
@@ -76,9 +44,11 @@ export default function SurveyPage() {
   }
 
   return (
-    <>
-      <TitleHeader title={currentConfig.title} subtitle={currentConfig.subtitle} />
-      {renderTabContent()}
-    </>
+    <Grid container rowSpacing={6}>
+      <Grid size={12}>
+        <TitleHeader title={currentConfig.title} subtitle={currentConfig.subtitle} />
+      </Grid>
+      <Grid size={12}>{renderTabContent()}</Grid>
+    </Grid>
   )
 }

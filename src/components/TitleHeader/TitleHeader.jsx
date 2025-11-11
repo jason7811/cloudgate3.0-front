@@ -82,7 +82,7 @@ const TitleHeader = ({ title, subtitle }) => {
           </Grid>
         )}
         <Grid size='auto'>
-          <Chip label='이용가이드' size='small' />
+          <Chip label='이용가이드' variant='outlined' />
         </Grid>
       </Grid>
     </Grid>

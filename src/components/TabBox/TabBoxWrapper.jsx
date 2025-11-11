@@ -2,7 +2,7 @@
 
 // React Imports
 import { useState, useEffect } from 'react'
-import { useParams, usePathname, useRouter } from 'next/navigation'
+import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
 
 // Component Imports
 import { TabBox } from '@/components/TabBox'
@@ -20,10 +20,23 @@ const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
   const params = useParams()
   const pathname = usePathname()
   const router = useRouter()
+  const searchParams = useSearchParams()
   const paramValue = params?.[paramKey]
+
+  // 쿼리 파라미터에서 탭 값 추출 (문자열로 변환하여 dependency array에 사용)
+  const tabParam = searchParams.get('tab')
 
   // 현재 경로에서 활성 탭 추출
   const getActiveTabFromPath = () => {
+    // 쿼리 파라미터에서 탭 확인
+    if (tabParam) {
+      // 쿼리 파라미터로 전달된 탭이 tabData에 있는지 확인
+      const foundTab = tabData.flatMap(tab => tab.children || []).find(child => child.value === tabParam)
+      if (foundTab) {
+        return tabParam
+      }
+    }
+
     const segments = pathname.split('/')
     const lastSegment = segments[segments.length - 1]
 
@@ -43,7 +56,7 @@ const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
   useEffect(() => {
     setActiveTab(getActiveTabFromPath())
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname])
+  }, [pathname, tabParam])
 
   const handleTabBoxCallback = event => {
     const { data } = event
@@ -57,10 +70,12 @@ const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
 
     // 라우팅 처리
     if (childTab) {
-      // children인 경우 부모 탭의 route로 라우팅
+      // children인 경우 부모 탭의 route로 라우팅하고 쿼리 파라미터 추가
       const parentTabForChild = tabData.find(tab => tab.children?.some(child => child.value === data))
       if (parentTabForChild?.route) {
-        router.push(`${basePath}/${paramValue}/${parentTabForChild.route}`)
+        // 쿼리 파라미터로 children의 value 전달
+        const queryParam = `?tab=${encodeURIComponent(data)}`
+        router.push(`${basePath}/${paramValue}/${parentTabForChild.route}${queryParam}`)
       }
     } else if (parentTab?.route) {
       // parent인 경우 route로 라우팅

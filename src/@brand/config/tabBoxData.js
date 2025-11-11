@@ -58,6 +58,10 @@ const tabBoxData = [
         label: '설문조사 설정'
       },
       {
+        value: 'create survey',
+        label: '설문조사 등록'
+      },
+      {
         value: 'survey progress',
         label: '설문조사 진행 상태'
       }

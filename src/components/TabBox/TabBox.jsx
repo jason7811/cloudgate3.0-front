@@ -15,8 +15,10 @@ import useMediaQuery from '@mui/material/useMediaQuery'
 // ** Styled Components
 const TabList = styled(MuiTabList)(({ theme }) => ({
   borderBottom: '0 !important',
-  '&, & .MuiTabs-scroller': {
-    boxSizing: 'content-box',
+  '& .MuiTabs-scroller': {
+    boxSizing: 'border-box',
+    width: 'fit-content',
+    maxWidth: '100%',
     padding: theme.spacing(1.25, 1.25, 2),
     margin: `${theme.spacing(-1.25, -1.25, -2)} !important`
   },
@@ -26,18 +28,23 @@ const TabList = styled(MuiTabList)(({ theme }) => ({
   '& .Mui-selected': {
     boxShadow: theme.shadows[2],
     backgroundColor: theme.palette.primary.main,
-    color: `${theme.palette.common.white} !important`
+    color: `${theme.palette.common.white} !important`,
+    '&:hover': {
+      paddingBlockEnd: `${theme.spacing(2)} !important`,
+      borderBlockEnd: 'none !important'
+    }
   },
   '& .MuiTab-root': {
-    minWidth: 65,
     minHeight: 38,
-    lineHeight: 1,
-    borderRadius: theme.shape.borderRadius,
-    '&:hover': {
-      color: theme.palette.primary.main
-    },
-    [theme.breakpoints.up('sm')]: {
-      minWidth: 130
+    padding: theme.spacing(2, 5),
+    borderRadius: 'var(--mui-shape-borderRadius)',
+    borderBlockEnd: 'none !important',
+    '&:hover:not(.Mui-selected)': {
+      backgroundColor: 'var(--mui-palette-primary-lightOpacity)',
+      color: 'var(--mui-palette-primary-main)',
+      boxShadow: 'none',
+      paddingBlockEnd: `${theme.spacing(2)} !important`,
+      borderBlockEnd: 'none !important'
     }
   }
 }))

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 
 // Data Imports
 import { getBrands } from '@data/mockBrands'
+import tabBoxData from '@brand/config/tabBoxData'
 
 export default function BrandIndexPage() {
   // Hooks
@@ -19,15 +20,12 @@ export default function BrandIndexPage() {
         const brandList = await getBrands()
         setBrands(brandList)
 
-        // 브랜드가 하나만 있으면 자동으로 리다이렉트
-        if (brandList.length === 1) {
-          router.replace(`/brand/${brandList[0].id}`)
-          return
-        }
-
-        // 브랜드가 여러 개 있으면 첫 번째 브랜드로 리다이렉트 (또는 선택 페이지 표시)
+        // 브랜드가 있으면 첫 번째 브랜드의 첫 번째 탭으로 바로 리다이렉트
         if (brandList.length > 0) {
-          router.replace(`/brand/${brandList[0].id}`)
+          const firstBrandId = brandList[0].id
+          const firstTabRoute = tabBoxData[0]?.route || 'brand'
+          router.replace(`/brand/${firstBrandId}/${firstTabRoute}`)
+          return
         }
       } catch (error) {
         console.error('브랜드 목록을 가져오는 중 오류 발생:', error)
@@ -47,7 +45,7 @@ export default function BrandIndexPage() {
     )
   }
 
-  // 브랜드가 없을 경우 (리다이렉트 전 표시될 수 있는 경우)
+  // 브랜드가 없을 경우
   if (brands.length === 0) {
     return (
       <div>
@@ -56,18 +54,5 @@ export default function BrandIndexPage() {
       </div>
     )
   }
-
-  // 리다이렉트 중이므로 보통 이 부분은 표시되지 않음
-  return (
-    <div>
-      <h1>브랜드 선택</h1>
-      <ul>
-        {brands.map(brand => (
-          <li key={brand.id}>
-            <a href={`/brand/${brand.id}`}>{brand.name}</a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
+  return null
 }

@@ -31,7 +31,7 @@ import { CheckboxTwc } from '@/components/Checkbox'
 import { PageHeader } from '@/components/HeaderTitle'
 import { SearchFilterBox } from '@/components/SearchFilterBox'
 import { SelectTwc } from '@/components/SelectTwc'
-import TabBox from '@/components/TabBox/TabBox'
+import { TabBox } from '@/components/TabBox'
 
 const INITIAL_SEARCH_DATA = {
   keyword: '',

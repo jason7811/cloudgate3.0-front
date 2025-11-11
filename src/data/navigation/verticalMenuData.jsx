@@ -49,13 +49,11 @@ const verticalMenuData = () => {
               children: [
                 {
                   label: '티켓 대시보드',
-                  href: '/consultation-analysis/ticket-analysis/dashboard',
-                  icon: 'tabler-circle'
+                  href: '/consultation-analysis/ticket-analysis/dashboard'
                 },
                 {
                   label: '티켓 통계',
-                  href: '/consultation-analysis/ticket-analysis/statistics',
-                  icon: 'tabler-circle'
+                  href: '/consultation-analysis/ticket-analysis/statistics'
                 }
               ]
             },
@@ -65,23 +63,19 @@ const verticalMenuData = () => {
               children: [
                 {
                   label: '상담 현황',
-                  href: '/consultation-analysis/consultation-analysis/status',
-                  icon: 'tabler-circle'
+                  href: '/consultation-analysis/consultation-analysis/status'
                 },
                 {
                   label: '상담 통계',
-                  href: '/consultation-analysis/consultation-analysis/statistics',
-                  icon: 'tabler-circle'
+                  href: '/consultation-analysis/consultation-analysis/statistics'
                 },
                 {
                   label: '상담 내역',
-                  href: '/consultation-analysis/consultation-analysis/history',
-                  icon: 'tabler-circle'
+                  href: '/consultation-analysis/consultation-analysis/history'
                 },
                 {
                   label: '상담사 지연 현황',
-                  href: '/consultation-analysis/consultation-analysis/delay-status',
-                  icon: 'tabler-circle'
+                  href: '/consultation-analysis/consultation-analysis/delay-status'
                 }
               ]
             },
@@ -96,13 +90,11 @@ const verticalMenuData = () => {
               children: [
                 {
                   label: '상담 평가 지표',
-                  href: '/consultation-analysis/performance-analysis/evaluation-metrics',
-                  icon: 'tabler-circle'
+                  href: '/consultation-analysis/performance-analysis/evaluation-metrics'
                 },
                 {
                   label: '상담 품질 지표',
-                  href: '/consultation-analysis/performance-analysis/quality-metrics',
-                  icon: 'tabler-circle'
+                  href: '/consultation-analysis/performance-analysis/quality-metrics'
                 }
               ]
             },
@@ -117,13 +109,11 @@ const verticalMenuData = () => {
               children: [
                 {
                   label: '데이터 리포트',
-                  href: '/consultation-analysis/report-analysis/data-report',
-                  icon: 'tabler-circle'
+                  href: '/consultation-analysis/report-analysis/data-report'
                 },
                 {
                   label: '상담 이슈 관리',
-                  href: '/consultation-analysis/report-analysis/issue-management',
-                  icon: 'tabler-circle'
+                  href: '/consultation-analysis/report-analysis/issue-management'
                 }
               ]
             }

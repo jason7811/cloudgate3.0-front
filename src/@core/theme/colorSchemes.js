@@ -1,4 +1,15 @@
-const colorSchemes = skin => {
+const colorSchemes = (skin, layoutType = 'dashboard') => {
+  // 레이아웃 타입에 따른 배경색 설정
+  // (blank-layout-pages): #F7F7F7
+  // (dashboard): #FCFCFC
+  const getBackgroundDefault = () => {
+    if (layoutType === 'blank-layout-pages') {
+      return skin === 'bordered' ? '#FFFFFF' : '#F7F7F7'
+    }
+    // dashboard 또는 기본값
+    return skin === 'bordered' ? '#FFFFFF' : '#FCFCFC'
+  }
+
   return {
     light: {
       palette: {
@@ -77,7 +88,7 @@ const colorSchemes = skin => {
         divider: `rgb(var(--mui-mainColorChannels-light) / 0.12)`,
         dividerChannel: 'var(--mui-mainColorChannels-light)',
         background: {
-          default: skin === 'bordered' ? '#FFFFFF' : '#F7F7F7',
+          default: getBackgroundDefault(),
           paper: '#FFFFFF',
           paperChannel: '255 255 255'
         },

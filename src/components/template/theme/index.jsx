@@ -2,6 +2,7 @@
 
 // React Imports
 import { useMemo } from 'react'
+import { usePathname } from 'next/navigation'
 
 // MUI Imports
 import { deepmerge } from '@mui/utils'
@@ -31,7 +32,18 @@ const CustomThemeProvider = props => {
 
   // Hooks
   const { settings } = useSettings()
+  const pathname = usePathname()
   const isDark = useMedia('(prefers-color-scheme: dark)', systemMode === 'dark')
+
+  // 현재 경로에 따라 layoutType 결정
+  const layoutType = useMemo(() => {
+    // (blank-layout-pages) 경로인지 확인
+    // 예: /login, /signup, /2fa 등
+    const blankLayoutPaths = ['/login', '/signup', '/2fa', '/change-password', '/find-account']
+    const isBlankLayout = blankLayoutPaths.some(path => pathname.startsWith(path))
+
+    return isBlankLayout ? 'blank-layout-pages' : 'dashboard'
+  }, [pathname])
 
   // Vars
   const isServer = typeof window === 'undefined'
@@ -75,11 +87,11 @@ const CustomThemeProvider = props => {
       }
     }
 
-    const coreTheme = deepmerge(defaultCoreTheme(settings, currentMode, direction), newTheme)
+    const coreTheme = deepmerge(defaultCoreTheme(settings, currentMode, direction, layoutType), newTheme)
 
     return createTheme(coreTheme)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings.primaryColor, settings.skin, currentMode])
+  }, [settings.primaryColor, settings.skin, currentMode, layoutType])
 
   return (
     <AppRouterCacheProvider

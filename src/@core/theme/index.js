@@ -11,11 +11,11 @@ import typography from './typography'
 
 const public_sans = Public_Sans({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700', '800', '900'] })
 
-const theme = (settings, mode, direction) => {
+const theme = (settings, mode, direction, layoutType = 'dashboard') => {
   return {
     direction,
     components: overrides(settings.skin),
-    colorSchemes: colorSchemes(settings.skin),
+    colorSchemes: colorSchemes(settings.skin, layoutType),
     ...spacing,
     shape: {
       borderRadius: 6,

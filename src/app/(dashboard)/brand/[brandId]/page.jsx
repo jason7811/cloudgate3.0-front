@@ -6,13 +6,21 @@ import { useParams } from 'next/navigation'
 
 // Data Imports
 import { getBrandById } from '@data/mockBrands'
+import TabBox from '@/components/TabBox/TabBox'
+import tabBoxData from './_components/util'
 
 export default function BrandPage() {
-  // Hooks
+  // brandId 읽어오기
   const params = useParams()
   const brandId = params?.brandId
   const [brand, setBrand] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [tabBoxValue, setTabBoxValue] = useState('brand manage')
+
+  const handleTabBoxCallback = event => {
+    setTabBoxValue(event.data)
+    console.log('TabBox changed:', event)
+  }
 
   useEffect(() => {
     const fetchBrand = async () => {
@@ -36,6 +44,7 @@ export default function BrandPage() {
     }
   }, [brandId])
 
+  // 로딩 중 or 브랜드 데이터가 없는 경우
   if (loading || !brand) {
     return (
       <div>
@@ -45,11 +54,8 @@ export default function BrandPage() {
   }
 
   return (
-    <div>
-      <h1>{brand.name}</h1>
-      <p>{brand.description}</p>
-      <p>상세 기능 명세에 따라 구현 예정입니다.</p>
-      {/* TODO: 브랜드별 콘텐츠 구현 */}
-    </div>
+    <>
+      <TabBox tabList={tabBoxData} callbackEvent={handleTabBoxCallback} />
+    </>
   )
 }

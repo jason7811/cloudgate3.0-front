@@ -1,5 +1,5 @@
 // ** MUI Imports
-import Grid from '@mui/material/Grid'
+import Grid from '@mui/material/Grid2'
 import Card from '@mui/material/Card'
 import Button from '@mui/material/Button'
 
@@ -45,7 +45,7 @@ const SearchFilterBox = props => {
           const gridProps = getGridProps(item)
 
           return (
-            <Grid item key={item.id} {...gridProps}>
+            <Grid key={item.id} {...gridProps}>
               {/* 텍스트 필드 렌더링 */}
               {item.type === 'textField' && (
                 <CustomTextField
@@ -89,7 +89,7 @@ const SearchFilterBox = props => {
         })}
 
         {/* 검색 버튼 */}
-        <Grid item sx={{ ml: 'auto' }}>
+        <Grid size='auto' sx={{ ml: 'auto' }}>
           <Button variant='contained' color='primary' disabled={isSearchButtonDisabled()} onClick={handleSearch}>
             검색
           </Button>

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 
 // MUI Imports
-import Grid from '@mui/material/Grid'
+import Grid from '@mui/material/Grid2'
 
 // Data Imports
 import { getBrandById } from '@data/mockBrands'
@@ -53,12 +53,10 @@ const BrandLayoutWrapper = ({ children }) => {
 
   return (
     <Grid container spacing={6}>
-      <Grid item xs={12}>
+      <Grid size={12}>
         <TabBoxWrapper tabData={tabBoxData} basePath='/brand' paramKey='brandId' findParentTab={brandFindParentTab} />
       </Grid>
-      <Grid item xs={12}>
-        {children}
-      </Grid>
+      <Grid size={{ xs: 12 }}>{children}</Grid>
     </Grid>
   )
 }

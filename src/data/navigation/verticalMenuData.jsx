@@ -5,7 +5,9 @@ const verticalMenuData = () => {
   // 브랜드 메뉴 아이템 동적 생성
   const brandMenuItems = mockBrands.map(brand => ({
     label: brand.name,
-    href: `/brand/${brand.id}`
+    href: `/brand/${brand.id}`,
+    exactMatch: false,
+    activeUrl: `/brand/${brand.id}`
   }))
 
   return [

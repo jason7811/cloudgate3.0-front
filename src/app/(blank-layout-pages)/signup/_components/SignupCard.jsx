@@ -88,7 +88,7 @@ export default function SignupCard({
           sx={{ px: 4, maxWidth: 900, mx: 'auto' }}
         >
           {/* 워크플레이스명/이메일 + 아이디 */}
-          <Grid container spacing={6} sx={{ flexGrow: 2 }}>
+          <Grid size={{ xs: 12 }} container spacing={6} sx={{ flexGrow: 2 }}>
             {isInviteMode ? (
               // 초대받은 계정: 워크플레이스명 + 이메일 (disabled 상태)
               <>
@@ -174,7 +174,7 @@ export default function SignupCard({
             </Grid>
           </Grid>
           {/* 오너, 초대 버전 공통: 비밀번호 + 비밀번호 확인*/}
-          <Grid container spacing={6} sx={{ flexGrow: 2 }}>
+          <Grid size={{ xs: 12 }} container spacing={6} sx={{ flexGrow: 2 }}>
             <Grid size={{ xs: 12, md: 6 }}>
               <Controller
                 name='password'
@@ -241,7 +241,7 @@ export default function SignupCard({
             </Grid>
           </Grid>
           {/* 이름 + 휴대폰 번호 */}
-          <Grid container spacing={6} sx={{ flexGrow: 2 }}>
+          <Grid size={{ xs: 12 }} container spacing={6} sx={{ flexGrow: 2 }}>
             <Grid size={{ xs: 12, md: 6 }}>
               <Controller
                 name='name'
@@ -277,7 +277,7 @@ export default function SignupCard({
           </Grid>
           {/* 오너 버전일 경우에만: 이메일 + 인증번호 */}
           {!isInviteMode && (
-            <Grid container spacing={6} sx={{ flexGrow: 2 }}>
+            <Grid size={{ xs: 12 }} container spacing={6} sx={{ flexGrow: 2 }}>
               <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', gap: 2 }}>
                 <Controller
                   name='email'
@@ -328,6 +328,7 @@ export default function SignupCard({
           )}
           {/* 공통: 약관 동의 버튼 */}
           <Grid
+            size={{ xs: 12 }}
             container
             ml={2}
             direction='column'
@@ -377,7 +378,7 @@ export default function SignupCard({
               />
             </Box>
 
-            <Grid container justifyContent='space-between' alignItems='center' sx={{ width: '100%' }}>
+            <Grid size={{ xs: 12 }} container justifyContent='space-between' alignItems='center' sx={{ width: '100%' }}>
               <Typography fontSize='15px' color='secondary' sx={{ px: 1 }}>
                 이미 클라우드게이트 계정이 있다면?{' '}
                 <Link color='primary' underline='hover' href='/login'>

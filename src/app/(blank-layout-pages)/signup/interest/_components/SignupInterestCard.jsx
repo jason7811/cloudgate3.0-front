@@ -53,7 +53,7 @@ export default function SignupStep2Card({ onSkip, onNext }) {
           sx={{ px: 4, maxWidth: 900, mx: 'auto' }}
         >
           {/* 체크박스 그룹 */}
-          <Grid container sx={{ flexGrow: 2, width: '100%' }}>
+          <Grid size={{ xs: 12 }} container sx={{ flexGrow: 2, width: '100%' }}>
             <Box sx={{ width: '100%', ml: 2 }}>
               <CheckboxTwc
                 listData={{
@@ -68,7 +68,7 @@ export default function SignupStep2Card({ onSkip, onNext }) {
           </Grid>
 
           {/* 버튼 그룹 */}
-          <Grid container justifyContent='space-between' alignItems='center' sx={{ width: '100%' }}>
+          <Grid size={{ xs: 12 }} container justifyContent='space-between' alignItems='center' sx={{ width: '100%' }}>
             <Link color='secondary' underline='hover' style={{ cursor: 'pointer' }}>
               건너뛰기
             </Link>

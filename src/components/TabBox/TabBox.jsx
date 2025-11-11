@@ -2,7 +2,7 @@
 import { useState } from 'react'
 
 // ** MUI Imports
-import Grid from '@mui/material/Grid'
+import Grid from '@mui/material/Grid2'
 import Tab from '@mui/material/Tab'
 import Box from '@mui/material/Box'
 import Menu from '@mui/material/Menu'
@@ -153,7 +153,7 @@ const TabBox = props => {
   return (
     <TabContext value={tabContextValue}>
       <Grid container spacing={6}>
-        <Grid item xs={12}>
+        <Grid size={{ xs: 12 }}>
           <TabList variant='scrollable' scrollButtons='auto' onChange={handleChangeTab}>
             {tabList.map((item, index) => {
               // 현재 활성화된 탭이 이 탭의 children 중 하나인지 확인

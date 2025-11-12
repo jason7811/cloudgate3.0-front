@@ -12,7 +12,10 @@ import { Button, Box } from '@mui/material'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { Controller, useForm } from 'react-hook-form'
 import InfoTooltip from '@/components/InfoTooltip/InfoTooltip'
-import { SURVEY_SETTING_TOOLTIP_CONTENTS as TOOLTIP_CONTENTS } from '../lib/constants'
+import {
+  SURVEY_SETTING_TOOLTIP_CONTENTS as TOOLTIP_CONTENTS,
+  SURVEY_SETTING_TALK_AUTO_SEND_TIME_CONTENTS as TALK_SEND_TIME_CONTENTS
+} from '../lib/constants'
 
 import { getByteLength } from '../lib/utils'
 
@@ -54,12 +57,17 @@ const SurveySetting = () => {
               <InfoTooltip title={TOOLTIP_CONTENTS.SURVEY_USE} />
             </Grid>
           </Typography>
-          <RadioGroup name='use-radio-group' value={surveyUse} onChange={handleSurveyUseChange} sx={{ pt: 4 }}>
-            <Grid container spacing={6}>
-              <Grid size={6}>
+          <RadioGroup
+            name='use-radio-group'
+            value={surveyUse}
+            onChange={handleSurveyUseChange}
+            sx={{ pt: 4, display: 'block' }}
+          >
+            <Grid container columnSpacing={'24px'}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <RadioBox value='used' label='사용' control={<Radio />} />
               </Grid>
-              <Grid size={6}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <RadioBox value='unused' label='사용 안 함' control={<Radio />} />
               </Grid>
             </Grid>
@@ -77,13 +85,13 @@ const SurveySetting = () => {
                 name='channel-type-group'
                 value={channelType}
                 onChange={handleChannelTypeChange}
-                sx={{ pt: 4 }}
+                sx={{ pt: 4, display: 'block' }}
               >
-                <Grid container spacing={6}>
-                  <Grid size={6}>
+                <Grid container columnSpacing={'24px'}>
+                  <Grid size={{ xs: 12, md: 6 }}>
                     <RadioBox value='talk' label='톡' control={<Radio />} />
                   </Grid>
-                  <Grid size={6}>
+                  <Grid size={{ xs: 12, md: 6 }}>
                     <RadioBox value='talkAndCall' label='톡 & 콜' control={<Radio />} />
                   </Grid>
                 </Grid>
@@ -104,20 +112,52 @@ const SurveySetting = () => {
                 name='channel-type-group'
                 value={talkAutoSendTime}
                 onChange={handleTalkAutoSendTimeChange}
-                sx={{ pt: 4 }}
+                sx={{ pt: 4, display: 'block' }}
               >
-                <Grid container spacing={6}>
+                <Grid container spacing={'20px'}>
                   <Grid size={6}>
                     <RadioBox value='counselorFinish' label='상담사가 상담 종료 시' control={<Radio />} />
+                    <Typography
+                      variant='caption'
+                      color='extra.subtitle'
+                      component='span'
+                      sx={{ mt: '10px', display: 'block' }}
+                    >
+                      {TALK_SEND_TIME_CONTENTS.COUNSELOR_FINISH}
+                    </Typography>
                   </Grid>
                   <Grid size={6}>
                     <RadioBox value='customerFinish' label='고객이 상담 종료 시' control={<Radio />} />
+                    <Typography
+                      variant='caption'
+                      color='extra.subtitle'
+                      component='span'
+                      sx={{ mt: '10px', display: 'block' }}
+                    >
+                      {TALK_SEND_TIME_CONTENTS.CUSTOMER_FINISH}
+                    </Typography>
                   </Grid>
                   <Grid size={6}>
                     <RadioBox value='afterGreeting' label='상담 인사말 이후' control={<Radio />} />
+                    <Typography
+                      variant='caption'
+                      color='extra.subtitle'
+                      component='span'
+                      sx={{ mt: '10px', display: 'block' }}
+                    >
+                      {TALK_SEND_TIME_CONTENTS.AFTER_GREETING}
+                    </Typography>
                   </Grid>
                   <Grid size={6}>
                     <RadioBox value='afterWaitingMessage' label='상담 대기 메시지 이후' control={<Radio />} />
+                    <Typography
+                      variant='caption'
+                      color='extra.subtitle'
+                      component='span'
+                      sx={{ mt: '10px', display: 'block' }}
+                    >
+                      {TALK_SEND_TIME_CONTENTS.AFTER_WAITING_MESSAGE}
+                    </Typography>
                   </Grid>
                 </Grid>
               </RadioGroup>
@@ -138,9 +178,9 @@ const SurveySetting = () => {
                   name='channel-type-group'
                   value={callSendChannel}
                   onChange={handleCallSendChannelChange}
-                  sx={{ pt: 4 }}
+                  sx={{ pt: 4, display: 'block' }}
                 >
-                  <Grid container spacing={6}>
+                  <Grid container spacing={'20px'}>
                     <Grid size={6}>
                       <RadioBox value='SMS' label='SMS' control={<Radio />} />
                     </Grid>
@@ -187,7 +227,7 @@ const SurveySetting = () => {
                         required
                         value={field.value || ''}
                         sx={{
-                          mt: 2,
+                          mt: 4,
                           '& .MuiInputBase-root': {
                             height: '105px',
                             '& textarea': {

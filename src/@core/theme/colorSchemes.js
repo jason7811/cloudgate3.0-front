@@ -237,6 +237,10 @@ const colorSchemes = (skin, layoutType = 'dashboard') => {
           primaryChannel: 'var(--mui-mainColorChannels-dark)',
           secondaryChannel: 'var(--mui-mainColorChannels-dark)'
         },
+        extra: {
+          main: '#2F2B3D',
+          subtitle: 'rgb(var(--mui-palette-extra-mainChannel) / 0.55)'
+        },
         divider: `rgb(var(--mui-mainColorChannels-dark) / 0.12)`,
         dividerChannel: 'var(--mui-mainColorChannels-dark)',
         background: {

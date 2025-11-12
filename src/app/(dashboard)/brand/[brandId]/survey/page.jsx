@@ -6,40 +6,22 @@ import TitleHeader from '@/components/TitleHeader/TitleHeader'
 import SurveySetting from './_components/view/SurveySetting'
 import SurveyRegistration from './_components/view/SurveyRegistration'
 import SurveyProgress from './_components/view/SurveyProgress'
+import { SURVEY_TAB_TITLE } from './_components/lib/constants'
 
 export default function SurveyPage() {
   const searchParams = useSearchParams()
-  const tab = searchParams.get('tab') || 'survey setting' // 기본값: 설문조사 설정
+  const tab = searchParams.get('tab') || 'SURVEY_SETTING' // 기본값: 설문조사 설정
 
-  // 탭에 따른 제목과 부제목 매핑
-  const tabConfig = {
-    'survey setting': {
-      title: '설문조사 설정',
-      subtitle: '상담한 고객님을 대상으로 설문조사 진행을 설정할 수 있습니다.'
-    },
-    'create survey': {
-      title: '설문조사 등록',
-      subtitle: '브랜드별로 설문조사 등록을 할 수 있습니다.'
-    },
-    'survey progress': {
-      title: '설문조사 진행 상태',
-      subtitle: '브랜드별로 설문조사 진행 상태를 관리할 수 있습니다.'
-    }
-  }
-
-  const tooltipTitle = `∙ 설문조사 알림 톡 템플릿 수정은 기존 알림톡 템플릿 삭제 후, 새로운 템플릿 등록이 가능합니다.
-    ∙ 알림톡 템플릿을 삭제한 경우 설문조사 사용 설정이 ‘사용 안 함’ 상태로 변경됩니다.`
-
-  const currentConfig = tabConfig[tab] || tabConfig['survey setting']
+  const currentConfig = SURVEY_TAB_TITLE[tab] || SURVEY_TAB_TITLE.SURVEY_SETTING
 
   // 탭에 따른 컴포넌트 렌더링
   const renderTabContent = () => {
     switch (tab) {
-      case 'survey setting':
+      case 'SURVEY_SETTING':
         return <SurveySetting />
-      case 'create survey':
+      case 'CREATE_SURVEY':
         return <SurveyRegistration />
-      case 'survey progress':
+      case 'SURVEY_PROGRESS':
         return <SurveyProgress />
       default:
         return <SurveySetting />
@@ -49,7 +31,11 @@ export default function SurveyPage() {
   return (
     <Grid container rowSpacing={6}>
       <Grid size={12}>
-        <TitleHeader title={currentConfig.title} subtitle={currentConfig.subtitle} tooltipTitle={tooltipTitle} />
+        <TitleHeader
+          title={currentConfig.title}
+          subtitle={currentConfig.subtitle}
+          tooltipTitle={currentConfig.tooltipTitle}
+        />
       </Grid>
       <Grid size={12}>
         <Grid container rowSpacing={6}>

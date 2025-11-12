@@ -51,7 +51,11 @@ export default function SurveyPage() {
       <Grid size={12}>
         <TitleHeader title={currentConfig.title} subtitle={currentConfig.subtitle} tooltipTitle={tooltipTitle} />
       </Grid>
-      <Grid size={12}>{renderTabContent()}</Grid>
+      <Grid size={12}>
+        <Grid container rowSpacing={6}>
+          {renderTabContent()}
+        </Grid>
+      </Grid>
     </Grid>
   )
 }

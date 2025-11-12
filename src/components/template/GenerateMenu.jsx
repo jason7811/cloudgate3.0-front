@@ -67,11 +67,15 @@ export const GenerateVerticalMenu = ({ menuData }) => {
 
       // Localize the href
       const href = rest.href
+      // 브랜드 메뉴 아이템인지 확인 (href가 /brand/로 시작하는 경우)
+      const isBrandMenuItem = href && href.startsWith('/brand/')
+
       // 아이콘이 없을 때도 공간을 유지하기 위해 빈 아이콘 요소 전달 (level에 따라 크기 설정)
+      // 단, 브랜드 메뉴 아이템의 경우 공간을 유지하지 않음
       const iconSize = level === 0 ? '1.375rem' : '0.75rem'
       const Icon = icon ? (
         <i className={icon} />
-      ) : (
+      ) : isBrandMenuItem ? null : ( // 브랜드 메뉴는 아이콘 공간 없음
         <i
           className=''
           style={{

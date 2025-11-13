@@ -140,7 +140,7 @@ const colorSchemes = (skin, layoutType = 'dashboard') => {
           selected: `rgb(var(--mui-palette-text-mainChannel) / 0.08)`,
           disabledBackground: `rgb(var(--mui-palette-text-mainChannel) / 0.16)`,
 
-          focus: `rgb(var(--mui-mainColorChannels-light) / 0.1)`,
+          focus: `rgb(var(--mui-palette-text-mainChannel) / 0.1)`,
           focusOpacity: 0.1,
           activeChannel: 'var(--mui-mainColorChannels-light)',
           selectedChannel: 'var(--mui-mainColorChannels-light)'

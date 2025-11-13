@@ -30,9 +30,14 @@ const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
   const getActiveTabFromPath = () => {
     // 쿼리 파라미터에서 탭 확인
     if (tabParam) {
-      // 쿼리 파라미터로 전달된 탭이 tabData에 있는지 확인
-      const foundTab = tabData.flatMap(tab => tab.children || []).find(child => child.value === tabParam)
-      if (foundTab) {
+      // 쿼리 파라미터로 전달된 탭이 children에 있는지 확인
+      const foundChildTab = tabData.flatMap(tab => tab.children || []).find(child => child.value === tabParam)
+      if (foundChildTab) {
+        return tabParam
+      }
+      // 쿼리 파라미터로 전달된 탭이 parent에 있는지 확인
+      const foundParentTab = tabData.find(tab => tab.value === tabParam)
+      if (foundParentTab) {
         return tabParam
       }
     }
@@ -50,13 +55,13 @@ const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
     return tabData[0]?.value || ''
   }
 
-  const [activeTab, setActiveTab] = useState(getActiveTabFromPath)
+  const [activeTab, setActiveTab] = useState(() => getActiveTabFromPath())
 
   // 경로 변경 시 activeTab 업데이트
   useEffect(() => {
     setActiveTab(getActiveTabFromPath())
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, tabParam])
+  }, [pathname, tabParam, tabData])
 
   const handleTabBoxCallback = event => {
     const { data } = event

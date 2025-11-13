@@ -1,4 +1,4 @@
-import BrandLayoutWrapper from '@brand/components/BrandLayoutWrapper'
+import { BrandLayoutWrapper } from '@brand/components'
 
 const layout = ({ children }) => {
   return <BrandLayoutWrapper>{children}</BrandLayoutWrapper>

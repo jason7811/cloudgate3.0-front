@@ -23,6 +23,7 @@
     "@mui/material": "6.2.1",
     "@mui/material-nextjs": "6.2.1",
     "@mui/utils": "^7.3.5",
+    "TabContext": "link:@mui/lab/TabContext",
     "Tooltip": "link:@mui/material/Tooltip",
     "classnames": "2.5.1",
     "date-fns": "^4.1.0",

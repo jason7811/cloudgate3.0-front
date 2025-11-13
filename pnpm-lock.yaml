@@ -35,6 +35,9 @@ importers:
       '@mui/utils':
         specifier: ^7.3.5
         version: 7.3.5(@types/react@19.0.2)(react@18.3.1)
+      TabContext:
+        specifier: link:@mui/lab/TabContext
+        version: link:@mui/lab/TabContext
       Tooltip:
         specifier: link:@mui/material/Tooltip
         version: link:@mui/material/Tooltip

@@ -43,9 +43,11 @@ const TitleHeader = ({ title, subtitle, tooltipTitle }) => {
         <Grid size='auto'>
           <Typography variant='h5'>{title}</Typography>
         </Grid>
-        <Grid size='auto' sx={{ display: 'flex', alignItems: 'center' }}>
-          <InfoTooltip title={tooltipTitle} />
-        </Grid>
+        {tooltipTitle && (
+          <Grid size='auto' sx={{ display: 'flex', alignItems: 'center' }}>
+            <InfoTooltip title={tooltipTitle} />
+          </Grid>
+        )}
         <Grid size='auto'>
           <Typography variant='body2' color='text.secondary'>
             |

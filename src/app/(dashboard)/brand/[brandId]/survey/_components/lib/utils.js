@@ -16,3 +16,46 @@ export const getByteLength = str => {
 
   return byteLength
 }
+
+// 날짜 포맷팅 (YYYY.MM.DD)
+export const formatDate = dateString => {
+  const date = new Date(dateString)
+  return date.toLocaleDateString('ko-KR', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  })
+}
+
+/**
+ * 탭 타입에 따라 설문조사 필터링
+ * @param {Array} surveys - 설문조사 배열
+ * @param {string} filterType - 필터 타입 (tab1: 전체, tab2: 진행, tab3: 대기, tab4: 예정, tab5: 완료)
+ * @returns {Array} 필터링된 설문조사 배열
+ */
+export const filterSurveys = (surveys, filterType) => {
+  const now = new Date()
+
+  switch (filterType) {
+    case 'tab1': // 전체
+      // 진행 중인 설문을 최상위에 정렬
+      return [...surveys].sort((a, b) => {
+        if (a.surveyType === 'in-progress' && b.surveyType !== 'in-progress') return -1
+        if (a.surveyType !== 'in-progress' && b.surveyType === 'in-progress') return 1
+        return new Date(b.startDate) - new Date(a.startDate)
+      })
+    case 'tab2': // 진행
+      return surveys.filter(survey => survey.surveyType === 'in-progress')
+    case 'tab3': // 대기
+      return surveys.filter(survey => survey.surveyType === 'waiting')
+    case 'tab4': // 예정
+      return surveys.filter(survey => survey.surveyType === 'scheduled')
+    case 'tab5': // 완료
+      return surveys.filter(survey => {
+        const endDate = new Date(survey.endDate)
+        return endDate < now || survey.surveyType === 'completed'
+      })
+    default:
+      return surveys
+  }
+}

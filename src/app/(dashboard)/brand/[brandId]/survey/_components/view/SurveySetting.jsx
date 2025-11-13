@@ -2,8 +2,7 @@
 
 import { useState } from 'react'
 import Typography from '@mui/material/Typography'
-import { SurveyCard } from '../SurveyCard'
-import SurveyCardContent from '../SurveyCardContent'
+import { BrandCard, BrandCardContent } from '@/@brand/components'
 import RadioGroup from '@mui/material/RadioGroup'
 import Radio from '@mui/material/Radio'
 import Grid from '@mui/material/Grid2'
@@ -14,7 +13,8 @@ import { Controller, useForm } from 'react-hook-form'
 import InfoTooltip from '@/components/InfoTooltip/InfoTooltip'
 import {
   SURVEY_SETTING_TOOLTIP_CONTENTS as TOOLTIP_CONTENTS,
-  SURVEY_SETTING_TALK_AUTO_SEND_TIME_CONTENTS as TALK_SEND_TIME_CONTENTS
+  SURVEY_SETTING_TALK_AUTO_SEND_TIME_CONTENTS as TALK_SEND_TIME_CONTENTS,
+  SURVEY_SETTING_CALL_SEND_CHANNEL_CONTENTS as CALL_SEND_CHANNEL_CONTENTS
 } from '../lib/constants'
 
 import { getByteLength } from '../lib/utils'
@@ -47,10 +47,18 @@ const SurveySetting = () => {
 
   const inputCount = getByteLength(surveyMessage)
 
+  const CaptionText = ({ text }) => {
+    return (
+      <Typography variant='caption' color='extra.subtitle' component='span' sx={{ mt: '10px', display: 'block' }}>
+        {text}
+      </Typography>
+    )
+  }
+
   return (
     <Grid container direction='column'>
-      <SurveyCard>
-        <SurveyCardContent>
+      <BrandCard>
+        <BrandCardContent>
           <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
             설문조사 사용
             <Grid size='auto' sx={{ display: 'flex', alignItems: 'center', ml: 1 }}>
@@ -72,14 +80,14 @@ const SurveySetting = () => {
               </Grid>
             </Grid>
           </RadioGroup>
-        </SurveyCardContent>
-      </SurveyCard>
+        </BrandCardContent>
+      </BrandCard>
       {/* 사용 선택 시 중간 메뉴 카드 */}
       {surveyUse === 'used' && (
         <>
           {/* 사용 채널 */}
-          <SurveyCard sx={{ mt: 4 }}>
-            <SurveyCardContent>
+          <BrandCard sx={{ mt: 4 }}>
+            <BrandCardContent>
               <Typography variant='h6'>사용 채널</Typography>
               <RadioGroup
                 name='channel-type-group'
@@ -96,12 +104,12 @@ const SurveySetting = () => {
                   </Grid>
                 </Grid>
               </RadioGroup>
-            </SurveyCardContent>
-          </SurveyCard>
+            </BrandCardContent>
+          </BrandCard>
 
           {/* 톡 상담 시 자동 전송 시점 선택 카드 */}
-          <SurveyCard sx={{ mt: 4 }}>
-            <SurveyCardContent>
+          <BrandCard sx={{ mt: 4 }}>
+            <BrandCardContent>
               <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
                 톡 상담 시 자동 전송 시점
                 <Grid size='auto' sx={{ display: 'flex', alignItems: 'center', ml: 1 }}>
@@ -117,57 +125,29 @@ const SurveySetting = () => {
                 <Grid container spacing={'20px'}>
                   <Grid size={6}>
                     <RadioBox value='counselorFinish' label='상담사가 상담 종료 시' control={<Radio />} />
-                    <Typography
-                      variant='caption'
-                      color='extra.subtitle'
-                      component='span'
-                      sx={{ mt: '10px', display: 'block' }}
-                    >
-                      {TALK_SEND_TIME_CONTENTS.COUNSELOR_FINISH}
-                    </Typography>
+                    <CaptionText text={TALK_SEND_TIME_CONTENTS.COUNSELOR_FINISH} />
                   </Grid>
                   <Grid size={6}>
                     <RadioBox value='customerFinish' label='고객이 상담 종료 시' control={<Radio />} />
-                    <Typography
-                      variant='caption'
-                      color='extra.subtitle'
-                      component='span'
-                      sx={{ mt: '10px', display: 'block' }}
-                    >
-                      {TALK_SEND_TIME_CONTENTS.CUSTOMER_FINISH}
-                    </Typography>
+                    <CaptionText text={TALK_SEND_TIME_CONTENTS.CUSTOMER_FINISH} />
                   </Grid>
                   <Grid size={6}>
                     <RadioBox value='afterGreeting' label='상담 인사말 이후' control={<Radio />} />
-                    <Typography
-                      variant='caption'
-                      color='extra.subtitle'
-                      component='span'
-                      sx={{ mt: '10px', display: 'block' }}
-                    >
-                      {TALK_SEND_TIME_CONTENTS.AFTER_GREETING}
-                    </Typography>
+                    <CaptionText text={TALK_SEND_TIME_CONTENTS.AFTER_GREETING} />
                   </Grid>
                   <Grid size={6}>
                     <RadioBox value='afterWaitingMessage' label='상담 대기 메시지 이후' control={<Radio />} />
-                    <Typography
-                      variant='caption'
-                      color='extra.subtitle'
-                      component='span'
-                      sx={{ mt: '10px', display: 'block' }}
-                    >
-                      {TALK_SEND_TIME_CONTENTS.AFTER_WAITING_MESSAGE}
-                    </Typography>
+                    <CaptionText text={TALK_SEND_TIME_CONTENTS.AFTER_WAITING_MESSAGE} />
                   </Grid>
                 </Grid>
               </RadioGroup>
-            </SurveyCardContent>
-          </SurveyCard>
+            </BrandCardContent>
+          </BrandCard>
 
           {/* 톡&콜 상담 시 콜 상담 발송 채널 설정 */}
           {channelType === 'talkAndCall' && (
-            <SurveyCard sx={{ mt: 4 }}>
-              <SurveyCardContent>
+            <BrandCard sx={{ mt: 4 }}>
+              <BrandCardContent>
                 <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
                   콜 상담 발송 채널
                   <Grid size='auto' sx={{ display: 'flex', alignItems: 'center', ml: 1 }}>
@@ -183,19 +163,21 @@ const SurveySetting = () => {
                   <Grid container spacing={'20px'}>
                     <Grid size={6}>
                       <RadioBox value='SMS' label='SMS' control={<Radio />} />
+                      <CaptionText text={CALL_SEND_CHANNEL_CONTENTS.SMS} />
                     </Grid>
                     <Grid size={6}>
                       <RadioBox value='alarmTalk' label='알림톡' control={<Radio />} />
+                      <CaptionText text={CALL_SEND_CHANNEL_CONTENTS.ALERT_TALK} />
                     </Grid>
                   </Grid>
                 </RadioGroup>
-              </SurveyCardContent>
-            </SurveyCard>
+              </BrandCardContent>
+            </BrandCard>
           )}
 
           {/* 설문조사 안내 메시지 */}
-          <SurveyCard sx={{ mt: 4 }}>
-            <SurveyCardContent>
+          <BrandCard sx={{ mt: 4 }}>
+            <BrandCardContent>
               <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
                 설문조사 안내 메시지
                 <Grid size='auto' sx={{ display: 'flex', alignItems: 'center', ml: 1 }}>
@@ -252,8 +234,8 @@ const SurveySetting = () => {
                   )
                 }}
               />
-            </SurveyCardContent>
-          </SurveyCard>
+            </BrandCardContent>
+          </BrandCard>
         </>
       )}
 

@@ -34,10 +34,10 @@ const FileUploadBox = ({ getRootProps, getInputProps, files, onRemoveFile, dropz
             >
               <i className='tabler-upload' fontSize='1.75rem' />
             </Box>
-            <Typography variant='body1' sx={{ color: 'text.primary', fontWeight: '500' }}>
+            <Typography variant='body1' color='text.primary'>
               설문에 사용할 이미지를 등록해주세요.
             </Typography>
-            <Typography sx={{ color: 'text.disabled' }}>
+            <Typography variant='body2' sx={{ color: 'text.disabled' }}>
               가로 (600 px 이상) x 세로 (600 px 이하) 사이즈의 jpg, jpeg, gif, tiff, png 파일만 등록 가능합니다.
             </Typography>
           </Box>

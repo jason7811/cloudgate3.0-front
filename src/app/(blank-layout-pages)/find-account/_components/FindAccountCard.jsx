@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
 import { Divider } from '@mui/material'
+import Link from 'next/link'
 
 // Components
 import CustomTextField from '@core/components/mui/TextField'
@@ -61,13 +62,13 @@ export default function FindAccountCard() {
 
             {/* 회원가입 / 로그인 링크 */}
             <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2 }}>
-              <Typography component={AuthLink} href='/signup' colorType='secondary'>
-                회원가입
-              </Typography>
-              <Typography color='text.disabled'>|</Typography>
-              <Typography component={AuthLink} href='/login' colorType='primary'>
-                로그인
-              </Typography>
+              <Link href='/signup' underline='hover'>
+                <Typography color='text.primary'>회원가입</Typography>
+              </Link>
+              <Typography color='text.primary'>|</Typography>
+              <Link href='/login' underline='hover'>
+                <Typography color='primary.main'>로그인</Typography>
+              </Link>
             </Box>
           </AuthForm>
         </AuthContainer>

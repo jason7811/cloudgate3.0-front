@@ -83,7 +83,7 @@ const typography = fontFamily => ({
   ButtonLarge: { fontSize: '1.0625rem', fontWeight: 500, lineHeight: 1.52941 },
   ButtonMedium: { fontSize: '0.9375rem', fontWeight: 500, lineHeight: 1.46667 },
   ButtonSmall: { fontSize: '0.8125rem', fontWeight: 500, lineHeight: 1.38462 },
-  InputLabel: { fontSize: '0.9375rem', fontWeight: 500, lineHeight: 1 },
+  InputLabel: { fontSize: '0.8125rem', fontWeight: 400, lineHeight: 1.15385 },
   HelperText: { fontSize: '0.8125rem', fontWeight: 400, lineHeight: 1 },
   InputTextLarge: { fontSize: '1.0625rem', fontWeight: 400, lineHeight: 1.64706 },
   InputText: { fontSize: '0.9375rem', fontWeight: 400, lineHeight: 1.6 },

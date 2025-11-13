@@ -20,9 +20,7 @@ const SurveyRegister = () => {
     <>
       <BrandCard>
         <BrandCardContent>
-          <Typography variant='h6' fontWeight={'500'}>
-            설문조사 기간
-          </Typography>
+          <Typography variant='h6'>설문조사 기간</Typography>
           <Box pt={'16px'} sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, width: '100%' }}>
             <CustomTextField label='시작일' sx={{ flex: 1 }} placeholder='시작일을 선택해주세요.' />
             <Typography sx={{ marginTop: '28px', flexShrink: 0 }}>~</Typography>

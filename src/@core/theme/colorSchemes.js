@@ -124,11 +124,13 @@ const colorSchemes = (skin, layoutType = 'dashboard') => {
         },
         text: {
           main: '#2f2b3d',
+          white: '#FFFFFF',
           primary: `rgb(var(--mui-palette-text-mainChannel) / 0.9)`,
           secondary: `rgb(var(--mui-palette-text-mainChannel) / 0.7)`,
           disabled: `rgb(var(--mui-palette-text-mainChannel) / 0.4)`,
           primaryChannel: 'var(--mui-mainColorChannels-light)',
-          secondaryChannel: 'var(--mui-mainColorChannels-light)'
+          secondaryChannel: 'var(--mui-mainColorChannels-light)',
+          subtitle: 'rgb(var(--mui-palette-text-mainChannel) / 0.55)'
         },
         action: {
           active: `rgb(var(--mui-palette-text-mainChannel) / 0.1)`,

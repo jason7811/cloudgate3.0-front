@@ -68,10 +68,10 @@ export default function SignupCard({
       <AuthCardContent>
         {/* Header */}
         <Grid container direction='column' alignItems='center' justifyContent='center' sx={{ pb: 6 }}>
-          <Typography variant='h4' sx={{ p: 2 }}>
+          <Typography variant='h4' color='text.primary' sx={{ p: 2 }}>
             클라우드게이트 회원가입
           </Typography>
-          <Typography fontSize='15px' color='secondary'>
+          <Typography variant='body1' color='text.secondary'>
             {isInviteMode
               ? '초대받은 워크플레이스에 정보를 입력하여 가입을 완료하세요.'
               : '회원가입 후 14일간 무료로 클라우드게이트의 주요 기능을 체험해보세요.'}
@@ -352,8 +352,8 @@ export default function SignupCard({
                     }}
                   >
                     <Typography
-                      fontSize='14px'
-                      color='text.primary'
+                      variant='body1'
+                      color={item.key === 'allAgree' ? 'primary.main' : 'text.primary'}
                       sx={{ flex: 1, minWidth: 0, pr: item.href ? 5 : 0 }}
                     >
                       {item.name}
@@ -362,15 +362,19 @@ export default function SignupCard({
                       <Link
                         href={item.href}
                         underline='hover'
-                        color='secondary'
-                        fontSize='13px'
                         sx={{
                           position: 'absolute',
                           right: 0,
                           whiteSpace: 'nowrap'
                         }}
                       >
-                        보기
+                        <Typography
+                          variant='body1'
+                          color='text.secondary'
+                          sx={{ whiteSpace: 'nowrap', textDecoration: 'underline', '&:hover': { fontWeight: 'bold' } }}
+                        >
+                          보기
+                        </Typography>
                       </Link>
                     )}
                   </Box>
@@ -379,9 +383,9 @@ export default function SignupCard({
             </Box>
 
             <Grid size={{ xs: 12 }} container justifyContent='space-between' alignItems='center' sx={{ width: '100%' }}>
-              <Typography fontSize='15px' color='secondary' sx={{ px: 1 }}>
+              <Typography variant='body1' color='text.secondary' sx={{ px: 1 }}>
                 이미 클라우드게이트 계정이 있다면?{' '}
-                <Link color='primary' underline='hover' href='/login'>
+                <Link color='primary.main' underline='hover' href='/login'>
                   로그인
                 </Link>
               </Typography>

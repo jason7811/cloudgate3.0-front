@@ -38,7 +38,7 @@ export default function SignupStep2Card({ onSkip, onNext }) {
           <Typography variant='h4' sx={{ p: 2 }}>
             클라우드게이트 관심기능
           </Typography>
-          <Typography fontSize='13px' color='secondary' textAlign='center'>
+          <Typography variant='body1' color='text-secondary' textAlign='center'>
             클라우드게이트의 기능 중 관심 있는 기능을 모두 선택해주세요 (선택사항 / 복수 선택 가능)
           </Typography>
         </Grid>

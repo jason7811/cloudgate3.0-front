@@ -14,7 +14,7 @@ const InfoTooltip = ({ title }) => {
       <NoMaxWidthTooltip
         arrow
         title={
-          <Typography variant='body2 primary.white' sx={{ whiteSpace: 'pre-line' }}>
+          <Typography variant='Tooltip' color='text.white' sx={{ whiteSpace: 'pre-line' }}>
             {title}
           </Typography>
         }

@@ -21,7 +21,9 @@ const FooterContent = () => {
     <div
       className={classnames(verticalLayoutClasses.footerContent, 'flex items-center justify-between flex-wrap gap-4')}
     >
-      <Typography variant='body1'>The White Communication</Typography>
+      <Typography variant='body1' color='text.secondary'>
+        The White Communication
+      </Typography>
       {!isBreakpointReached && (
         <div className='flex items-center gap-4'>
           <Link

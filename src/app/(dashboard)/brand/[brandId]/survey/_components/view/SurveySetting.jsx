@@ -49,7 +49,12 @@ const SurveySetting = () => {
 
   const CaptionText = ({ text }) => {
     return (
-      <Typography variant='caption' color='extra.subtitle' component='span' sx={{ mt: '10px', display: 'block' }}>
+      <Typography
+        variant='InputLabel'
+        color='text.subtitle'
+        component='span'
+        sx={{ mt: '10px', display: 'block', whiteSpace: 'pre-line' }}
+      >
         {text}
       </Typography>
     )
@@ -163,7 +168,7 @@ const SurveySetting = () => {
                   <Grid container spacing={'20px'}>
                     <Grid size={6}>
                       <RadioBox value='SMS' label='SMS' control={<Radio />} />
-                      <CaptionText text={CALL_SEND_CHANNEL_CONTENTS.SMS} />
+                      <CaptionText text={SURVEY_SETTING_CALL_SEND_CHANNEL_CONTENTS.SMS} />
                     </Grid>
                     <Grid size={6}>
                       <RadioBox value='alarmTalk' label='알림톡' control={<Radio />} />

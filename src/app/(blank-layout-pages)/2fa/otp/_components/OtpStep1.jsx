@@ -60,18 +60,10 @@ export default function OtpStep1() {
                 height={42}
                 style={{ marginBottom: 20 }}
               />
-              <Typography fontSize='13px' color='text.primary'>
-                잠시만 기다려주세요.
-              </Typography>
+              <Typography variant='InputTextSmall'>잠시만 기다려주세요.</Typography>
             </Box>
-            <Typography fontSize='13px' color='secondary' sx={{ px: 1 }}>
-              <Typography
-                fontSize='13px'
-                component='span'
-                sx={{
-                  color: theme.palette.primary.main
-                }}
-              >
+            <Typography variant='body2' color='text.secondary' sx={{ px: 1 }}>
+              <Typography variant='body2' component='span' color='primary.main'>
                 Authy APP
               </Typography>
               을 실행시키고 QR코드를 스캔 후,

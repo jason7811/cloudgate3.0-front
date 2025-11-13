@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+
 // MUI
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
@@ -10,7 +12,6 @@ import CustomTextField from '@core/components/mui/TextField'
 import { CheckboxTwc } from '@/components/Checkbox'
 import {
   AuthCard,
-  AuthLink,
   AuthCardContent,
   AuthForm,
   AuthFormFields,
@@ -60,9 +61,15 @@ export default function LoginCard() {
                   data: [{ key: 'saveEmail', name: '아이디 저장' }]
                 }}
               />
-              <Typography component={AuthLink} href='/find-account'>
-                이메일/비밀번호 찾기
-              </Typography>
+              <Link href='/find-account'>
+                <Typography
+                  variant='body1'
+                  color='primary.main'
+                  sx={{ whiteSpace: 'nowrap', '&:hover': { textDecoration: 'underline' } }}
+                >
+                  이메일/비밀번호 찾기
+                </Typography>
+              </Link>
             </Box>
 
             {/* 버튼 묶음 */}
@@ -70,7 +77,7 @@ export default function LoginCard() {
               <Button fullWidth type='submit' variant='contained'>
                 로그인
               </Button>
-              <Button fullWidth type='button' variant='text' color='secondary' href='/signup'>
+              <Button fullWidth type='button' variant='text' color='text.primary' href='/signup'>
                 회원가입
               </Button>
             </AuthButtonGroup>

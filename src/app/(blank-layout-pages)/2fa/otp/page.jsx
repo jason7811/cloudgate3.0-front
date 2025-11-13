@@ -11,7 +11,7 @@ export const metadata = {
 const OtpCertificationPagePage = async () => {
   return (
     <Box className='content-center'>
-      <OtpStep1 />
+      <OtpStep2 />
     </Box>
   )
 }

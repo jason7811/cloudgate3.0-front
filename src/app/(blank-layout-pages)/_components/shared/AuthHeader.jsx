@@ -48,28 +48,13 @@ export default function AuthHeader({
         >
           <HimartLogo height={24} />
           {himartSubtitle && (
-            <Typography fontSize='13px' color='secondary'>
+            <Typography variant='body2' color='text.secondary'>
               {himartSubtitle}
             </Typography>
           )}
-        </Box>
-      )}
-
-      {/* 제목 */}
-      {title && (
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: titleAlign === 'center' ? 'center' : 'flex-start',
-            textAlign: titleAlign,
-            gap: 2,
-            width: '100%'
-          }}
-        >
           <Typography variant='h5'>{title}</Typography>
           {subtitle && (
-            <Typography fontSize='13px' color='secondary' sx={{ px: 1 }}>
+            <Typography variant='body2' color='text.secondary' sx={{ px: 1 }}>
               {subtitle}
             </Typography>
           )}

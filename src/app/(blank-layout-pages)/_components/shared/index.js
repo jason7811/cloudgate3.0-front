@@ -1,6 +1,5 @@
 // 공통 컴포넌트 export
 export { AuthCard, SignupAuthCard } from './AuthCard'
-export { AuthLink } from './AuthLink'
 export { default as AuthCardContent } from './AuthCardContent'
 export { default as AuthForm } from './AuthForm'
 export { default as AuthFormFields } from './AuthFormFields'

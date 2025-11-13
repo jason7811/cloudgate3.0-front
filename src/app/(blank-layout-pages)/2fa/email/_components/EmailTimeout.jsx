@@ -23,13 +23,15 @@ export default function EmailTimeOut() {
               flexDirection: 'column',
               alignItems: 'flex-start',
               textAlign: 'left',
-              gap: 2,
+              gap: 1,
               width: '100%'
             }}
           >
             <img src='/images/2x.png' alt='crying face' width={68} height={68} />
-            <Typography variant='h5'>인증시간이 초과되었습니다.</Typography>
-            <Typography fontSize='13px' color='primary'>
+            <Typography variant='h5' color='text.primary'>
+              인증시간이 초과되었습니다.
+            </Typography>
+            <Typography variant='body2' color='text.secondary'>
               인증하기 버튼을 다시 눌러주세요
             </Typography>
           </Box>

@@ -37,7 +37,7 @@ const SurveyProgress = () => {
           <TabBox tabList={tabBoxData} callbackEvent={handleTabBoxCallback} activeTab={tabBoxValue} />
         </Box>
         <Box>
-          <Typography variant='body2' color='text.secondary.main' align='right'>
+          <Typography variant='body2' color='secondary' align='right'>
             ※ 최근 업데이트일 기준으로 정렬됩니다. <br />단 현재 진행중인 설문은 최상위에 정렬됩니다.
           </Typography>
         </Box>

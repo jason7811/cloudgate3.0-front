@@ -36,7 +36,9 @@ export default function EmailStep1() {
               width: '100%'
             }}
           >
-            <Typography variant='h5'>2단계 이메일 인증</Typography>
+            <Typography variant='h5' color='text.primary'>
+              2단계 이메일 인증
+            </Typography>
           </Box>
 
           {/* 폼 */}
@@ -56,7 +58,7 @@ export default function EmailStep1() {
                 width: '100%'
               }}
             >
-              <Typography fontSize='13px' color='primary'>
+              <Typography variant='body2' color='text.secondary'>
                 이메일 인증을 위한 이메일 수집·이용에 동의 하십니까?
                 <br />미 동의 시 서비스 이용이 불가합니다.
               </Typography>

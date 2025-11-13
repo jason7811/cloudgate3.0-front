@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import { NoContentCard, SurveyCard } from '../progress'
+import { NoContentCard, SurveyCard } from './progress'
 import { TabBox } from '@components/TabBox'
 import { filterSurveys, SURVEY_MOCK_DATA } from '../lib'
 
@@ -45,7 +45,7 @@ const SurveyProgress = () => {
       {filteredSurveys.length === 0 ? (
         <NoContentCard />
       ) : (
-        <Grid container direction='column'>
+        <Grid container direction='column' sx={{ gap: '8px' }}>
           {filteredSurveys.map(survey => (
             <SurveyCard key={survey.id} survey={survey} />
           ))}

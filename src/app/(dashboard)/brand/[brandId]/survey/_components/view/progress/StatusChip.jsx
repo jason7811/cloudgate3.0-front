@@ -1,6 +1,6 @@
 import { Box, Chip } from '@mui/material'
-import { SURVEY_PROGRESS_STATUS } from '../lib/constants'
-import { SurveyProgressChipStyles } from '../lib/styles'
+import { SURVEY_PROGRESS_STATUS } from '../../lib/constants'
+import { SurveyProgressChipStyles } from '../../lib/styles'
 
 export const StatusChip = ({ surveyType }) => {
   return (

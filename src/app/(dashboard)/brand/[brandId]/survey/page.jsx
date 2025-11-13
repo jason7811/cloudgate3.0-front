@@ -4,7 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
 import TitleHeader from '@/components/TitleHeader/TitleHeader'
 import SurveySetting from './_components/view/SurveySetting'
-import SurveyRegistration from './_components/view/SurveyRegistration'
+import SurveyRegister from './_components/view/SurveyRegister'
 import SurveyProgress from './_components/view/SurveyProgress'
 import { SURVEY_TAB_TITLE } from './_components/lib/constants'
 
@@ -20,7 +20,7 @@ export default function SurveyPage() {
       case 'survey setting':
         return <SurveySetting />
       case 'create survey':
-        return <SurveyRegistration />
+        return <SurveyRegister />
       case 'survey progress':
         return <SurveyProgress />
       default:

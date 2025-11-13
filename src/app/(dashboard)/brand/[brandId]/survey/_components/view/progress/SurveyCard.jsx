@@ -4,10 +4,10 @@ import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
 import { BrandCard, BrandCardContent } from '@/@brand/components'
-import { formatDate } from '../../lib/utils'
+import { formatDate } from '../../lib'
 import { StatusChip } from './StatusChip'
-import { SURVEY_ACTION_BUTTONS } from '../../lib/constants'
-import { SurveyActionButtonStyles } from '../../lib/styles'
+import { SURVEY_ACTION_BUTTONS } from '../../lib'
+import { SurveyActionButtonStyles } from '../../lib'
 
 /**
  * 설문조사 정보 (제목, 기간, 업데이트일)
@@ -29,7 +29,7 @@ const SurveyInfo = ({ survey, updateDate }) => {
           <Typography variant='body2' component='span' color='primary.main' sx={{ fontWeight: '500' }}>
             업데이트
           </Typography>
-          <Typography variant='body2' component='span' color='text.secondary' sx={{ ml: 1 }}>
+          <Typography variant='body2' component='span' color='secondary' sx={{ ml: 1 }}>
             {formatDate(updateDate)}
           </Typography>
         </Box>

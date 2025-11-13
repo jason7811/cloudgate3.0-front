@@ -37,8 +37,8 @@ const FileUploadBox = ({ getRootProps, getInputProps, files, onRemoveFile, dropz
             <Typography variant='body1' sx={{ color: 'text.primary', fontWeight: '500' }}>
               설문에 사용할 이미지를 등록해주세요.
             </Typography>
-            <Typography variant='body2' sx={{ color: 'text.disabled' }}>
-              (지원 확장자: jpg, jpeg, gif, tiff, png / 최대 10MB)
+            <Typography sx={{ color: 'text.disabled' }}>
+              가로 (600 px 이상) x 세로 (600 px 이하) 사이즈의 jpg, jpeg, gif, tiff, png 파일만 등록 가능합니다.
             </Typography>
           </Box>
         </div>

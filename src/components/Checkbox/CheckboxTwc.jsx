@@ -22,7 +22,7 @@ import { useCheckboxTwc } from './hooks/useCheckboxTwc'
  * @param {function} renderLabel - 커스텀 레이블 렌더링 함수
  */
 const CheckboxTwc = props => {
-  const { listData, value, isRow, setKey, callbackData, disabled = false, disabledList = [], renderLabel } = props
+  const { listData, value, isRow, setKey, callbackData, disabled = false, disabledList = [], renderLabel, sx } = props
 
   // ** MUI 테마 사용
   const theme = useTheme()
@@ -31,7 +31,7 @@ const CheckboxTwc = props => {
   const { handleChange, processCheckboxData } = useCheckboxTwc(value, listData, setKey, callbackData)
 
   return (
-    <FormControl sx={{ mt: -1, mr: 4, width: '100%' }}>
+    <FormControl sx={{ mt: -1, mr: 4, width: '100%', ...sx }}>
       {/* 체크박스 그룹 레이블    ex) 클라우드게이트 연동*/}
       <FormLabel
         sx={{

@@ -14,7 +14,8 @@ import { getPathLabels } from './utils/getPathLabels'
 // 브랜드 탭 데이터는 동적으로 import
 import tabBoxData from '@brand/config/tabBoxData'
 
-const TitleHeader = ({ title, subtitle, tooltipTitle }) => {
+// ** 화면 상단 오른쪽에 들어갈 현재 경로 헤더 컴포넌트 **
+const TitleHeader = ({ title, subtitle, tooltipContent }) => {
   const pathname = usePathname()
   const params = useParams()
   const searchParams = useSearchParams()
@@ -43,9 +44,9 @@ const TitleHeader = ({ title, subtitle, tooltipTitle }) => {
         <Grid size='auto'>
           <Typography variant='h5'>{title}</Typography>
         </Grid>
-        {tooltipTitle && (
+        {tooltipContent && (
           <Grid size='auto' sx={{ display: 'flex', alignItems: 'center' }}>
-            <InfoTooltip title={tooltipTitle} />
+            <InfoTooltip content={tooltipContent} />
           </Grid>
         )}
         <Grid size='auto'>

@@ -34,7 +34,7 @@ export default function SurveyPage() {
         <TitleHeader
           title={currentConfig.title}
           subtitle={currentConfig.subtitle}
-          tooltipTitle={currentConfig.tooltipTitle}
+          tooltipContent={currentConfig.tooltipContent}
         />
       </Grid>
       <Grid size={12}>

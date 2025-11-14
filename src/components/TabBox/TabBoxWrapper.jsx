@@ -10,6 +10,8 @@ import { TabBox } from '@/components/TabBox'
 /**
  * TabBoxWrapper - 범용 TabBox 래퍼 컴포넌트
  *
+ ** TabBox로 라우팅을 관리해야 하는 경우 레이아웃 컴포넌트에서 사용
+ *
  * @param {Object} props
  * @param {Array} props.tabData - 탭 데이터 배열 (value, label, route, children 포함)
  * @param {string} props.basePath - 기본 경로 (예: '/brand')

@@ -147,11 +147,11 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
     fontSize: '17px',
     lineHeight: '1.41',
     '& .MuiInputBase-input': {
-      padding: '10.8px 16px'
+      padding: '10.8px 1px 10.8px 1px'
     },
     '&.Mui-focused': {
       '& .MuiInputBase-input': {
-        padding: '9.8px 15px'
+        padding: '9.8px 0px 9.8px 1px'
       }
     }
   },

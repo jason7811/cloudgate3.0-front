@@ -7,7 +7,7 @@ import RadioGroup from '@mui/material/RadioGroup'
 import Radio from '@mui/material/Radio'
 import Grid from '@mui/material/Grid2'
 import RadioBox from '@components/RadioBox/RadioBox'
-import { Button, Box } from '@mui/material'
+import Button from '@mui/material/Button'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { Controller, useForm } from 'react-hook-form'
 import InfoTooltip from '@/components/InfoTooltip/InfoTooltip'
@@ -18,6 +18,7 @@ import {
 } from '../lib/constants'
 
 import { getByteLength } from '../lib/utils'
+import TextCountLabel from '@/components/TextCountLabel/TextCountLabel'
 
 const SurveySetting = () => {
   const [surveyUse, setSurveyUse] = useState('used') // 'used' = 사용, 'unused' = 사용 안 함
@@ -67,7 +68,7 @@ const SurveySetting = () => {
           <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
             설문조사 사용
             <Grid size='auto' sx={{ display: 'flex', alignItems: 'center', ml: 1 }}>
-              <InfoTooltip title={TOOLTIP_CONTENTS.SURVEY_USE} />
+              <InfoTooltip content={TOOLTIP_CONTENTS.SURVEY_USE} />
             </Grid>
           </Typography>
           <RadioGroup
@@ -118,7 +119,7 @@ const SurveySetting = () => {
               <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
                 톡 상담 시 자동 전송 시점
                 <Grid size='auto' sx={{ display: 'flex', alignItems: 'center', ml: 1 }}>
-                  <InfoTooltip title={TOOLTIP_CONTENTS.TALK_AUTO_SEND_TIME} />
+                  <InfoTooltip content={TOOLTIP_CONTENTS.TALK_AUTO_SEND_TIME} />
                 </Grid>
               </Typography>
               <RadioGroup
@@ -156,7 +157,7 @@ const SurveySetting = () => {
                 <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
                   콜 상담 발송 채널
                   <Grid size='auto' sx={{ display: 'flex', alignItems: 'center', ml: 1 }}>
-                    <InfoTooltip title={TOOLTIP_CONTENTS.CALL_SEND_CHANNEL} />
+                    <InfoTooltip content={TOOLTIP_CONTENTS.CALL_SEND_CHANNEL} />
                   </Grid>
                 </Typography>
                 <RadioGroup
@@ -186,7 +187,7 @@ const SurveySetting = () => {
               <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
                 설문조사 안내 메시지
                 <Grid size='auto' sx={{ display: 'flex', alignItems: 'center', ml: 1 }}>
-                  <InfoTooltip title={TOOLTIP_CONTENTS.NOTICE_MESSAGE} />
+                  <InfoTooltip content={TOOLTIP_CONTENTS.NOTICE_MESSAGE} />
                 </Grid>
               </Typography>
               <Controller
@@ -224,17 +225,7 @@ const SurveySetting = () => {
                           }
                         }}
                       />
-                      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1 }}>
-                        <Typography variant='caption' color='text.disabled' component='span'>
-                          LMS (
-                        </Typography>
-                        <Typography variant='caption' component='span' sx={{ color: 'primary.main' }}>
-                          {inputCount}
-                        </Typography>
-                        <Typography variant='caption' color='text.disabled' component='span'>
-                          /200) byte
-                        </Typography>
-                      </Box>
+                      <TextCountLabel label='LMS' value={inputCount} limit={200} unit='byte' />
                     </>
                   )
                 }}

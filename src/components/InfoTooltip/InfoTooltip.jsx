@@ -8,14 +8,15 @@ const NoMaxWidthTooltip = styled(({ className, ...props }) => <Tooltip {...props
   }
 })
 
-const InfoTooltip = ({ title }) => {
+// ** 툴팁 컴포넌트
+const InfoTooltip = ({ content }) => {
   return (
     <>
       <NoMaxWidthTooltip
         arrow
         title={
           <Typography variant='Tooltip' color='text.white' sx={{ whiteSpace: 'pre-line' }}>
-            {title}
+            {content}
           </Typography>
         }
       >

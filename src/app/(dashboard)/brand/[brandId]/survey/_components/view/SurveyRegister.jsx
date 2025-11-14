@@ -12,11 +12,22 @@ import { useAlert } from '@components/AlertTwc'
 import Grid from '@mui/material/Grid2'
 import SurveyItems from './register/SurveyItems'
 import Button from '@mui/material/Button'
+import { Controller, useForm } from 'react-hook-form'
+import { SURVEY_TITLE_MAX_LENGTH } from './register/constants'
+import TextCountLabel from '@/components/TextCountLabel/TextCountLabel'
 
 const SurveyRegister = () => {
   const [surveyItems, setSurveyItems] = useState([{ id: 1 }])
-  const [surveyTitle, setSurveyTitle] = useState('')
   const { showAlert } = useAlert()
+
+  const { control, watch } = useForm({
+    defaultValues: {
+      surveyTitle: ''
+    }
+  })
+
+  const surveyTitle = watch('surveyTitle')
+  const titleCount = (surveyTitle || '').length
 
   const { files, dropzoneDisabled, getRootProps, getInputProps, handleRemoveFile } = useDropzoneFile({
     config: DROPZONE_CONFIG_IMAGE,
@@ -36,8 +47,6 @@ const SurveyRegister = () => {
       showAlert('최소 1개 이상의 질문이 필요합니다.', 'warning')
     }
   }
-
-  const titleCount = (surveyTitle || '').length
 
   return (
     <Grid container direction='column' sx={{ gap: '16px' }}>
@@ -71,34 +80,40 @@ const SurveyRegister = () => {
       <BrandCard>
         <BrandCardContent>
           <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
-            설문조사 제목{' '}
+            설문조사 제목
             <Typography component='span' color='primary.main'>
               *
-            </Typography>{' '}
-            <Typography component='span' color='text.disabled' sx={{ ml: 1 }}>
-              (
             </Typography>
-            <Typography component='span' color='primary.main'>
-              {titleCount}
-            </Typography>
-            <Typography component='span' color='text.disabled'>
-              /50)
-            </Typography>
+            <TextCountLabel value={titleCount} limit={SURVEY_TITLE_MAX_LENGTH} typoType='h6' sx={{ ml: 1 }} />
           </Typography>
 
-          <CustomTextField
-            value={surveyTitle}
-            onChange={e => {
-              setSurveyTitle(e.target.value)
-            }}
-            fullWidth
-            sx={{
-              mt: '16px',
-              '& .MuiInputBase-root': {
-                height: '56px'
+          <Controller
+            name='surveyTitle'
+            control={control}
+            render={({ field }) => {
+              const handleChange = e => {
+                const newValue = e.target.value
+                // 최대 길이 제한
+                if (newValue.length <= SURVEY_TITLE_MAX_LENGTH) {
+                  field.onChange(e)
+                }
               }
+
+              return (
+                <CustomTextField
+                  {...field}
+                  onChange={handleChange}
+                  fullWidth
+                  sx={{
+                    mt: '16px',
+                    '& .MuiInputBase-root': {
+                      height: '56px'
+                    }
+                  }}
+                  placeholder='진행할 설문조사 제목을 입력하세요.'
+                />
+              )
             }}
-            placeholder='진행할 설문조사 제목을 입력하세요.'
           />
         </BrandCardContent>
       </BrandCard>
@@ -116,6 +131,8 @@ const SurveyRegister = () => {
           />
         </BrandCardContent>
       </BrandCard>
+
+      {/* 설문조사 질문 생성 영역 */}
       {surveyItems.map(item => (
         <SurveyItems
           key={item.id}
@@ -126,6 +143,7 @@ const SurveyRegister = () => {
         />
       ))}
 
+      {/* 설문 항목 추가 버튼 */}
       <Box
         width='100%'
         height='63px'
@@ -137,7 +155,7 @@ const SurveyRegister = () => {
         display='flex'
         alignItems='center'
         justifyContent='center'
-        sx={{ gap: '10px', cursor: 'pointer' }}
+        sx={{ gap: '10px', cursor: 'pointer', '&:hover': { backgroundColor: 'secondary.lightOpacity' } }}
         onClick={handleAddSurveyItem}
       >
         <i className='tabler-circle-plus text-[20px]' style={{ color: 'var(--mui-palette-primary-main)' }} />
@@ -145,6 +163,8 @@ const SurveyRegister = () => {
           설문 항목 추가
         </Typography>
       </Box>
+
+      {/* 저장 버튼 */}
       <Box flexDirection={'row-reverse'} sx={{ display: 'flex', gap: 2 }}>
         <Button variant='tonal'>미리보기</Button>
         <Button variant='contained' color='primary'>

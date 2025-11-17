@@ -40,7 +40,7 @@ const horizontalMenuData = () => [
           },
           {
             label: '메시지 템플릿',
-            href: '/consultation-desk/messages/templates',
+            href: '/consultation-desk/messages/_templates',
             icon: 'tabler-file-text'
           },
           {
@@ -243,7 +243,7 @@ const horizontalMenuData = () => [
           },
           {
             label: '상담 템플릿',
-            href: '/brand-settings/consultation-management/templates',
+            href: '/brand-settings/consultation-management/_templates',
             icon: 'tabler-template'
           }
         ]

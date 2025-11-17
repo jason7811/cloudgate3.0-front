@@ -169,7 +169,7 @@ const SurveySetting = () => {
                   <Grid container spacing={'20px'}>
                     <Grid size={6}>
                       <RadioBox value='SMS' label='SMS' control={<Radio />} />
-                      <CaptionText text={SURVEY_SETTING_CALL_SEND_CHANNEL_CONTENTS.SMS} />
+                      <CaptionText text={CALL_SEND_CHANNEL_CONTENTS.SMS} />
                     </Grid>
                     <Grid size={6}>
                       <RadioBox value='alarmTalk' label='알림톡' control={<Radio />} />

@@ -77,7 +77,7 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
       }
     },
     '&.Mui-disabled': {
-      backgroundColor: 'var(--mui-palette-action-hover) !important'
+      backgroundColor: 'none !important'
     }
   },
 

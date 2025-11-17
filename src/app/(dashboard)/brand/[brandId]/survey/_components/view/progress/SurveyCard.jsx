@@ -38,10 +38,14 @@ const SurveyInfo = ({ survey, updateDate }) => {
   )
 }
 
+const handleViewClick = surveyId => {
+  window.open(`/survey/preview/${surveyId}`, '_blank', 'scrollbars=yes width=800 resizable=yes')
+}
+
 /**
  * 공통 액션 버튼 컴포넌트
  */
-const ActionButton = ({ buttonType, sx }) => {
+const ActionButton = ({ buttonType, sx, surveyId }) => {
   return (
     <Button
       variant='outlined'
@@ -50,16 +54,16 @@ const ActionButton = ({ buttonType, sx }) => {
         ...(SurveyActionButtonStyles[buttonType]?.(theme) || SurveyActionButtonStyles.view(theme)),
         ...(typeof sx === 'function' ? sx(theme) : sx)
       })}
+      onClick={buttonType === 'view' ? () => handleViewClick(surveyId) : undefined}
     >
       {SURVEY_ACTION_BUTTONS[buttonType] || SURVEY_ACTION_BUTTONS.view}
     </Button>
   )
 }
-
 /**
  * 설문보기 및 상태별 액션 버튼
  */
-const SurveyActionButtons = ({ surveyType }) => {
+const SurveyActionButtons = ({ surveyType, surveyId }) => {
   const isScheduled = surveyType === 'scheduled'
 
   return (
@@ -73,7 +77,7 @@ const SurveyActionButtons = ({ surveyType }) => {
       }}
     >
       {/* 설문보기 버튼 (공통) */}
-      <ActionButton buttonType='view' sx={{ marginTop: isScheduled ? 0 : '3px' }} />
+      <ActionButton buttonType='view' sx={{ marginTop: isScheduled ? 0 : '3px' }} surveyId={surveyId} />
 
       {/* 상태별 액션 버튼 */}
       {surveyType === 'in-progress' && <ActionButton buttonType='in-progress' />}
@@ -89,11 +93,10 @@ const SurveyActionButtons = ({ surveyType }) => {
  * - 진행중/완료: 비활성화, secondary.mainOpacity 색상
  */
 const EditDeleteButtons = ({ surveyType }) => {
-  const isEditable = surveyType === 'waiting' || surveyType === 'scheduled'
   const isDisabled = surveyType === 'in-progress' || surveyType === 'completed'
 
   const buttonSx = theme => ({
-    color: isEditable ? theme.palette.text.primary : theme.palette.secondary.mainOpacity,
+    color: theme.palette.text.primary,
     fontSize: '16px',
     py: '5px',
     px: 0,
@@ -103,9 +106,6 @@ const EditDeleteButtons = ({ surveyType }) => {
     '&.MuiButton-root': {
       paddingLeft: 0,
       paddingRight: 0
-    },
-    '&.Mui-disabled': {
-      color: theme.palette.secondary.mainOpacity
     }
   })
 
@@ -149,7 +149,7 @@ export const SurveyCard = ({ survey }) => {
           {/* 액션 버튼 영역 */}
           <Box sx={{ display: 'flex', alignItems: 'stretch', gap: '20px' }}>
             {/* 설문보기/상태별 액션 버튼 */}
-            <SurveyActionButtons surveyType={survey.surveyType} />
+            <SurveyActionButtons surveyType={survey.surveyType} surveyId={survey.id} />
 
             {/* 구분선 */}
             <Divider orientation='vertical' flexItem />

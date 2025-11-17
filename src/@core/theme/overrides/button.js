@@ -76,6 +76,12 @@ const button = {
             }),
         variants: [
           {
+            props: { variant: 'none' },
+            style: {
+              '&.Mui-disabled': { color: 'var(--mui-palette-text-primary)' }
+            }
+          },
+          {
             props: { variant: 'text', color: 'primary' },
             style: {
               '&:not(.Mui-disabled):hover, &:not(.Mui-disabled):active, &.Mui-focusVisible:not(:has(span.MuiTouchRipple-root))':

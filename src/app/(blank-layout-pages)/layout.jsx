@@ -2,7 +2,7 @@
 import Box from '@mui/material/Box'
 
 // Component Imports
-import Providers from '@/components/template/Providers'
+import Providers from '@/components/_template/Providers'
 import BlankLayout from '@layouts/BlankLayout'
 
 // Util Imports

@@ -125,28 +125,31 @@ const colorSchemes = (skin, layoutType = 'dashboard') => {
         text: {
           main: '#2f2b3d',
           white: '#FFFFFF',
-          primary: `rgb(var(--mui-palette-text-mainChannel) / 0.9)`,
-          secondary: `rgb(var(--mui-palette-text-mainChannel) / 0.7)`,
-          disabled: `rgb(var(--mui-palette-text-mainChannel) / 0.4)`,
+          primary: '#444050',
+          secondary: '#6D6B77',
+          disabled: '#ACAAB1',
           primaryChannel: 'var(--mui-mainColorChannels-light)',
           secondaryChannel: 'var(--mui-mainColorChannels-light)',
-          subtitle: 'rgb(var(--mui-palette-text-mainChannel) / 0.55)'
+          subtitle: 'rgb(var(--mui-palette-text-mainChannel) / 0.55)',
+          lighterOpacity: 'rgb(var(--mui-palette-text-mainChannel) / 0.08)',
+          lightOpacity: 'rgb(var(--mui-palette-text-mainChannel) / 0.16)',
+          mainOpacity: 'rgb(var(--mui-palette-text-mainChannel) / 0.24)',
+          darkOpacity: 'rgb(var(--mui-palette-text-mainChannel) / 0.32)',
+          darkerOpacity: 'rgb(var(--mui-palette-text-mainChannel) / 0.38)'
         },
         action: {
-          active: `rgb(var(--mui-palette-text-mainChannel) / 0.1)`,
-          disabled: `rgb(var(--mui-palette-text-mainChannel) / 0.3)`,
-          active: `rgb(var(--mui-palette-text-mainChannel) / 0.6)`,
-          hover: `rgb(var(--mui-palette-text-mainChannel) / 0.06)`,
-          selected: `rgb(var(--mui-palette-text-mainChannel) / 0.08)`,
-          disabledBackground: `rgb(var(--mui-palette-text-mainChannel) / 0.16)`,
-
-          focus: `rgb(var(--mui-palette-text-mainChannel) / 0.1)`,
+          active: '#82808B',
+          disabled: '#C1BFC5',
+          focus: '#eaeaec',
+          hover: '#F3F2F3',
+          selected: '#EEEEEF',
+          disabledBackground: '#DEDDE0',
           focusOpacity: 0.1,
           activeChannel: 'var(--mui-mainColorChannels-light)',
           selectedChannel: 'var(--mui-mainColorChannels-light)'
         },
 
-        divider: `rgb(var(--mui-palette-text-mainChannel) / 0.12)`,
+        divider: '#E6E6E8',
         dividerChannel: 'var(--mui-mainColorChannels-light)',
         background: {
           default: getBackgroundDefault(),

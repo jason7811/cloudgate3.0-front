@@ -299,7 +299,7 @@ export const SURVEY_MOCK_DATA = [
     surveyType: 'in-progress',
     startDate: '2025-11-15T00:00:00.000Z',
     endDate: '2025-12-15T00:00:00.000Z',
-    image: 'https://example.com/images/survey-banner-11.png',
+    image: '/public/images/preview/space.png',
     contents: [
       {
         id: 11001,

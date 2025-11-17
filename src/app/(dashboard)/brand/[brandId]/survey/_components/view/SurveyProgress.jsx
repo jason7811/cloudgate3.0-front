@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useParams } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -7,6 +8,8 @@ import { TabBox } from '@components/TabBox'
 import { filterSurveys, SURVEY_MOCK_DATA } from '../lib'
 
 const SurveyProgress = () => {
+  const params = useParams()
+  const brandId = params.brandId
   const [tabBoxValue, setTabBoxValue] = useState('tab1')
 
   const handleTabBoxCallback = event => {
@@ -47,7 +50,7 @@ const SurveyProgress = () => {
       ) : (
         <Grid container direction='column' sx={{ gap: '8px' }}>
           {filteredSurveys.map(survey => (
-            <SurveyCard key={survey.id} survey={survey} />
+            <SurveyCard key={survey.id} survey={survey} brandId={brandId} />
           ))}
         </Grid>
       )}

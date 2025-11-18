@@ -1,0 +1,152 @@
+// 페이지별 에러 코드 매핑
+const errorMaps = {
+  login: {
+    7002: { title: '로그인 실패', message: '이메일이나 비밀번호가 틀렸습니다.' },
+    6004: { title: '탈퇴 안내', message: '관리자에 의해 탈퇴 처리되었습니다.' }
+  },
+
+  findEmail: {
+    4008: { title: '입력 정보 오류', message: '입력된 회원 정보가 존재하지 않습니다.' },
+    5003: { title: '입력 정보 오류', message: '입력된 회원 정보가 존재하지 않습니다.' }
+  },
+
+  findPassword: {
+    7002: { title: '입력 정보 오류', message: '입력된 회원 정보가 존재하지 않습니다.' }
+  },
+
+  dataLearn: {},
+
+  filesTable: {
+    4012: { title: '오류가 발생 했습니다.', message: '유효하지 않은 워크플레이스 입니다.' },
+    5010: { title: '오류가 발생 했습니다.', message: '파일 삭제에 실패 하였습니다.' }
+  },
+
+  faqTable: {
+    5001: { title: '데이터 업로드 실패', message: 'DB 오류가 발생했습니다.' },
+    5002: { title: '데이터 업로드 실패', message: '내부 오류가 발생했습니다.' },
+    5007: { title: '데이터 업로드 실패', message: '워크플레이스ID가 없습니다.' },
+    5008: { title: '데이터 업로드 실패', message: '브랜드를 찾을 수 없습니다.' },
+    4030: { title: '데이터 업로드 실패', message: '파일이 2MB를 초과했습니다.' },
+    4021: { title: '데이터 업로드 실패', message: '파일 포맷에 오류가 있습니다.' },
+    4025: { title: '데이터 업로드 실패', message: '전체 용량을 초과했습니다.' },
+    4028: { title: '데이터 업로드 실패', message: '파일 내용에 오류가 있습니다.' }
+  },
+
+  memberManager: {},
+
+  register: {
+    7001: { title: '회원정보 오류', message: '유효하지 않은 회원 정보입니다.\n관리자를 통해 확인해주세요.' },
+    4013: { title: '회원정보 오류', message: '유효하지 않은 회원 정보입니다.\n관리자를 통해 확인해주세요.' }
+  },
+
+  workplaceManager: {},
+
+  addFaq: {
+    4025: {
+      title: '데이터 업로드 실패',
+      message:
+        '업로드 가능한 학습 데이터의 최대 용량은 500MB입니다.\n추가 업로드가 필요하면 관리자에게 업그레이드를 요청해주세요.'
+    },
+    2026: { title: '데이터 업로드 실패', message: '이미 등록된 데이터입니다.' },
+    4020: { title: '데이터 업로드 실패', message: '이미 등록된 데이터입니다.' },
+    4026: { title: '데이터 업로드 실패', message: '이미 등록된 데이터입니다.' },
+    4027: {
+      title: '중복 데이터',
+      message: '이미 동일한 질문이 등록되어 있습니다.\n등록 시 기존 답변이 새 내용으로 교체됩니다.\n진행하시겠습니까?'
+    },
+    4021: { title: '데이터 업로드 실패', message: '이미 등록된 데이터입니다.' },
+    4028: { title: '데이터 업로드 실패', message: '파일 내용에 오류가 있습니다.' },
+    4031: { title: '데이터 업로드 실패', message: '이미 등록된 데이터입니다.' }
+  },
+
+  fileUpload: {
+    4025: { title: '데이터 업로드 실패', message: '업로드 가능한 학습 데이터의 최대 용량은 500MB입니다.' },
+    2026: { title: '데이터 업로드 실패', message: '이미 등록된 데이터입니다.' },
+    4020: { title: '데이터 업로드 실패', message: '이미 등록된 데이터입니다.' },
+    4026: { title: '데이터 업로드 실패', message: '이미 등록된 데이터입니다.' },
+    4021: { title: '데이터 업로드 실패', message: '이미 등록된 데이터입니다.' }
+  },
+
+  memberInfo: {
+    6005: {
+      title: '오류',
+      message:
+        '워크플레이스에는 최소 1명의 최고관리자가 반드시 있어야 합니다.\n다른 회원에게 최고관리자 권한을 지정한 후 다시 시도해 주세요.'
+    },
+    6002: {
+      title: '오류',
+      message:
+        '워크플레이스에는 최소 1명의 최고관리자가 반드시 있어야 합니다.\n다른 회원에게 최고관리자 권한을 지정한 후 다시 시도해 주세요.'
+    },
+    6003: { title: '오류', message: '탈퇴 처리에 실패하였습니다.\n관리자에게 문의해주세요.' },
+    6004: { title: '오류', message: '탈퇴한 사용자입니다.' },
+    7002: { title: '오류', message: '회원 정보를 찾을 수 없습니다.' }
+  },
+
+  memberInvite: {
+    1012: { title: '이메일 초대 실패', message: '워크플레이스 정보가 없습니다.\n확인해주세요.' }
+  },
+
+  memberWait: {},
+
+  // 공통
+  default: {
+    4001: {
+      title: '세션 만료',
+      message: '일정 시간 동안 활동이 없어 자동으로 로그아웃되었습니다.\n다시 로그인하여 이용해 주세요.',
+      process: 'sessionExpired'
+    },
+    default: { title: '시스템 오류 안내', message: '알 수 없는 오류가 발생했습니다.' }
+  }
+}
+
+
+// 에러 코드에 맞는 메시지 객체 반환 (페이지명, 코드)
+export function getErrorMessage(page, code) {
+  const pageMap = errorMaps[page] || {}
+  if (pageMap[code]) return pageMap[code]
+  if (errorMaps.default[code]) return errorMaps.default[code]
+
+  return errorMaps.default.default
+}
+
+/**
+ * 공통 에러 처리 함수
+ * @param {object} error - axios error 객체
+ * @param {string} page - 에러맵에서 사용할 페이지명
+ * @param {function} showAlert - 알림창 표시 함수
+ */
+export function handleCommonError(error, page, showAlert) {
+  if (typeof showAlert !== 'function') {
+    console.warn('showAlert 함수가 전달되지 않았습니다.', { error, page })
+
+    return
+  }
+
+  if (error.response) {
+    const code = error.response.data?.code
+    const { title, message, process = '' } = getErrorMessage(page, code)
+
+    showAlert({
+      title,
+      message: code
+        ? message
+        : `${message}\n오류 코드: ${
+            code ? `ERR-${code}` : '알 수 없는 오류'
+          }\n문제가 지속되면 고객센터에 문의해 주세요.`,
+      process // process 값을 그대로 전달
+    })
+  } else if (error.request) {
+    showAlert({
+      title: '네트워크 오류',
+      message: '서버로부터 응답이 없습니다.\n잠시 후 다시 시도해 주세요.',
+      process: ''
+    })
+  } else {
+    showAlert({
+      title: '요청 오류',
+      message: error.message || '알 수 없는 오류가 발생했습니다.',
+      process: ''
+    })
+  }
+}

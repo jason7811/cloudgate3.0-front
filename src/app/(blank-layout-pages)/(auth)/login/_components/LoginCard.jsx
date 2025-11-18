@@ -77,7 +77,7 @@ export default function LoginCard() {
               <Button fullWidth type='submit' variant='contained'>
                 로그인
               </Button>
-              <Button fullWidth type='button' variant='text' color='text.primary' href='/signup'>
+              <Button fullWidth type='button' variant='text' color='text.primary' component={Link} href='/signup'>
                 회원가입
               </Button>
             </AuthButtonGroup>

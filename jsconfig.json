@@ -27,7 +27,8 @@
       "@app/*": ["./src/app/*"],
       "@brand/*": ["./src/@brand/*"],
       "@utils/*": ["./src/utils/*"],
-      "@shared/*": ["./src/shared/*"]
+      "@shared/*": ["./src/shared/*"],
+      "@api/*": ["./src/api/*"]
     }
   },
   "include": ["next.config.mjs", "tailwind.config.js", "**/*.js", "**/*.jsx"],

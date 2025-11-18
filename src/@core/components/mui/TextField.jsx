@@ -8,7 +8,7 @@ import { styled } from '@mui/material/styles'
 import TextField from '@mui/material/TextField'
 
 // Components
-import LabelWithCount from '@/components/LabelWithCount'
+import TextCountLabel from '@/components/TextCountLabel/TextCountLabel'
 
 const TextFieldStyled = styled(TextField)(({ theme }) => ({
   '& .MuiInputLabel-root': {
@@ -77,7 +77,7 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
       }
     },
     '&.Mui-disabled': {
-      backgroundColor: 'var(--mui-palette-action-hover) !important'
+      backgroundColor: 'none !important'
     }
   },
 
@@ -147,11 +147,11 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
     fontSize: '17px',
     lineHeight: '1.41',
     '& .MuiInputBase-input': {
-      padding: '10.8px 16px'
+      padding: '10.8px 1px 10.8px 1px'
     },
     '&.Mui-focused': {
       '& .MuiInputBase-input': {
-        padding: '9.8px 15px'
+        padding: '9.8px 0px 9.8px 1px'
       }
     }
   },
@@ -251,19 +251,12 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
 const CustomTextField = forwardRef((props, ref) => {
   const { size = 'small', slotProps, labelText, required, maxLength, value, labelFontSize, ...rest } = props
 
-  // labelText가 있으면 LabelWithCount 사용, 없으면 기존 label 사용
-  const customLabel =
-    labelText !== undefined ? (
-      <LabelWithCount
-        label={labelText}
-        value={value || ''}
-        limit={maxLength}
-        required={required}
-        fontSize={labelFontSize}
-      />
-    ) : (
-      rest.label
-    )
+  // labelText가 있으면 label에 required 표시만 추가, 카운트는 TextCountLabel로 하단에 표시
+  const customLabel = labelText !== undefined ? (required ? `${labelText} *` : labelText) : rest.label
+
+  // helperText에 TextCountLabel 추가 (maxLength가 있을 때만)
+  const customHelperText =
+    maxLength !== undefined ? <TextCountLabel label='' value={value?.length || 0} limit={maxLength} /> : rest.helperText
 
   return (
     <TextFieldStyled
@@ -273,6 +266,7 @@ const CustomTextField = forwardRef((props, ref) => {
       label={customLabel}
       value={value}
       variant='filled'
+      helperText={customHelperText}
       slotProps={{
         ...slotProps,
         inputLabel: { ...slotProps?.inputLabel, shrink: true }

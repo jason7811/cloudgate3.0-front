@@ -7,12 +7,12 @@ import VerticalLayout from '@layouts/VerticalLayout'
 import HorizontalLayout from '@layouts/HorizontalLayout'
 
 // Component Imports
-import Providers from '@/components/template/Providers'
-import Navigation from '@/components/template/layout/vertical/Navigation'
-import Header from '@/components/template/layout/horizontal/Header'
-import Navbar from '@/components/template/layout/vertical/Navbar'
-import VerticalFooter from '@/components/template/layout/vertical/Footer'
-import HorizontalFooter from '@/components/template/layout/horizontal/Footer'
+import Providers from '@/components/_template/Providers'
+import Navigation from '@/components/_template/layout/vertical/Navigation'
+import Header from '@/components/_template/layout/horizontal/Header'
+import Navbar from '@/components/_template/layout/vertical/Navbar'
+import VerticalFooter from '@/components/_template/layout/vertical/Footer'
+import HorizontalFooter from '@/components/_template/layout/horizontal/Footer'
 import ScrollToTop from '@core/components/scroll-to-top'
 
 // Util Imports

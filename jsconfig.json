@@ -24,7 +24,10 @@
       "@configs/*": ["./src/configs/*"],
       "@views/*": ["./src/views/*"],
       "@data/*": ["./src/data/*"],
-      "@app/*": ["./src/app/*"]
+      "@app/*": ["./src/app/*"],
+      "@brand/*": ["./src/@brand/*"],
+      "@utils/*": ["./src/utils/*"],
+      "@shared/*": ["./src/shared/*"]
     }
   },
   "include": ["next.config.mjs", "tailwind.config.js", "**/*.js", "**/*.jsx"],

@@ -28,10 +28,9 @@ import TabList from '@core/components/mui/TabList'
 // Custom Component Imports
 import { AlertTwc } from '@/components/AlertTwc'
 import { CheckboxTwc } from '@/components/Checkbox'
-import { PageHeader } from '@/components/HeaderTitle'
 import { SearchFilterBox } from '@/components/SearchFilterBox'
 import { SelectTwc } from '@/components/SelectTwc'
-import TabBox from '@/components/TabBox/TabBox'
+import { TabBox } from '@/components/TabBox'
 
 const INITIAL_SEARCH_DATA = {
   keyword: '',
@@ -369,20 +368,6 @@ export default function DesignSystemPage() {
       <Divider sx={{ mb: 4 }} />
 
       <Grid container spacing={4}>
-        {/* PageHeader */}
-        <Grid size={{ xs: 12 }}>
-          <Card>
-            <CardContent>
-              <Typography variant='h6' sx={{ mb: 2 }}>
-                PageHeader
-              </Typography>
-              <Grid container spacing={4}>
-                <PageHeader title='페이지 제목' subtitle='페이지 부제목입니다' />
-              </Grid>
-            </CardContent>
-          </Card>
-        </Grid>
-
         {/* CheckboxTwc */}
         <Grid size={{ xs: 12, md: 6 }}>
           <Card>

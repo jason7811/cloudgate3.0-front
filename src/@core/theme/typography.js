@@ -72,13 +72,29 @@ const typography = fontFamily => ({
   caption: {
     fontSize: '0.8125rem',
     lineHeight: 1.38462,
-    letterSpacing: '0.4px'
+    letterSpacing: '0.025rem'
   },
   overline: {
     fontSize: '0.75rem',
     lineHeight: 1.16667,
-    letterSpacing: '0.8px'
-  }
+    letterSpacing: '0.05rem'
+  },
+  // Custom Typography
+  ButtonLarge: { fontSize: '1.0625rem', fontWeight: 500, lineHeight: 1.52941 },
+  ButtonMedium: { fontSize: '0.9375rem', fontWeight: 500, lineHeight: 1.46667 },
+  ButtonSmall: { fontSize: '0.8125rem', fontWeight: 500, lineHeight: 1.38462 },
+  InputLabel: { fontSize: '0.8125rem', fontWeight: 400, lineHeight: 1.15385 },
+  HelperText: { fontSize: '0.8125rem', fontWeight: 400, lineHeight: 1 },
+  InputTextLarge: { fontSize: '1.0625rem', fontWeight: 400, lineHeight: 1.64706 },
+  InputText: { fontSize: '0.9375rem', fontWeight: 400, lineHeight: 1.6 },
+  InputTextSmall: { fontSize: '0.8125rem', fontWeight: 400, lineHeight: 1.69231 },
+  AvatarInitials: { fontSize: '0.9375rem', fontWeight: 400, lineHeight: 1.2 },
+  Chip: { fontSize: '0.8125rem', fontWeight: 400, lineHeight: 1.53846 },
+  Tooltip: { fontSize: '0.8125rem', fontWeight: 500, lineHeight: 1.53846 },
+  AlertTitle: { fontSize: '1.125rem', fontWeight: 500, lineHeight: 1.33333 },
+  TableHeader: { fontSize: '0.75rem', fontWeight: 500, lineHeight: 2 },
+  BadgeLabel: { fontSize: '0.8125rem', fontWeight: 500, lineHeight: 1.53846 },
+  Toast: { fontSize: '0.9375rem', fontWeight: 400, lineHeight: 1.46667 }
 })
 
 export default typography

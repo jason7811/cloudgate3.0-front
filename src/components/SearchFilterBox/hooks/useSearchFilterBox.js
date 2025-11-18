@@ -197,16 +197,26 @@ export const useSearchFilterBox = (searchList, onSearch, initialSearchData, call
   const getGridProps = item => {
     if (item.flexGrow) {
       return {
-        xs: undefined,
+        size: undefined,
         sx: { flexGrow: 1, minWidth: 300 }
       }
     }
 
     if (item.breakpoints) {
+      // Grid2 형식으로 변환 (기존 breakpoints가 { xs: 12 } 형식이면 { size: { xs: 12 } }로 변환)
+      if (
+        item.breakpoints.xs !== undefined ||
+        item.breakpoints.sm !== undefined ||
+        item.breakpoints.md !== undefined ||
+        item.breakpoints.lg !== undefined ||
+        item.breakpoints.xl !== undefined
+      ) {
+        return { size: item.breakpoints }
+      }
       return item.breakpoints
     }
 
-    return { xs: 'auto' }
+    return { size: 'auto' }
   }
 
   /**

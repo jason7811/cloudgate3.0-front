@@ -21,8 +21,8 @@ import Divider from '@mui/material/Divider'
 import classnames from 'classnames'
 
 // Component Imports
-import Link from '@/components/template/Link'
-import Logo from '@/components/template/layout/shared/Logo'
+import Link from '@/components/_template/Link'
+import Logo from '@/components/_template/layout/shared/Logo'
 import CustomTextField from '@core/components/mui/TextField'
 
 // Config Imports

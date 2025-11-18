@@ -15,10 +15,13 @@ import Button from '@mui/material/Button'
 import { Controller, useForm } from 'react-hook-form'
 import { SURVEY_TITLE_MAX_LENGTH } from './register/constants'
 import TextCountLabel from '@/components/TextCountLabel/TextCountLabel'
+import AppReactDatepicker from '@/components/DatePicker/AppReactDatepicker'
 
 const SurveyRegister = () => {
   const [surveyItems, setSurveyItems] = useState([{ id: 1 }])
   const { showAlert } = useAlert()
+  const [startDate, setStartDate] = useState(null)
+  const [endDate, setEndDate] = useState(null)
 
   const { control, watch } = useForm({
     defaultValues: {
@@ -48,6 +51,70 @@ const SurveyRegister = () => {
     }
   }
 
+  // 오늘 날짜 (시간 제거)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+
+  // 시작일 변경 핸들러
+  const handleStartDateChange = date => {
+    if (!date) {
+      setStartDate(null)
+      return
+    }
+
+    // 오늘 이전 날짜 선택 시
+    const selectedDate = new Date(date)
+    selectedDate.setHours(0, 0, 0, 0)
+
+    if (selectedDate < today) {
+      showAlert('설문조사 기간은 오늘 이후의 날짜로만 설정할 수 있습니다.', 'warning')
+      return
+    }
+
+    // 종료일이 설정되어 있고, 시작일이 종료일보다 큰 경우
+    if (endDate) {
+      const endDateObj = new Date(endDate)
+      endDateObj.setHours(0, 0, 0, 0)
+
+      if (selectedDate > endDateObj) {
+        showAlert('시작일은 종료일보다 클 수 없습니다.', 'warning')
+        return
+      }
+    }
+
+    setStartDate(date)
+  }
+
+  // 종료일 변경 핸들러
+  const handleEndDateChange = date => {
+    if (!date) {
+      setEndDate(null)
+      return
+    }
+
+    // 오늘 이전 날짜 선택 시
+    const selectedDate = new Date(date)
+    selectedDate.setHours(0, 0, 0, 0)
+
+    if (selectedDate < today) {
+      showAlert('설문조사 기간은 오늘 이후의 날짜로만 설정할 수 있습니다.', 'warning')
+      return
+    }
+
+    // 시작일이 설정되어 있고, 종료일이 시작일보다 작은 경우
+    if (startDate) {
+      const startDateObj = new Date(startDate)
+      startDateObj.setHours(0, 0, 0, 0)
+
+      if (selectedDate < startDateObj) {
+        showAlert('종료일은 시작일보다 작을 수 없습니다.', 'warning')
+        return
+      }
+    }
+
+    setEndDate(date)
+  }
+
   return (
     <Grid container direction='column' sx={{ gap: '16px' }}>
       <BrandCard>
@@ -59,9 +126,27 @@ const SurveyRegister = () => {
             </Typography>
           </Typography>
           <Box pt={'16px'} sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, width: '100%' }}>
-            <CustomTextField label='시작일' sx={{ flex: 1 }} placeholder='시작일을 선택해주세요.' />
+            <Box sx={{ flex: 1 }}>
+              <AppReactDatepicker
+                selected={startDate}
+                onChange={handleStartDateChange}
+                placeholderText='시작일을 선택해주세요.'
+                dateFormat='yyyy-MM-dd'
+                minDate={today}
+                customInput={<CustomTextField label='시작일' fullWidth />}
+              />
+            </Box>
             <Typography sx={{ marginTop: '28px', flexShrink: 0 }}>~</Typography>
-            <CustomTextField label='종료일' sx={{ flex: 1 }} placeholder='종료일을 선택해주세요.' />
+            <Box sx={{ flex: 1 }}>
+              <AppReactDatepicker
+                selected={endDate}
+                onChange={handleEndDateChange}
+                placeholderText='종료일을 선택해주세요.'
+                dateFormat='yyyy-MM-dd'
+                minDate={startDate || today}
+                customInput={<CustomTextField label='종료일' fullWidth />}
+              />
+            </Box>
           </Box>
         </BrandCardContent>
       </BrandCard>
@@ -165,14 +250,20 @@ const SurveyRegister = () => {
       </Box>
 
       {/* 저장 버튼 */}
-      <Box flexDirection={'row-reverse'} sx={{ display: 'flex', gap: 2 }}>
-        <Button variant='tonal'>미리보기</Button>
-        <Button variant='contained' color='primary'>
-          저장
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Button variant='outlined' color='primary'>
+          <i className='tabler-files text-[20px]' style={{ marginRight: '8px' }} />
+          사본 만들기
         </Button>
-        <Button variant='tonal' color='secondary'>
-          취소
-        </Button>
+        <Box sx={{ display: 'flex', gap: 2 }}>
+          <Button variant='tonal'>미리보기</Button>
+          <Button variant='contained' color='primary'>
+            저장
+          </Button>
+          <Button variant='tonal' color='secondary'>
+            취소
+          </Button>
+        </Box>
       </Box>
     </Grid>
   )

@@ -6,6 +6,8 @@ import { styled } from '@mui/material/styles'
 
 // Third-party Imports
 import ReactDatePickerComponent from 'react-datepicker'
+import { ko } from 'date-fns/locale'
+import { format } from 'date-fns'
 
 // Styles
 import 'react-datepicker/dist/react-datepicker.css'
@@ -36,7 +38,8 @@ const StyledReactDatePicker = styled(Box)(({ theme }) => {
         fontWeight: 'normal',
         backgroundColor: 'var(--mui-palette-background-paper)',
         '& .react-datepicker__current-month, &.react-datepicker-year-header': {
-          textAlign: 'left'
+          textAlign: 'left',
+          paddingInline: theme.spacing(1)
         },
         '&:not(.react-datepicker-year-header)': {
           '& + .react-datepicker__month, & + .react-datepicker__year': {
@@ -121,9 +124,6 @@ const StyledReactDatePicker = styled(Box)(({ theme }) => {
       '& .react-datepicker__current-month, & .react-datepicker-year-header': {
         ...theme.typography.subtitle1,
         lineHeight: 2,
-        paddingBlockStart: theme.spacing(3),
-        paddingBlockEnd: theme.spacing(4.5),
-        paddingInline: theme.spacing(4),
         color: 'var(--mui-palette-text-primary)'
       },
       '& .react-datepicker__day-name': {
@@ -256,7 +256,7 @@ const StyledReactDatePicker = styled(Box)(({ theme }) => {
         color: 'var(--mui-palette-primary-main)',
         backgroundColor: 'rgb(var(--mui-palette-primary-mainChannel) / 0.16)'
       },
-      '& .react-datepicker__day--selected, & .react-datepicker__month-text--selected, & .react-datepicker__year-text--selected, & .react-datepicker__quarter-text--selected':
+      '& .react-datepicker__day--selected:not(.react-datepicker__day--outside-month), & .react-datepicker__month-text--selected, & .react-datepicker__year-text--selected, & .react-datepicker__quarter-text--selected':
         {
           color: 'var(--mui-palette-common-white) !important',
           backgroundColor: 'var(--mui-palette-primary-main) !important',
@@ -503,11 +503,95 @@ const StyledReactDatePicker = styled(Box)(({ theme }) => {
 
 const AppReactDatepicker = props => {
   // Props
-  const { boxProps, ...rest } = props
+  const { boxProps, locale = ko, formatMonthYear, renderCustomHeader, ...rest } = props
+
+  // 기본 월/년도 포맷: yyyy-MM
+  const defaultFormatMonthYear = date => format(date, 'yyyy-MM', { locale })
+
+  // 기본 커스텀 헤더 - 기존 레이아웃과 스타일 완전히 유지하면서 텍스트만 변경
+  const defaultRenderCustomHeader = ({
+    date,
+    changeYear,
+    changeMonth,
+    decreaseMonth,
+    increaseMonth,
+    prevMonthButtonDisabled,
+    nextMonthButtonDisabled
+  }) => {
+    const monthYearText = formatMonthYear ? formatMonthYear(date) : defaultFormatMonthYear(date)
+
+    // header 내부에 flex로 배치: current-month는 왼쪽, navigation 버튼들은 오른쪽
+    return (
+      <div
+        className='react-datepicker__header'
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '12px',
+          position: 'relative'
+        }}
+      >
+        <div className='react-datepicker__current-month' style={{ flex: 1 }}>
+          {monthYearText}
+        </div>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <button
+            type='button'
+            className='react-datepicker__navigation react-datepicker__navigation--previous'
+            onClick={decreaseMonth}
+            disabled={prevMonthButtonDisabled}
+            aria-label='Previous Month'
+            style={{
+              position: 'static',
+              width: '30px',
+              height: '30px',
+              borderRadius: '50%',
+              backgroundColor: 'var(--mui-palette-action-selected)',
+              border: 'none',
+              cursor: prevMonthButtonDisabled ? 'not-allowed' : 'pointer',
+              opacity: prevMonthButtonDisabled ? 0.5 : 1,
+              backgroundImage:
+                "url(\"data:image/svg+xml,%3Csvg width='30' height='30' viewBox='0 0 30 30' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgb(47 43 61 / 0.7)' d='M17.5 10L12.5 15L17.5 20' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' /%3E%3C/svg%3E\")",
+              backgroundRepeat: 'no-repeat',
+              backgroundPosition: 'center'
+            }}
+          />
+          <button
+            type='button'
+            className='react-datepicker__navigation react-datepicker__navigation--next'
+            onClick={increaseMonth}
+            disabled={nextMonthButtonDisabled}
+            aria-label='Next Month'
+            style={{
+              position: 'static',
+              width: '30px',
+              height: '30px',
+              borderRadius: '50%',
+              backgroundColor: 'var(--mui-palette-action-selected)',
+              border: 'none',
+              cursor: nextMonthButtonDisabled ? 'not-allowed' : 'pointer',
+              opacity: nextMonthButtonDisabled ? 0.5 : 1,
+              backgroundImage:
+                "url(\"data:image/svg+xml,%3Csvg width='30' height='30' viewBox='0 0 30 30' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgb(47 43 61 / 0.7)' d='M12.5 10L17.5 15L12.5 20' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' /%3E%3C/svg%3E\")",
+              backgroundRepeat: 'no-repeat',
+              backgroundPosition: 'center'
+            }}
+          />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <StyledReactDatePicker {...boxProps}>
-      <ReactDatePickerComponent popperPlacement='bottom-start' {...rest} />
+      <ReactDatePickerComponent
+        popperPlacement='bottom-start'
+        locale={locale}
+        formatMonthYear={formatMonthYear !== undefined ? formatMonthYear : defaultFormatMonthYear}
+        renderCustomHeader={renderCustomHeader !== undefined ? renderCustomHeader : defaultRenderCustomHeader}
+        {...rest}
+      />
     </StyledReactDatePicker>
   )
 }

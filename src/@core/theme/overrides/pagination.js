@@ -124,7 +124,7 @@ const pagination = {
         ]
       },
       ul: {
-        rowGap: 6
+        gap: 2
       }
     }
   },

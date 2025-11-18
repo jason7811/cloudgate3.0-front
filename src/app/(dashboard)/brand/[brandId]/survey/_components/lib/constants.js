@@ -33,11 +33,11 @@ export const SURVEY_SETTING_TOOLTIP_CONTENTS = {
 
 // 톡 상담 시 자동 전송 시점 캡션
 export const SURVEY_SETTING_TALK_AUTO_SEND_TIME_CONTENTS = {
-  COUNSELOR_FINISH: '・ 상담사가 상담 종료 시 설문조사 참여 안내 전송 여부를 결정하고 보낼 수 있습니다.',
-  CUSTOMER_FINISH: `・고객이 상담 종료 시 팝업으로 설문조사 참여 안내가 전송됩니다.
-                   ・웹챗에서만 적용되며, 다른 상담채널에는 설문조사 참여 안내가 발송되지 않습니다.`,
-  AFTER_GREETING: '・상담 인사말(자동 메시지)가 전송된 직후, 설문조사 참여 메시지가 자동 전송됩니다.',
-  AFTER_WAITING_MESSAGE: '・상담 대기 메시지(자동 메시지)가 전송된 직후, 설문조사 참여 메시지가 자동 전송됩니다.'
+  COUNSELOR_FINISH: '상담 종료 시 설문조사 참여 안내 전송 여부를 결정합니다.',
+  CUSTOMER_FINISH: `고객이 상댐 종료 시 팝업으로 설문조사 참여 안내가 발송됩니다.
+                   (웹챗에서만 적용되며, 다른 상담 채널에는 발송되지 않음)`,
+  AFTER_GREETING: '상담 인사말이 전송된 직후, 설문조사 참여 안내가 발송됩니다.',
+  AFTER_WAITING_MESSAGE: '상담 대기 메시지가 전송된 직후, 설문조사 참여 안내가 발송됩니다.'
 }
 
 // 콜 상담 발송 채널 캡션

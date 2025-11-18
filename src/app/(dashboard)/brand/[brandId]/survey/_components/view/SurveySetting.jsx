@@ -78,10 +78,10 @@ const SurveySetting = () => {
             sx={{ pt: 4, display: 'block' }}
           >
             <Grid container columnSpacing={'24px'}>
-              <Grid size={{ xs: 12, md: 6 }}>
+              <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
                 <RadioBox value='used' label='사용' control={<Radio />} />
               </Grid>
-              <Grid size={{ xs: 12, md: 6 }}>
+              <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
                 <RadioBox value='unused' label='사용 안 함' control={<Radio />} />
               </Grid>
             </Grid>
@@ -102,10 +102,10 @@ const SurveySetting = () => {
                 sx={{ pt: 4, display: 'block' }}
               >
                 <Grid container columnSpacing={'24px'}>
-                  <Grid size={{ xs: 12, md: 6 }}>
+                  <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
                     <RadioBox value='talk' label='톡' control={<Radio />} />
                   </Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>
+                  <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
                     <RadioBox value='talkAndCall' label='톡 & 콜' control={<Radio />} />
                   </Grid>
                 </Grid>
@@ -129,21 +129,37 @@ const SurveySetting = () => {
                 sx={{ pt: 4, display: 'block' }}
               >
                 <Grid container spacing={'20px'}>
-                  <Grid size={6}>
-                    <RadioBox value='counselorFinish' label='상담사가 상담 종료 시' control={<Radio />} />
-                    <CaptionText text={TALK_SEND_TIME_CONTENTS.COUNSELOR_FINISH} />
+                  <Grid size={6} sx={{ display: 'flex', flexDirection: 'column' }}>
+                    <RadioBox
+                      value='counselorFinish'
+                      label='상담사가 상담 종료 시'
+                      control={<Radio />}
+                      caption={TALK_SEND_TIME_CONTENTS.COUNSELOR_FINISH}
+                    />
                   </Grid>
-                  <Grid size={6}>
-                    <RadioBox value='customerFinish' label='고객이 상담 종료 시' control={<Radio />} />
-                    <CaptionText text={TALK_SEND_TIME_CONTENTS.CUSTOMER_FINISH} />
+                  <Grid size={6} sx={{ display: 'flex', flexDirection: 'column' }}>
+                    <RadioBox
+                      value='customerFinish'
+                      label='고객이 상담 종료 시'
+                      control={<Radio />}
+                      caption={TALK_SEND_TIME_CONTENTS.CUSTOMER_FINISH}
+                    />
                   </Grid>
-                  <Grid size={6}>
-                    <RadioBox value='afterGreeting' label='상담 인사말 이후' control={<Radio />} />
-                    <CaptionText text={TALK_SEND_TIME_CONTENTS.AFTER_GREETING} />
+                  <Grid size={6} sx={{ display: 'flex', flexDirection: 'column' }}>
+                    <RadioBox
+                      value='afterGreeting'
+                      label='상담 인사말 이후'
+                      control={<Radio />}
+                      caption={TALK_SEND_TIME_CONTENTS.AFTER_GREETING}
+                    />
                   </Grid>
-                  <Grid size={6}>
-                    <RadioBox value='afterWaitingMessage' label='상담 대기 메시지 이후' control={<Radio />} />
-                    <CaptionText text={TALK_SEND_TIME_CONTENTS.AFTER_WAITING_MESSAGE} />
+                  <Grid size={6} sx={{ display: 'flex', flexDirection: 'column' }}>
+                    <RadioBox
+                      value='afterWaitingMessage'
+                      label='상담 대기 메시지 이후'
+                      control={<Radio />}
+                      caption={TALK_SEND_TIME_CONTENTS.AFTER_WAITING_MESSAGE}
+                    />
                   </Grid>
                 </Grid>
               </RadioGroup>
@@ -167,13 +183,16 @@ const SurveySetting = () => {
                   sx={{ pt: 4, display: 'block' }}
                 >
                   <Grid container spacing={'20px'}>
-                    <Grid size={6}>
-                      <RadioBox value='SMS' label='SMS' control={<Radio />} />
-                      <CaptionText text={CALL_SEND_CHANNEL_CONTENTS.SMS} />
+                    <Grid size={6} sx={{ display: 'flex', flexDirection: 'column' }}>
+                      <RadioBox value='SMS' label='SMS' control={<Radio />} caption={CALL_SEND_CHANNEL_CONTENTS.SMS} />
                     </Grid>
-                    <Grid size={6}>
-                      <RadioBox value='alarmTalk' label='알림톡' control={<Radio />} />
-                      <CaptionText text={CALL_SEND_CHANNEL_CONTENTS.ALERT_TALK} />
+                    <Grid size={6} sx={{ display: 'flex', flexDirection: 'column' }}>
+                      <RadioBox
+                        value='alarmTalk'
+                        label='알림톡'
+                        control={<Radio />}
+                        caption={CALL_SEND_CHANNEL_CONTENTS.ALERT_TALK}
+                      />
                     </Grid>
                   </Grid>
                 </RadioGroup>
@@ -185,7 +204,10 @@ const SurveySetting = () => {
           <BrandCard sx={{ mt: 4 }}>
             <BrandCardContent>
               <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
-                설문조사 안내 메시지
+                설문조사 안내 메시지{' '}
+                <Typography component='span' color='error.main'>
+                  *
+                </Typography>
                 <Grid size='auto' sx={{ display: 'flex', alignItems: 'center', ml: 1 }}>
                   <InfoTooltip content={TOOLTIP_CONTENTS.NOTICE_MESSAGE} />
                 </Grid>

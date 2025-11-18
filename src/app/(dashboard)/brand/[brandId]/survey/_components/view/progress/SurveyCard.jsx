@@ -96,13 +96,10 @@ const EditDeleteButtons = ({ surveyType }) => {
   const isDisabled = surveyType === 'in-progress' || surveyType === 'completed'
 
   const buttonSx = theme => ({
-    color: theme.palette.text.primary,
-    fontSize: '16px',
+    color: theme.palette.text.secondary,
     py: '5px',
     px: 0,
     minWidth: 0,
-    paddingLeft: '0 !important',
-    paddingRight: '0 !important',
     '&.MuiButton-root': {
       paddingLeft: 0,
       paddingRight: 0
@@ -115,15 +112,16 @@ const EditDeleteButtons = ({ surveyType }) => {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
-        alignSelf: 'flex-center'
+        alignSelf: 'flex-center',
+        gap: '5px'
       }}
     >
       <Button variant='none' size='small' disabled={isDisabled} sx={buttonSx}>
-        <i className='tabler-edit text-[24px]' />
+        <i className='tabler-edit text-[18px] mr-1' />
         수정
       </Button>
       <Button variant='none' size='small' disabled={isDisabled} sx={buttonSx}>
-        <i className='tabler-trash text-[24px]' />
+        <i className='tabler-trash text-[18px] mr-1' />
         삭제
       </Button>
     </Box>

@@ -8,8 +8,8 @@ import Radio from '@mui/material/Radio'
 import Checkbox from '@mui/material/Checkbox'
 
 const AnswerOptionIcon = ({ filterType, isFocused }) => {
-  // 아이콘 공통 스타일
-  const iconStyles = {
+  // 체크된 상태 스타일
+  const checkedStyles = {
     padding: '6px',
     pointerEvents: 'none',
     '&.Mui-checked': {
@@ -24,12 +24,32 @@ const AnswerOptionIcon = ({ filterType, isFocused }) => {
     }
   }
 
+  // 체크되지 않은 상태 스타일 (활성화된 UI와 동일하되 색상만 disabled)
+  const uncheckedStyles = {
+    padding: '6px',
+    pointerEvents: 'none',
+    color: 'var(--mui-palette-secondary-main) !important',
+    '&.Mui-checked': {
+      color: 'var(--mui-palette-secondary-main) !important'
+    },
+    '& svg': {
+      fontSize: '1.5rem !important',
+      width: '24px !important',
+      height: '24px !important',
+      minWidth: '24px !important',
+      minHeight: '24px !important'
+    }
+  }
+
+  // isFocused에 따라 스타일 선택
+  const iconStyles = isFocused ? checkedStyles : uncheckedStyles
+
   if (filterType === 'single') {
-    return <Radio checked={isFocused} sx={iconStyles} />
+    return <Radio checked={true} disabled={!isFocused} sx={iconStyles} />
   }
 
   if (filterType === 'multiple') {
-    return <Checkbox checked={isFocused} sx={iconStyles} />
+    return <Checkbox checked={true} disabled={!isFocused} sx={iconStyles} />
   }
 
   return null

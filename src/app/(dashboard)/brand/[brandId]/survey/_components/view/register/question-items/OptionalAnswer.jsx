@@ -11,6 +11,7 @@ import InputAdornment from '@mui/material/InputAdornment'
 
 import CustomTextField from '@core/components/mui/TextField'
 import InputOptionIcon from './InputOptionIcon'
+import { COMMON_STYLES } from '../constants'
 
 const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswerItemsChange }) => {
   // 내부 답변 항목 상태 (외부에서 관리하지 않는 경우)
@@ -48,24 +49,14 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
     }
   }
 
-  // 삭제 아이콘 색상 반환 (포커스 여부에 따라)
-  const getIconColor = isFocused => {
-    return isFocused ? 'var(--mui-palette-primary-main)' : 'var(--mui-palette-customColors-inputBorder)'
-  }
-
   const dragIconStyles = {
     color: 'var(--mui-palette-secondary-main) !important',
     cursor: 'grab',
-    fontSize: '24px',
-    width: '24px',
-    height: '24px',
+    fontSize: '22px !important',
+    width: '22px !important',
+    height: '22px !important',
     display: 'inline-block',
-    lineHeight: 1,
-    '&::before': {
-      fontSize: '24px !important',
-      width: '24px !important',
-      height: '24px !important'
-    }
+    lineHeight: 1
   }
 
   return (
@@ -81,10 +72,10 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
               onFocus={() => handleFocus(item.id)}
               onBlur={handleBlur}
               multiline
-              sx={{ width: '832px' }}
+              sx={{ ...COMMON_STYLES.questionTextField, width: '832px' }}
               InputProps={{
                 startAdornment: (
-                  <InputAdornment position='start' sx={{ marginRight: '10px' }}>
+                  <InputAdornment position='start' sx={{ marginRight: '4px' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                       <Box component='i' className='tabler-menu-2' sx={dragIconStyles} />
                       <InputOptionIcon filterType={filterType} isFocused={isFocused} />
@@ -94,10 +85,10 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
               }}
             />
             <Box
-              sx={{ cursor: 'pointer', display: 'flex', alignItems: 'center', marginLeft: '10px' }}
+              sx={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}
               onClick={() => handleRemoveAnswer(item.id)}
             >
-              <i className='tabler-circle-x' style={{ color: getIconColor(isFocused), fontSize: '20px' }} />
+              <i className='tabler-trash text-text.secondary' style={{ fontSize: '22px' }} />
             </Box>
           </Box>
         )

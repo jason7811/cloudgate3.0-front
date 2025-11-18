@@ -9,7 +9,8 @@ const StyledRadioBox = styled(
   // 레이아웃
   display: 'flex',
   width: '100%', // 너비: 채우기
-  alignItems: 'center',
+  height: '100%', // 같은 열의 RadioBox들과 높이 통일
+  alignItems: 'flex-start', // caption이 있을 때를 위해 flex-start로 변경
   padding: 20, // 패딩: 20px
   borderRadius: 6, // 반경: 6px
   border: `1px solid ${checked ? theme.palette.primary.main : theme.palette.customColors.inputBorder}`, // 테두리: 1px
@@ -24,10 +25,12 @@ const StyledRadioBox = styled(
   '&:hover': {
     borderColor: checked ? theme.palette.primary.main : theme.palette.text.disabled
   },
-  // Radio 컴포넌트의 기본 마진 제거
+  // Radio 컴포넌트의 기본 마진 제거 및 상단 정렬
   '& .MuiRadio-root': {
     margin: 0,
-    padding: 0
+    padding: 0,
+    alignSelf: 'flex-start', // 라벨 텍스트와 같은 x축선에서 시작하도록
+    marginTop: '-1px' // Typography의 line-height 보정을 위해 약간 위로
   }
 }))
 

@@ -6,7 +6,7 @@ export default function TextCountLabel({ label, value, limit, unit, typoType = '
       <Typography variant={typoType} color='text.disabled' component='span'>
         {label && `${label} `}(
       </Typography>
-      <Typography variant={typoType} component='span' sx={{ color: 'primary.main' }}>
+      <Typography variant={typoType} component='span' sx={{ color: 'error.main' }}>
         {value}
       </Typography>
       <Typography variant={typoType} color='text.disabled' component='span'>

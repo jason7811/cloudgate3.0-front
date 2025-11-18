@@ -22,7 +22,6 @@ export const SurveyActionButtonStyles = {
   view: theme => ({
     color: theme.palette.secondary.main,
     borderColor: theme.palette.secondary.main,
-    boxShadow: '0px 2px 8px 0px rgba(47, 43, 61, 0.12)',
     '&:hover': {
       backgroundColor: `${theme.palette.secondary.lightOpacity} !important`
     }
@@ -30,7 +29,6 @@ export const SurveyActionButtonStyles = {
   'in-progress': theme => ({
     color: theme.palette.primary.main,
     borderColor: theme.palette.primary.main,
-    boxShadow: '0px 2px 6px 0px rgba(47, 43, 61, 0.12)',
     '&:hover': {
       backgroundColor: `${theme.palette.primary.lightOpacity} !important`
     }
@@ -38,7 +36,6 @@ export const SurveyActionButtonStyles = {
   waiting: theme => ({
     color: theme.palette.success.main,
     borderColor: theme.palette.success.main,
-    boxShadow: '0px 2px 6px 0px rgba(47, 43, 61, 0.12)',
     '&:hover': {
       backgroundColor: `${theme.palette.success.lightOpacity} !important`
     }
@@ -46,7 +43,6 @@ export const SurveyActionButtonStyles = {
   completed: theme => ({
     color: theme.palette.secondary.main,
     borderColor: theme.palette.secondary.main,
-    boxShadow: '0px 2px 8px 0px rgba(47, 43, 61, 0.12)',
     '&:hover': {
       backgroundColor: `${theme.palette.secondary.lightOpacity} !important`
     }

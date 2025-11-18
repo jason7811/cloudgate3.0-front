@@ -54,7 +54,7 @@ const SurveyRegister = () => {
         <BrandCardContent>
           <Typography variant='h6'>
             설문조사 기간{' '}
-            <Typography component='span' color='primary.main'>
+            <Typography component='span' color='error.main'>
               *
             </Typography>
           </Typography>
@@ -81,7 +81,7 @@ const SurveyRegister = () => {
         <BrandCardContent>
           <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
             설문조사 제목
-            <Typography component='span' color='primary.main'>
+            <Typography component='span' color='error.main'>
               *
             </Typography>
             <TextCountLabel value={titleCount} limit={SURVEY_TITLE_MAX_LENGTH} typoType='h6' sx={{ ml: 1 }} />

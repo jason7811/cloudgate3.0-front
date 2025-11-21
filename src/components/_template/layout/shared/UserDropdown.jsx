@@ -7,7 +7,6 @@ import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 // MUI Imports
-import { styled } from '@mui/material/styles'
 import Avatar from '@mui/material/Avatar'
 import Popper from '@mui/material/Popper'
 import Fade from '@mui/material/Fade'
@@ -21,16 +20,9 @@ import Button from '@mui/material/Button'
 
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
+import { useAuth } from '@/app/_provider/container/useAuth'
 
 // Styled component for badge content
-const BadgeContentSpan = styled('span')({
-  width: 8,
-  height: 8,
-  borderRadius: '50%',
-  cursor: 'pointer',
-  backgroundColor: 'var(--mui-palette-success-main)',
-  boxShadow: '0 0 0 2px var(--mui-palette-background-paper)'
-})
 
 const UserDropdown = () => {
   // States
@@ -42,6 +34,7 @@ const UserDropdown = () => {
   // Hooks
   const router = useRouter()
   const { settings } = useSettings()
+  const { logout } = useAuth()
 
   const handleDropdownOpen = () => {
     !open ? setOpen(true) : setOpen(false)
@@ -60,13 +53,22 @@ const UserDropdown = () => {
   }
 
   const handleUserLogout = async () => {
-    // Redirect to login page
-    router.push('/login')
+    try {
+      await logout()
+    } catch (error) {
+      console.error('로그아웃 중 에러 발생:', error)
+    }
   }
 
   return (
     <>
-      <img src='/images/avatars/User.svg' alt='user icon' />
+      <img
+        ref={anchorRef}
+        src='/images/avatars/User.svg'
+        alt='user icon'
+        onClick={handleDropdownOpen}
+        style={{ cursor: 'pointer' }}
+      />
       <Popper
         open={open}
         transition

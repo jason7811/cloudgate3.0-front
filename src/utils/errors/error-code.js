@@ -1,8 +1,42 @@
 // 페이지별 에러 코드 매핑
 const errorMaps = {
   login: {
-    7002: { title: '로그인 실패', message: '이메일이나 비밀번호가 틀렸습니다.' },
-    6004: { title: '탈퇴 안내', message: '관리자에 의해 탈퇴 처리되었습니다.' }
+    ACCOUNTS_NOT_FOUNT: { title: '로그인 불가', message: '아이디를 찾을 수 없으셈.', process: 'accountsNotFound' }, // id 에러
+    FAIL_TO_LOGIN: {
+      title: '아이디나 비밀번호가 틀렸습니다.',
+      message: '5회 이상 오류 시, 계정이 잠길 수 있습니다.',
+      process: 'failToLogin'
+    }, // pw 에러
+    LOCKED_ACCOUNT: {
+      title: '비밀번호를 5회 이상 잘못 입력하셨습니다.',
+      message: `가입하신 이메일을 통해 비밀번호를 재설정할 수 있습니다.<br/>메일을 받을 수 없는 경우, 계정 소유자에게 문의해 주세요.`,
+      process: 'lockedAccount'
+    }, // 계정 잠김
+    IS_NOT_LOGIN_PAGE: {
+      title: 'isAdmin 키가 없습니다.',
+      message: '근데 이게 무슨 오류인가요...?',
+      process: 'isNotLoginPage'
+    }, // isAdmin키 없을 때
+    UNAUTHORIZED_ACCESS_IP: {
+      title: '접속 허용된 IP가 아닙니다.',
+      message: 'IP등록을 위해 소유자에게 문의해 주세요.',
+      process: 'unauthorizedAccessIp'
+    }, // 접속 허용하지 않은 ip
+    INVALID_OTP_REQUEST: {
+      title: '유효성 체크',
+      message: '입력시간 초과 또는 유효하지 않은 요청입니다.',
+      process: 'invalidOtpRequest'
+    }, // 유효하지 않은 요청, 2차 인증값 만료 or 틀렸을 경우
+    NEED_OTP_AUTHENTICATION: { title: '', message: '', process: 'needOtpAuthentication' }, // 2차 인증 필요
+    NEED_OTP_EMAIL_CONFIRM: { title: '', message: '', process: 'needOtpEmailConfirm' }, // 이메일 확인 필요
+    NEED_OTP_AUTHY_RESISTER: { title: '', message: '', process: 'needOtpAuthyResister' }, // authy 등록 필요
+    DUPLICATION_ACCESS_EXCEPTION: { title: '', message: '', process: 'duplicationAccessException' }, // 중복 로그인 불가 (이미 로그인 되어잇는 계정에 강제 로그인 시)
+    DUPLICATION_LOGIN_EXCEPTION: { title: '', message: '', process: 'duplicationLoginException' }, // 중복 로그인 불가 (강제 로그인 당하는 경우)
+    TOKEN_EXPIRED: { title: '', message: '', process: 'tokenExpired' }, // 토큰 만료
+    ACCOUNTS_PASSWORD_EXPIRED: { title: '', message: '', process: 'accountsPasswordExpired' }, // 패스워드 변경 90일 만료
+    ACCOUNT_PASSWORD_IS_SAME: { title: '', message: '', process: 'accountPasswordIsSame' }, // 90일 비밀번호 변경시 이전과 동일한 비밀번호 입력시
+    ACCOUNT_PASSWORD_MODIFY_AUTH_TOKEN_FAIL: { title: '', message: '', process: 'accountPasswordModifyAuthTokenFail' }, // 90일 비밀번호 변경시 입력시간 초과 또는 유효하지 않은 요청
+    CERTIFY_EMAIL_EXPIRE: { title: '', message: '', process: 'certifyEmailExpire' } // 90일 비밀번호 변경시 메일 인증 기간 만료
   },
 
   findEmail: {
@@ -100,13 +134,25 @@ const errorMaps = {
   }
 }
 
-
 // 에러 코드에 맞는 메시지 객체 반환 (페이지명, 코드)
 export function getErrorMessage(page, code) {
-  const pageMap = errorMaps[page] || {}
-  if (pageMap[code]) return pageMap[code]
-  if (errorMaps.default[code]) return errorMaps.default[code]
+  console.log('🔍 [getErrorMessage] 호출:', { page, code, codeType: typeof code })
 
+  const pageMap = errorMaps[page] || {}
+  console.log('🔍 [getErrorMessage] pageMap:', pageMap)
+  console.log('🔍 [getErrorMessage] pageMap[code]:', pageMap[code])
+
+  if (pageMap[code]) {
+    console.log('🔍 [getErrorMessage] pageMap에서 찾음:', pageMap[code])
+    return pageMap[code]
+  }
+
+  if (errorMaps.default[code]) {
+    console.log('🔍 [getErrorMessage] default에서 찾음:', errorMaps.default[code])
+    return errorMaps.default[code]
+  }
+
+  console.log('🔍 [getErrorMessage] 기본값 반환:', errorMaps.default.default)
   return errorMaps.default.default
 }
 
@@ -124,7 +170,14 @@ export function handleCommonError(error, page, showAlert) {
   }
 
   if (error.response) {
-    const code = error.response.data?.code
+    const responseData = error.response.data || {}
+    const errorData = responseData.error || responseData
+    let code = errorData.code || responseData.code || responseData.errorCode
+
+    if (typeof code === 'string' && !isNaN(code)) {
+      code = parseInt(code, 10)
+    }
+
     const { title, message, process = '' } = getErrorMessage(page, code)
 
     showAlert({

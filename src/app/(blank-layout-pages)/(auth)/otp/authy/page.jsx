@@ -1,7 +1,7 @@
 // MUI Imports
 import Box from '@mui/material/Box'
-import OtpStep2 from './_components/OtpStep2'
-import OtpStep1 from './_components/OtpStep1'
+import AuthyStep2 from './_components/AuthyStep2'
+import AuthyStep1 from './_components/AuthyStep1'
 
 export const metadata = {
   title: 'Check User OTP',
@@ -11,7 +11,7 @@ export const metadata = {
 const OtpCertificationPagePage = async () => {
   return (
     <Box className='content-center'>
-      <OtpStep2 />
+      <AuthyStep2 />
     </Box>
   )
 }

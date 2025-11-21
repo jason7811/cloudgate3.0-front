@@ -21,6 +21,12 @@ export const useAlert = (initialData = { title: '', message: '', process: '' }, 
   const [alertOpen, setAlertOpen] = useState(false)
   const [alertMessage, setAlertMessage] = useState(initialData)
 
+  // 상태 변경 감지 (디버깅용)
+  useEffect(() => {
+    console.log('🔍 [useAlert] alertOpen 변경:', alertOpen)
+    console.log('🔍 [useAlert] alertMessage 변경:', alertMessage)
+  }, [alertOpen, alertMessage])
+
   // 외부에서 isOpen 변경 시 상태 동기화 (Dialog 기능)
   useEffect(() => {
     if (isOpen !== undefined) {
@@ -51,8 +57,10 @@ export const useAlert = (initialData = { title: '', message: '', process: '' }, 
 
   // 알림 표시 (alert 모드)
   const showAlert = data => {
+    console.log('🔍 [useAlert] showAlert 호출됨, data:', data)
     setAlertMessage(data)
     setAlertOpen(true)
+    console.log('🔍 [useAlert] 상태 업데이트 완료')
   }
 
   // 알림 닫기 (alert 모드)

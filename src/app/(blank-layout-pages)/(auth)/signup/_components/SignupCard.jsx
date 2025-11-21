@@ -170,7 +170,6 @@ export default function SignupCard({
                 variant='outlined'
                 color='secondary'
                 sx={{ whiteSpace: 'nowrap', px: 6, height: 'fit-content', alignSelf: 'flex-end' }}
-                onClick={handleDuplicationCheck}
               >
                 중복체크
               </Button>

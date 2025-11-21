@@ -39,7 +39,7 @@ const COMMON_FIELDS = {
 export const VALIDATION_SCHEMAS = {
   // 로그인 폼
   login: yup.object().shape({
-    email: COMMON_FIELDS.email,
+    id: yup.string().required('아이디를 입력해주세요.'),
     password: COMMON_FIELDS.password
   }),
 

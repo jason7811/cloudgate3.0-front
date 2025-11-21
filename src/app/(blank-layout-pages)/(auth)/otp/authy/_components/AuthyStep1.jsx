@@ -18,7 +18,7 @@ import {
   AuthContainer
 } from '@/app/(blank-layout-pages)/(auth)/_components/shared'
 
-export default function OtpStep2() {
+export default function AuthyStep1() {
   const theme = useTheme()
 
   return (
@@ -28,7 +28,7 @@ export default function OtpStep2() {
           {/* 로고 */}
           <AuthHeader />
 
-          {/* Title */}
+          {/* Title + QR 영역 */}
           <Box
             sx={{
               display: 'flex',
@@ -40,7 +40,28 @@ export default function OtpStep2() {
             }}
           >
             <Typography variant='h5'>2단계 OTP 인증</Typography>
-
+            <Box
+              width={200}
+              height={200}
+              sx={{
+                border: `1px solid ${theme.palette.divider}`,
+                borderRadius: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              {/* QR 이미지 자리 */}
+              <img
+                src='/images/symbol/cloudgate_symbol.svg'
+                alt='cloudgate symbol'
+                width={43}
+                height={42}
+                style={{ marginBottom: 20 }}
+              />
+              <Typography variant='InputTextSmall'>잠시만 기다려주세요.</Typography>
+            </Box>
             <Typography variant='body2' color='text.secondary' sx={{ px: 1 }}>
               <Typography variant='body2' component='span' color='primary.main'>
                 Authy APP

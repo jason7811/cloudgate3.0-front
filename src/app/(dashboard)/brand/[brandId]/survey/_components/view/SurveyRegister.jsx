@@ -169,7 +169,7 @@ const SurveyRegister = () => {
             <Typography component='span' color='error.main'>
               *
             </Typography>
-            <TextCountLabel value={titleCount} limit={SURVEY_TITLE_MAX_LENGTH} typoType='h6' sx={{ ml: 1 }} />
+            <TextCountLabel value={titleCount} limit={SURVEY_TITLE_MAX_LENGTH} typoType='h6' sx={{ ml: 1, mb: 1 }} />
           </Typography>
 
           <Controller

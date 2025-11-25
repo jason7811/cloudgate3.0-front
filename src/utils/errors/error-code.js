@@ -1,7 +1,7 @@
 // 페이지별 에러 코드 매핑
 const errorMaps = {
   login: {
-    ACCOUNTS_NOT_FOUNT: { title: '로그인 불가', message: '아이디를 찾을 수 없으셈.', process: 'accountsNotFound' }, // id 에러
+    LOGIN_ID_NOT_FOUND: { title: '로그인 불가', message: '아이디를 찾을 수 없습니다.', process: 'loginIdNotFound' }, // id 에러
     FAIL_TO_LOGIN: {
       title: '아이디나 비밀번호가 틀렸습니다.',
       message: '5회 이상 오류 시, 계정이 잠길 수 있습니다.',

@@ -13,7 +13,7 @@ import NavToggle from './NavToggle'
 import ModeDropdown from '../shared/ModeDropdown'
 import UserDropdown from '../shared/UserDropdown'
 import HimartLogo from '@/components/Logo/HimartLogo'
-import { useAuth } from '@/app/_provider/container/useAuth'
+import { useAuth } from '@/hooks/useAuth'
 
 // Util Imports
 import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'

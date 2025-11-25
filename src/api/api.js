@@ -7,7 +7,7 @@ const api = {
   auth() {
     return {
       login: data => noAuthRequest.post('/auth/login', data),
-      logout: data => authRequest.post('/auth/logout', data),
+      logout: data => noAuthRequest.post('/auth/logout', data),
       forceLogin: data => noAuthRequest.post('/api/v2/external/forceLogout', data),
       refresh: () => noAuthRequest.post('/auth/v2/refresh'),
       signupOwner: data => noAuthRequest.post('/api/v1/work-places/join', data),

@@ -136,11 +136,12 @@ export default function LoginCard() {
           isOpen={alertOpen}
           useCancel={alertMessage.process === 'duplicateLogin'}
           setButton={{
-            name: '확인',
+            name: alertMessage.process === 'duplicateLogin' ? '확인' : '확인',
             color: 'primary'
           }}
           callbackAlertEvent={buttonName => {
             if (buttonName === 'ok' && alertMessage.onConfirm) {
+              // 중복 로그인 처리: onConfirm 콜백 실행
               alertMessage.onConfirm()
             }
             closeAlert()

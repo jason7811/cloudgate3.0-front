@@ -9,7 +9,7 @@ import { useDispatch } from 'react-redux'
 import { yupResolver } from '@hookform/resolvers/yup'
 
 import api from '@/api'
-import { useAuth } from '@/app/_provider/container/useAuth'
+import { useAuth } from '@/hooks/useAuth'
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 import { writeSavedId } from '@/utils/storage/authStorage'
 import { getErrorMessage } from '@/utils/errors/error-code'
@@ -31,13 +31,11 @@ const loginSchema = VALIDATION_SCHEMAS.login
 export default function useLoginCard() {
   const authState = useSelector(state => state.authState.info) // Redux 인증 상태 ('expired', 'conflict' 등)
   const [saveCheckId, setSaveCheckId] = useState(DEFAULT_SAVE_ID) // 아이디 저장 체크박스 상태
-  const { login, setUser } = useAuth() // AuthContext에서 login 함수와 setUser 가져오기
+  const { applyLoginResult } = useAuth() // Redux 기반 인증 액션 훅
   const router = useRouter() // 라우터 객체
   const searchParams = useSearchParams() // URL 쿼리 파라미터
   const dispatch = useDispatch() // Redux dispatch 함수
   const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert() // 알림 표시 함수
-
-  const { applyLoginResult } = useAuth()
 
   // React Hook Form 설정
   const form = useForm({
@@ -82,9 +80,11 @@ export default function useLoginCard() {
 
       router.replace(redirectURL)
     } catch (loginError) {
-      const responseData = loginError?.response?.data || {}
+      // 에러 응답 구조 파싱 (구형/신규 모두 지원)
+      const responseData = loginError?.response?.data || loginError || {}
       const errorData = responseData.error || responseData
 
+      // 에러 코드 추출
       const errorCode = errorData.code || responseData.code || responseData.errorCode
 
       // 에러 코드를 숫자로 변환
@@ -98,51 +98,96 @@ export default function useLoginCard() {
 
       // 에러 메시지 가져오기
       const errorMessage = getErrorMessage('login', code)
-      console.log('🔍 [useLoginCard] 에러 메시지:', errorMessage)
-      console.log('🔍 [useLoginCard] errorMessage.title:', errorMessage?.title)
-      console.log('🔍 [useLoginCard] errorMessage.message:', errorMessage?.message)
 
       // -----------------------------
-      // 2. 중복 로그인 처리 (에러 코드: 6006)
+      // 2. 중복 로그인 처리 (에러 코드: 6006 또는 DUPLICATION_ACCESS_EXCEPTION)
       // -----------------------------
-      if (code === 6006) {
+      if (
+        code === 6006 ||
+        errorData.code === 'DUPLICATION_ACCESS_EXCEPTION' ||
+        code === 'DUPLICATION_ACCESS_EXCEPTION'
+      ) {
+        // 에러 응답에서 tokenKey 추출 (여러 경로 확인)
+        const tokenKey =
+          errorData.data?.tokenKey ||
+          errorData.tokenKey ||
+          responseData.data?.tokenKey ||
+          responseData.tokenKey ||
+          loginError?.data?.tokenKey
+
         const alertData = {
-          title: errorMessage.title,
-          message: errorMessage.message,
-          process: errorMessage.process,
+          title: '중복 로그인',
+          message: '이미 다른 곳에서 로그인 중입니다.\n강제로 로그인하시겠습니까?',
+          process: 'duplicateLogin',
           useCancel: true,
           onConfirm: async () => {
             try {
-              // 기존 세션 강제 종료
-              await api.auth().forceLogin({ loginId: id })
+              // 1. forceLogin API 호출
+              let forceLoginResponse
+              if (tokenKey) {
+                forceLoginResponse = await api.auth().forceLogin({
+                  loginId: id,
+                  password: password,
+                  isAdminLogin: false,
+                  tokenKey: tokenKey
+                })
+              } else {
+                forceLoginResponse = await api.auth().forceLogin({ loginId: id })
+              }
 
-              // 강제 로그아웃 후 다시 로그인
-              const retryResponse = await api.auth().login({
-                loginId: id,
-                password,
-                isAdminLogin: false
-              })
+              // 2. forceLogin 응답 확인
+              const forceLoginData = forceLoginResponse?.data || {}
+              const forceLoginCode = forceLoginData.code || forceLoginData.error?.code
 
-              // 다시 로그인 성공 시 공통 처리
-              applyLoginResult(retryResponse.data)
+              // forceLogin 성공 (code === 0 또는 성공 응답)
+              if (forceLoginCode === 0 || forceLoginCode === 2000 || !forceLoginCode) {
+                // 3. forceLogin 성공 후 다시 로그인 시도
+                const retryResponse = await api.auth().login({
+                  loginId: id,
+                  password,
+                  isAdminLogin: false
+                })
 
-              const returnUrl = searchParams.get('returnUrl')
-              const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : '/dashboard'
+                // 4. 다시 로그인 성공 시 공통 처리
+                applyLoginResult(retryResponse.data)
 
-              router.replace(redirectURL)
+                const returnUrl = searchParams.get('returnUrl')
+                const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : '/dashboard'
+
+                router.replace(redirectURL)
+              }
+              // forceLogin 실패 (아이디/비밀번호 오류 등)
+              else if (forceLoginCode === -1 || forceLoginCode === 'FAIL_TO_LOGIN') {
+                const failMessage = getErrorMessage('login', 'FAIL_TO_LOGIN')
+                showAlert({
+                  title: failMessage.title || '로그인 실패',
+                  message: failMessage.message || '아이디나 비밀번호가 틀렸습니다.',
+                  process: failMessage.process || ''
+                })
+              }
+              // 기타 forceLogin 실패
+              else {
+                showAlert({
+                  title: '강제 로그인 실패',
+                  message: '강제 로그인에 실패했습니다. 다시 시도해주세요.',
+                  process: ''
+                })
+              }
             } catch (retryError) {
-              // 재로그인 실패 시 에러 처리
+              // forceLogin 또는 재로그인 실패 시 에러 처리
               const retryResponseData = retryError?.response?.data || {}
               const retryErrorData = retryResponseData.error || retryResponseData
               const retryErrorCode = retryErrorData.code || retryResponseData.code || retryResponseData.errorCode
+
               let retryCode = retryErrorCode
-              if (typeof retryCode === 'string' && !isNaN(retryCode)) {
+              if (retryCode && typeof retryCode === 'string' && !isNaN(retryCode)) {
                 retryCode = parseInt(retryCode, 10)
               }
+
               const retryErrorMessage = getErrorMessage('login', retryCode)
               showAlert({
-                title: retryErrorMessage.title,
-                message: retryErrorMessage.message,
+                title: retryErrorMessage.title || '로그인 실패',
+                message: retryErrorMessage.message || '강제 로그인에 실패했습니다.',
                 process: retryErrorMessage.process || ''
               })
             }

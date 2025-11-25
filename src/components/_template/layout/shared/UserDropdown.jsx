@@ -20,7 +20,7 @@ import Button from '@mui/material/Button'
 
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
-import { useAuth } from '@/app/_provider/container/useAuth'
+import { useAuth } from '@/hooks/useAuth'
 
 // Styled component for badge content
 

@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 
+import { Controller } from 'react-hook-form'
 // MUI
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
@@ -21,69 +22,132 @@ import {
   AuthContainer
 } from '@/app/(blank-layout-pages)/(auth)/_components/shared'
 
+import useLoginCard from './useLoginCard'
+import { AlertTwc } from '@/components/AlertTwc'
+
 export default function LoginCard() {
+  const {
+    control,
+    setValue,
+    handleSubmit,
+    watchId,
+    watchPassword,
+    errors,
+    onSubmit,
+    alertOpen,
+    alertMessage,
+    closeAlert
+  } = useLoginCard()
+
   return (
-    <AuthCard>
-      <AuthCardContent>
-        <AuthContainer>
-          {/* 로고 + 하이마트 안내 */}
-          <AuthHeader
-            showHimartLogo
-            himartSubtitle={
-              <>
-                본 서비스는 하이마트 계정으로만 로그인할 수 있습니다.
-                <br />
-                클라우드게이트에 접속하여 업무를 시작해 주세요.
-              </>
-            }
-          />
+    <>
+      <AuthCard>
+        <AuthCardContent>
+          <AuthContainer>
+            {/* 로고 + 하이마트 안내 */}
+            <AuthHeader
+              showHimartLogo
+              himartSubtitle={
+                <>
+                  본 서비스는 하이마트 계정으로만 로그인할 수 있습니다.
+                  <br />
+                  클라우드게이트에 접속하여 업무를 시작해 주세요.
+                </>
+              }
+            />
 
-          {/* 로그인 폼 */}
-          <AuthForm>
-            {/* 입력 필드 묶음 */}
-            <AuthFormFields>
-              <CustomTextField fullWidth label='ID' placeholder='아이디를 입력하세요.' />
-              <PasswordField label='Password' placeholder='비밀번호를 입력하세요.' />
-            </AuthFormFields>
+            {/* 로그인 폼 */}
+            <AuthForm onSubmit={handleSubmit(onSubmit)}>
+              {/* 입력 필드 묶음 */}
+              <AuthFormFields>
+                <Controller
+                  name='id'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      fullWidth
+                      label='ID'
+                      placeholder='아이디를 입력하세요.'
+                      value={watchId}
+                      onChange={e => setValue('id', e.target.value)}
+                    />
+                  )}
+                />
+                <Controller
+                  name='password'
+                  control={control}
+                  render={({ field }) => (
+                    <PasswordField
+                      {...field}
+                      label='Password'
+                      placeholder='비밀번호를 입력하세요.'
+                      value={watchPassword}
+                      onChange={e => setValue('password', e.target.value)}
+                    />
+                  )}
+                />
+              </AuthFormFields>
 
-            {/* 저장/찾기 */}
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between'
-              }}
-            >
-              <CheckboxTwc
-                listData={{
-                  id: 'saveEmail',
-                  label: '',
-                  data: [{ key: 'saveEmail', name: '아이디 저장' }]
+              {/* 저장/찾기 */}
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between'
                 }}
-              />
-              <Link href='/find-account'>
-                <Typography
-                  variant='body1'
-                  color='primary.main'
-                  sx={{ whiteSpace: 'nowrap', '&:hover': { textDecoration: 'underline' } }}
-                >
-                  이메일/비밀번호 찾기
-                </Typography>
-              </Link>
-            </Box>
+              >
+                <CheckboxTwc
+                  listData={{
+                    id: 'saveEmail',
+                    label: '',
+                    data: [{ key: 'saveEmail', name: '아이디 저장' }]
+                  }}
+                />
+                <Link href='/find-account'>
+                  <Typography
+                    variant='body1'
+                    color='primary.main'
+                    sx={{ whiteSpace: 'nowrap', '&:hover': { textDecoration: 'underline' } }}
+                  >
+                    이메일/비밀번호 찾기
+                  </Typography>
+                </Link>
+              </Box>
 
-            {/* 버튼 묶음 */}
-            <AuthButtonGroup>
-              <Button fullWidth type='submit' variant='contained'>
-                로그인
-              </Button>
-              <Button fullWidth type='button' variant='text' color='text.primary' href='/signup'>
-                회원가입
-              </Button>
-            </AuthButtonGroup>
-          </AuthForm>
-        </AuthContainer>
-      </AuthCardContent>
-    </AuthCard>
+              {/* 버튼 묶음 */}
+              <AuthButtonGroup>
+                <Button fullWidth type='submit' variant='contained'>
+                  로그인
+                </Button>
+                <Button fullWidth type='button' variant='text' color='text.primary' component={Link} href='/signup'>
+                  회원가입
+                </Button>
+              </AuthButtonGroup>
+            </AuthForm>
+          </AuthContainer>
+        </AuthCardContent>
+      </AuthCard>
+      {/* 에러 알림 다이얼로그 */}
+      {alertOpen && alertMessage.title && (
+        <AlertTwc
+          title={alertMessage.title}
+          message={alertMessage.message}
+          isOpen={alertOpen}
+          useCancel={alertMessage.process === 'duplicateLogin'}
+          setButton={{
+            name: alertMessage.process === 'duplicateLogin' ? '확인' : '확인',
+            color: 'primary'
+          }}
+          callbackAlertEvent={buttonName => {
+            if (buttonName === 'ok' && alertMessage.onConfirm) {
+              // 중복 로그인 처리: onConfirm 콜백 실행
+              alertMessage.onConfirm()
+            }
+            closeAlert()
+          }}
+        />
+      )}
+    </>
   )
 }

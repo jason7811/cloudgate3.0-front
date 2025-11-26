@@ -16,12 +16,14 @@ import CustomTextField from '@core/components/mui/TextField'
 import { SignupAuthCard, AuthCardContent } from '@/app/(blank-layout-pages)/(auth)/_components/shared'
 import { CheckboxTwc } from '@/components/Checkbox'
 import { Link } from '@mui/material'
+import api from '@/api/api'
 
 export default function SignupCard({
   mode: initialMode = 'owner',
   workspaceName: initialWorkspaceName,
   email: initialEmail
 }) {
+  const [id, setId] = useState('')
   const [isPasswordShown, setIsPasswordShown] = useState(false)
   const [isPasswordCheckShown, setIsPasswordCheckShown] = useState(false)
 

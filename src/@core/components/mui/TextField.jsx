@@ -6,6 +6,7 @@ import { forwardRef } from 'react'
 // MUI Imports
 import { styled } from '@mui/material/styles'
 import TextField from '@mui/material/TextField'
+import Box from '@mui/material/Box'
 
 // Components
 import TextCountLabel from '@/components/TextCountLabel/TextCountLabel'
@@ -251,12 +252,18 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
 const CustomTextField = forwardRef((props, ref) => {
   const { size = 'small', slotProps, labelText, required, maxLength, value, labelFontSize, ...rest } = props
 
-  // labelText가 있으면 label에 required 표시만 추가, 카운트는 TextCountLabel로 하단에 표시
-  const customLabel = labelText !== undefined ? (required ? `${labelText} *` : labelText) : rest.label
-
-  // helperText에 TextCountLabel 추가 (maxLength가 있을 때만)
-  const customHelperText =
-    maxLength !== undefined ? <TextCountLabel label='' value={value?.length || 0} limit={maxLength} /> : rest.helperText
+  // labelText가 있으면 label에 required 표시와 TextCountLabel을 함께 표시 (SurveyRegister 방식)
+  const customLabel =
+    labelText !== undefined ? (
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <span>{required ? `${labelText} *` : labelText}</span>
+        {maxLength !== undefined && (
+          <TextCountLabel label='' value={value?.length || 0} limit={maxLength} typoType='body2' sx={{ mt: 0 }} />
+        )}
+      </Box>
+    ) : (
+      rest.label
+    )
 
   return (
     <TextFieldStyled
@@ -266,7 +273,6 @@ const CustomTextField = forwardRef((props, ref) => {
       label={customLabel}
       value={value}
       variant='filled'
-      helperText={customHelperText}
       slotProps={{
         ...slotProps,
         inputLabel: { ...slotProps?.inputLabel, shrink: true }

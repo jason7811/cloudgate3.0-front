@@ -166,8 +166,8 @@ const TabBox = props => {
 
               // 탭이 활성화되어 있는지 확인
               // - 탭 자체의 value가 activeTab인 경우
-              // - 또는 이 탭의 children 중 하나가 activeTab인 경우
-              // - 또는 이 탭의 드롭다운이 열려있는 경우
+              // - 이 탭의 children 중 하나가 activeTab인 경우
+              // - 이 탭의 드롭다운이 열려있는 경우
               const isActive = item.value === activeTab || isChildActive || isMenuOpen
 
               return (

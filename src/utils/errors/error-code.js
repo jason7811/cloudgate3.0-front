@@ -136,23 +136,16 @@ const errorMaps = {
 
 // 에러 코드에 맞는 메시지 객체 반환 (페이지명, 코드)
 export function getErrorMessage(page, code) {
-  console.log('🔍 [getErrorMessage] 호출:', { page, code, codeType: typeof code })
-
   const pageMap = errorMaps[page] || {}
-  console.log('🔍 [getErrorMessage] pageMap:', pageMap)
-  console.log('🔍 [getErrorMessage] pageMap[code]:', pageMap[code])
 
   if (pageMap[code]) {
-    console.log('🔍 [getErrorMessage] pageMap에서 찾음:', pageMap[code])
     return pageMap[code]
   }
 
   if (errorMaps.default[code]) {
-    console.log('🔍 [getErrorMessage] default에서 찾음:', errorMaps.default[code])
     return errorMaps.default[code]
   }
 
-  console.log('🔍 [getErrorMessage] 기본값 반환:', errorMaps.default.default)
   return errorMaps.default.default
 }
 

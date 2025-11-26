@@ -4,6 +4,9 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
+// Config Imports
+import themeConfig from '@configs/themeConfig'
+
 // Data Imports
 import { getBrands } from '@data/mockBrands'
 import tabBoxData from '@brand/config/tabBoxData'
@@ -49,8 +52,8 @@ export default function BrandIndexPage() {
   if (brands.length === 0) {
     return (
       <div>
-        <h1>브랜드가 없습니다</h1>
-        <p>브랜드를 생성해주세요.</p>
+        <h1>{themeConfig.brandLabel}이 없습니다</h1>
+        <p>{themeConfig.brandLabel}을 생성해주세요.</p>
       </div>
     )
   }

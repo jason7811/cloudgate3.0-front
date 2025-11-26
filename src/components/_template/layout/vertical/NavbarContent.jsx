@@ -18,7 +18,7 @@ import { useAuth } from '@/hooks/useAuth'
 // Util Imports
 import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 import NavSearch from '../shared/NavSearch'
-import { Button, Typography } from '@mui/material'
+import ConnectionStatus from '../shared/ConnectionStatus'
 
 const NavbarContent = () => {
   const { logout } = useAuth()
@@ -31,14 +31,12 @@ const NavbarContent = () => {
   return (
     <div className={classnames(verticalLayoutClasses.navbarContent, 'flex items-center justify-between gap-4 is-full')}>
       <div className='flex items-center gap-4'>
+        <NavToggle />
         <HimartLogo />
         <NavSearch />
-        <NavToggle />
       </div>
       <div className='flex items-center pr-2'>
-        <Button onClick={handleLogout}>
-          <Typography>로그아웃!!!</Typography>
-        </Button>
+        <ConnectionStatus className='mr-6' />
         <ModeDropdown />
         <Tooltip title='Messages'>
           <IconButton className='text-textPrimary'>

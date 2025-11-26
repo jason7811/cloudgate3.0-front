@@ -1,8 +1,11 @@
+// Config Imports
+import themeConfig from '@configs/themeConfig'
+
 // TabBox 예제 데이터
 const tabBoxData = [
   {
     value: 'brand manage',
-    label: '브랜드 관리',
+    label: `${themeConfig.brandLabel} 관리`,
     route: 'brand', // URL 경로 매핑
     children: [
       { value: 'default setting', label: '기본 설정' },

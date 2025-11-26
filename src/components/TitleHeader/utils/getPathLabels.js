@@ -4,7 +4,7 @@
  * @param {Object} params - URL 파라미터
  * @param {string} tabParam - 쿼리 파라미터의 tab 값
  * @param {Function} getBrandPathLabels - 브랜드 경로 라벨을 가져오는 함수 (선택사항)
- * @param {Object} brandConfig - 브랜드 설정 (brandName, tabBoxData 등)
+ * @param {Object} brandConfig - 브랜드 설정 (brandName, tabBoxData, brandLabel 등)
  * @returns {Array} 경로 라벨 배열
  */
 export const getPathLabels = (pathname, params, tabParam, getBrandPathLabels, brandConfig) => {
@@ -12,8 +12,8 @@ export const getPathLabels = (pathname, params, tabParam, getBrandPathLabels, br
   const labels = []
 
   // 브랜드 경로인 경우
-  if (segments[0] === 'brand' && params?.brandId && getBrandPathLabels && brandConfig) {
-    return getBrandPathLabels(segments, params, brandConfig.brandName, tabParam, brandConfig.tabBoxData)
+  if (segments[0] === 'brand' && params?.brandId && getBrandPathLabels) {
+    return getBrandPathLabels(segments, params, brandConfig?.brandName, tabParam, brandConfig?.tabBoxData)
   }
 
   // 일반 경로 매핑

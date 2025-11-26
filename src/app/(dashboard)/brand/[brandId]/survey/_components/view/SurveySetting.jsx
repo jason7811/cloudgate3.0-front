@@ -205,7 +205,7 @@ const SurveySetting = () => {
             <BrandCardContent>
               <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
                 설문조사 안내 메시지{' '}
-                <Typography component='span' color='error.main'>
+                <Typography component='span' color='error.main' ml={0.5}>
                   *
                 </Typography>
                 <Grid size='auto' sx={{ display: 'flex', alignItems: 'center', ml: 1 }}>

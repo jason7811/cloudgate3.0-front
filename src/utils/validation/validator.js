@@ -69,7 +69,8 @@ export const VALIDATION_SCHEMAS = {
   // 프로필 정보 폼
   profile: yup.object().shape({
     name: COMMON_FIELDS.name,
-    phone: COMMON_FIELDS.phone
+    phone: COMMON_FIELDS.phone,
+    email: COMMON_FIELDS.email
   })
 }
 

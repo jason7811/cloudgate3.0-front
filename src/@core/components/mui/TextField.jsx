@@ -256,7 +256,11 @@ const CustomTextField = forwardRef((props, ref) => {
   const customLabel =
     labelText !== undefined ? (
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <span>{required ? `${labelText} *` : labelText}</span>
+        <span>
+          {labelText}
+          {required && <span style={{ color: 'var(--mui-palette-error-main)' }}> *</span>}
+        </span>
+
         {maxLength !== undefined && (
           <TextCountLabel label='' value={value?.length || 0} limit={maxLength} typoType='body2' sx={{ mt: 0 }} />
         )}

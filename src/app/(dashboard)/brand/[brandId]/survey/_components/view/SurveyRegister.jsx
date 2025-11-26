@@ -165,8 +165,8 @@ const SurveyRegister = () => {
       <BrandCard>
         <BrandCardContent>
           <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
-            설문조사 제목
-            <Typography component='span' color='error.main'>
+            설문조사 제목{' '}
+            <Typography component='span' color='error.main' sx={{ ml: 0.5 }}>
               *
             </Typography>
             <TextCountLabel value={titleCount} limit={SURVEY_TITLE_MAX_LENGTH} typoType='h6' sx={{ ml: 1, mb: 1 }} />

@@ -87,6 +87,46 @@ export default function useLoginCard() {
       // 에러 코드 추출
       const errorCode = errorData.code || responseData.code || responseData.errorCode
 
+      // -----------------------------
+      // 1. OTP 관련 에러 처리 (숫자 변환 전에 처리)
+      // -----------------------------
+      if (
+        errorCode === 'NEED_OTP_AUTHENTICATION' ||
+        errorCode === 'NEED_OTP_EMAIL_CONFIRM' ||
+        errorCode === 'NEED_OTP_AUTHY_RESISTER'
+      ) {
+        // 에러 응답 데이터 추출
+        const otpData = errorData.data || {}
+
+        // OTP 데이터를 세션 스토리지에 저장
+        if (Object.keys(otpData).length > 0) {
+          sessionStorage.setItem('otpData', JSON.stringify(otpData))
+        }
+
+        // NEED_OTP_AUTHENTICATION: type에 따라 EmailStep2 또는 AuthyStep2로 이동
+        if (errorCode === 'NEED_OTP_AUTHENTICATION') {
+          const otpType = otpData.type || 'EMAIL'
+          if (otpType === 'EMAIL') {
+            router.push('/otp/email?step=2')
+          } else if (otpType === 'AUTHY') {
+            router.push('/otp/authy?step=2')
+          }
+          return
+        }
+
+        // NEED_OTP_EMAIL_CONFIRM: EmailStep1로 이동
+        if (errorCode === 'NEED_OTP_EMAIL_CONFIRM') {
+          router.push('/otp/email?step=1')
+          return
+        }
+
+        // NEED_OTP_AUTHY_RESISTER: AuthyStep1로 이동
+        if (errorCode === 'NEED_OTP_AUTHY_RESISTER') {
+          router.push('/otp/authy?step=1')
+          return
+        }
+      }
+
       // 에러 코드를 숫자로 변환
       let code = errorCode
       if (code && typeof code === 'string' && !isNaN(code)) {

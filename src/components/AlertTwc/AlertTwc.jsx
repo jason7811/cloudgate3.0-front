@@ -41,7 +41,7 @@ const AlertTwc = props => {
   return (
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth='xs'>
       {/* 다이얼로그 제목 */}
-      <DialogTitle>{title}</DialogTitle>
+      {title && <DialogTitle>{title}</DialogTitle>}
 
       {/* 다이얼로그 내용 */}
       <DialogContent>

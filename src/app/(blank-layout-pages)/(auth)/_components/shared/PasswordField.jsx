@@ -35,7 +35,7 @@ export default function PasswordField({
           endAdornment: (
             <InputAdornment position='end'>
               <IconButton edge='end' onClick={handleClickShowPassword} onMouseDown={e => e.preventDefault()}>
-                <i className={isPasswordShown ? 'tabler-eye' : 'tabler-eye-off'} />
+                <i className={isPasswordShown ? 'tabler-eye-off' : 'tabler-eye'} />
               </IconButton>
             </InputAdornment>
           )

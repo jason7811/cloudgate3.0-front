@@ -27,6 +27,7 @@ import { useAuth } from '@/hooks/useAuth'
 // Utils Imports
 import dateFormatters from '@/utils/formatters/dateFormatter'
 import ProfileInfoDialog from './ProfileInfoDialog'
+import ChangePasswordDialog from './ChangePasswordDialog'
 
 // Styled component for badge content
 
@@ -118,13 +119,13 @@ const UserDropdown = () => {
                   <div className='flex items-center plb-2 pli-6 gap-2' tabIndex={-1}>
                     <div className='flex items-start flex-col'>
                       <Typography className='body1' color='text.primary' sx={{ fontWeight: 500 }}>
-                        {userInfo?.name || '-'}
+                        {userInfo?.name || '홍길동'}
                       </Typography>
                       <Typography variant='body2' color='text.disabled'>
-                        {userInfo?.loginId || '-'}
+                        {userInfo?.loginId || 'idididid'}
                       </Typography>
                       <Typography variant='body2' color='text.disabled'>
-                        가입일자: {formatDate}
+                        가입일자: {formatDate || '2020.20.20'}
                       </Typography>
                     </div>
                   </div>
@@ -164,6 +165,7 @@ const UserDropdown = () => {
         )}
       </Popper>
       <ProfileInfoDialog isOpen={openProfile} callbackClose={() => setOpenProfile(false)} />
+      <ChangePasswordDialog isOpen={openPassword} callbackClose={() => setOpenPassword(false)} />
     </>
   )
 }

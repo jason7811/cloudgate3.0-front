@@ -1,7 +1,7 @@
 'use client'
 
 // MUI Imports
-import Grid from '@mui/material/Grid'
+import Grid from '@mui/material/Grid2'
 import Button from '@mui/material/Button'
 import Fade from '@mui/material/Fade'
 import Dialog from '@mui/material/Dialog'
@@ -106,14 +106,14 @@ const ProfileInfoDialog = ({ isOpen, callbackClose }) => {
   return (
     <>
       <Dialog maxWidth='sm' fullWidth open={open} onClose={handleClose} disableEnforceFocus TransitionComponent={Fade}>
-        <CustomDialogTitle title='프로필 설정' subtitle='나의 프로필 설정이 가능합니다.' />
+        <CustomDialogTitle title='프로필 설정' subtitle='나의 프로필 설정이 가능합니다' />
 
         <DialogContent>
           <form noValidate autoComplete='off' onSubmit={handleSubmit(onSubmit)}>
             <Box sx={{ px: '20px', display: 'flex', flexDirection: 'column', gap: 3 }}>
               {/* 이름 | 아이디 */}
               <Grid container spacing={6} sx={{ mb: 3 }}>
-                <Grid item sm={6} xs={12}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <Controller
                     name='name'
                     control={control}
@@ -132,7 +132,7 @@ const ProfileInfoDialog = ({ isOpen, callbackClose }) => {
                     )}
                   />
                 </Grid>
-                <Grid item sm={6} xs={12}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <Controller
                     name='loginId'
                     control={control}
@@ -153,7 +153,7 @@ const ProfileInfoDialog = ({ isOpen, callbackClose }) => {
 
               {/* 휴대폰 번호 */}
               <Grid container spacing={3} sx={{ mb: 3 }}>
-                <Grid item xs={12}>
+                <Grid size={12}>
                   <Controller
                     name='phone'
                     control={control}
@@ -176,7 +176,7 @@ const ProfileInfoDialog = ({ isOpen, callbackClose }) => {
 
               {/* 이메일 | 메일변경버튼 */}
               <Grid container spacing={3} sx={{ mb: 3 }}>
-                <Grid item xs={12}>
+                <Grid size={12}>
                   <Box sx={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
                     <Controller
                       name='email'

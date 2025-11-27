@@ -1,6 +1,9 @@
 // Data Imports
 import mockBrands from '@data/mockBrands'
 
+// Config Imports
+import themeConfig from '@configs/themeConfig'
+
 const verticalMenuData = () => {
   // 브랜드 메뉴 아이템 동적 생성
   const brandMenuItems = mockBrands.map(brand => ({
@@ -27,12 +30,12 @@ const verticalMenuData = () => {
         },
         {
           label: '티켓',
-          href: '/consultation-desk/ticket',
+          href: '/consultation-desk/tickets/all-tickets',
           icon: 'tabler-ticket'
         },
         {
           label: '메시지',
-          href: '/consultation-desk/message',
+          href: '/consultation-desk/messages/history',
           icon: 'tabler-send'
         }
       ]
@@ -148,7 +151,7 @@ const verticalMenuData = () => {
     ...(brandMenuItems.length > 0
       ? [
           {
-            label: '브랜드',
+            label: `${themeConfig.brandLabel}`,
             isSection: true,
             children: brandMenuItems
           }

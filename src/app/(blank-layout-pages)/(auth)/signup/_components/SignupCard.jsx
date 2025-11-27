@@ -13,6 +13,7 @@ import IconButton from '@mui/material/IconButton'
 
 // Components
 import CustomTextField from '@core/components/mui/TextField'
+import PasswordField from '@/app/(blank-layout-pages)/(auth)/_components/shared/PasswordField'
 import { SignupAuthCard, AuthCardContent } from '@/app/(blank-layout-pages)/(auth)/_components/shared'
 import { CheckboxTwc } from '@/components/Checkbox'
 import { Link } from '@mui/material'
@@ -182,29 +183,12 @@ export default function SignupCard({
                 name='password'
                 control={control}
                 render={({ field }) => (
-                  <CustomTextField
+                  <PasswordField
                     {...field}
-                    fullWidth
                     labelText='비밀번호'
                     placeholder='비밀번호를 입력하세요.'
                     required
-                    type={isPasswordShown ? 'text' : 'password'}
                     value={field.value || ''}
-                    slotProps={{
-                      input: {
-                        endAdornment: (
-                          <InputAdornment position='end'>
-                            <IconButton
-                              edge='end'
-                              onClick={handleClickShowPassword}
-                              onMouseDown={e => e.preventDefault()}
-                            >
-                              <i className={isPasswordShown ? 'tabler-eye' : 'tabler-eye-off'} />
-                            </IconButton>
-                          </InputAdornment>
-                        )
-                      }
-                    }}
                   />
                 )}
               />
@@ -214,29 +198,12 @@ export default function SignupCard({
                 name='passwordConfirm'
                 control={control}
                 render={({ field }) => (
-                  <CustomTextField
+                  <PasswordField
                     {...field}
-                    fullWidth
                     labelText='비밀번호 확인'
                     placeholder='비밀번호를 확인하세요.'
                     required
-                    type={isPasswordCheckShown ? 'text' : 'password'}
                     value={field.value || ''}
-                    slotProps={{
-                      input: {
-                        endAdornment: (
-                          <InputAdornment position='end'>
-                            <IconButton
-                              edge='end'
-                              onClick={handleClickShowPasswordCheck}
-                              onMouseDown={e => e.preventDefault()}
-                            >
-                              <i className={isPasswordCheckShown ? 'tabler-eye' : 'tabler-eye-off'} />
-                            </IconButton>
-                          </InputAdornment>
-                        )
-                      }
-                    }}
                   />
                 )}
               />

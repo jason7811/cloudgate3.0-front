@@ -38,7 +38,8 @@ const themeConfig = {
     contentWidth: 'compact', // 'compact', 'wide'
     detached: true //! true, false (This will not work in the Horizontal Layout)
   },
-  disableRipple: false // true, false
+  disableRipple: false, // true, false
+  brandLabel: '지점' // 브랜드/지점 라벨 (다른 회사용으로 변경 시 '브랜드'로 변경)
 }
 
 export default themeConfig

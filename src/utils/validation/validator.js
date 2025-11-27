@@ -13,7 +13,7 @@ const COMMON_FIELDS = {
 
   password: yup
     .string()
-    .required('비밀번호를 입력해주세요.')
+    .required('필수 입력 항목입니다.')
     .min(8, '영문/숫자/특수문자 조합(8자 이상)')
     .matches(
       /^(?=.*[a-zA-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}[^\s]*$/,
@@ -24,6 +24,25 @@ const COMMON_FIELDS = {
     .string()
     .required('이름을 입력해주세요.')
     .matches(/^[ㄱ-ㅎ|가-힣|a-z|A-Z|0-9|]+$/, '한글, 영문, 숫자만 입력할 수 있습니다.'),
+
+  // 브랜드명
+  brandName: yup
+    .string()
+    .required('필수 입력 항목입니다.')
+    .test('korean-format', '모음+자음 조합으로 입력하세요.', function (value) {
+      if (!value) return true // required가 별도로 처리되므로 빈 값은 통과
+
+      // 한글이 포함된 경우 완성형 한글(가-힣)만 허용 (자음+모음 조합)
+      const hasKorean = /[가-힣]/.test(value)
+      if (hasKorean) {
+        // 완성형 한글이 아닌 자음/모음 단독 입력 체크
+        const hasInvalidKorean = /[ㄱ-ㅎㅏ-ㅣ]/.test(value)
+        if (hasInvalidKorean) return false
+      }
+
+      return true
+    })
+    .matches(/^[가-힣a-zA-Z0-9\-_()\s]*$/, '한글, 영문, 숫자, -_, ()만 입력 가능합니다.'),
 
   phone: yup
     .string()
@@ -69,7 +88,13 @@ export const VALIDATION_SCHEMAS = {
   // 프로필 정보 폼
   profile: yup.object().shape({
     name: COMMON_FIELDS.name,
-    phone: COMMON_FIELDS.phone
+    phone: COMMON_FIELDS.phone,
+    email: COMMON_FIELDS.email
+  }),
+
+  // 브랜드 생성 폼
+  brandName: yup.object().shape({
+    brandName: COMMON_FIELDS.brandName
   })
 }
 

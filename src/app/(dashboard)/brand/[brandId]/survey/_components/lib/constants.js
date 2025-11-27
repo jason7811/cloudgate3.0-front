@@ -1,5 +1,8 @@
 /* 설문조사 최상단 탭 제목 */
 
+// Config Imports
+import themeConfig from '@configs/themeConfig'
+
 export const SURVEY_TAB_TITLE = {
   'survey setting': {
     title: '설문조사 설정',
@@ -7,11 +10,11 @@ export const SURVEY_TAB_TITLE = {
   },
   'create survey': {
     title: '설문조사 등록',
-    subtitle: '브랜드별로 설문조사 등록을 할 수 있습니다.'
+    subtitle: `${themeConfig.brandLabel}별로 설문조사 등록을 할 수 있습니다.`
   },
   'survey progress': {
     title: '설문조사 진행 상태',
-    subtitle: '브랜드별로 설문조사 진행 상태를 관리할 수 있습니다.'
+    subtitle: `${themeConfig.brandLabel}별로 설문조사 진행 상태를 관리할 수 있습니다.`
   }
 }
 

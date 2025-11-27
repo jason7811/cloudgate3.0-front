@@ -7,7 +7,6 @@ import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 // MUI Imports
-import Avatar from '@mui/material/Avatar'
 import Popper from '@mui/material/Popper'
 import Fade from '@mui/material/Fade'
 import Paper from '@mui/material/Paper'
@@ -18,15 +17,25 @@ import Divider from '@mui/material/Divider'
 import MenuItem from '@mui/material/MenuItem'
 import Button from '@mui/material/Button'
 
+// Redux Imports
+import { useSelector } from 'react-redux'
+
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
 import { useAuth } from '@/hooks/useAuth'
+
+// Utils Imports
+import dateFormatters from '@/utils/formatters/dateFormatter'
+import ProfileInfoDialog from './ProfileInfoDialog'
+import ChangePasswordDialog from './ChangePasswordDialog'
 
 // Styled component for badge content
 
 const UserDropdown = () => {
   // States
   const [open, setOpen] = useState(false)
+  const [openProfile, setOpenProfile] = useState(false)
+  const [openPassword, setOpenPassword] = useState(false)
 
   // Refs
   const anchorRef = useRef(null)
@@ -35,6 +44,10 @@ const UserDropdown = () => {
   const router = useRouter()
   const { settings } = useSettings()
   const { logout } = useAuth()
+  const userInfo = useSelector(state => state.userInfo.info)
+
+  // 날짜 포맷팅 함수 (YYYY.MM.DD)
+  const formatDate = dateFormatters.dateConvertToList(userInfo?.modifyDate)
 
   const handleDropdownOpen = () => {
     !open ? setOpen(true) : setOpen(false)
@@ -50,6 +63,14 @@ const UserDropdown = () => {
     }
 
     setOpen(false)
+  }
+
+  const handleClickOpen = type => {
+    if (type === 'profile') {
+      setOpenProfile(true)
+    } else if (type === 'password') {
+      setOpenPassword(true)
+    }
   }
 
   const handleUserLogout = async () => {
@@ -76,6 +97,14 @@ const UserDropdown = () => {
         placement='bottom-end'
         anchorEl={anchorRef.current}
         className='min-is-[240px] !mbs-3 z-[1]'
+        modifiers={[
+          {
+            name: 'offset',
+            options: {
+              offset: [25, 8]
+            }
+          }
+        ]}
       >
         {({ TransitionProps, placement }) => (
           <Fade
@@ -88,32 +117,33 @@ const UserDropdown = () => {
               <ClickAwayListener onClickAway={e => handleDropdownClose(e)}>
                 <MenuList>
                   <div className='flex items-center plb-2 pli-6 gap-2' tabIndex={-1}>
-                    <Avatar alt='John Doe' src='/images/avatars/1.png' />
                     <div className='flex items-start flex-col'>
-                      <Typography className='font-medium' color='text.primary'>
-                        John Doe
+                      <Typography className='body1' color='text.primary' sx={{ fontWeight: 500 }}>
+                        {userInfo?.name || '홍길동'}
                       </Typography>
-                      <Typography variant='caption'>admin@vuexy.com</Typography>
+                      <Typography variant='body2' color='text.disabled'>
+                        {userInfo?.loginId || 'idididid'}
+                      </Typography>
+                      <Typography variant='body2' color='text.disabled'>
+                        가입일자: {formatDate || '2020.20.20'}
+                      </Typography>
                     </div>
                   </div>
                   <Divider className='mlb-1' />
-                  <MenuItem className='mli-2 gap-3' onClick={e => handleDropdownClose(e)}>
+                  <MenuItem className='mli-2 gap-3' onClick={() => handleClickOpen('profile')}>
                     <i className='tabler-user' />
-                    <Typography color='text.primary'>My Profile</Typography>
+                    <Typography variant='body1' color='text.primary'>
+                      프로필 설정
+                    </Typography>
                   </MenuItem>
-                  <MenuItem className='mli-2 gap-3' onClick={e => handleDropdownClose(e)}>
+                  <MenuItem className='mli-2 gap-3' onClick={() => handleClickOpen('password')}>
                     <i className='tabler-settings' />
-                    <Typography color='text.primary'>Settings</Typography>
+                    <Typography variant='body1' color='text.primary'>
+                      비밀번호 변경
+                    </Typography>
                   </MenuItem>
-                  <MenuItem className='mli-2 gap-3' onClick={e => handleDropdownClose(e)}>
-                    <i className='tabler-currency-dollar' />
-                    <Typography color='text.primary'>Pricing</Typography>
-                  </MenuItem>
-                  <MenuItem className='mli-2 gap-3' onClick={e => handleDropdownClose(e)}>
-                    <i className='tabler-help-circle' />
-                    <Typography color='text.primary'>FAQ</Typography>
-                  </MenuItem>
-                  <div className='flex items-center plb-2 pli-3'>
+
+                  <div className='flex items-center plb-2 pli-4'>
                     <Button
                       fullWidth
                       variant='contained'
@@ -123,7 +153,9 @@ const UserDropdown = () => {
                       onClick={handleUserLogout}
                       sx={{ '& .MuiButton-endIcon': { marginInlineStart: 1.5 } }}
                     >
-                      Logout
+                      <Typography variant='ButtonSmall' color='text.white'>
+                        로그아웃
+                      </Typography>
                     </Button>
                   </div>
                 </MenuList>
@@ -132,6 +164,8 @@ const UserDropdown = () => {
           </Fade>
         )}
       </Popper>
+      <ProfileInfoDialog isOpen={openProfile} callbackClose={() => setOpenProfile(false)} />
+      <ChangePasswordDialog isOpen={openPassword} callbackClose={() => setOpenPassword(false)} />
     </>
   )
 }

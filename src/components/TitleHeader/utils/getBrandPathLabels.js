@@ -1,3 +1,6 @@
+// Config Imports
+import themeConfig from '@configs/themeConfig'
+
 /**
  * 브랜드 경로에 대한 라벨을 가져오는 유틸리티 함수
  * @param {Array} segments - 경로 세그먼트 배열
@@ -14,7 +17,7 @@ export const getBrandPathLabels = (segments, params, brandName, tabParam, tabBox
   if (brandName) {
     labels.push(brandName)
   } else {
-    labels.push('브랜드')
+    labels.push(themeConfig.brandLabel)
   }
 
   // 나머지 경로 매핑

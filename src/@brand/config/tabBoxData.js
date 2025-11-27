@@ -6,10 +6,10 @@ const tabBoxData = [
   {
     value: 'brand manage',
     label: `${themeConfig.brandLabel} 관리`,
-    route: 'brand', // URL 경로 매핑
+    route: 'brand-manager', // URL 경로 매핑
     children: [
       { value: 'default setting', label: '기본 설정' },
-      { value: 'counsel notification', label: '상담 공지' }
+      { value: 'counsel notification', label: '상담 공지사항' }
     ]
   },
   {

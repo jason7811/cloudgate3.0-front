@@ -26,7 +26,7 @@ export default function BrandIndexPage() {
         // 브랜드가 있으면 첫 번째 브랜드의 첫 번째 탭으로 바로 리다이렉트
         if (brandList.length > 0) {
           const firstBrandId = brandList[0].id
-          const firstTabRoute = tabBoxData[0]?.route || 'brand'
+          const firstTabRoute = tabBoxData[0]?.route || 'brand-manager'
           router.replace(`/brand/${firstBrandId}/${firstTabRoute}`)
           return
         }

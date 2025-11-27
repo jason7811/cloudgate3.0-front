@@ -1,0 +1,22 @@
+export const tableData = [
+  { id: 1, category: '공지', title: '상담 공지사항 제목 1', registeredDate: '2024-01-15', isExposed: true },
+  { id: 2, category: '안내', title: '상담 공지사항 제목 2', registeredDate: '2024-01-14', isExposed: true },
+  { id: 3, category: '공지', title: '상담 공지사항 제목 3', registeredDate: '2024-01-13', isExposed: false },
+  { id: 4, category: '안내', title: '상담 공지사항 제목 4', registeredDate: '2024-01-12', isExposed: true },
+  { id: 5, category: '공지', title: '상담 공지사항 제목 5', registeredDate: '2024-01-11', isExposed: false },
+  { id: 6, category: '안내', title: '상담 공지사항 제목 6', registeredDate: '2024-01-10', isExposed: true },
+  { id: 7, category: '공지', title: '상담 공지사항 제목 7', registeredDate: '2024-01-09', isExposed: true },
+  { id: 8, category: '안내', title: '상담 공지사항 제목 8', registeredDate: '2024-01-08', isExposed: false },
+  { id: 9, category: '공지', title: '상담 공지사항 제목 9', registeredDate: '2024-01-07', isExposed: true },
+  { id: 10, category: '안내', title: '상담 공지사항 제목 10', registeredDate: '2024-01-06', isExposed: true },
+  { id: 11, category: '공지', title: '상담 공지사항 제목 11', registeredDate: '2024-01-05', isExposed: false },
+  { id: 12, category: '안내', title: '상담 공지사항 제목 12', registeredDate: '2024-01-04', isExposed: true },
+  { id: 13, category: '공지', title: '상담 공지사항 제목 13', registeredDate: '2024-01-03', isExposed: false },
+  { id: 14, category: '안내', title: '상담 공지사항 제목 14', registeredDate: '2024-01-02', isExposed: true },
+  { id: 15, category: '공지', title: '상담 공지사항 제목 15', registeredDate: '2024-01-01', isExposed: true },
+  { id: 16, category: '안내', title: '상담 공지사항 제목 16', registeredDate: '2024-01-00', isExposed: false },
+  { id: 17, category: '공지', title: '상담 공지사항 제목 17', registeredDate: '2023-12-31', isExposed: true },
+  { id: 18, category: '안내', title: '상담 공지사항 제목 18', registeredDate: '2023-12-30', isExposed: true },
+  { id: 19, category: '공지', title: '상담 공지사항 제목 19', registeredDate: '2023-12-29', isExposed: false },
+  { id: 20, category: '안내', title: '상담 공지사항 제목 20', registeredDate: '2023-12-28', isExposed: true }
+]

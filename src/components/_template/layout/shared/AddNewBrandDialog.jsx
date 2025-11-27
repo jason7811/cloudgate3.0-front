@@ -78,15 +78,7 @@ const AddNewBrandDialog = ({ isOpen, callbackClose }) => {
         </DialogContent>
 
         <DialogActions sx={{ justifyContent: 'center', pb: '44px' }}>
-          <Button
-            variant='primary'
-            color='secondary'
-            sx={{
-              backgroundColor: 'var(--mui-palette-secondary-lightOpacity)',
-              color: 'var(--mui-palette-secondary-main)'
-            }}
-            onClick={() => handleClose()}
-          >
+          <Button variant='tonal' color='secondary' onClick={() => handleClose()}>
             취소
           </Button>
           <Button variant='contained' color='primary' onClick={() => handleClose()}>

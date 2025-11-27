@@ -379,8 +379,7 @@ const ProfileInfoDialog = ({ isOpen, callbackClose }) => {
 
           <DialogActions sx={{ justifyContent: 'center', pb: '44px' }}>
             <Button
-              type='button'
-              variant='contained'
+              variant='primary'
               color='secondary'
               onClick={handleClose}
               sx={{

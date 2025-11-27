@@ -5,12 +5,12 @@ const mockBrands = [
   {
     id: 'daegu',
     name: '대구 지점',
-    description: '대구지점 페이지입니다.'
+    description: '대구 지점 페이지입니다.'
   },
   {
     id: 'seoul',
-    name: '서울지점',
-    description: '서울지점 페이지입니다.'
+    name: '서울 지점',
+    description: '서울 지점 페이지입니다.'
   }
 ]
 

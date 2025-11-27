@@ -23,7 +23,6 @@ export const getPathLabels = (pathname, params, tabParam, getBrandPathLabels, br
     'consultation-analysis': '상담 분석',
     'member-management': '회원 관리',
     security: '보안 관리',
-    'brand-settings': '브랜드 설정',
     chat: '채팅',
     ticket: '티켓',
     tickets: '티켓',

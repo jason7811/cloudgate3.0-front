@@ -163,7 +163,14 @@ function EnhancedTableToolbar(props) {
   )
 }
 
-export default function CustomTable({ title, data = [], headCells = [], sortableColumns = [], renderCell = null }) {
+export default function CustomTable({
+  title,
+  data = [],
+  headCells = [],
+  sortableColumns = [],
+  renderCell = null,
+  onRowClick
+}) {
   const [order, setOrder] = React.useState('asc')
   const [orderBy, setOrderBy] = React.useState(null)
   const [selected, setSelected] = React.useState([])
@@ -212,23 +219,37 @@ export default function CustomTable({ title, data = [], headCells = [], sortable
     setPage(1)
   }
 
-  // 페이지네이션 계산
-  const totalPages = Math.ceil(data.length / rowsPerPage)
-  const startIndex = (page - 1) * rowsPerPage
-  const endIndex = startIndex + rowsPerPage
-
   // 정렬 및 페이지네이션 적용
   const visibleRows = React.useMemo(() => {
     let sortedData = [...data]
 
-    // 정렬 적용
+    // isPinned이 true인 항목들을 먼저 분리 (정렬 제외)
+    const pinnedItems = sortedData.filter(item => item.isPinned === true)
+    const unpinnedItems = sortedData.filter(item => !item.isPinned || item.isPinned === false)
+
+    // 일반 항목들만 정렬 적용 (고정된 항목은 정렬 제외)
     if (orderBy && sortableColumns.includes(orderBy)) {
-      sortedData = sortedData.sort(getComparator(order, orderBy))
+      unpinnedItems.sort(getComparator(order, orderBy))
     }
 
-    // 페이지네이션 적용
-    return sortedData.slice(startIndex, endIndex)
-  }, [data, order, orderBy, startIndex, endIndex, sortableColumns])
+    // 고정된 항목들은 항상 포함하고, 일반 항목들만 페이지네이션 적용
+    const pinnedCount = pinnedItems.length
+    const availableRowsPerPage = rowsPerPage - pinnedCount // 고정된 항목을 제외한 사용 가능한 행 수
+
+    // 일반 항목들에 대한 페이지네이션 계산
+    const unpinnedStartIndex = Math.max(0, (page - 1) * availableRowsPerPage)
+    const unpinnedEndIndex = unpinnedStartIndex + availableRowsPerPage
+    const unpinnedPageItems = unpinnedItems.slice(unpinnedStartIndex, unpinnedEndIndex)
+
+    // 고정된 항목 + 해당 페이지의 일반 항목들
+    return [...pinnedItems, ...unpinnedPageItems]
+  }, [data, order, orderBy, page, rowsPerPage, sortableColumns])
+
+  // 페이지네이션 계산 (고정된 항목을 제외한 일반 항목들만 계산)
+  const pinnedCount = React.useMemo(() => data.filter(item => item.isPinned === true).length, [data])
+  const unpinnedCount = data.length - pinnedCount
+  const availableRowsPerPage = Math.max(1, rowsPerPage - pinnedCount)
+  const totalPages = Math.ceil(unpinnedCount / availableRowsPerPage) || 1
 
   return (
     <Box sx={{ width: '100%' }}>
@@ -274,6 +295,12 @@ export default function CustomTable({ title, data = [], headCells = [], sortable
                   tabIndex={-1}
                   key={row.id}
                   sx={{ cursor: 'pointer' }}
+                  onClick={event => {
+                    // 체크박스 클릭 시에는 행 클릭 이벤트 발생하지 않도록
+                    if (event.target.type !== 'checkbox' && !event.target.closest('input[type="checkbox"]')) {
+                      onRowClick?.(row)
+                    }
+                  }}
                 >
                   <TableCell padding='checkbox'>
                     <Checkbox

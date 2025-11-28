@@ -49,18 +49,7 @@ export default function ChangePasswordCard() {
 
             {/* 버튼 묶음 */}
             <AuthButtonGroup direction='row' justifyContent='flex-end' gap={4}>
-              <Button
-                type='button'
-                variant='contained'
-                color='secondary'
-                sx={{
-                  px: 4,
-                  boxShadow: 'none',
-                  bgcolor: 'secondary.lightOpacity',
-                  color: 'secondary.main',
-                  '&:hover': { bgcolor: 'secondary.mainOpacity' }
-                }}
-              >
+              <Button type='button' variant='tonal' color='secondary'>
                 취소
               </Button>
               <Button type='submit' variant='contained' color='primary' href='/signup' sx={{ px: 4 }}>

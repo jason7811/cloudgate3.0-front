@@ -9,12 +9,26 @@ import CustomTextField from '@core/components/mui/TextField'
 import { Button } from '@mui/material'
 import { tableData } from '../lib/mockData'
 import { CustomTable } from '@components/CustomTable'
+import EditNoticeDialog from './EditNoticeDialog'
 
 function CounselNotice() {
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [selectedRow, setSelectedRow] = useState(null)
   // 헤더 정의 (checkbox 제외)
   const headCells = [
     { id: 'category', label: '분류', align: 'center', width: '120px' },
-    { id: 'title', label: '제목', align: 'center', cellAlign: 'left' },
+    {
+      id: 'title',
+      label: '제목',
+      align: 'center',
+      cellAlign: 'left',
+      render: (value, row) => (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {row.isPinned && <i className='tabler-pinned' style={{ fontSize: '16px' }} />}
+          <span>{value}</span>
+        </Box>
+      )
+    },
     {
       id: 'registeredDate',
       label: '등록일',
@@ -24,9 +38,7 @@ function CounselNotice() {
         if (!value) return value
         const [date, time] = value.split(' ')
         return (
-          <Box
-            sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: '2px' }}
-          >
+          <Box sx={{ display: 'inline-flex', flexDirection: 'row', alignItems: 'center', gap: '2px' }}>
             <Typography variant='body2' color='text.primary'>
               {date}
             </Typography>
@@ -51,19 +63,9 @@ function CounselNotice() {
   // 정렬 가능한 컬럼 (등록일만)
   const sortableColumns = ['registeredDate']
 
-  // 이벤트 콜백
-  const handleCallbackEvent = event => {
-    if (event.callbackType === 'checkbox') {
-      console.log('선택된 항목:', event.data.items)
-    } else if (event.callbackType === 'rowClick') {
-      console.log('클릭한 행:', event.data)
-    } else if (event.callbackType === 'icon') {
-      if (event.data === 'delete') {
-        console.log('삭제 클릭')
-      } else if (event.data === 'add') {
-        console.log('추가 클릭')
-      }
-    }
+  const handleDialogClose = () => {
+    setIsDialogOpen(false)
+    setSelectedRow(null)
   }
 
   return (
@@ -83,8 +85,18 @@ function CounselNotice() {
         </BrandCardContent>
       </BrandCard>
       <BrandCard>
-        <CustomTable title='공지사항 목록' data={tableData} headCells={headCells} sortableColumns={sortableColumns} />
+        <CustomTable
+          title='공지사항 목록'
+          data={tableData}
+          headCells={headCells}
+          sortableColumns={sortableColumns}
+          onRowClick={row => {
+            setSelectedRow(row)
+            setIsDialogOpen(true)
+          }}
+        />
       </BrandCard>
+      <EditNoticeDialog open={isDialogOpen} onClose={handleDialogClose} data={selectedRow} />
     </>
   )
 }

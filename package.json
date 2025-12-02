@@ -26,6 +26,17 @@
     "@mui/material-nextjs": "6.2.1",
     "@mui/utils": "^7.3.5",
     "@reduxjs/toolkit": "^2.10.1",
+    "@tiptap/extension-bullet-list": "^3.11.1",
+    "@tiptap/extension-image": "^3.11.1",
+    "@tiptap/extension-link": "^3.11.1",
+    "@tiptap/extension-list": "^3.11.1",
+    "@tiptap/extension-list-item": "^3.11.1",
+    "@tiptap/extension-ordered-list": "^3.11.1",
+    "@tiptap/extension-placeholder": "^3.11.1",
+    "@tiptap/extension-text-align": "^3.11.1",
+    "@tiptap/extension-underline": "^3.11.1",
+    "@tiptap/react": "^3.11.1",
+    "@tiptap/starter-kit": "^3.11.1",
     "TabContext": "link:@mui/lab/TabContext",
     "Tooltip": "link:@mui/material/Tooltip",
     "axios": "^1.13.2",
@@ -52,6 +63,7 @@
     "@iconify/json": "2.2.286",
     "@iconify/tools": "4.1.1",
     "@iconify/utils": "2.2.1",
+    "@tailwindcss/typography": "^0.5.19",
     "autoprefixer": "10.4.20",
     "eslint": "8.57.1",
     "eslint-config-next": "15.1.2",
@@ -66,7 +78,8 @@
     "stylis-plugin-rtl": "2.1.1",
     "tailwindcss": "3.4.17",
     "tailwindcss-logical": "3.0.1",
-    "tsx": "4.19.2"
+    "tsx": "4.19.2",
+    "typography": "link:u/tailwindcss/typography"
   },
   "resolutions": {
     "rimraf": "^5.0.7"

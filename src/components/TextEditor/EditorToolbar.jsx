@@ -67,11 +67,6 @@ const NoticeEditorToolbar = ({ editor, onImageClick, onLinkClick, linkButtonRef 
         )
       })}
 
-      {/* 이미지 버튼 */}
-      <CustomIconButton variant='tonal' size='small' onClick={onImageClick}>
-        <i className='tabler-photo' style={{ color: 'primary' }} />
-      </CustomIconButton>
-
       {/* 링크 버튼 */}
       <CustomIconButton
         ref={linkButtonRef}
@@ -82,10 +77,15 @@ const NoticeEditorToolbar = ({ editor, onImageClick, onLinkClick, linkButtonRef 
         title={isLinkActive ? '링크 해제' : '링크 추가'}
       >
         <i
-          className={classnames(isLinkActive ? 'tabler-link-off' : 'tabler-link', {
+          className={classnames('tabler-link', {
             'text-textSecondary': !isLinkActive
           })}
         />
+      </CustomIconButton>
+
+      {/* 이미지 버튼 */}
+      <CustomIconButton variant='tonal' size='small' onClick={onImageClick}>
+        <i className='tabler-photo' />
       </CustomIconButton>
     </Box>
   )

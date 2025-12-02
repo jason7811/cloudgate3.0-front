@@ -9,11 +9,17 @@ import CustomTextField from '@core/components/mui/TextField'
 import { Button } from '@mui/material'
 import { tableData } from '../lib/mockData'
 import { CustomTable } from '@components/CustomTable'
-import EditNoticeDialog from './EditNoticeDialog'
+import NoticeDialog from './NoticeDialog'
+import AlertTwc from '@components/AlertTwc/AlertTwc'
 
 function CounselNotice() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedRow, setSelectedRow] = useState(null)
+  const [dialogMode, setDialogMode] = useState('edit') // 'edit' or 'create'
+  const [selectedIds, setSelectedIds] = useState([])
+  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
+  const [deleteSuccessAlertOpen, setDeleteSuccessAlertOpen] = useState(false)
+
   // 헤더 정의 (checkbox 제외)
   const headCells = [
     { id: 'category', label: '분류', align: 'center', width: '120px' },
@@ -66,6 +72,33 @@ function CounselNotice() {
   const handleDialogClose = () => {
     setIsDialogOpen(false)
     setSelectedRow(null)
+    setDialogMode('edit')
+  }
+
+  const handleAddClick = () => {
+    setSelectedRow(null)
+    setDialogMode('create')
+    setIsDialogOpen(true)
+  }
+
+  const handleDeleteClick = () => {
+    if (selectedIds.length > 0) {
+      setDeleteAlertOpen(true)
+    }
+  }
+
+  const handleDeleteConfirm = buttonName => {
+    setDeleteAlertOpen(false)
+    if (buttonName === 'ok') {
+      // 추후 삭제 로직 추가
+      setSelectedIds([])
+      // 삭제 완료 alert 표시
+      setDeleteSuccessAlertOpen(true)
+    }
+  }
+
+  const handleDeleteSuccessAlertClose = () => {
+    setDeleteSuccessAlertOpen(false)
   }
 
   return (
@@ -92,11 +125,26 @@ function CounselNotice() {
           sortableColumns={sortableColumns}
           onRowClick={row => {
             setSelectedRow(row)
+            setDialogMode('edit')
             setIsDialogOpen(true)
           }}
+          onSelectedChange={setSelectedIds}
+          onAddClick={handleAddClick}
+          onDeleteClick={handleDeleteClick}
         />
       </BrandCard>
-      <EditNoticeDialog open={isDialogOpen} onClose={handleDialogClose} data={selectedRow} />
+      <NoticeDialog open={isDialogOpen} onClose={handleDialogClose} data={selectedRow} mode={dialogMode} />
+      <AlertTwc
+        message='정말로 삭제하시겠습니까?'
+        isOpen={deleteAlertOpen}
+        useCancel={true}
+        callbackAlertEvent={handleDeleteConfirm}
+      />
+      <AlertTwc
+        message='상담 공지사항이 삭제되었습니다.'
+        isOpen={deleteSuccessAlertOpen}
+        callbackAlertEvent={handleDeleteSuccessAlertClose}
+      />
     </>
   )
 }

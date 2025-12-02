@@ -132,7 +132,7 @@ function EnhancedTableHead(props) {
 }
 
 function EnhancedTableToolbar(props) {
-  const { numSelected, title, rowsPerPage, onRowsPerPageChange } = props
+  const { numSelected, title, rowsPerPage, onRowsPerPageChange, onAddClick, onDeleteClick } = props
 
   return (
     <Toolbar
@@ -144,10 +144,10 @@ function EnhancedTableToolbar(props) {
       </Typography>
 
       <Box sx={{ display: 'flex', gap: 1, marginLeft: 'auto', alignItems: 'center' }}>
-        <IconButton>
+        <IconButton onClick={onDeleteClick} disabled={numSelected === 0} title='삭제'>
           <i className='tabler-trash' />
         </IconButton>
-        <IconButton>
+        <IconButton onClick={onAddClick} title='추가'>
           <i className='tabler-plus' />
         </IconButton>
         <FormControl size='small' sx={{ minWidth: 80 }}>
@@ -169,7 +169,10 @@ export default function CustomTable({
   headCells = [],
   sortableColumns = [],
   renderCell = null,
-  onRowClick
+  onRowClick,
+  onSelectedChange,
+  onAddClick,
+  onDeleteClick
 }) {
   const [order, setOrder] = React.useState('asc')
   const [orderBy, setOrderBy] = React.useState(null)
@@ -189,9 +192,11 @@ export default function CustomTable({
     if (event.target.checked) {
       const newSelected = data.map(n => n.id)
       setSelected(newSelected)
+      onSelectedChange?.(newSelected)
       return
     }
     setSelected([])
+    onSelectedChange?.([])
   }
 
   const handleClick = (event, id) => {
@@ -208,6 +213,7 @@ export default function CustomTable({
       newSelected = newSelected.concat(selected.slice(0, selectedIndex), selected.slice(selectedIndex + 1))
     }
     setSelected(newSelected)
+    onSelectedChange?.(newSelected)
   }
 
   const handleChangePage = (event, value) => {
@@ -253,12 +259,14 @@ export default function CustomTable({
 
   return (
     <Box sx={{ width: '100%' }}>
-      <EnhancedTableToolbar
-        numSelected={selected.length}
-        title={title}
-        rowsPerPage={rowsPerPage}
-        onRowsPerPageChange={handleChangeRowsPerPage}
-      />
+        <EnhancedTableToolbar
+          numSelected={selected.length}
+          title={title}
+          rowsPerPage={rowsPerPage}
+          onRowsPerPageChange={handleChangeRowsPerPage}
+          onAddClick={onAddClick}
+          onDeleteClick={onDeleteClick}
+        />
       <Divider />
       <TableContainer>
         <Table

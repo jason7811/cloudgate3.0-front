@@ -4,7 +4,8 @@ import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Pagination from '@mui/material/Pagination'
-import { NoContentCard, SurveyCard } from './progress'
+import { SurveyCard } from './progress'
+import { NoContentCard } from '@/components/NoContentCard'
 import { TabBox } from '@components/TabBox'
 import { filterSurveys, SURVEY_MOCK_DATA } from '../lib'
 
@@ -61,7 +62,10 @@ const SurveyProgress = () => {
         </Box>
       </Box>
       {filteredSurveys.length === 0 ? (
-        <NoContentCard />
+        <NoContentCard
+          message={`등록된 설문조사가 없습니다.
+        설문조사 등록에서 설문을 추가해 주세요.`}
+        />
       ) : (
         <>
           <Grid container direction='column' sx={{ gap: '8px' }}>

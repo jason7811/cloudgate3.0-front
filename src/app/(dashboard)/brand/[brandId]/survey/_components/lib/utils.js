@@ -28,34 +28,60 @@ export const formatDate = dateString => {
 }
 
 /**
+ * 기간에 따라 실제 설문조사 상태 계산
+ * @param {Object} survey - 설문조사 객체
+ * @returns {string} 실제 상태 ('scheduled' | 'in-progress' | 'completed' | 'waiting')
+ */
+export const getActualSurveyStatus = survey => {
+  const now = new Date()
+  const startDate = new Date(survey.startDate)
+  const endDate = new Date(survey.endDate)
+
+  // waiting 상태는 별도로 관리되는 상태이므로 그대로 유지
+  if (survey.surveyType === 'waiting') {
+    return 'waiting'
+  }
+
+  // 기간에 따라 상태 계산
+  if (now < startDate) {
+    return 'scheduled' // 예정
+  } else if (now >= startDate && now <= endDate) {
+    return 'in-progress' // 진행
+  } else {
+    return 'completed' // 완료
+  }
+}
+
+/**
  * 탭 타입에 따라 설문조사 필터링
  * @param {Array} surveys - 설문조사 배열
  * @param {string} filterType - 필터 타입 (tab1: 전체, tab2: 진행, tab3: 대기, tab4: 예정, tab5: 완료)
  * @returns {Array} 필터링된 설문조사 배열
  */
 export const filterSurveys = (surveys, filterType) => {
-  const now = new Date()
+  // 각 설문조사의 실제 상태를 계산하여 필터링
+  const surveysWithActualStatus = surveys.map(survey => ({
+    ...survey,
+    actualStatus: getActualSurveyStatus(survey)
+  }))
 
   switch (filterType) {
     case 'tab1': // 전체
       // 진행 중인 설문을 최상위에 정렬
-      return [...surveys].sort((a, b) => {
-        if (a.surveyType === 'in-progress' && b.surveyType !== 'in-progress') return -1
-        if (a.surveyType !== 'in-progress' && b.surveyType === 'in-progress') return 1
+      return surveysWithActualStatus.sort((a, b) => {
+        if (a.actualStatus === 'in-progress' && b.actualStatus !== 'in-progress') return -1
+        if (a.actualStatus !== 'in-progress' && b.actualStatus === 'in-progress') return 1
         return new Date(b.startDate) - new Date(a.startDate)
       })
     case 'tab2': // 진행
-      return surveys.filter(survey => survey.surveyType === 'in-progress')
+      return surveysWithActualStatus.filter(survey => survey.actualStatus === 'in-progress')
     case 'tab3': // 대기
-      return surveys.filter(survey => survey.surveyType === 'waiting')
+      return surveysWithActualStatus.filter(survey => survey.actualStatus === 'waiting')
     case 'tab4': // 예정
-      return surveys.filter(survey => survey.surveyType === 'scheduled')
+      return surveysWithActualStatus.filter(survey => survey.actualStatus === 'scheduled')
     case 'tab5': // 완료
-      return surveys.filter(survey => {
-        const endDate = new Date(survey.endDate)
-        return endDate < now || survey.surveyType === 'completed'
-      })
+      return surveysWithActualStatus.filter(survey => survey.actualStatus === 'completed')
     default:
-      return surveys
+      return surveysWithActualStatus
   }
 }

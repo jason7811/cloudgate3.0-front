@@ -17,6 +17,7 @@ import MenuItem from '@mui/material/MenuItem'
 import FormControl from '@mui/material/FormControl'
 import { visuallyHidden } from '@mui/utils'
 import { Divider } from '@mui/material'
+import { NoContentCard } from '@/components/NoContentCard'
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -172,7 +173,10 @@ export default function CustomTable({
   onRowClick,
   onSelectedChange,
   onAddClick,
-  onDeleteClick
+  onDeleteClick,
+  emptyMessage = '등록된 데이터가 없습니다.',
+  noSearchResultMessage = '검색 결과가 없습니다.',
+  isNoSearchResult = false
 }) {
   const [order, setOrder] = React.useState('asc')
   const [orderBy, setOrderBy] = React.useState(null)
@@ -259,14 +263,14 @@ export default function CustomTable({
 
   return (
     <Box sx={{ width: '100%' }}>
-        <EnhancedTableToolbar
-          numSelected={selected.length}
-          title={title}
-          rowsPerPage={rowsPerPage}
-          onRowsPerPageChange={handleChangeRowsPerPage}
-          onAddClick={onAddClick}
-          onDeleteClick={onDeleteClick}
-        />
+      <EnhancedTableToolbar
+        numSelected={selected.length}
+        title={title}
+        rowsPerPage={rowsPerPage}
+        onRowsPerPageChange={handleChangeRowsPerPage}
+        onAddClick={onAddClick}
+        onDeleteClick={onDeleteClick}
+      />
       <Divider />
       <TableContainer>
         <Table
@@ -280,97 +284,116 @@ export default function CustomTable({
           aria-labelledby='tableTitle'
           size='medium'
         >
-          <EnhancedTableHead
-            numSelected={selected.length}
-            order={order}
-            orderBy={orderBy}
-            onSelectAllClick={handleSelectAllClick}
-            onRequestSort={handleRequestSort}
-            rowCount={data.length}
-            headCells={headCells}
-            sortableColumns={sortableColumns}
-          />
-          <TableBody>
-            {visibleRows.map((row, index) => {
-              const isItemSelected = selected.includes(row.id)
-              const labelId = `enhanced-table-checkbox-${index}`
+          {headCells.length > 0 && (
+            <EnhancedTableHead
+              numSelected={selected.length}
+              order={order}
+              orderBy={orderBy}
+              onSelectAllClick={handleSelectAllClick}
+              onRequestSort={handleRequestSort}
+              rowCount={data.length}
+              headCells={headCells}
+              sortableColumns={sortableColumns}
+            />
+          )}
+          {visibleRows.length === 0 && headCells.length > 0 ? (
+            <TableBody>
+              <TableRow>
+                <TableCell colSpan={headCells.length + 1} sx={{ padding: '0 !important', border: 'none' }}>
+                  <NoContentCard
+                    message={isNoSearchResult ? noSearchResultMessage : emptyMessage}
+                    sx={{ boxShadow: 'none' }}
+                  />
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          ) : (
+            <TableBody>
+              {visibleRows.map((row, index) => {
+                const isItemSelected = selected.includes(row.id)
+                const labelId = `enhanced-table-checkbox-${index}`
 
-              return (
-                <TableRow
-                  hover
-                  role='checkbox'
-                  aria-checked={isItemSelected}
-                  tabIndex={-1}
-                  key={row.id}
-                  sx={{ cursor: 'pointer' }}
-                  onClick={event => {
-                    // 체크박스 클릭 시에는 행 클릭 이벤트 발생하지 않도록
-                    if (event.target.type !== 'checkbox' && !event.target.closest('input[type="checkbox"]')) {
-                      onRowClick?.(row)
-                    }
-                  }}
-                >
-                  <TableCell padding='checkbox'>
-                    <Checkbox
-                      color='primary'
-                      onClick={event => handleClick(event, row.id)}
-                      checked={isItemSelected}
-                      sx={{ marginLeft: '15px' }}
-                      inputProps={{
-                        'aria-labelledby': labelId
-                      }}
-                    />
-                  </TableCell>
-                  {headCells.map(headCell => {
-                    const cellValue = row[headCell.id]
-                    const cellContent = headCell.render ? headCell.render(cellValue, row) : cellValue
-
-                    return (
-                      <TableCell
-                        key={headCell.id}
-                        component={headCell.id === headCells[0]?.id ? 'th' : 'td'}
-                        id={headCell.id === headCells[0]?.id ? labelId : undefined}
-                        scope={headCell.id === headCells[0]?.id ? 'row' : undefined}
-                        align={headCell.cellAlign || headCell.align || 'left'}
-                        padding={headCell.disablePadding ? 'none' : 'normal'}
-                        sx={{
-                          typography: 'body2',
-                          ...(headCell.width && {
-                            width: headCell.width,
-                            minWidth: headCell.width,
-                            maxWidth: headCell.width
-                          }),
-                          ...(headCell.cellMargin && { margin: headCell.cellMargin })
+                return (
+                  <TableRow
+                    hover
+                    role='checkbox'
+                    aria-checked={isItemSelected}
+                    tabIndex={-1}
+                    key={row.id}
+                    sx={{ cursor: 'pointer' }}
+                    onClick={event => {
+                      // 체크박스 클릭 시에는 행 클릭 이벤트 발생하지 않도록
+                      if (event.target.type !== 'checkbox' && !event.target.closest('input[type="checkbox"]')) {
+                        onRowClick?.(row)
+                      }
+                    }}
+                  >
+                    <TableCell padding='checkbox'>
+                      <Checkbox
+                        color='primary'
+                        onClick={event => handleClick(event, row.id)}
+                        checked={isItemSelected}
+                        sx={{ marginLeft: '15px' }}
+                        inputProps={{
+                          'aria-labelledby': labelId
                         }}
-                      >
-                        {cellContent}
-                      </TableCell>
-                    )
-                  })}
-                </TableRow>
-              )
-            })}
-          </TableBody>
+                      />
+                    </TableCell>
+                    {headCells.map(headCell => {
+                      const cellValue = row[headCell.id]
+                      const cellContent = headCell.render ? headCell.render(cellValue, row) : cellValue
+
+                      return (
+                        <TableCell
+                          key={headCell.id}
+                          component={headCell.id === headCells[0]?.id ? 'th' : 'td'}
+                          id={headCell.id === headCells[0]?.id ? labelId : undefined}
+                          scope={headCell.id === headCells[0]?.id ? 'row' : undefined}
+                          align={headCell.cellAlign || headCell.align || 'left'}
+                          padding={headCell.disablePadding ? 'none' : 'normal'}
+                          sx={{
+                            typography: 'body2',
+                            ...(headCell.width && {
+                              width: headCell.width,
+                              minWidth: headCell.width,
+                              maxWidth: headCell.width
+                            }),
+                            ...(headCell.cellMargin && { margin: headCell.cellMargin })
+                          }}
+                        >
+                          {cellContent}
+                        </TableCell>
+                      )
+                    })}
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          )}
         </Table>
       </TableContainer>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 6, py: 4 }}>
-        <Typography variant='body1' color='text.disabled'>
-          총 {data.length}
-        </Typography>
-        {totalPages > 1 && (
-          <Pagination
-            count={totalPages}
-            page={page}
-            onChange={handleChangePage}
-            variant='tonal'
-            shape='rounded'
-            size='small'
-            color='primary'
-            showFirstButton
-            showLastButton
-          />
-        )}
-      </Box>
+      {visibleRows.length > 0 && (
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 6, py: 4 }}>
+          {data.length > 0 && (
+            <Typography variant='body1' color='text.disabled'>
+              총 {data.length}
+            </Typography>
+          )}
+          {totalPages > 1 && (
+            <Pagination
+              count={totalPages}
+              page={page}
+              onChange={handleChangePage}
+              variant='tonal'
+              shape='rounded'
+              size='small'
+              color='primary'
+              showFirstButton
+              showLastButton
+            />
+          )}
+        </Box>
+      )}
     </Box>
   )
 }

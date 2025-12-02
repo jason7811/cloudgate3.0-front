@@ -4,7 +4,7 @@ import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
 import { BrandCard, BrandCardContent } from '@/@brand/components'
-import { formatDate } from '../../lib'
+import { formatDate, getActualSurveyStatus } from '../../lib'
 import { StatusChip } from './StatusChip'
 import { SURVEY_ACTION_BUTTONS } from '../../lib'
 import { SurveyActionButtonStyles } from '../../lib'
@@ -134,26 +134,29 @@ export const SurveyCard = ({ survey }) => {
   // 업데이트일은 임시로 시작일로 설정 (실제 데이터에 맞게 수정 필요)
   const updateDate = survey.startDate
 
+  // 기간에 따라 실제 상태 계산
+  const actualStatus = getActualSurveyStatus(survey)
+
   return (
     <BrandCard sx={{ mb: 2 }}>
       <BrandCardContent>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-          {/* 상태 칩 */}
-          <StatusChip surveyType={survey.surveyType} />
+          {/* 상태 칩 - 실제 상태 사용 */}
+          <StatusChip surveyType={actualStatus} />
 
           {/* 설문조사 정보 */}
           <SurveyInfo survey={survey} updateDate={updateDate} />
 
           {/* 액션 버튼 영역 */}
           <Box sx={{ display: 'flex', alignItems: 'stretch', gap: '20px' }}>
-            {/* 설문보기/상태별 액션 버튼 */}
-            <SurveyActionButtons surveyType={survey.surveyType} surveyId={survey.id} />
+            {/* 설문보기/상태별 액션 버튼 - 실제 상태 사용 */}
+            <SurveyActionButtons surveyType={actualStatus} surveyId={survey.id} />
 
             {/* 구분선 */}
             <Divider orientation='vertical' flexItem />
 
-            {/* 수정/삭제 버튼 */}
-            <EditDeleteButtons surveyType={survey.surveyType} />
+            {/* 수정/삭제 버튼 - 실제 상태 사용 */}
+            <EditDeleteButtons surveyType={actualStatus} />
           </Box>
         </Box>
       </BrandCardContent>

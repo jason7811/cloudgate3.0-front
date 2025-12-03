@@ -186,7 +186,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
             <FormGroup sx={{ alignSelf: 'flex-end' }}>
               <FormControlLabel
                 control={<Switch checked={formData.isPinned} onChange={handleChange('isPinned')} />}
-                label='상단고정'
+                label='상단 고정'
                 sx={{ whiteSpace: 'nowrap', marginRight: 0, marginBottom: 0.5 }}
               />
             </FormGroup>

@@ -37,11 +37,7 @@ export default function SurveyPage() {
           tooltipContent={currentConfig.tooltipContent}
         />
       </Grid>
-      <Grid size={12}>
-        <Grid container rowSpacing={6}>
-          {renderTabContent()}
-        </Grid>
-      </Grid>
+      <Grid size={12}>{renderTabContent()}</Grid>
     </Grid>
   )
 }

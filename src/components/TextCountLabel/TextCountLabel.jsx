@@ -8,9 +8,11 @@ export default function TextCountLabel({ label, value, limit, unit, typoType = '
       </Typography>
       <Typography variant={typoType} component='span' sx={{ color: 'error.main' }}>
         {value}
+        {unit && `${unit}`}
       </Typography>
       <Typography variant={typoType} color='text.disabled' component='span'>
-        /{limit}){unit && ` ${unit}`}
+        /{limit}
+        {unit && `${unit}`})
       </Typography>
     </Box>
   )

@@ -48,19 +48,6 @@ const SurveySetting = () => {
 
   const inputCount = getByteLength(surveyMessage)
 
-  const CaptionText = ({ text }) => {
-    return (
-      <Typography
-        variant='InputLabel'
-        color='text.subtitle'
-        component='span'
-        sx={{ mt: '10px', display: 'block', whiteSpace: 'pre-line' }}
-      >
-        {text}
-      </Typography>
-    )
-  }
-
   return (
     <Grid container direction='column'>
       <BrandCard>

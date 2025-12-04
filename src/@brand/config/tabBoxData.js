@@ -1,7 +1,7 @@
 // Config Imports
 import themeConfig from '@configs/themeConfig'
 
-// TabBox 예제 데이터
+// 브랜드 TabBox 예제 데이터
 const tabBoxData = [
   {
     value: 'brand manage',
@@ -49,6 +49,15 @@ const tabBoxData = [
         value: 'counsel template',
         label: '상담 템플릿'
       }
+    ]
+  },
+  {
+    value: 'ai service',
+    label: 'AI 상담 서비스 관리',
+    route: 'ai-service',
+    children: [
+      { value: 'ai faq', label: 'AI FAQ 어시스턴트' },
+      { value: 'ai chatbot', label: 'AI 챗봇 어시스턴트' }
     ]
   },
   {

@@ -3,9 +3,9 @@
 import { useSearchParams } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
 import TitleHeader from '@/components/TitleHeader/TitleHeader'
-import BaseSetting from './_components/view/BaseSetting'
-import CounselNotice from './_components/view/CounselNotice'
-import { BRAND_MANAGER_TAB_TITLE } from './_components/lib/constants'
+import BrandManager from './_components/BrandManager'
+import { CounselNotice } from './_components/features/counsel-notice'
+import { BRAND_MANAGER_TAB_TITLE } from '@/features/brand/brand-manager/lib/constants'
 
 export default function BrandManagerPage() {
   const searchParams = useSearchParams()
@@ -17,11 +17,11 @@ export default function BrandManagerPage() {
   const renderTabContent = () => {
     switch (tab) {
       case 'default setting':
-        return <BaseSetting />
+        return <BrandManager />
       case 'counsel notification':
         return <CounselNotice />
       default:
-        return <BaseSetting />
+        return <BrandManager />
     }
   }
 

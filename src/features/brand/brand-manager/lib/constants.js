@@ -12,6 +12,8 @@ export const BRAND_MANAGER_TAB_TITLE = {
   }
 }
 
+/* 상담 공지사항 */
+
 // General Setting 사업자 등록증 최대 파일 크기 2MB
 export const MAX_FILE_SIZE_MB = 2
 
@@ -32,3 +34,7 @@ export const SCHEDULE_ITEM = {
 
 // 공지사항 분류 옵션
 export const CATEGORY_OPTIONS = ['공지', '이벤트', '기타']
+
+/* 상담 대기 안내 설정 */
+
+export const WAITING_GUIDE_ENABLED_TOOLTIP_CONTENTS = `∙ 사용으로 설정 시 대기 인원이 있을 경우에만 안내 메시지가 전송됩니다.\n∙ 메시지는 기본 메시지로 제공되며, 변경은 할 수 없습니다.`

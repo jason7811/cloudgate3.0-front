@@ -4,7 +4,7 @@
  * 객관식 답변 컴포넌트
  * 객관식 단일/복수 답변 항목을 입력하고 관리하는 컴포넌트
  */
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 
 // Third-party imports
 import { useDragAndDrop } from '@formkit/drag-and-drop/react'
@@ -25,7 +25,18 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
 
   // 외부/내부 답변 항목 관리
   const answerItems = externalAnswerItems || internalAnswerItems
-  const setAnswerItems = onAnswerItemsChange || setInternalAnswerItems
+
+  // setAnswerItems를 안정적인 함수로 만들기
+  const setAnswerItems = useCallback(
+    items => {
+      if (onAnswerItemsChange) {
+        onAnswerItemsChange(items)
+      } else {
+        setInternalAnswerItems(items)
+      }
+    },
+    [onAnswerItemsChange]
+  )
 
   // Drag and Drop 설정
   const [answersListRef, answersList, setAnswersList] = useDragAndDrop(answerItems, {
@@ -33,6 +44,9 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
     dragHandle: '.drag-handle',
     draggable: el => el.classList.contains('item-draggable')
   })
+
+  // 이전 answerItems 값을 추적하기 위한 ref
+  const prevAnswerItemsRef = useRef(answerItems)
 
   // 답변 항목 포커스 핸들러
   const handleFocus = id => {
@@ -42,18 +56,19 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
   // 답변 항목 포커스 해제 핸들러
   const handleBlur = () => {
     setFocusedInputId(null)
-    setAnswerItems(answersList.map(item => ({ ...item, checked: false })))
+    setAnswerItems(answerItems.map(item => ({ ...item, checked: false })))
   }
 
   // 답변 내용 변경 핸들러
   const handleAnswerChange = (id, value) => {
-    setAnswerItems(answersList.map(item => (item.id === id ? { ...item, value } : item)))
+    const updateAnswerItems = answerItems.map(item => (item.id === id ? { ...item, value } : item))
+    setAnswerItems(updateAnswerItems)
   }
 
   // 답변 항목 삭제 핸들러 (최소 1개는 유지)
   const handleRemoveAnswer = id => {
-    if (answersList.length > 1) {
-      const filtered = answersList.filter(item => item.id !== id)
+    if (answerItems.length > 1) {
+      const filtered = answerItems.filter(item => item.id !== id)
       setAnswerItems(filtered)
       if (focusedInputId === id) {
         setFocusedInputId(null)
@@ -63,21 +78,31 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
 
   // Drag and Drop 후 순서 변경 시 외부 상태 업데이트
   useEffect(() => {
-    if (
-      answersList.length !== answerItems.length ||
-      answersList.some((item, index) => item.id !== answerItems[index]?.id)
-    ) {
+    const answerIds = answerItems.map(item => item.id).join(',')
+    const listIds = answersList.map(item => item.id).join(',')
+
+    // 드래그 앤 드롭으로 순서가 변경된 경우만 answerItems 업데이트
+    if (answerIds !== listIds) {
       setAnswerItems(answersList)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answersList])
 
   // answerItems 변경 시 answersList 동기화 (외부에서 변경되거나 핸들러에서 변경된 경우)
   useEffect(() => {
-    const answerIds = answerItems.map(item => item.id).join(',')
-    const listIds = answersList.map(item => item.id).join(',')
-    if (answerIds !== listIds) {
+    // 이전 값과 비교해서 실제로 변경되었을 때만 업데이트
+    const prevItems = prevAnswerItemsRef.current
+    const prevIds = prevItems.map(item => item.id).join(',')
+    const prevValues = prevItems.map(item => `${item.id}:${item.value}`).join('|||')
+    const currentIds = answerItems.map(item => item.id).join(',')
+    const currentValues = answerItems.map(item => `${item.id}:${item.value}`).join('|||')
+
+    // answerItems가 실제로 변경되었을 때만 answersList 동기화
+    if (prevIds !== currentIds || prevValues !== currentValues) {
       setAnswersList(answerItems)
+      prevAnswerItemsRef.current = answerItems
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answerItems])
 
   const dragIconStyles = {

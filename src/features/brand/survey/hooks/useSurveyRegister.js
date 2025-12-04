@@ -36,78 +36,70 @@ export const useSurveyRegister = () => {
 
   // 설문 항목 추가
   const handleAddSurveyItem = () => {
-    const newId = Math.max(...surveyItems.map(item => item.id), 0) + 1
-    setSurveyItems([...surveyItems, { id: newId }])
+    setSurveyItems(prev => {
+      const newId = Math.max(...prev.map(item => item.id), 0) + 1
+      return [...prev, { id: newId }]
+    })
   }
 
   // 질문 삭제
   const handleDeleteQuestion = surveyItemId => {
-    // 최소 1개 이상의 질문은 유지
-    if (surveyItems.length > 1) {
-      setSurveyItems(surveyItems.filter(item => item.id !== surveyItemId))
+    setSurveyItems(prev => {
+      // 최소 1개 이상의 질문은 유지
+      if (prev.length > 1) {
+        return prev.filter(item => item.id !== surveyItemId)
+      } else {
+        showAlert('최소 1개 이상의 질문이 필요합니다.', 'warning')
+        return prev
+      }
+    })
+  }
+
+  // 날짜 변경 핸들러 (시작일/종료일 통합)
+  const handleDateChange = (type, date) => {
+    if (!date) {
+      if (type === 'start') {
+        setStartDate(null)
+      } else {
+        setEndDate(null)
+      }
+      return
+    }
+
+    // 오늘 이전 날짜 선택 시
+    const selectedDate = new Date(date)
+    selectedDate.setHours(0, 0, 0, 0)
+
+    if (selectedDate < today) {
+      showAlert('설문조사 기간은 오늘 이후의 날짜로만 설정할 수 있습니다.', 'warning')
+      return
+    }
+
+    if (type === 'start') {
+      // 종료일이 설정되어 있고, 시작일이 종료일보다 큰 경우
+      if (endDate) {
+        const endDateObj = new Date(endDate)
+        endDateObj.setHours(0, 0, 0, 0)
+
+        if (selectedDate > endDateObj) {
+          showAlert('시작일은 종료일보다 클 수 없습니다.', 'warning')
+          return
+        }
+      }
+      setStartDate(date)
     } else {
-      showAlert('최소 1개 이상의 질문이 필요합니다.', 'warning')
-    }
-  }
+      // 시작일이 설정되어 있고, 종료일이 시작일보다 작은 경우
+      if (startDate) {
+        const startDateObj = new Date(startDate)
+        startDateObj.setHours(0, 0, 0, 0)
 
-  // 시작일 변경 핸들러
-  const handleStartDateChange = date => {
-    if (!date) {
-      setStartDate(null)
-      return
-    }
-
-    // 오늘 이전 날짜 선택 시
-    const selectedDate = new Date(date)
-    selectedDate.setHours(0, 0, 0, 0)
-
-    if (selectedDate < today) {
-      showAlert('설문조사 기간은 오늘 이후의 날짜로만 설정할 수 있습니다.', 'warning')
-      return
-    }
-
-    // 종료일이 설정되어 있고, 시작일이 종료일보다 큰 경우
-    if (endDate) {
-      const endDateObj = new Date(endDate)
-      endDateObj.setHours(0, 0, 0, 0)
-
-      if (selectedDate > endDateObj) {
-        showAlert('시작일은 종료일보다 클 수 없습니다.', 'warning')
-        return
+        if (selectedDate < startDateObj) {
+          showAlert('종료일은 시작일보다 작을 수 없습니다.', 'warning')
+          return
+        }
       }
+      setEndDate(date)
     }
-
-    setStartDate(date)
-  }
-
-  // 종료일 변경 핸들러
-  const handleEndDateChange = date => {
-    if (!date) {
-      setEndDate(null)
-      return
-    }
-
-    // 오늘 이전 날짜 선택 시
-    const selectedDate = new Date(date)
-    selectedDate.setHours(0, 0, 0, 0)
-
-    if (selectedDate < today) {
-      showAlert('설문조사 기간은 오늘 이후의 날짜로만 설정할 수 있습니다.', 'warning')
-      return
-    }
-
-    // 시작일이 설정되어 있고, 종료일이 시작일보다 작은 경우
-    if (startDate) {
-      const startDateObj = new Date(startDate)
-      startDateObj.setHours(0, 0, 0, 0)
-
-      if (selectedDate < startDateObj) {
-        showAlert('종료일은 시작일보다 작을 수 없습니다.', 'warning')
-        return
-      }
-    }
-
-    setEndDate(date)
   }
 
   return {
@@ -124,8 +116,7 @@ export const useSurveyRegister = () => {
     // 핸들러
     handleAddSurveyItem,
     handleDeleteQuestion,
-    handleStartDateChange,
-    handleEndDateChange,
+    handleDateChange,
     handleRemoveFile,
     getRootProps,
     getInputProps,

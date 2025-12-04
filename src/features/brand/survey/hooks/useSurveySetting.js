@@ -22,20 +22,25 @@ export const useSurveySetting = () => {
   const surveyMessage = watch('surveyMessage')
   const inputCount = getByteLength(surveyMessage)
 
-  const handleSurveyUseChange = event => {
-    setSurveyUse(event.target.value)
-  }
-
-  const handleChannelTypeChange = event => {
-    setChannelType(event.target.value)
-  }
-
-  const handleTalkAutoSendTimeChange = event => {
-    setTalkAutoSendTime(event.target.value)
-  }
-
-  const handleCallSendChannelChange = event => {
-    setCallSendChannel(event.target.value)
+  // 상태 변경 핸들러 통합
+  const handleStateChange = (field, event) => {
+    const value = event.target.value
+    switch (field) {
+      case 'surveyUse':
+        setSurveyUse(value)
+        break
+      case 'channelType':
+        setChannelType(value)
+        break
+      case 'talkAutoSendTime':
+        setTalkAutoSendTime(value)
+        break
+      case 'callSendChannel':
+        setCallSendChannel(value)
+        break
+      default:
+        break
+    }
   }
 
   return {
@@ -48,9 +53,6 @@ export const useSurveySetting = () => {
     inputCount,
     control,
     // 핸들러
-    handleSurveyUseChange,
-    handleChannelTypeChange,
-    handleTalkAutoSendTimeChange,
-    handleCallSendChannelChange
+    handleStateChange
   }
 }

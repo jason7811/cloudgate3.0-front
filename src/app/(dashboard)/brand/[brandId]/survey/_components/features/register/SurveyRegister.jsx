@@ -28,8 +28,7 @@ const SurveyRegister = () => {
     control,
     handleAddSurveyItem,
     handleDeleteQuestion,
-    handleStartDateChange,
-    handleEndDateChange,
+    handleDateChange,
     handleRemoveFile,
     getRootProps,
     getInputProps,
@@ -51,7 +50,7 @@ const SurveyRegister = () => {
             <Box sx={{ flex: 1 }}>
               <AppReactDatepicker
                 selected={startDate}
-                onChange={handleStartDateChange}
+                onChange={date => handleDateChange('start', date)}
                 placeholderText='시작일을 선택해주세요.'
                 dateFormat='yyyy-MM-dd'
                 minDate={today}
@@ -62,7 +61,7 @@ const SurveyRegister = () => {
             <Box sx={{ flex: 1 }}>
               <AppReactDatepicker
                 selected={endDate}
-                onChange={handleEndDateChange}
+                onChange={date => handleDateChange('end', date)}
                 placeholderText='종료일을 선택해주세요.'
                 dateFormat='yyyy-MM-dd'
                 minDate={startDate || today}

@@ -37,10 +37,7 @@ const SurveySetting = () => {
     surveyMessage,
     inputCount,
     control,
-    handleSurveyUseChange,
-    handleChannelTypeChange,
-    handleTalkAutoSendTimeChange,
-    handleCallSendChannelChange
+    handleStateChange
   } = useSurveySetting()
 
   return (
@@ -56,7 +53,7 @@ const SurveySetting = () => {
           <RadioGroup
             name='use-radio-group'
             value={surveyUse}
-            onChange={handleSurveyUseChange}
+            onChange={e => handleStateChange('surveyUse', e)}
             sx={{ pt: 4, display: 'block' }}
           >
             <Grid container columnSpacing={'24px'}>
@@ -81,7 +78,7 @@ const SurveySetting = () => {
               <RadioGroup
                 name='channel-type-group'
                 value={channelType}
-                onChange={handleChannelTypeChange}
+                onChange={e => handleStateChange('channelType', e)}
                 sx={{ pt: 4, display: 'block' }}
               >
                 <Grid container columnSpacing={'24px'}>
@@ -108,7 +105,7 @@ const SurveySetting = () => {
               <RadioGroup
                 name='channel-type-group'
                 value={talkAutoSendTime}
-                onChange={handleTalkAutoSendTimeChange}
+                onChange={e => handleStateChange('talkAutoSendTime', e)}
                 sx={{ pt: 4, display: 'block' }}
               >
                 <Grid container spacing={'20px'}>
@@ -162,7 +159,7 @@ const SurveySetting = () => {
                 <RadioGroup
                   name='channel-type-group'
                   value={callSendChannel}
-                  onChange={handleCallSendChannelChange}
+                  onChange={e => handleStateChange('callSendChannel', e)}
                   sx={{ pt: 4, display: 'block' }}
                 >
                   <Grid container spacing={'20px'}>

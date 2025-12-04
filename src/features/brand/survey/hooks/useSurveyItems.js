@@ -31,8 +31,10 @@ export const useSurveyItems = () => {
 
   // 객관식 답변 추가 핸들러
   const handleAddAnswer = () => {
-    const newId = Math.max(...answerItems.map(item => item.id), 0) + 1
-    setAnswerItems([...answerItems, { id: newId, value: '', checked: false }])
+    setAnswerItems(prev => {
+      const newId = Math.max(...prev.map(item => item.id), 0) + 1
+      return [...prev, { id: newId, value: '', checked: false }]
+    })
   }
 
   return {

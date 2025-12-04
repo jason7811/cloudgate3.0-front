@@ -35,8 +35,7 @@ const ConsultingScheduleForm = () => {
     handleAddSchedule,
     handleDeleteSchedule,
     handleScheduleDaysChange,
-    handleStartTimeChange,
-    handleEndTimeChange,
+    handleTimeChange,
     handle24HoursToggle,
     handleTimeMenuToggle,
     handleLunchTimeChange,
@@ -101,8 +100,8 @@ const ConsultingScheduleForm = () => {
                           options={timeOptions}
                           startValue={schedule.startTime}
                           endValue={schedule.endTime}
-                          onStartChange={time => handleStartTimeChange(schedule.id, time)}
-                          onEndChange={time => handleEndTimeChange(schedule.id, time)}
+                          onStartChange={time => handleTimeChange(schedule.id, 'start', time)}
+                          onEndChange={time => handleTimeChange(schedule.id, 'end', time)}
                           anchorEl={schedule.anchorEl}
                           open={open}
                           onClose={() => handleTimeMenuToggle(schedule.id, null)}
@@ -275,4 +274,3 @@ const ConsultingScheduleForm = () => {
 }
 
 export default ConsultingScheduleForm
-

@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
+import { useParams } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
 import { BrandCard, BrandCardContent } from '@/@brand/components'
 import Typography from '@mui/material/Typography'
@@ -13,6 +14,7 @@ import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useForm, Controller } from 'react-hook-form'
 import { alpha } from '@mui/material/styles'
+import { useBrandName } from '@/components/TitleHeader/hooks/useBrandName'
 
 // 바이트를 MB로 변환하는 유틸리티 함수
 const bytesToMB = ({ bytes, fixed = 2 }) => {
@@ -20,6 +22,9 @@ const bytesToMB = ({ bytes, fixed = 2 }) => {
 }
 
 const BaseSettingForm = () => {
+  const params = useParams()
+  const brandId = params?.brandId
+  const brandName = useBrandName(brandId)
   const [uploadedFile, setUploadedFile] = useState(null)
   const fileInputRef = useRef(null)
   const MAX_FILE_SIZE_MB = 2 // 최대 파일 크기 2MB
@@ -29,6 +34,7 @@ const BaseSettingForm = () => {
     handleSubmit,
     reset,
     watch,
+    setValue,
     formState: { errors, isDirty, isValid }
   } = useForm({
     defaultValues: {
@@ -44,6 +50,13 @@ const BaseSettingForm = () => {
   })
 
   const ticketId = watch('ticketId')
+
+  // 브랜드명 자동 입력
+  useEffect(() => {
+    if (brandName) {
+      setValue('contentName', brandName)
+    }
+  }, [brandName, setValue])
 
   const handleFileChange = event => {
     const file = event.target.files?.[0]
@@ -94,12 +107,12 @@ const BaseSettingForm = () => {
                     <CustomTextField
                       {...field}
                       fullWidth
-                      required
                       labelText='지점명'
                       placeholder='지점명을 입력하세요.'
                       value={field.value || ''}
                       error={!!error}
                       helperText={error?.message}
+                      disabled={!!brandName}
                     />
                   )}
                 />

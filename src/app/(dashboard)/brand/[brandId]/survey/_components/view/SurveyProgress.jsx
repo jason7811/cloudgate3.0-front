@@ -8,6 +8,7 @@ import { SurveyCard } from './progress'
 import { NoContentCard } from '@/components/NoContentCard'
 import { TabBox } from '@components/TabBox'
 import { filterSurveys, SURVEY_MOCK_DATA } from '../lib'
+import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 
 const SurveyProgress = () => {
   const params = useParams()
@@ -74,7 +75,7 @@ const SurveyProgress = () => {
             ))}
           </Grid>
           {totalPages > 1 && (
-            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2, width: CONTENT_WIDTH }}>
               <Pagination
                 count={totalPages}
                 page={page}

@@ -19,6 +19,7 @@ import {
 
 import { getByteLength } from '../lib/utils'
 import TextCountLabel from '@/components/TextCountLabel/TextCountLabel'
+import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 
 const SurveySetting = () => {
   const [surveyUse, setSurveyUse] = useState('used') // 'used' = 사용, 'unused' = 사용 안 함
@@ -245,7 +246,7 @@ const SurveySetting = () => {
       )}
 
       {/* 저장 버튼 */}
-      <Grid size='auto' sx={{ ml: 'auto', mt: '16px' }}>
+      <Grid sx={{ mt: '16px', width: CONTENT_WIDTH, display: 'flex', justifyContent: 'flex-end' }}>
         <Button variant='contained' color='primary'>
           저장
         </Button>

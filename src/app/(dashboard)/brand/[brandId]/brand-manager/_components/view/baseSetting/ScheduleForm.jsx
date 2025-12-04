@@ -81,6 +81,11 @@ const ScheduleForm = () => {
     return usedDays.length < scheduleItem.data.length
   }, [usedDays])
 
+  // 스케줄 업데이트 (범용 핸들러)
+  const updateSchedule = (scheduleId, updates) => {
+    setSchedules(schedules.map(s => (s.id === scheduleId ? { ...s, ...updates } : s)))
+  }
+
   // 스케줄 추가
   const handleAddSchedule = () => {
     const newId = Math.max(...schedules.map(s => s.id), 0) + 1
@@ -104,83 +109,46 @@ const ScheduleForm = () => {
 
   // 요일 변경
   const handleScheduleDaysChange = (scheduleId, data) => {
-    setSchedules(schedules.map(s => (s.id === scheduleId ? { ...s, days: data[scheduleItem.id] || '' } : s)))
+    updateSchedule(scheduleId, { days: data[scheduleItem.id] || '' })
   }
 
   // 시작 시간 변경
   const handleStartTimeChange = (scheduleId, time) => {
-    setSchedules(schedules.map(s => (s.id === scheduleId ? { ...s, startTime: time } : s)))
+    updateSchedule(scheduleId, { startTime: time })
   }
 
   // 종료 시간 변경
   const handleEndTimeChange = (scheduleId, time) => {
-    setSchedules(
-      schedules.map(s => {
-        if (s.id === scheduleId) {
-          const updated = { ...s, endTime: time }
-          // 메뉴 닫기
-          updated.anchorEl = null
-          return updated
-        }
-        return s
-      })
-    )
+    updateSchedule(scheduleId, { endTime: time, anchorEl: null })
   }
 
   // 24시간 운영 토글
   const handle24HoursToggle = (scheduleId, checked) => {
-    setSchedules(
-      schedules.map(s =>
-        s.id === scheduleId
-          ? {
-              ...s,
-              is24Hours: checked,
-              startTime: checked ? '00:00' : s.startTime || '09:00',
-              endTime: checked ? '24:00' : s.endTime || '18:00'
-            }
-          : s
-      )
-    )
+    updateSchedule(scheduleId, {
+      is24Hours: checked,
+      startTime: checked ? '00:00' : schedules.find(s => s.id === scheduleId)?.startTime || '09:00',
+      endTime: checked ? '24:00' : schedules.find(s => s.id === scheduleId)?.endTime || '18:00'
+    })
   }
 
-  // 메뉴 열기
-  const handleTimeFieldClick = (scheduleId, event) => {
-    setSchedules(schedules.map(s => (s.id === scheduleId ? { ...s, anchorEl: event.currentTarget } : s)))
+  // 메뉴 열기/닫기
+  const handleTimeMenuToggle = (scheduleId, event) => {
+    updateSchedule(scheduleId, { anchorEl: event ? event.currentTarget : null })
   }
 
-  // 메뉴 닫기
-  const handleClose = scheduleId => {
-    setSchedules(schedules.map(s => (s.id === scheduleId ? { ...s, anchorEl: null } : s)))
+  // 점심 시간 변경
+  const handleLunchTimeChange = (type, time) => {
+    if (type === 'start') {
+      setLunchStartTime(time)
+    } else {
+      setLunchEndTime(time)
+      setLunchAnchorEl(null)
+    }
   }
 
-  const handleCounselRegistrationChange = event => {
-    setCounselRegistration(event.target.value)
-  }
-
-  // 운영 타입 변경 (전체 운영 / 운영 일정)
-  const handleOperationTypeChange = event => {
-    setOperationType(event.target.value)
-  }
-
-  // 점심 시간 시작 시간 변경
-  const handleLunchStartTimeChange = time => {
-    setLunchStartTime(time)
-  }
-
-  // 점심 시간 종료 시간 변경
-  const handleLunchEndTimeChange = time => {
-    setLunchEndTime(time)
-    setLunchAnchorEl(null)
-  }
-
-  // 점심 시간 메뉴 열기
-  const handleLunchTimeFieldClick = event => {
-    setLunchAnchorEl(event.currentTarget)
-  }
-
-  // 점심 시간 메뉴 닫기
-  const handleLunchClose = () => {
-    setLunchAnchorEl(null)
+  // 점심 시간 메뉴 열기/닫기
+  const handleLunchMenuToggle = event => {
+    setLunchAnchorEl(event ? event.currentTarget : null)
   }
 
   return (
@@ -245,12 +213,12 @@ const ScheduleForm = () => {
                           onEndChange={time => handleEndTimeChange(schedule.id, time)}
                           anchorEl={schedule.anchorEl}
                           open={open}
-                          onClose={() => handleClose(schedule.id)}
+                          onClose={() => handleTimeMenuToggle(schedule.id, null)}
                           startLabel='시작 시간'
                           endLabel='종료 시간'
                           label={isFirstSchedule ? '운영 시간' : ''}
                           id={`running-time-${schedule.id}`}
-                          onClick={event => handleTimeFieldClick(schedule.id, event)}
+                          onClick={event => handleTimeMenuToggle(schedule.id, event)}
                           displayValue={displayTime}
                           disabled={schedule.is24Hours}
                         />
@@ -283,7 +251,7 @@ const ScheduleForm = () => {
                 <RadioGroup
                   name='counsel-registration-group'
                   value={counselRegistration}
-                  onChange={handleCounselRegistrationChange}
+                  onChange={e => setCounselRegistration(e.target.value)}
                   sx={{ display: 'block' }}
                 >
                   <Grid container columnSpacing={'24px'}>
@@ -311,7 +279,7 @@ const ScheduleForm = () => {
                       <RadioGroup
                         name='operation-type-group'
                         value={operationType}
-                        onChange={handleOperationTypeChange}
+                        onChange={e => setOperationType(e.target.value)}
                         sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}
                       >
                         <Box
@@ -322,7 +290,11 @@ const ScheduleForm = () => {
                               sx={{ gap: '10px', whiteSpace: 'nowrap', margin: 0 }}
                               value='all'
                               control={<Radio />}
-                              label='운영 일정 외 상담 전환'
+                              label={
+                                <Typography variant='body1' fontWeight={500} color='text.primary'>
+                                  운영 일정 외 상담 전환
+                                </Typography>
+                              }
                             />
                           </Box>
                           <Box sx={{ flex: 1 }}>
@@ -344,7 +316,11 @@ const ScheduleForm = () => {
                               sx={{ gap: '10px', whiteSpace: 'nowrap', margin: 0, marginBottom: '3px' }}
                               value='schedule'
                               control={<Radio />}
-                              label='운영 일정 외 상담 전환 안 함'
+                              label={
+                                <Typography variant='body1' fontWeight={500} color='text.primary'>
+                                  운영 일정 외 상담 전환 안 함
+                                </Typography>
+                              }
                             />
                           </Box>
                           <Box sx={{ flex: 1 }}></Box>
@@ -359,16 +335,16 @@ const ScheduleForm = () => {
                               options={timeOptions}
                               startValue={lunchStartTime}
                               endValue={lunchEndTime}
-                              onStartChange={handleLunchStartTimeChange}
-                              onEndChange={handleLunchEndTimeChange}
+                              onStartChange={time => handleLunchTimeChange('start', time)}
+                              onEndChange={time => handleLunchTimeChange('end', time)}
                               anchorEl={lunchAnchorEl}
                               open={lunchOpen}
-                              onClose={handleLunchClose}
+                              onClose={() => handleLunchMenuToggle(null)}
                               startLabel='시작 시간'
                               endLabel='종료 시간'
                               label='점심 시간'
                               id='lunch-time'
-                              onClick={handleLunchTimeFieldClick}
+                              onClick={handleLunchMenuToggle}
                               displayValue={`${lunchStartTime} ~ ${lunchEndTime}`}
                               disabled={lunchBlockEnabled === false}
                             />

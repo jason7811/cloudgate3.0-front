@@ -16,6 +16,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { SURVEY_TITLE_MAX_LENGTH } from './register/constants'
 import TextCountLabel from '@/components/TextCountLabel/TextCountLabel'
 import AppReactDatepicker from '@/components/DatePicker/AppReactDatepicker'
+import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 
 const SurveyRegister = () => {
   const [surveyItems, setSurveyItems] = useState([{ id: 1 }])
@@ -230,7 +231,7 @@ const SurveyRegister = () => {
 
       {/* 설문 항목 추가 버튼 */}
       <Box
-        width='100%'
+        width={CONTENT_WIDTH}
         height='63px'
         border={1}
         borderColor='customColors.inputBorder'
@@ -243,14 +244,14 @@ const SurveyRegister = () => {
         sx={{ gap: '10px', cursor: 'pointer', '&:hover': { backgroundColor: 'secondary.lightOpacity' } }}
         onClick={handleAddSurveyItem}
       >
-        <i className='tabler-circle-plus text-[20px]' style={{ color: 'var(--mui-palette-primary-main)' }} />
+        <i className='tabler-square-plus text-[20px]' style={{ color: 'var(--mui-palette-primary-main)' }} />
         <Typography variant='h6' color='primary.main'>
           설문 항목 추가
         </Typography>
       </Box>
 
       {/* 저장 버튼 */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: CONTENT_WIDTH }}>
         <Button variant='outlined' color='primary'>
           <i className='tabler-files text-[20px]' style={{ marginRight: '8px' }} />
           사본 만들기

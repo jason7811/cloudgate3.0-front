@@ -1,8 +1,8 @@
 'use client'
 
 import Grid from '@mui/material/Grid2'
-import { GeneralSettingForm } from './features/baseSetting/general-setting'
-import { ConsultingScheduleForm } from './features/baseSetting/consulting-schedule'
+import { GeneralSettingForm } from './features/base-setting-tab/general-setting'
+import { ConsultingScheduleForm } from './features/base-setting-tab/consulting-schedule'
 
 function BrandManager() {
   return (

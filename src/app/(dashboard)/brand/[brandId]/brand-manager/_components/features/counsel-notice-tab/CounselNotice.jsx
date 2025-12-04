@@ -80,7 +80,7 @@ function CounselNotice() {
     }
   ]
 
-  // 정렬 가능한 컬럼 (등록일만)
+  // 정렬 가능한 컬럼 (: 등록일만)
   const sortableColumns = ['registeredDate']
 
   return (

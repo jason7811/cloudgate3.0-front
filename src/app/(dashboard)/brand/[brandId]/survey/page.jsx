@@ -3,10 +3,10 @@
 import { useSearchParams } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
 import TitleHeader from '@/components/TitleHeader/TitleHeader'
-import SurveySetting from './_components/features/setting/SurveySetting'
-import SurveyRegister from './_components/features/register/SurveyRegister'
-import SurveyProgress from './_components/features/progress/SurveyProgress'
-import { SURVEY_TAB_TITLE } from '../../../../../features/brand/survey/lib/constants'
+import SurveySetting from './_components/features/setting-tab/SurveySetting'
+import SurveyRegister from './_components/features/register-tab/SurveyRegister'
+import SurveyProgress from './_components/features/progress-tab/SurveyProgress'
+import { SURVEY_TAB_TITLE } from '@/features/brand/survey/lib'
 
 export default function SurveyPage() {
   const searchParams = useSearchParams()

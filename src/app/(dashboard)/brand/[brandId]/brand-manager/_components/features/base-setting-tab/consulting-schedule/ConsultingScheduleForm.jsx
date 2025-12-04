@@ -1,18 +1,24 @@
 'use client'
 
+/* MUI Imports */
 import Grid from '@mui/material/Grid2'
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
-import { BrandCard, BrandCardContent } from '@/@brand/components'
 import { Button, Radio, FormGroup, FormControlLabel, Switch, IconButton } from '@mui/material'
-import { CheckboxTwc } from '@/components/Checkbox'
-import DoubleSelect from '@/components/CustomSelect/DoubleSelect'
-import RadioBox from '@/components/RadioBox/RadioBox'
 import RadioGroup from '@mui/material/RadioGroup'
-import StyledRadioBox from '@/components/RadioBox/styled/styledRadioBox'
-import CustomTextField from '@/@core/components/mui/TextField'
-import { useConsultingSchedule } from '@/features/brand/brand-manager/hooks'
-import BaseSettingTitleCard from '@/app/(dashboard)/brand/[brandId]/brand-manager/_components/shared/BaseSettingTitleCard'
+
+/* Core Components Imports */
+import CustomTextField from '@core/components/mui/TextField'
+
+/* Custom Components Imports */
+import { CheckboxTwc } from '@components/Checkbox'
+import DoubleSelect from '@components/CustomSelect/DoubleSelect'
+import RadioBox from '@components/RadioBox/RadioBox'
+import StyledRadioBox from '@components/RadioBox/styled/styledRadioBox'
+import BaseSettingTitleCard from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/shared/BaseSettingTitleCard'
+
+/* Hooks Imports */
+import { useConsultingSchedule } from '@features/brand/brand-manager/hooks'
 
 const ConsultingScheduleForm = () => {
   const {

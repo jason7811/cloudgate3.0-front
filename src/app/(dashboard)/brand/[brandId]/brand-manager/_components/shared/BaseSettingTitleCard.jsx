@@ -1,8 +1,11 @@
-import { BrandCard, BrandCardContent } from '@brand/components'
+/* MUI Imports */
 import Typography from '@mui/material/Typography'
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+
+/* Custom Components Imports */
+import { BrandCard, BrandCardContent } from '@brand/components'
 
 const BaseSettingTitleCard = ({ title, subtitle, onSave, children, showSaveButton = false }) => {
   return (

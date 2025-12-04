@@ -1,12 +1,21 @@
 'use client'
 
+/* Next.js Imports */
 import { useSearchParams } from 'next/navigation'
+
+/* MUI Imports */
 import Grid from '@mui/material/Grid2'
-import TitleHeader from '@/components/TitleHeader/TitleHeader'
-import SurveySetting from './_components/features/setting-tab/SurveySetting'
-import SurveyRegister from './_components/features/register-tab/SurveyRegister'
-import SurveyProgress from './_components/features/progress-tab/SurveyProgress'
-import { SURVEY_TAB_TITLE } from '@/features/brand/survey/lib'
+
+/* Custom Components Imports */
+import TitleHeader from '@components/TitleHeader/TitleHeader'
+
+/* PageContents Imports */
+import SurveySetting from '@app/(dashboard)/brand/[brandId]/survey/_components/features/setting-tab/SurveySetting'
+import SurveyRegister from '@app/(dashboard)/brand/[brandId]/survey/_components/features/register-tab/SurveyRegister'
+import SurveyProgress from '@app/(dashboard)/brand/[brandId]/survey/_components/features/progress-tab/SurveyProgress'
+
+/* Constants Imports */
+import { SURVEY_TAB_TITLE } from '@features/brand/survey/lib'
 
 export default function SurveyPage() {
   const searchParams = useSearchParams()

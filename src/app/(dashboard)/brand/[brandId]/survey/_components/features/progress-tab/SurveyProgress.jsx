@@ -1,14 +1,21 @@
 'use client'
 
+/* MUI Imports */
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Pagination from '@mui/material/Pagination'
-import { SurveyCard } from './SurveyCard'
-import { NoContentCard } from '@/components/NoContentCard'
+
+/* Custom Components Imports */
+import { SurveyCard } from '@app/(dashboard)/brand/[brandId]/survey/_components/features/progress-tab/SurveyCard'
+import { NoContentCard } from '@components/NoContentCard'
 import { TabBox } from '@components/TabBox'
-import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
-import { useSurveyProgress } from '@/features/brand/survey/hooks'
+
+/* Hooks Imports */
+import { useSurveyProgress } from '@features/brand/survey/hooks'
+
+/* Constants Imports */
+import { CONTENT_WIDTH } from '@brand/config/sizeConfig'
 
 const SurveyProgress = () => {
   const {
@@ -68,4 +75,3 @@ const SurveyProgress = () => {
 }
 
 export default SurveyProgress
-

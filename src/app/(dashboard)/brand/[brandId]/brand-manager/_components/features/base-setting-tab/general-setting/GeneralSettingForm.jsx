@@ -1,16 +1,25 @@
 'use client'
 
+/* React Hook Form Imports */
+import { Controller } from 'react-hook-form'
+
+/* MUI Imports */
 import Grid from '@mui/material/Grid2'
-import { BrandCard, BrandCardContent } from '@/@brand/components'
 import Typography from '@mui/material/Typography'
 import { Box } from '@mui/material'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
-import CustomTextField from '@/@core/components/mui/TextField'
-import TextCountLabel from '@/components/TextCountLabel/TextCountLabel'
-import { Controller } from 'react-hook-form'
 import { alpha } from '@mui/material/styles'
-import { useGeneralSetting } from '@/features/brand/brand-manager/hooks'
+
+/* Core Components Imports */
+import CustomTextField from '@core/components/mui/TextField'
+
+/* Custom Components Imports */
+import TextCountLabel from '@components/TextCountLabel/TextCountLabel'
+import { BrandCard, BrandCardContent } from '@brand/components'
+
+/* Hooks Imports */
+import { useGeneralSetting } from '@features/brand/brand-manager/hooks'
 
 const GeneralSettingForm = () => {
   const {

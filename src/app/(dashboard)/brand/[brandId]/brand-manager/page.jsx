@@ -1,11 +1,20 @@
 'use client'
 
+/* Next.js Imports */
 import { useSearchParams } from 'next/navigation'
+
+/* MUI Imports */
 import Grid from '@mui/material/Grid2'
-import TitleHeader from '@/components/TitleHeader/TitleHeader'
-import BrandManager from './_components/BrandManager'
-import { CounselNotice } from './_components/features/counsel-notice-tab'
-import { BRAND_MANAGER_TAB_TITLE } from '@/features/brand/brand-manager/lib/constants'
+
+/* Custom Components Imports */
+import TitleHeader from '@components/TitleHeader/TitleHeader'
+
+/* PageContents Imports */
+import BrandManager from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/BrandManager'
+import { CounselNotice } from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/features/counsel-notice-tab'
+
+/* Constants Imports */
+import { BRAND_MANAGER_TAB_TITLE } from '@features/brand/brand-manager/lib/constants'
 
 export default function BrandManagerPage() {
   const searchParams = useSearchParams()

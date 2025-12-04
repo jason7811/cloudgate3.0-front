@@ -1,13 +1,17 @@
-import React from 'react'
+/* MUI Imports */
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
-import { BrandCard, BrandCardContent } from '@/@brand/components'
-import { formatDate, getActualSurveyStatus } from '@/features/brand/survey/lib'
-import { StatusChip } from '../../shared'
-import { SURVEY_ACTION_BUTTONS } from '@/features/brand/survey/lib/constants'
-import { SurveyActionButtonStyles } from '@/features/brand/survey/lib/styles'
+
+/* Custom Components Imports */
+import { BrandCard, BrandCardContent } from '@brand/components'
+import { formatDate, getActualSurveyStatus } from '@features/brand/survey/lib'
+import { StatusChip } from '@app/(dashboard)/brand/[brandId]/survey/_components/shared/StatusChip'
+import { SurveyActionButtonStyles } from '@features/brand/survey/lib/styles'
+
+/* Constants Imports */
+import { SURVEY_ACTION_BUTTONS } from '@features/brand/survey/lib/constants'
 
 /**
  * 설문조사 정보 (제목, 기간, 업데이트일)

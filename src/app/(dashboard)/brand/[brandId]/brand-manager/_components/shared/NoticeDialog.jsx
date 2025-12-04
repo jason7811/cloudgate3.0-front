@@ -1,6 +1,6 @@
 'use client'
 
-/* mui */
+/* MUI Imports */
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
@@ -13,12 +13,14 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
 
-/* tiptap */
+/* Tiptap Imports */
 import { EditorContent } from '@tiptap/react'
 
-/* components */
-import CustomDialogTitle from '@components/BaseDialog/CustomDialogTitle'
+/* Core Components Imports */
 import CustomTextField from '@core/components/mui/TextField'
+
+/* Custom Components Imports */
+import CustomDialogTitle from '@components/BaseDialog/CustomDialogTitle'
 import AlertTwc from '@components/AlertTwc/AlertTwc'
 import {
   EditorToolbar,
@@ -28,7 +30,9 @@ import {
   editorToolbarStyles,
   editorContentStyles
 } from '@components/TextEditor'
-import { useNoticeDialog } from '@/features/brand/brand-manager/hooks'
+
+/* Hooks Imports */
+import { useNoticeDialog } from '@features/brand/brand-manager/hooks'
 
 const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
   const {
@@ -163,4 +167,3 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
 }
 
 export default NoticeDialog
-

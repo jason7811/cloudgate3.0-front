@@ -1,12 +1,13 @@
 'use client'
 
+/* MUI Imports */
+import Radio from '@mui/material/Radio'
+import Checkbox from '@mui/material/Checkbox'
+
 /**
  * 답변 옵션 아이콘 컴포넌트
  * 객관식 단일 답변일 때는 Radio, 복수 답변일 때는 Checkbox를 표시
  */
-import Radio from '@mui/material/Radio'
-import Checkbox from '@mui/material/Checkbox'
-
 const AnswerOptionIcon = ({ filterType, isFocused }) => {
   // 체크된 상태 스타일
   const checkedStyles = {

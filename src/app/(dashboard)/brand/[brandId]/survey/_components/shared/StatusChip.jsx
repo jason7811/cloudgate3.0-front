@@ -1,6 +1,6 @@
 import { Box, Chip } from '@mui/material'
-import { SURVEY_PROGRESS_STATUS } from '@/features/brand/survey/lib/constants'
-import { SurveyProgressChipStyles } from '@/features/brand/survey/lib/styles'
+import { SURVEY_PROGRESS_STATUS } from '@features/brand/survey/lib/constants'
+import { SurveyProgressChipStyles } from '@features/brand/survey/lib/styles'
 
 export const StatusChip = ({ surveyType }) => {
   return (
@@ -34,4 +34,3 @@ export const StatusChip = ({ surveyType }) => {
     </Box>
   )
 }
-

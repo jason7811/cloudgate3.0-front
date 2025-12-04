@@ -1,18 +1,24 @@
 'use client'
 
-import Grid from '@mui/material/Grid2'
-import { BrandCard, BrandCardContent } from '@brand/components'
-import Typography from '@mui/material/Typography'
-import Button from '@mui/material/Button'
-import BaseSettingTitleCard from '@/app/(dashboard)/brand/[brandId]/brand-manager/_components/shared/BaseSettingTitleCard'
-import FormControlLabel from '@mui/material/FormControlLabel'
+/* React Imports */
 import { useState } from 'react'
+
+/* MUI Imports */
+import Grid from '@mui/material/Grid2'
+import Box from '@mui/material/Box'
+import FormControlLabel from '@mui/material/FormControlLabel'
 import RadioGroup from '@mui/material/RadioGroup'
 import Radio from '@mui/material/Radio'
-import InfoTooltip from '@/components/InfoTooltip/InfoTooltip'
-import CustomTextField from '@/@core/components/mui/TextField'
-import Box from '@mui/material/Box'
-import { WAITING_GUIDE_ENABLED_TOOLTIP_CONTENTS } from '@/features/brand/brand-manager/lib/constants'
+
+/* Core Components Imports */
+import CustomTextField from '@core/components/mui/TextField'
+
+/* Custom Components Imports */
+import BaseSettingTitleCard from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/shared/BaseSettingTitleCard'
+import InfoTooltip from '@components/InfoTooltip/InfoTooltip'
+
+/* Constants Imports */
+import { WAITING_GUIDE_ENABLED_TOOLTIP_CONTENTS } from '@features/brand/brand-manager/lib/constants'
 
 const WaitingGuideForm = () => {
   const [waitingGuideEnabled, setWaitingGuideEnabled] = useState('enabled')

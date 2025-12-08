@@ -1,11 +1,23 @@
 'use client'
-import { forwardRef } from 'react'
+import { forwardRef, useEffect } from 'react'
 
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import CustomTextField from '@/@core/components/mui/TextField'
+
+// 시간 문자열을 분 단위로 변환하는 헬퍼 함수
+const timeToMinutes = timeString => {
+  if (!timeString) return 0
+  const [hours, minutes] = timeString.split(':').map(Number)
+  return hours * 60 + minutes
+}
+
+// 시간 비교 함수
+const isTimeBefore = (time1, time2) => {
+  return timeToMinutes(time1) <= timeToMinutes(time2)
+}
 
 /**
  * DoubleSelect - 좌우로 나뉜 두 개의 선택 메뉴를 가진 컴포넌트
@@ -52,6 +64,21 @@ const DoubleSelect = forwardRef(
     ref
   ) => {
     const defaultDisplayValue = displayValue || `${startValue} ~ ${endValue}`
+
+    // 시작 시간이 변경되어 종료 시간보다 늦어지면 종료 시간을 시작 시간으로 조정
+    useEffect(() => {
+      if (startValue && endValue && isTimeBefore(endValue, startValue)) {
+        onEndChange(startValue)
+      }
+    }, [startValue, endValue, onEndChange])
+
+    // 종료 시간 선택 핸들러 (시작 시간보다 빠른 시간은 선택 불가)
+    const handleEndChange = newEndValue => {
+      if (startValue && isTimeBefore(newEndValue, startValue)) {
+        return // 시작 시간보다 빠른 시간은 선택 불가
+      }
+      onEndChange(newEndValue)
+    }
 
     return (
       <>
@@ -180,26 +207,33 @@ const DoubleSelect = forwardRef(
                   }
                 }}
               >
-                {options.map(option => (
-                  <MenuItem
-                    key={`end-${option.value}`}
-                    onClick={() => onEndChange(option.value)}
-                    selected={endValue === option.value}
-                    sx={{
-                      justifyContent: 'center',
-                      width: '85px',
-                      '&.Mui-selected': {
-                        backgroundColor: 'primary.main',
-                        color: 'primary.contrastText',
-                        '&:hover': {
-                          backgroundColor: 'primary.dark'
+                {options.map(option => {
+                  const isDisabled = startValue && isTimeBefore(option.value, startValue)
+                  return (
+                    <MenuItem
+                      key={`end-${option.value}`}
+                      onClick={() => handleEndChange(option.value)}
+                      selected={endValue === option.value}
+                      disabled={isDisabled}
+                      sx={{
+                        justifyContent: 'center',
+                        width: '85px',
+                        '&.Mui-selected': {
+                          backgroundColor: 'primary.main',
+                          color: 'primary.contrastText',
+                          '&:hover': {
+                            backgroundColor: 'primary.dark'
+                          }
+                        },
+                        '&.Mui-disabled': {
+                          opacity: 0.4
                         }
-                      }
-                    }}
-                  >
-                    {option.label}
-                  </MenuItem>
-                ))}
+                      }}
+                    >
+                      {option.label}
+                    </MenuItem>
+                  )
+                })}
               </Box>
             </Box>
           </Box>

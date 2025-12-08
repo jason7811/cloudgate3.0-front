@@ -7,6 +7,7 @@ import Grid from '@mui/material/Grid2'
 import { GeneralSettingForm } from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/features/base-setting-tab/general-setting'
 import { ConsultingScheduleForm } from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/features/base-setting-tab/consulting-schedule'
 import WaitingGuideForm from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/features/base-setting-tab/waiting-guide/WaitingGuideForm'
+import WorkCalendarForm from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/features/base-setting-tab/work-calendar/WorkCalendarForm'
 
 function BrandManager() {
   return (
@@ -14,6 +15,7 @@ function BrandManager() {
       <GeneralSettingForm />
       <ConsultingScheduleForm />
       <WaitingGuideForm />
+      <WorkCalendarForm />
     </Grid>
   )
 }

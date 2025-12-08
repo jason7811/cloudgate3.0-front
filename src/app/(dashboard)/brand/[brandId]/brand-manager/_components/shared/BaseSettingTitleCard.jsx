@@ -7,7 +7,7 @@ import Button from '@mui/material/Button'
 /* Custom Components Imports */
 import { BrandCard, BrandCardContent } from '@brand/components'
 
-const BaseSettingTitleCard = ({ title, subtitle, onSave, children, showSaveButton = false }) => {
+const BaseSettingTitleCard = ({ title, subtitle, onSave, children, showSaveButton = false, direction = 'column' }) => {
   return (
     <Grid container direction='column'>
       <BrandCard>
@@ -19,7 +19,7 @@ const BaseSettingTitleCard = ({ title, subtitle, onSave, children, showSaveButto
                 {subtitle}
               </Typography>
             </div>
-            <Grid container direction='column' spacing={4} sx={{ mx: 'auto', width: '100%' }}>
+            <Grid container direction={direction} spacing={4} sx={{ mx: 'auto', width: '100%' }}>
               {children}
             </Grid>
           </Box>

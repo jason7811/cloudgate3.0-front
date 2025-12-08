@@ -26,22 +26,14 @@ import DoubleSelect from '@components/CustomSelect/DoubleSelect'
 // Slice Imports
 import { addEvent, deleteEvent, updateEvent, selectedEvent, filterEvents } from '@store/calendar'
 
+// Formatter Imports
+import { generateTimeOptions } from '@utils/formatters'
+
 // Vars
 const capitalize = string => string && string[0].toUpperCase() + string.slice(1)
 
-// 시간 옵션 생성 (00:00 ~ 23:30, 30분 단위)
-const generateTimeOptions = () => {
-  const options = []
-  for (let hour = 0; hour < 24; hour++) {
-    for (let minute = 0; minute < 60; minute += 15) {
-      const timeString = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
-      options.push({ value: timeString, label: timeString })
-    }
-  }
-  return options
-}
-
-const timeOptions = generateTimeOptions()
+// 시간 옵션 생성 (00:00 ~ 23:45, 15분 단위)
+const timeOptions = generateTimeOptions({ interval: 15 })
 
 // Vars
 const defaultState = {
@@ -54,7 +46,7 @@ const defaultState = {
 
 //* 일정 추가 시에 뜨는 오른쪽 사이드 팝업
 
-const AddEventSidebar = props => {
+const AddEventDialog = props => {
   // Props
   const { calendarStore, dispatch, addEventSidebarOpen, handleAddEventSidebarToggle } = props
 
@@ -311,4 +303,4 @@ const AddEventSidebar = props => {
   )
 }
 
-export default AddEventSidebar
+export default AddEventDialog

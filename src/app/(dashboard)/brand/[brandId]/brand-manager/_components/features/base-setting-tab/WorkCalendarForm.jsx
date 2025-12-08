@@ -1,12 +1,11 @@
 /* MUI Imports */
 import Grid from '@mui/material/Grid2'
 import Typography from '@mui/material/Typography'
-import { Button } from '@mui/material'
 
 import CalendarWrapper from '@components/calendar/CalendarWrapper'
-import AddEventSidebar from '@/components/calendar/AddEventDialog'
-import EventList from './EventList'
-import { BrandCard, BrandCardContent } from '@/@brand/components'
+import { AddEventDialog } from '@/app/(dashboard)/brand/[brandId]/brand-manager/_components/shared'
+import { EventList } from '@features/brand/brand-manager/work-calendar/components'
+import { BrandCard, BrandCardContent } from '@brand/components'
 import Box from '@mui/material/Box'
 import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -34,7 +33,7 @@ const WorkCalendarForm = () => {
           <EventList handleAddEventSidebarToggle={() => setAddEventSidebarOpen(!addEventSidebarOpen)} />
         </Grid>
       </Grid>
-      <AddEventSidebar
+      <AddEventDialog
         dispatch={dispatch}
         calendarStore={calendarStore}
         addEventSidebarOpen={addEventSidebarOpen}

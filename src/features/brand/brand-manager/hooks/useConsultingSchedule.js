@@ -1,7 +1,9 @@
 import { useState, useMemo } from 'react'
-import { SCHEDULE_ITEM, generateTimeOptions } from '../lib'
+import { SCHEDULE_ITEM } from '../lib'
+import { generateTimeOptions } from '@/utils/formatters'
 
-const timeOptions = generateTimeOptions()
+// 운영 시간 옵션 생성 (00:00 ~ 23:55, 5분 단위)
+const timeOptions = generateTimeOptions({ interval: 5 })
 
 export const useConsultingSchedule = () => {
   // 디폴트 값: 월~토 체크, 09:00~18:00, 24시간 운영 off, 상담 접수 on

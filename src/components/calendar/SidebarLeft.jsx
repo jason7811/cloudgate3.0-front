@@ -115,23 +115,14 @@ const SidebarLeft = props => {
           absolute: !mdAbove
         }),
         sx: {
-          width: '300px !important',
-          maxWidth: '300px !important',
-          minWidth: '300px !important',
-          borderRight: 'none'
+          borderRight: 'none !important'
         }
       }}
       sx={{
-        width: '300px !important',
-        maxWidth: '300px !important',
-        minWidth: '300px !important',
+        width: '300px',
         zIndex: 3,
         '& .MuiDrawer-paper': {
-          width: '300px !important',
-          maxWidth: '300px !important',
-          minWidth: '300px !important',
-          zIndex: mdAbove ? 2 : 'drawer',
-          borderRight: 'none'
+          borderRight: 'none !important'
         }
       }}
     >

@@ -26,7 +26,15 @@ const WorkCalendarForm = () => {
         </Box>
       </BrandCardContent>
       <Grid container spacing={0} sx={{ height: 'calc(100vh - 300px)', minHeight: '600px' }}>
-        <Grid size={4} sx={{ borderRight: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column' }}>
+        <Grid
+          size={4}
+          sx={{
+            width: 'auto',
+            borderRight: '1px solid var(--border-color)',
+            display: 'flex',
+            flexDirection: 'column'
+          }}
+        >
           <CalendarWrapper handleAddEventSidebarToggle={() => setAddEventSidebarOpen(!addEventSidebarOpen)} />
         </Grid>
         <Grid size={8} sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>

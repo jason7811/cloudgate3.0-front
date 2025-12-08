@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 
 // MUI Imports
 import Box from '@mui/material/Box'
@@ -10,14 +10,12 @@ import IconButton from '@mui/material/IconButton'
 import Button from '@mui/material/Button'
 import List from '@mui/material/List'
 import ListItem from '@mui/material/ListItem'
-import ListItemText from '@mui/material/ListItemText'
 import ListItemButton from '@mui/material/ListItemButton'
 import Checkbox from '@mui/material/Checkbox'
-import Chip from '@mui/material/Chip'
 import Divider from '@mui/material/Divider'
 import { useTheme } from '@mui/material/styles'
 import AlertTwc from '@components/AlertTwc/AlertTwc'
-
+import NoContentCard from '@components/NoContentCard/NoContentCard'
 // Third-party Imports
 import { useSelector, useDispatch } from 'react-redux'
 
@@ -235,13 +233,20 @@ const EventList = ({ handleAddEventSidebarToggle }) => {
       </Box>
 
       {/* 일정 리스트 - 스크롤 가능 */}
-      <Box sx={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
+      <Box
+        sx={{
+          flex: 1,
+          overflow: 'auto',
+          minHeight: 0,
+          ...(sortedDates.length === 0 && {
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          })
+        }}
+      >
         {sortedDates.length === 0 ? (
-          <Box sx={{ p: 4, textAlign: 'center' }}>
-            <Typography variant='body2' color='text.secondary'>
-              등록된 일정이 없습니다.
-            </Typography>
-          </Box>
+          <NoContentCard message='등록된 일정이 없습니다.' sx={{ boxShadow: 'none' }} />
         ) : (
           <List sx={{ p: 0 }}>
             {sortedDates.map((dateKey, index) => (

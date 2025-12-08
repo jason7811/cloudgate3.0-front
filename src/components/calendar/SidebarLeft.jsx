@@ -58,11 +58,9 @@ const SidebarLeft = props => {
 
   const handleSidebarToggleSidebar = () => {
     // 날짜가 선택되지 않았으면 오늘 날짜로 설정
-    const clickedDate = calendarStore.selectedDate
-      ? new Date(calendarStore.selectedDate)
-      : new Date()
+    const clickedDate = calendarStore.selectedDate ? new Date(calendarStore.selectedDate) : new Date()
     clickedDate.setHours(0, 0, 0, 0)
-    
+
     // selectedDate가 없으면 오늘 날짜로 설정
     if (!calendarStore.selectedDate) {
       dispatch(selectedDate(clickedDate))
@@ -110,21 +108,28 @@ const SidebarLeft = props => {
         keepMounted: true // Better open performance on mobile.
       }}
       className={classnames('block', { static: mdAbove, absolute: !mdAbove })}
+      style={{ width: '300px', maxWidth: '300px' }}
       PaperProps={{
         className: classnames('items-start shadow-none rounded rounded-se-none rounded-ee-none', {
           static: mdAbove,
           absolute: !mdAbove
         }),
         sx: {
+          width: '300px !important',
+          maxWidth: '300px !important',
+          minWidth: '300px !important',
           borderRight: 'none'
         }
       }}
       sx={{
-        width: '100%',
+        width: '300px !important',
+        maxWidth: '300px !important',
+        minWidth: '300px !important',
         zIndex: 3,
         '& .MuiDrawer-paper': {
-          width: '100%',
-          maxWidth: '300px',
+          width: '300px !important',
+          maxWidth: '300px !important',
+          minWidth: '300px !important',
           zIndex: mdAbove ? 2 : 'drawer',
           borderRight: 'none'
         }

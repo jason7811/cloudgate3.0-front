@@ -37,7 +37,7 @@ const AppCalendar = ({ handleAddEventSidebarToggle: externalHandleAddEventSideba
   }
 
   return (
-    <Box sx={{ maxwidth: '300px', height: '100%' }}>
+    <Box sx={{ width: '300px !important', maxWidth: '300px !important', minWidth: '300px !important', height: '100%' }}>
       <SidebarLeft
         mdAbove={mdAbove}
         dispatch={dispatch}

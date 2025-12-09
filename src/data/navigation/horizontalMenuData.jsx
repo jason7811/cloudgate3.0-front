@@ -194,7 +194,7 @@ const horizontalMenuData = () => [
             icon: 'tabler-settings-2'
           },
           {
-            label: '상담 공지 설정',
+            label: '상담 공지사항 설정',
             href: '/brand-settings/brand-management/notice',
             icon: 'tabler-bell'
           }

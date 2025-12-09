@@ -1,15 +1,15 @@
 // Config Imports
 import themeConfig from '@configs/themeConfig'
 
-// TabBox 예제 데이터
+// 브랜드 TabBox 예제 데이터
 const tabBoxData = [
   {
     value: 'brand manage',
     label: `${themeConfig.brandLabel} 관리`,
-    route: 'brand', // URL 경로 매핑
+    route: 'brand-manager', // URL 경로 매핑
     children: [
       { value: 'default setting', label: '기본 설정' },
-      { value: 'counsel notification', label: '상담 공지' }
+      { value: 'counsel notification', label: '상담 공지사항' }
     ]
   },
   {
@@ -49,6 +49,15 @@ const tabBoxData = [
         value: 'counsel template',
         label: '상담 템플릿'
       }
+    ]
+  },
+  {
+    value: 'ai service',
+    label: 'AI 상담 서비스 관리',
+    route: 'ai-service',
+    children: [
+      { value: 'ai faq', label: 'AI FAQ 어시스턴트' },
+      { value: 'ai chatbot', label: 'AI 챗봇 어시스턴트' }
     ]
   },
   {

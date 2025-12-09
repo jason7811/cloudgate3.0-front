@@ -1,15 +1,10 @@
 'use client'
 
-import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-
-// MUI
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import Grid from '@mui/material/Grid2'
 import { Box } from '@mui/material'
-import InputAdornment from '@mui/material/InputAdornment'
-import IconButton from '@mui/material/IconButton'
 
 // Components
 import CustomTextField from '@core/components/mui/TextField'
@@ -17,17 +12,12 @@ import PasswordField from '@/app/(blank-layout-pages)/(auth)/_components/shared/
 import { SignupAuthCard, AuthCardContent } from '@/app/(blank-layout-pages)/(auth)/_components/shared'
 import { CheckboxTwc } from '@/components/Checkbox'
 import { Link } from '@mui/material'
-import api from '@/api/api'
 
 export default function SignupCard({
   mode: initialMode = 'owner',
   workspaceName: initialWorkspaceName,
   email: initialEmail
 }) {
-  const [id, setId] = useState('')
-  const [isPasswordShown, setIsPasswordShown] = useState(false)
-  const [isPasswordCheckShown, setIsPasswordCheckShown] = useState(false)
-
   // mode prop으로 소유자/초대받은 계정 구분
   const isInviteMode = initialMode === 'invite'
 
@@ -43,9 +33,6 @@ export default function SignupCard({
       emailVerification: ''
     }
   })
-
-  const handleClickShowPassword = () => setIsPasswordShown(show => !show)
-  const handleClickShowPasswordCheck = () => setIsPasswordCheckShown(show => !show)
 
   // 약관 데이터
   const termsList = [

@@ -17,7 +17,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 
 const AddNewBrandDialog = ({ isOpen, callbackClose }) => {
   const defaultValues = {
-    brandName: ''
+    contentName: ''
   }
 
   const {
@@ -28,7 +28,7 @@ const AddNewBrandDialog = ({ isOpen, callbackClose }) => {
   } = useForm({
     defaultValues,
     mode: 'onChange',
-    resolver: yupResolver(VALIDATION_SCHEMAS.brandName)
+    resolver: yupResolver(VALIDATION_SCHEMAS.contentName)
   })
 
   const { open, handleClose: originalHandleClose } = useAlert(null, {
@@ -58,7 +58,7 @@ const AddNewBrandDialog = ({ isOpen, callbackClose }) => {
             {/* 브랜드 이름 */}
             <Grid size={12}>
               <Controller
-                name='brandName'
+                name='contentName'
                 control={control}
                 rules={{ required: true }}
                 render={({ field }) => (
@@ -68,8 +68,8 @@ const AddNewBrandDialog = ({ isOpen, callbackClose }) => {
                     required
                     fullWidth
                     placeholder={`${themeConfig.brandLabel}명을 입력하세요.`}
-                    error={Boolean(errors.brandName)}
-                    {...(errors.brandName && { helperText: errors.brandName.message })}
+                    error={Boolean(errors.contentName)}
+                    {...(errors.contentName && { helperText: errors.contentName.message })}
                   />
                 )}
               />
@@ -78,15 +78,7 @@ const AddNewBrandDialog = ({ isOpen, callbackClose }) => {
         </DialogContent>
 
         <DialogActions sx={{ justifyContent: 'center', pb: '44px' }}>
-          <Button
-            variant='primary'
-            color='secondary'
-            sx={{
-              backgroundColor: 'var(--mui-palette-secondary-lightOpacity)',
-              color: 'var(--mui-palette-secondary-main)'
-            }}
-            onClick={() => handleClose()}
-          >
+          <Button variant='tonal' color='secondary' onClick={() => handleClose()}>
             취소
           </Button>
           <Button variant='contained' color='primary' onClick={() => handleClose()}>

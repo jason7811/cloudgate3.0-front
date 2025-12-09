@@ -8,7 +8,7 @@ const config = {
     preflight: false
   },
   important: '#__next',
-  plugins: [tailwindcssLogical, tailwindPlugin],
+  plugins: [tailwindcssLogical, tailwindPlugin, require('@tailwindcss/typography')],
   theme: {
     extend: {}
   }

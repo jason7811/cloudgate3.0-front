@@ -26,10 +26,10 @@ const COMMON_FIELDS = {
     .matches(/^[ㄱ-ㅎ|가-힣|a-z|A-Z|0-9|]+$/, '한글, 영문, 숫자만 입력할 수 있습니다.'),
 
   // 브랜드명
-  brandName: yup
+  contentName: yup
     .string()
     .required('필수 입력 항목입니다.')
-    .test('korean-format', '모음+자음 조합으로 입력하세요.', function (value) {
+    .test('language-format', '모음+자음 조합으로 입력하세요.', function (value) {
       if (!value) return true // required가 별도로 처리되므로 빈 값은 통과
 
       // 한글이 포함된 경우 완성형 한글(가-힣)만 허용 (자음+모음 조합)
@@ -48,6 +48,21 @@ const COMMON_FIELDS = {
     .string()
     .required('전화번호를 입력해주세요.')
     .matches(/^[0-9]+$/, '숫자만 입력하세요.'),
+
+  // URL 형식 검증
+  url: yup.string().test('url-format', '올바른 URL 형식을 입력해주세요.', function (value) {
+    if (!value || value.trim() === '') return true // 빈 값은 통과 (선택적 필드)
+    const urlPattern = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/
+    return urlPattern.test(value)
+  }),
+
+  // 사업자 등록번호 형식 검증 (예: 111-00-12345)
+  businessRegistrationNumber: yup
+    .string()
+    .test('business-number-format', '사업자 등록번호 형식이 올바르지 않습니다. (예: 111-00-12345)', function (value) {
+      if (!value || value.trim() === '') return true // 빈 값은 통과 (선택적 필드)
+      return /^\d{3}-\d{2}-\d{5}$/.test(value)
+    }),
 
   required: (message = '필수 입력 항목입니다.') => yup.string().required(message)
 }
@@ -93,8 +108,16 @@ export const VALIDATION_SCHEMAS = {
   }),
 
   // 브랜드 생성 폼
-  brandName: yup.object().shape({
-    brandName: COMMON_FIELDS.brandName
+  contentName: yup.object().shape({
+    contentName: COMMON_FIELDS.contentName
+  }),
+
+  // 기본 설정 폼
+  baseSetting: yup.object().shape({
+    contentName: COMMON_FIELDS.contentName,
+    ticketId: COMMON_FIELDS.contentName,
+    homepageUrl: COMMON_FIELDS.url,
+    businessRegistrationNumber: COMMON_FIELDS.businessRegistrationNumber
   })
 }
 

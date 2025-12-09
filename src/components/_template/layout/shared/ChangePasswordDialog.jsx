@@ -145,15 +145,7 @@ const ChangePasswordDialog = ({ isOpen, callbackClose }) => {
           </DialogContent>
 
           <DialogActions sx={{ justifyContent: 'center', pb: '44px' }}>
-            <Button
-              variant='primary'
-              color='secondary'
-              onClick={handleCancel}
-              sx={{
-                backgroundColor: 'var(--mui-palette-secondary-lightOpacity)',
-                color: 'var(--mui-palette-secondary-main)'
-              }}
-            >
+            <Button variant='tonal' color='secondary' onClick={handleCancel}>
               취소
             </Button>
             <Button type='submit' variant='contained' color='primary' disabled={!isDirty || !isValid}>

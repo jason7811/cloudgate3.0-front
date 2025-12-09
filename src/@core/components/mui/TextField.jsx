@@ -18,7 +18,7 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
     maxWidth: '100%',
     lineHeight: 1.153,
     position: 'relative',
-    fontSize: theme.typography.body2.fontSize,
+    fontSize: theme.typography.InputLabel.fontSize,
     marginBottom: theme.spacing(1),
     color: 'var(--mui-palette-text-primary)',
     '&:not(.Mui-error).MuiFormLabel-colorPrimary.Mui-focused': {

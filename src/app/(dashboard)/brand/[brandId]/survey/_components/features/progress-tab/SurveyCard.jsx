@@ -117,7 +117,7 @@ const EditDeleteButtons = ({ surveyType }) => {
         flexDirection: 'column',
         justifyContent: 'center',
         alignSelf: 'flex-center',
-        gap: '5px'
+        gap: '4px'
       }}
     >
       <Button variant='none' size='small' disabled={isDisabled} sx={buttonSx}>
@@ -152,7 +152,7 @@ export const SurveyCard = ({ survey }) => {
           <SurveyInfo survey={survey} updateDate={updateDate} />
 
           {/* 액션 버튼 영역 */}
-          <Box sx={{ display: 'flex', alignItems: 'stretch', gap: '20px' }}>
+          <Box sx={{ display: 'flex', alignItems: 'stretch', gap: '24px' }}>
             {/* 설문보기/상태별 액션 버튼 - 실제 상태 사용 */}
             <SurveyActionButtons surveyType={actualStatus} surveyId={survey.id} />
 

@@ -20,7 +20,7 @@ const InfoTooltip = ({ content }) => {
           </Typography>
         }
       >
-        <i className='tabler-info-circle text-[20px] text-text-primary' />
+        <i className='tabler-info-circle text-[20px] text-[var(--mui-palette-text-primary)]' />
       </NoMaxWidthTooltip>
     </>
   )

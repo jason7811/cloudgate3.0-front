@@ -35,7 +35,7 @@ const UpDownButton = ({ icon, direction, itemId, items, onItemsChange }) => {
   return (
     <Box
       border={1}
-      borderColor='customColors.inputBorder'
+      borderColor='secondary.main'
       bgcolor='background.paper'
       component='button'
       borderRadius='6px'
@@ -44,6 +44,9 @@ const UpDownButton = ({ icon, direction, itemId, items, onItemsChange }) => {
         width: '30px',
         height: '30px',
         cursor: 'pointer',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         '&:hover': {
           borderColor: 'primary.main',
           '& i': {
@@ -52,10 +55,9 @@ const UpDownButton = ({ icon, direction, itemId, items, onItemsChange }) => {
         }
       }}
     >
-      <i className={`${icon} text-[16px] text-[var(--mui-palette-text-primary)]`} />
+      <i className={`${icon} text-[20px] text-[var(--mui-palette-secondary-main)]`} />
     </Box>
   )
 }
 
 export default UpDownButton
-

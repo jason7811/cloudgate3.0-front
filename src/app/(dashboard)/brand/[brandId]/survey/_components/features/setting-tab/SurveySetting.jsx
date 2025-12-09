@@ -206,6 +206,12 @@ const SurveySetting = () => {
                     }
                   }
 
+                  // SMS 선택 시 44바이트 초과 여부에 따라 label과 limit 결정
+                  const isSMSMode = channelType === 'talkAndCall' && callSendChannel === 'SMS'
+                  const shouldUseLMS = isSMSMode && inputCount > 44
+                  const messageLabel = shouldUseLMS ? 'LMS' : isSMSMode ? 'SMS' : 'LMS'
+                  const messageLimit = shouldUseLMS ? 200 : isSMSMode ? 44 : 200
+
                   return (
                     <>
                       <CustomTextField
@@ -227,7 +233,7 @@ const SurveySetting = () => {
                           }
                         }}
                       />
-                      <TextCountLabel label='LMS' value={inputCount} limit={200} unit='byte' />
+                      <TextCountLabel label={messageLabel} value={inputCount} limit={messageLimit} unit='byte' />
                     </>
                   )
                 }}

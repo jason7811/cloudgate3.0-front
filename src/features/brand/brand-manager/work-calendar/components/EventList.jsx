@@ -215,7 +215,7 @@ const EventList = ({ handleAddEventSidebarToggle }) => {
           display: 'flex',
           justifyContent: 'flex-end',
           p: 6,
-          gap: 4,
+          paddingRight: 0,
           borderTop: `1px solid ${theme.palette.divider}`,
           flexShrink: 0
         }}

@@ -14,16 +14,21 @@ import InfoTooltip from '@/components/InfoTooltip/InfoTooltip'
 import { VERIFICATION_SETTING_TOOLTIP_CONTENTS } from '@features/brand/brand-manager/lib/constants'
 
 const VertificationSettingForm = () => {
-  const [isUsed, setIsUsed] = useState(true)
+  const [isUsed, setIsUsed] = useState('unused')
   const [vertificationType, setVertificationType] = useState('sms')
-  const [smsTemplate, setSmsTemplate] = useState('sms')
-  const [kakaoTemplate, setKakaoTemplate] = useState('kakao')
   const [kakaoFailMessageUsed, setKakaoFailMessageUsed] = useState(false)
+
+  const handleSave = () => {
+    console.log('저장')
+  }
+
   return (
     <Grid container direction='column'>
       <BaseSettingTitleCard
         title='고객 본인 인증 설정'
         subtitle='고객 본인 인증 상태 변경은 상담 중인 방에도 즉시 적용됩니다. SMS와 카카오톡 알림톡 채널이 연동되고 템플릿이 등록된 경우에만 고객 본인 인증을 사용할 수 있습니다.'
+        onSave={handleSave}
+        showSaveButton={true}
       >
         <RadioGroup name='vertification-setting-group' value={isUsed} onChange={e => setIsUsed(e.target.value)}>
           <Grid container spacing={'20px'}>

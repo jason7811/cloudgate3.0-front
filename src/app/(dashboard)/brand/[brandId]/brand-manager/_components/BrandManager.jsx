@@ -8,7 +8,8 @@ import {
   GeneralSettingForm,
   ConsultingScheduleForm,
   WaitingGuideForm,
-  WorkCalendarForm
+  WorkCalendarForm,
+  VertificationSettingForm
 } from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/features/base-setting-tab'
 
 function BrandManager() {
@@ -18,6 +19,7 @@ function BrandManager() {
       <ConsultingScheduleForm />
       <WaitingGuideForm />
       <WorkCalendarForm />
+      <VertificationSettingForm />
     </Grid>
   )
 }

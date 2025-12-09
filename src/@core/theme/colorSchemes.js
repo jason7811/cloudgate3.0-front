@@ -3,11 +3,7 @@ const colorSchemes = (skin, layoutType = 'dashboard') => {
   // (blank-layout-pages): #F7F7F7
   // (dashboard): #FCFCFC
   const getBackgroundDefault = () => {
-    if (layoutType === 'blank-layout-pages') {
-      return skin === 'bordered' ? '#FFFFFF' : '#F7F7F7'
-    }
-    // dashboard 또는 기본값
-    return skin === 'bordered' ? '#FFFFFF' : '#FCFCFC'
+    return skin === 'bordered' ? '#FFFFFF' : '#F7F7F7'
   }
 
   return {

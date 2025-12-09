@@ -35,6 +35,10 @@ export const SCHEDULE_ITEM = {
 // 공지사항 분류 옵션
 export const CATEGORY_OPTIONS = ['공지', '이벤트', '기타']
 
-/* 상담 대기 안내 설정 */
-
+// 상담 대기 안내 설정
 export const WAITING_GUIDE_ENABLED_TOOLTIP_CONTENTS = `∙ 사용으로 설정 시 대기 인원이 있을 경우에만 안내 메시지가 전송됩니다.\n∙ 메시지는 기본 메시지로 제공되며, 변경은 할 수 없습니다.`
+
+/* 지점 관리 기본 설정 */
+
+// 고객 본인 인증 설정 툴팁 내용
+export const VERIFICATION_SETTING_TOOLTIP_CONTENTS = '알림톡으로 인증번호 발송 실패 시 메시지 (SMS/LMS)로 대체 발송'

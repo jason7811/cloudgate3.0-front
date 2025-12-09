@@ -11,7 +11,7 @@ import TitleHeader from '@components/TitleHeader/TitleHeader'
 
 /* PageContents Imports */
 import BrandManager from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/BrandManager'
-import { CounselNotice } from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/features/counsel-notice-tab'
+import CounselNotice from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/CounselNotice'
 
 /* Constants Imports */
 import { BRAND_MANAGER_TAB_TITLE } from '@features/brand/brand-manager/lib/constants'

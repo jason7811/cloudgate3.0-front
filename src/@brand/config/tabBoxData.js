@@ -57,7 +57,7 @@ const tabBoxData = [
     route: 'ai-service',
     children: [
       { value: 'ai faq', label: 'AI FAQ 어시스턴트' },
-      { value: 'ai chatbot', label: 'AI 챗봇 어시스턴트' }
+      { value: 'ai chatbot', label: 'AI 챗봇 설정' }
     ]
   },
   {

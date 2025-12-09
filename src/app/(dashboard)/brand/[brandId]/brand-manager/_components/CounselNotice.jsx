@@ -7,7 +7,7 @@ import { BrandCard, BrandCardContent } from '@brand/components'
 import CustomTextField from '@core/components/mui/TextField'
 import { Button } from '@mui/material'
 import { CustomTable } from '@components/CustomTable'
-import NoticeDialog from '../../shared/NoticeDialog'
+import NoticeDialog from './shared/NoticeDialog'
 import AlertTwc from '@components/AlertTwc/AlertTwc'
 import { useCounselNotice } from '@/features/brand/brand-manager/hooks'
 

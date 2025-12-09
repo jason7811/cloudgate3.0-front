@@ -11,7 +11,7 @@ import {
   WorkCalendarForm,
   VertificationSettingForm,
   DeleteBrandForm
-} from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/features/base-setting-tab'
+} from '@/app/(dashboard)/brand/[brandId]/brand-manager/_components/base-setting-tab'
 
 function BrandManager() {
   return (

@@ -1,0 +1,56 @@
+import { Box, Typography } from '@mui/material'
+
+/**
+ * ItemInfo - 아이템 정보 영역 컴포넌트
+ *
+ * @param {string|ReactNode} title - 제목
+ * @param {string|ReactNode} subtitle - 부제목 (optional)
+ * @param {Array} metaItems - 메타 정보 배열 [{ label, value, labelColor, valueColor }] (optional)
+ * @param {number|string} width - 정보 영역 너비 (optional, 기본값: '640px')
+ * @param {object} sx - 추가 스타일 (optional)
+ */
+export const ItemInfo = ({ title, subtitle, metaItems = [], width = '640px', sx = {} }) => {
+  return (
+    <Box sx={{ width, flex: 1, display: 'flex', flexDirection: 'column', gap: 1, ...sx }}>
+      {/* 제목 */}
+      {title && <Typography variant='h6'>{title}</Typography>}
+
+      {/* 부제목 */}
+      {subtitle && (
+        <Typography variant='body2' color='text.secondary'>
+          {subtitle}
+        </Typography>
+      )}
+
+      {/* 메타 정보 */}
+      {metaItems.length > 0 && (
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          {metaItems.map((item, index) => (
+            <Box key={index}>
+              {item.label && (
+                <Typography
+                  variant='body2'
+                  component='span'
+                  color={item.labelColor || 'primary.main'}
+                  sx={{ fontWeight: '500', whiteSpace: 'pre-line' }}
+                >
+                  {item.label}
+                </Typography>
+              )}
+              {item.value && (
+                <Typography
+                  variant='body2'
+                  component='span'
+                  color={item.valueColor || 'text.secondary'}
+                  sx={{ ml: item.label ? 1 : 0, whiteSpace: 'pre-line' }}
+                >
+                  {item.value}
+                </Typography>
+              )}
+            </Box>
+          ))}
+        </Box>
+      )}
+    </Box>
+  )
+}

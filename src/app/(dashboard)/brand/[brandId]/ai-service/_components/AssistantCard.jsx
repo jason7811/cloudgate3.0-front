@@ -5,7 +5,7 @@ import { ASSISTANT_STATUS_LABELS, AssistantStatusStyles } from '@features/brand/
 /**
  * 어시스턴트 카드 컴포넌트
  */
-export const AssistantCard = ({ assistant }) => {
+export const AssistantCard = ({ assistant, onDelete }) => {
   const { id, name, description, status, registerCount } = assistant
   const isSyncing = status === 'syncing'
 
@@ -72,7 +72,7 @@ export const AssistantCard = ({ assistant }) => {
       ) : (
         // 일반 상태일 때는 수정/삭제 버튼 표시
         <>
-          <ItemEditDeleteButtons />
+          <ItemEditDeleteButtons onDelete={onDelete} />
         </>
       )}
     </ItemCard>

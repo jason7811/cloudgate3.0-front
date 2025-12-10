@@ -5,11 +5,7 @@ import { Controller } from 'react-hook-form'
 
 /* MUI Imports */
 import Grid from '@mui/material/Grid2'
-import Typography from '@mui/material/Typography'
-import { Box } from '@mui/material'
 import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
-import { alpha } from '@mui/material/styles'
 
 /* Core Components Imports */
 import CustomTextField from '@core/components/mui/TextField'
@@ -17,6 +13,7 @@ import CustomTextField from '@core/components/mui/TextField'
 /* Custom Components Imports */
 import TextCountLabel from '@components/TextCountLabel/TextCountLabel'
 import BaseSettingTitleCard from '@/@brand/components/BaseTitleCard'
+import FileUploadWithChip from '@/components/FileUploadWithChip'
 
 /* Hooks Imports */
 import { useGeneralSetting } from '@features/brand/brand-manager/hooks'
@@ -152,51 +149,17 @@ const GeneralSettingForm = () => {
 
         {/* 사업자 등록증 */}
         <Grid size={{ xs: 12 }}>
-          <Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-              <Typography variant='InputLabel' color='text.primary'>
-                사업자 등록증
-              </Typography>
-              <TextCountLabel
-                label=''
-                value={uploadedFile ? parseFloat(bytesToMB({ bytes: uploadedFile.size, fixed: 2 })) : 0}
-                limit={MAX_FILE_SIZE_MB}
-                unit='MB'
-                typoType='body2'
-                sx={{ mt: 0 }}
-              />
-            </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-              <Button variant='contained' color='primary' component='label' size='small' sx={{ px: '14px', py: '6px' }}>
-                파일 업로드
-                <input
-                  ref={fileInputRef}
-                  type='file'
-                  hidden
-                  accept='.pdf,.jpg,.jpeg,.png'
-                  onChange={handleFileChange}
-                />
-              </Button>
-              {uploadedFile ? (
-                <Chip
-                  label={`${uploadedFile.name}`}
-                  onDelete={handleRemoveFile}
-                  onClick={handleDownloadFile}
-                  color='secondary'
-                  variant='tonal'
-                  sx={{
-                    maxWidth: '100%',
-                    cursor: 'pointer',
-                    '&.MuiChip-root:hover': {
-                      backgroundColor: theme => `${alpha(theme.palette.secondary.main, 0.4)} !important`
-                    }
-                  }}
-                />
-              ) : (
-                <Typography variant='body2'>업로드 된 파일이 없습니다.</Typography>
-              )}
-            </Box>
-          </Box>
+          <FileUploadWithChip
+            label='사업자 등록증'
+            accept='.pdf,.jpg,.jpeg,.png'
+            maxFileSizeMB={MAX_FILE_SIZE_MB}
+            uploadedFile={uploadedFile}
+            fileInputRef={fileInputRef}
+            onFileChange={handleFileChange}
+            onRemoveFile={handleRemoveFile}
+            onDownloadFile={handleDownloadFile}
+            bytesToMB={bytesToMB}
+          />
         </Grid>
 
         {/* 지점 소개 */}

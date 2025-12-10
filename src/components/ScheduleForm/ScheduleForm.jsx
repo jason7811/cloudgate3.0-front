@@ -7,7 +7,7 @@ import AddScheduleBtn from './AddScheduleBtn'
 import ScheduleItemForm from './ScheduleItemForm'
 import { useScheduleForm } from './hooks'
 
-const ScheduleForm = ({ initialSchedules, onSchedulesChange }) => {
+const ScheduleForm = ({ initialSchedules, onSchedulesChange, checkboxLabel }) => {
   const {
     schedules,
     usedDays,
@@ -49,6 +49,7 @@ const ScheduleForm = ({ initialSchedules, onSchedulesChange }) => {
             onTimeMenuToggle={handleTimeMenuToggle}
             onDelete={handleDeleteSchedule}
             canDelete={schedules.length > 1}
+            checkboxLabel={checkboxLabel}
           />
         )
       })}

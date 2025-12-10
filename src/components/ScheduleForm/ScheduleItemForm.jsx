@@ -22,7 +22,8 @@ const ScheduleItemForm = ({
   on24HoursToggle,
   onTimeMenuToggle,
   onDelete,
-  canDelete = false
+  canDelete = false,
+  checkboxLabel = '사용 설정'
 }) => {
   // schedule이 없으면 에러 방지
   if (!schedule) {
@@ -34,7 +35,9 @@ const ScheduleItemForm = ({
   const isFirstSchedule = index === 0
 
   // 체크박스용 listData (첫 번째가 아니면 label 제거)
-  const checkboxListData = isFirstSchedule ? SCHEDULE_ITEM : { ...SCHEDULE_ITEM, label: '' }
+  const checkboxListData = isFirstSchedule
+    ? { ...SCHEDULE_ITEM, label: checkboxLabel }
+    : { ...SCHEDULE_ITEM, label: '' }
 
   return (
     <Grid size={{ xs: 12 }}>

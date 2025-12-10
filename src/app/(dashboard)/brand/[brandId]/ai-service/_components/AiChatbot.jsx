@@ -4,7 +4,6 @@ import { useState } from 'react'
 /* MUI Imports */
 import Grid from '@mui/material/Grid2'
 import { RadioGroup, Radio } from '@mui/material'
-import Typography from '@mui/material/Typography'
 
 /* Custom Components Imports */
 import BaseTitleCard from '@brand/components/BaseTitleCard'
@@ -34,11 +33,7 @@ const AiChatbot = () => {
 
   return (
     <Grid container rowSpacing={6}>
-      <InfoBox>
-        <Typography variant='body2' sx={{ whiteSpace: 'pre-line' }}>
-          {AI_CHATBOT_INFO_BOX_CONTENT}
-        </Typography>
-      </InfoBox>
+      <InfoBox content={AI_CHATBOT_INFO_BOX_CONTENT} />
       <Grid size={12}>
         <BaseTitleCard
           title='AI 챗봇 사용 시간 설정'
@@ -97,6 +92,7 @@ const AiChatbot = () => {
                   onTimeMenuToggle={handleTimeMenuToggle}
                   onDelete={handleDeleteSchedule}
                   canDelete={schedules.length > 1}
+                  checkboxLabel='요일 설정'
                 />
               )
             })}

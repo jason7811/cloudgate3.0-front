@@ -14,7 +14,7 @@ import Radio from '@mui/material/Radio'
 import CustomTextField from '@core/components/mui/TextField'
 
 /* Custom Components Imports */
-import BaseSettingTitleCard from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/shared/BaseSettingTitleCard'
+import BaseSettingTitleCard from '@/@brand/components/BaseTitleCard'
 import InfoTooltip from '@components/InfoTooltip/InfoTooltip'
 
 /* Constants Imports */

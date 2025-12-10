@@ -2,15 +2,15 @@
 import { createSlice } from '@reduxjs/toolkit'
 
 // Data Imports
-import { events } from '@components/calendar/data'
+import { events } from '@/components/Calendar/data'
 
 // 데이터를 FullCalendar 형식으로 변환하는 함수
-const convertToFullCalendarFormat = (eventData) => {
+const convertToFullCalendarFormat = eventData => {
   const eventDate = new Date(eventData.date)
   eventDate.setHours(0, 0, 0, 0)
-  
+
   const calendarType = eventData.workType === '근무' ? '근무일' : '휴무일'
-  
+
   const fullCalendarEvent = {
     id: eventData.id,
     url: '',
@@ -23,13 +23,13 @@ const convertToFullCalendarFormat = (eventData) => {
       content: eventData.content
     }
   }
-  
+
   // 근무일인 경우에만 시간 추가
   if (eventData.workType === '근무' && eventData.starttime && eventData.endtime) {
     fullCalendarEvent.extendedProps.startTime = eventData.starttime
     fullCalendarEvent.extendedProps.endTime = eventData.endtime
   }
-  
+
   return fullCalendarEvent
 }
 

@@ -16,7 +16,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 /* Custom Components Imports */
 import TextCountLabel from '@components/TextCountLabel/TextCountLabel'
-import BaseSettingTitleCard from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/shared/BaseSettingTitleCard'
+import BaseSettingTitleCard from '@/@brand/components/BaseTitleCard'
 
 /* Hooks Imports */
 import { useGeneralSetting } from '@features/brand/brand-manager/hooks'

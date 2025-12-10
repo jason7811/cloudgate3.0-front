@@ -20,7 +20,7 @@ import { useForm, Controller } from 'react-hook-form'
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import CustomDialogTitle from '@components/BaseDialog/CustomDialogTitle'
-import AppReactDatepicker from '@components/calendar/AppReactDatepicker'
+import AppReactDatepicker from '@/components/Calendar/AppReactDatepicker'
 import DoubleSelect from '@components/CustomSelect/DoubleSelect'
 
 // Slice Imports

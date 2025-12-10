@@ -1,6 +1,6 @@
 'use client'
 
-import BaseSettingTitleCard from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/shared/BaseSettingTitleCard'
+import BaseSettingTitleCard from '@/@brand/components/BaseTitleCard'
 import { RadioGroup, Switch } from '@mui/material'
 import RadioBox from '@components/RadioBox/RadioBox'
 import { Radio } from '@mui/material'

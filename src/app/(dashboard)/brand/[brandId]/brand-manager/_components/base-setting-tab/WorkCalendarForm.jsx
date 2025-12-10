@@ -2,7 +2,7 @@
 import Grid from '@mui/material/Grid2'
 import Typography from '@mui/material/Typography'
 
-import CalendarWrapper from '@components/calendar/CalendarWrapper'
+import CalendarWrapper from '@/components/Calendar/CalendarWrapper'
 import { AddEventDialog } from '@/app/(dashboard)/brand/[brandId]/brand-manager/_components/shared'
 import { EventList } from '@features/brand/brand-manager/work-calendar/components'
 import { BrandCard, BrandCardContent } from '@brand/components'

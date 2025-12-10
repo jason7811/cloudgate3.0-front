@@ -11,3 +11,5 @@ export const AI_SERVICE_TAB_TITLE = {
     subtitle: 'AI 챗봇 사용 여부 및 사용 설정 시간을 관리할 수 있습니다.'
   }
 }
+
+export const AI_CHATBOT_INFO_BOX_CONTENT = `∙ 상담 시 AI 챗봇 사용에 대한 시간을 설정할 수 있으며, 항시 사용 시 상담 운영 시간외에도 AI 챗봇 상담 인입이 가능합니다.\n∙ 상담 운영 일정외 상담 접수 불가 상태일 경우 AI 챗봇 사용 상태여도 AI 챗봇 상담 인입이 불가합니다.`

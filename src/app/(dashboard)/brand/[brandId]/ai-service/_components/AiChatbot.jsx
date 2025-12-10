@@ -4,11 +4,14 @@ import { useState } from 'react'
 /* MUI Imports */
 import Grid from '@mui/material/Grid2'
 import { RadioGroup, Radio } from '@mui/material'
+import Typography from '@mui/material/Typography'
 
 /* Custom Components Imports */
 import BaseTitleCard from '@brand/components/BaseTitleCard'
 import RadioBox from '@components/RadioBox/RadioBox'
 import { ScheduleItemForm, AddScheduleBtn, useScheduleForm } from '@components/ScheduleForm'
+import InfoBox from '@/@brand/components/InfoBox'
+import { AI_CHATBOT_INFO_BOX_CONTENT } from '@features/brand/ai-service/lib/constants'
 
 const AiChatbot = () => {
   const [aiChatbotUse, setAiChatbotUse] = useState('all') // 'all' = 항시 사용, 'custom' = 사용 시간 설정
@@ -31,10 +34,15 @@ const AiChatbot = () => {
 
   return (
     <Grid container rowSpacing={6}>
+      <InfoBox>
+        <Typography variant='body2' sx={{ whiteSpace: 'pre-line' }}>
+          {AI_CHATBOT_INFO_BOX_CONTENT}
+        </Typography>
+      </InfoBox>
       <Grid size={12}>
         <BaseTitleCard
           title='AI 챗봇 사용 시간 설정'
-          subtitle='AI 챗봇 사용 시간을 설정할 수 있습니다.'
+          subtitle='AI 챗봇 사용 시간을 설정합니다.'
           showSaveButton={true}
           onSave={handleSave}
         >

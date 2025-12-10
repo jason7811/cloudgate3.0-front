@@ -1,6 +1,7 @@
 /* MUI Imports */
 import Grid from '@mui/material/Grid2'
 import Typography from '@mui/material/Typography'
+import Button from '@mui/material/Button'
 
 import CalendarWrapper from '@/components/Calendar/CalendarWrapper'
 import { AddEventDialog } from '@/app/(dashboard)/brand/[brandId]/brand-manager/_components/shared'
@@ -15,8 +16,12 @@ const WorkCalendarForm = () => {
   const dispatch = useDispatch()
   const calendarStore = useSelector(state => state.calendarReducer)
 
+  const handleSave = () => {
+    console.log('저장')
+  }
+
   return (
-    <BrandCard>
+    <BrandCard sx={{ height: '700px', display: 'flex', flexDirection: 'column' }}>
       <BrandCardContent sx={{ paddingBottom: 4, borderBottom: '1px solid var(--border-color)' }}>
         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
           <Typography variant='h6'>휴무/근무일 관리</Typography>
@@ -25,22 +30,25 @@ const WorkCalendarForm = () => {
           </Typography>
         </Box>
       </BrandCardContent>
-      <Grid container spacing={0} sx={{ height: 'calc(100vh - 300px)', minHeight: '600px' }}>
-        <Grid
-          size={4}
-          sx={{
-            width: 'auto',
-            borderRight: '1px solid var(--border-color)',
-            display: 'flex',
-            flexDirection: 'column'
-          }}
-        >
-          <CalendarWrapper handleAddEventSidebarToggle={() => setAddEventSidebarOpen(!addEventSidebarOpen)} />
+      <Box sx={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <Grid container spacing={0} sx={{ flex: 1, minHeight: 0 }}>
+          <Grid
+            size={4}
+            sx={{
+              width: 'auto',
+              borderRight: '1px solid var(--border-color)',
+              display: 'flex',
+              flexDirection: 'column'
+            }}
+          >
+            <CalendarWrapper handleAddEventSidebarToggle={() => setAddEventSidebarOpen(!addEventSidebarOpen)} />
+          </Grid>
+          <Grid size={8} sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+            <EventList handleAddEventSidebarToggle={() => setAddEventSidebarOpen(!addEventSidebarOpen)} />
+          </Grid>
         </Grid>
-        <Grid size={8} sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-          <EventList handleAddEventSidebarToggle={() => setAddEventSidebarOpen(!addEventSidebarOpen)} />
-        </Grid>
-      </Grid>
+      </Box>
+
       <AddEventDialog
         dispatch={dispatch}
         calendarStore={calendarStore}

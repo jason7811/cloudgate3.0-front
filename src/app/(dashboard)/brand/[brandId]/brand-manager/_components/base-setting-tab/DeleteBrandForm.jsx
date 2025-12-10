@@ -43,11 +43,6 @@ const DeleteBrandForm = () => {
         subtitle={`지점 삭제 시 해당 지점에게 할당된 상담사의 지점이 할당 해지되며, 모든 상담 채널 연동이 해지되어 복구가 불가능합니다.\n지점을 삭제할 때 해당 지점이 스마트 스토어와 연동되어 있다면, 스마트 스토어 센터에서 지점의 연동을 해지해야 합니다.`}
         onSave={handleDelete}
       >
-        <Grid container spacing={2}>
-          <Grid size={{ xs: 12 }}>
-            <TextField label='브랜드 이름' fullWidth value={brandName || ''} disabled />
-          </Grid>
-        </Grid>
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
           <Button variant='contained' color='primary' onClick={handleDelete}>
             <i className='tabler-trash text-[16px] mr-2' />

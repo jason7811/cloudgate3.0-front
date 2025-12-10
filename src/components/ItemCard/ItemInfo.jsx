@@ -17,7 +17,7 @@ export const ItemInfo = ({ title, subtitle, metaItems = [], width = '640px', sx 
 
       {/* 부제목 */}
       {subtitle && (
-        <Typography variant='body2' color='text.secondary'>
+        <Typography variant='body1' color='text.secondary'>
           {subtitle}
         </Typography>
       )}

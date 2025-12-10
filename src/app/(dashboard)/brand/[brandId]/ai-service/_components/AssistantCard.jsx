@@ -45,13 +45,14 @@ export const AssistantCard = ({ assistant }) => {
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'flex-end',
-        gap: '4px'
+        gap: '4px',
+        marginRight: '8px'
       }}
     >
-      <Typography variant='body2' component='span' color='primary.main' sx={{ fontWeight: '500', textAlign: 'right' }}>
+      <Typography variant='body1' component='span' color='text.subtitle' sx={{ fontWeight: '500', textAlign: 'right' }}>
         등록된 FAQ
       </Typography>
-      <Typography variant='body2' component='span' color='text.secondary' sx={{ textAlign: 'right' }}>
+      <Typography variant='h6' component='span' color='text.primary' sx={{ textAlign: 'right' }}>
         {registerCount.toLocaleString()}개
       </Typography>
     </Box>
@@ -64,7 +65,7 @@ export const AssistantCard = ({ assistant }) => {
       actions={actions}
       extraContent={!isSyncing ? extraContent : undefined}
     >
-      <Divider orientation='vertical' flexItem />
+      <Divider orientation='vertical' flexItem sx={{ height: '67px' }} />
       {isSyncing ? (
         // 동기화 중일 때는 보기 버튼만 표시
         <ItemViewButton />

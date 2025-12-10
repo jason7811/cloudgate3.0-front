@@ -14,7 +14,7 @@ import { BrandCard, BrandCardContent } from '@/@brand/components'
  * @param {number} height - 카드 높이 (기본값: 260)
  * @param {object} sx - 추가 스타일
  */
-export const NoContentCard = ({ message, icon = 'tabler-mood-empty', height = 260, sx }) => {
+export const NoContentCard = ({ message, icon = 'tabler-mood-empty', height = 260, children, sx }) => {
   const defaultMessage = '등록된 데이터가 없습니다.'
 
   // 메시지 렌더링 함수
@@ -56,6 +56,7 @@ export const NoContentCard = ({ message, icon = 'tabler-mood-empty', height = 26
           <Typography variant='body2' color='text.secondary' align='center' sx={{ whiteSpace: 'pre-line' }}>
             {renderMessage()}
           </Typography>
+          {children}
         </Grid>
       </BrandCardContent>
     </BrandCard>

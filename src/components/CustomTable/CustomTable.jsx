@@ -18,6 +18,7 @@ import FormControl from '@mui/material/FormControl'
 import { visuallyHidden } from '@mui/utils'
 import { Divider } from '@mui/material'
 import { NoContentCard } from '@/components/NoContentCard'
+import Button from '@mui/material/Button'
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -36,7 +37,17 @@ function getComparator(order, orderBy) {
 }
 
 function EnhancedTableHead(props) {
-  const { onSelectAllClick, order, orderBy, numSelected, rowCount, onRequestSort, headCells, sortableColumns } = props
+  const {
+    onSelectAllClick,
+    order,
+    orderBy,
+    numSelected,
+    rowCount,
+    onRequestSort,
+    headCells,
+    sortableColumns,
+    disabled
+  } = props
 
   const createSortHandler = property => event => {
     onRequestSort(event, property)
@@ -77,6 +88,7 @@ function EnhancedTableHead(props) {
             indeterminate={numSelected > 0 && numSelected < rowCount}
             checked={rowCount > 0 && numSelected === rowCount}
             onChange={onSelectAllClick}
+            disabled={disabled}
             sx={{ marginLeft: '15px' }}
             inputProps={{
               'aria-label': 'select all'
@@ -133,7 +145,16 @@ function EnhancedTableHead(props) {
 }
 
 function EnhancedTableToolbar(props) {
-  const { numSelected, title, rowsPerPage, onRowsPerPageChange, onAddClick, onDeleteClick } = props
+  const {
+    numSelected,
+    title,
+    rowsPerPage,
+    onRowsPerPageChange,
+    onAddClick,
+    onDeleteClick,
+    useSampleDownload,
+    onSampleDownloadClick
+  } = props
 
   return (
     <Toolbar
@@ -144,13 +165,18 @@ function EnhancedTableToolbar(props) {
         {title}
       </Typography>
 
-      <Box sx={{ display: 'flex', gap: 1, marginLeft: 'auto', alignItems: 'center' }}>
-        <IconButton onClick={onDeleteClick} disabled={numSelected === 0} title='삭제'>
+      <Box sx={{ display: 'flex', gap: '10px', marginLeft: 'auto', alignItems: 'center' }}>
+        <IconButton onClick={onDeleteClick} disabled={numSelected === 0 || !onDeleteClick} title='삭제'>
           <i className='tabler-trash' />
         </IconButton>
-        <IconButton onClick={onAddClick} title='추가'>
+        <IconButton onClick={onAddClick} disabled={!onAddClick} title='추가'>
           <i className='tabler-plus' />
         </IconButton>
+        {useSampleDownload && (
+          <Button variant='tonal' color='success' onClick={onSampleDownloadClick}>
+            액셀 다운로드
+          </Button>
+        )}
         <FormControl size='small' sx={{ minWidth: 80 }}>
           <Select value={rowsPerPage} onChange={onRowsPerPageChange} displayEmpty sx={{ height: '36px' }}>
             <MenuItem value={15}>15</MenuItem>
@@ -176,7 +202,10 @@ export default function CustomTable({
   onDeleteClick,
   emptyMessage = '등록된 데이터가 없습니다.',
   noSearchResultMessage = '검색 결과가 없습니다.',
-  isNoSearchResult = false
+  isNoSearchResult = false,
+  useSampleDownload = false,
+  onSampleDownloadClick,
+  disabled = false
 }) {
   const [order, setOrder] = React.useState('asc')
   const [orderBy, setOrderBy] = React.useState(null)
@@ -270,6 +299,8 @@ export default function CustomTable({
         onRowsPerPageChange={handleChangeRowsPerPage}
         onAddClick={onAddClick}
         onDeleteClick={onDeleteClick}
+        useSampleDownload={useSampleDownload}
+        onSampleDownloadClick={onSampleDownloadClick}
       />
       <Divider />
       <TableContainer>
@@ -278,7 +309,7 @@ export default function CustomTable({
             minWidth: 750,
             tableLayout: 'fixed',
             '& .MuiTableCell-root': {
-              padding: '2px !important'
+              padding: '9px !important'
             }
           }}
           aria-labelledby='tableTitle'
@@ -294,6 +325,7 @@ export default function CustomTable({
               rowCount={data.length}
               headCells={headCells}
               sortableColumns={sortableColumns}
+              disabled={disabled}
             />
           )}
           {visibleRows.length === 0 && headCells.length > 0 ? (
@@ -333,6 +365,7 @@ export default function CustomTable({
                         color='primary'
                         onClick={event => handleClick(event, row.id)}
                         checked={isItemSelected}
+                        disabled={disabled}
                         sx={{ marginLeft: '15px' }}
                         inputProps={{
                           'aria-labelledby': labelId

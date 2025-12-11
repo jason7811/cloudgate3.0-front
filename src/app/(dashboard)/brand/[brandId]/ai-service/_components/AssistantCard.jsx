@@ -1,4 +1,8 @@
+'use client'
+
 import { Box, Divider, Typography } from '@mui/material'
+import { useParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { ItemCard, ItemEditDeleteButtons, ItemViewButton } from '@components/ItemCard'
 import { ASSISTANT_STATUS_LABELS, AssistantStatusStyles } from '@features/brand/ai-service/lib/styles'
 
@@ -6,8 +10,14 @@ import { ASSISTANT_STATUS_LABELS, AssistantStatusStyles } from '@features/brand/
  * 어시스턴트 카드 컴포넌트
  */
 export const AssistantCard = ({ assistant, onDelete }) => {
-  const { id, name, description, status, registerCount } = assistant
+  const { id, name, description, status, faqs } = assistant
   const isSyncing = status === 'syncing'
+  const params = useParams()
+  const router = useRouter()
+
+  const handleEdit = () => {
+    router.push(`/brand/${params.brandId}/ai-service/edit?assistantId=${id}&tab=ai%20faq`)
+  }
 
   // 상태 배지 설정
   const statusBadge = {
@@ -53,7 +63,7 @@ export const AssistantCard = ({ assistant, onDelete }) => {
         등록된 FAQ
       </Typography>
       <Typography variant='h6' component='span' color='text.primary' sx={{ textAlign: 'right' }}>
-        {registerCount.toLocaleString()}개
+        {faqs?.length || 0}개
       </Typography>
     </Box>
   )
@@ -72,7 +82,7 @@ export const AssistantCard = ({ assistant, onDelete }) => {
       ) : (
         // 일반 상태일 때는 수정/삭제 버튼 표시
         <>
-          <ItemEditDeleteButtons onDelete={onDelete} />
+          <ItemEditDeleteButtons onEdit={handleEdit} onDelete={onDelete} />
         </>
       )}
     </ItemCard>

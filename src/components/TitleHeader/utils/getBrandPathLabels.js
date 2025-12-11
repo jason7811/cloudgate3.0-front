@@ -8,9 +8,10 @@ import themeConfig from '@configs/themeConfig'
  * @param {string} brandName - 브랜드 이름
  * @param {string} tabParam - 쿼리 파라미터의 tab 값
  * @param {Array} tabBoxData - 브랜드 탭 박스 데이터
+ * @param {Object} additionalData - 추가 데이터 (예: assistantName 등)
  * @returns {Array} 경로 라벨 배열
  */
-export const getBrandPathLabels = (segments, params, brandName, tabParam, tabBoxData) => {
+export const getBrandPathLabels = (segments, params, brandName, tabParam, tabBoxData, additionalData = {}) => {
   const labels = []
 
   // 브랜드 이름 사용
@@ -27,8 +28,29 @@ export const getBrandPathLabels = (segments, params, brandName, tabParam, tabBox
     if (tabItem) {
       labels.push(tabItem.label)
 
-      // 쿼리 파라미터에서 children 탭 확인
-      if (tabParam && tabItem.children) {
+      // 뎁스 4 처리: [route]/edit?tab=ai%20faq&assistantId=n 패턴
+      // segments[3]이 'edit'이고 tabParam이 있는 경우
+      const hasEditSegment = segments[3] === 'edit'
+
+      if (hasEditSegment && tabParam && tabItem.children) {
+        // tabParam으로 뎁스 3 children 찾기
+        const childItem = tabItem.children.find(child => child.value === tabParam)
+
+        if (childItem) {
+          // 뎁스 3: children 라벨 추가
+          labels.push(childItem.label)
+
+          // 뎁스 4: action 라벨 추가
+          if (childItem.children) {
+            const actionItem = childItem.children.find(action => action.route === 'edit' || action.value === 'edit')
+            if (actionItem) {
+              labels.push(actionItem.label)
+            }
+          }
+        }
+      }
+      // 쿼리 파라미터에서 children 탭 확인 (뎁스 3)
+      else if (tabParam && tabItem.children) {
         const childItem = tabItem.children.find(child => child.value === tabParam)
         if (childItem) {
           labels.push(childItem.label)

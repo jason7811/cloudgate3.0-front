@@ -118,7 +118,7 @@ function SurveyPreviewPage() {
 
               {/* 기간 */}
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Typography variant='body1' fontWeight='500' component='span' color='primary.main' mr={1}>
+                <Typography variant='body1Medium' component='span' color='primary.main' mr={1}>
                   시작
                 </Typography>
                 <Typography variant='body1' component='span' color='text.secondary'>
@@ -127,7 +127,7 @@ function SurveyPreviewPage() {
                 <Typography variant='body1' component='span' color='text.secondary'>
                   ~
                 </Typography>
-                <Typography variant='body1' fontWeight='500' component='span' color='primary.main' mr={1}>
+                <Typography variant='body1Medium' component='span' color='primary.main' mr={1}>
                   종료
                 </Typography>
                 <Typography variant='body1' component='span' color='text.secondary'>

@@ -1,10 +1,35 @@
+'use client'
+
+import { useState } from 'react'
 import CustomTable from '@/components/CustomTable/CustomTable'
 import { Box, Typography } from '@mui/material'
+import FaqDialog from './FaqDialog'
+import { categoryOptions, subCategoryOptions, detailCategoryOptions } from '@features/brand/ai-service/lib/categoryData'
+
+// ID로 카테고리 이름 찾기
+const getCategoryName = id => {
+  const found = categoryOptions.find(opt => opt.id === id)
+  return found?.name || id
+}
+
+const getSubCategoryName = (categoryId, subCategoryId) => {
+  const subOptions = subCategoryOptions[categoryId] || []
+  const found = subOptions.find(opt => opt.id === subCategoryId)
+  return found?.name || subCategoryId
+}
+
+const getDetailCategoryName = (subCategoryId, detailCategoryId) => {
+  const detailOptions = detailCategoryOptions[subCategoryId] || []
+  const found = detailOptions.find(opt => opt.id === detailCategoryId)
+  return found?.name || detailCategoryId
+}
 
 /**
  * 어시스턴트 FAQ 리스트 컴포넌트
  */
 export const AssistantFaqList = ({ faqs = [], isActive = false }) => {
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [selectedFaq, setSelectedFaq] = useState(null)
   // 헤더 정의
   const headCells = [
     {
@@ -14,7 +39,10 @@ export const AssistantFaqList = ({ faqs = [], isActive = false }) => {
       cellAlign: 'center',
       width: '230px',
       render: (value, row) => {
-        const categoryPath = [row.category, row.subCategory, row.detailCategory].filter(Boolean).join(' > ')
+        const categoryName = getCategoryName(row.category)
+        const subCategoryName = getSubCategoryName(row.category, row.subCategory)
+        const detailCategoryName = getDetailCategoryName(row.subCategory, row.detailCategory)
+        const categoryPath = [categoryName, subCategoryName, detailCategoryName].filter(Boolean).join(' > ')
         return (
           <Typography
             variant='body2'
@@ -96,13 +124,23 @@ export const AssistantFaqList = ({ faqs = [], isActive = false }) => {
     console.log('샘플 다운로드')
   }
 
-  // 이용중일 때는 추가/삭제 버튼 비활성화
+  // FAQ 추가 핸들러
   const handleAddClick = isActive
     ? undefined
     : () => {
-        // TODO: FAQ 추가 로직
-        console.log('FAQ 추가')
+        setSelectedFaq(null)
+        setIsDialogOpen(true)
       }
+
+  // FAQ 수정 핸들러
+  const handleRowClick = isActive
+    ? undefined
+    : row => {
+        setSelectedFaq(row)
+        setIsDialogOpen(true)
+      }
+
+  // FAQ 삭제 핸들러
   const handleDeleteClick = isActive
     ? undefined
     : () => {
@@ -110,7 +148,19 @@ export const AssistantFaqList = ({ faqs = [], isActive = false }) => {
         console.log('FAQ 삭제')
       }
 
+  // FAQ 저장 핸들러
+  const handleSave = data => {
+    if (selectedFaq) {
+      // 수정
+      console.log('FAQ 수정', data)
+    } else {
+      // 등록
+      console.log('FAQ 등록', data)
+    }
+      }
+
   return (
+    <>
     <CustomTable
       title={title}
       data={faqs}
@@ -120,8 +170,16 @@ export const AssistantFaqList = ({ faqs = [], isActive = false }) => {
       onSampleDownloadClick={handleSampleDownloadClick}
       onAddClick={handleAddClick}
       onDeleteClick={handleDeleteClick}
+        onRowClick={handleRowClick}
       disabled={isActive}
     />
+      <FaqDialog
+        isOpen={isDialogOpen}
+        callbackClose={() => setIsDialogOpen(false)}
+        faqData={selectedFaq}
+        onSave={handleSave}
+      />
+    </>
   )
 }
 

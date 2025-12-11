@@ -59,7 +59,7 @@ export const AssistantCard = ({ assistant, onDelete }) => {
         marginRight: '8px'
       }}
     >
-      <Typography variant='body1' component='span' color='text.subtitle' sx={{ fontWeight: '500', textAlign: 'right' }}>
+      <Typography variant='body1Medium' component='span' color='text.subtitle' sx={{ textAlign: 'right' }}>
         등록된 FAQ
       </Typography>
       <Typography variant='h6' component='span' color='text.primary' sx={{ textAlign: 'right' }}>

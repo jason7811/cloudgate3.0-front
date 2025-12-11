@@ -118,7 +118,7 @@ const UserDropdown = () => {
                 <MenuList>
                   <div className='flex items-center plb-2 pli-6 gap-2' tabIndex={-1}>
                     <div className='flex items-start flex-col'>
-                      <Typography className='body1' color='text.primary' sx={{ fontWeight: 500 }}>
+                      <Typography variant='body1Medium' color='text.primary'>
                         {userInfo?.name || '홍길동'}
                       </Typography>
                       <Typography variant='body2' color='text.disabled'>

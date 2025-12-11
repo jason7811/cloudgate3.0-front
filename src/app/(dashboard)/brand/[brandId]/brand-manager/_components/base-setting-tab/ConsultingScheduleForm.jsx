@@ -95,7 +95,7 @@ const ConsultingScheduleForm = () => {
                       value='all'
                       control={<Radio />}
                       label={
-                        <Typography variant='body1' fontWeight={500} color='text.primary'>
+                        <Typography variant='body1Medium' color='text.primary'>
                           운영 일정 외 상담 전환
                         </Typography>
                       }
@@ -119,7 +119,7 @@ const ConsultingScheduleForm = () => {
                       value='schedule'
                       control={<Radio />}
                       label={
-                        <Typography variant='body1' fontWeight={500} color='text.primary'>
+                        <Typography variant='body1Medium' color='text.primary'>
                           운영 일정 외 상담 전환 안 함
                         </Typography>
                       }

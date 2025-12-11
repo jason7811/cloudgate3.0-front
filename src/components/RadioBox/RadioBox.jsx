@@ -16,7 +16,7 @@ export default function MyFormControlLabel(props) {
   // label이 문자열인 경우 Typography로 감싸서 전달
   const labelComponent =
     typeof label === 'string' ? (
-      <Typography variant='body1' color='text.primary' sx={{ fontWeight: 500, mb: 1.5 }}>
+      <Typography variant='body1Medium' color='text.primary' sx={{ mb: 1.5 }}>
         {label}
       </Typography>
     ) : (

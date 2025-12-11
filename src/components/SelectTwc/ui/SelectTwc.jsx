@@ -37,7 +37,8 @@ const SelectTwc = props => {
         }
       }}
       name={listData.id} // 셀렉트 박스 이름
-      label={listData.label} // 셀렉트 박스 레이블
+      labelText={listData.label} // 셀렉트 박스 레이블 (labelText로 변경하여 required 표시 지원)
+      required={required} // 필수 여부
       disabled={isDisabled} // 비활성화 여부
     >
       {/* Placeholder 옵션 */}

@@ -65,7 +65,7 @@ const VertificationSettingForm = () => {
                     value='sms'
                     control={<Radio />}
                     label={
-                      <Typography variant='body1' fontWeight={500} color='text.primary'>
+                      <Typography variant='body1Medium' color='text.primary'>
                         SMS
                       </Typography>
                     }
@@ -87,7 +87,7 @@ const VertificationSettingForm = () => {
                       value='kakao'
                       control={<Radio />}
                       label={
-                        <Typography variant='body1' fontWeight={500} color='text.primary'>
+                        <Typography variant='body1Medium' color='text.primary'>
                           알림톡
                         </Typography>
                       }

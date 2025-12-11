@@ -14,16 +14,15 @@ const CustomDialogTitle = ({ title, subtitle, titleSx }) => {
       sx={{
         pt: '44px',
         textAlign: 'center',
-        fontWeight: 500,
         fontSize: '26px',
         ...titleSx
       }}
     >
-      <Typography component='div' variant='h4' sx={{ paddingBottom: '8px' }}>
+      <Typography component='div' variant='h4' sx={{ paddingBottom: subtitle ? '8px' : 0 }}>
         {title}
       </Typography>
       {subtitle && (
-        <Typography component='div' variant='body1'>
+        <Typography component='div' variant='body1Medium'>
           {subtitle}
         </Typography>
       )}

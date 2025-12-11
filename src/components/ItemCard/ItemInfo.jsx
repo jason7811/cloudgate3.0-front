@@ -29,10 +29,10 @@ export const ItemInfo = ({ title, subtitle, metaItems = [], width = '640px', sx 
             <Box key={index}>
               {item.label && (
                 <Typography
-                  variant='body2'
+                  variant='body2Medium'
                   component='span'
                   color={item.labelColor || 'primary.main'}
-                  sx={{ fontWeight: '500', whiteSpace: 'pre-line' }}
+                  sx={{ whiteSpace: 'pre-line' }}
                 >
                   {item.label}
                 </Typography>

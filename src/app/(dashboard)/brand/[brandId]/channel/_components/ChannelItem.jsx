@@ -6,11 +6,20 @@ const ChannelItem = ({
   title,
   linkedDate,
   isLinked = false,
+  status = 'none', // 'none' | 'pending' | 'rejected'
   onLinkClick,
   onDetailClick,
   onGuideClick,
   hasNext = false
 }) => {
+  // 상태 텍스트
+  const getStatusText = () => {
+    if (status === 'pending') return '(연동 요청 중)'
+    if (status === 'rejected') return '(반려)'
+    return null
+  }
+
+  const statusText = getStatusText()
   return (
     <Box
       sx={{
@@ -28,9 +37,16 @@ const ChannelItem = ({
 
         {/* 타이포그래피 (제목, 연동일 세로 배치) */}
         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-          <Typography variant='body1Medium' color='text.primary'>
-            {title}
-          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography variant='body1Medium' color='text.primary'>
+              {title}
+            </Typography>
+            {statusText && (
+              <Typography variant='body1Medium' color={status === 'rejected' ? 'error.main' : 'text.primary'}>
+                {statusText}
+              </Typography>
+            )}
+          </Box>
           {isLinked && linkedDate && (
             <Typography variant='body2' color='text.secondary'>
               연동일: {linkedDate}

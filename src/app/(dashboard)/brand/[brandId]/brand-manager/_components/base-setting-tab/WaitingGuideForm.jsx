@@ -21,7 +21,7 @@ import InfoTooltip from '@components/InfoTooltip/InfoTooltip'
 import { WAITING_GUIDE_ENABLED_TOOLTIP_CONTENTS } from '@features/brand/brand-manager/lib/constants'
 
 const WaitingGuideForm = () => {
-  const [waitingGuideEnabled, setWaitingGuideEnabled] = useState('enabled')
+  const [waitingGuideEnabled, setWaitingGuideEnabled] = useState('disabled')
   const [waitingGuideMessage, setWaitingGuideMessage] = useState('대기 인원은 {n}명입니다. 잠시 기다려 주세요!')
 
   const handleSave = () => {

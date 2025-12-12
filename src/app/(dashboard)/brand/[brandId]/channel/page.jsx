@@ -1,12 +1,19 @@
 'use client'
 
+import { useParams } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
 import TitleHeader from '@components/TitleHeader/TitleHeader'
 import BaseTitleCard from '@brand/components/BaseTitleCard'
-import ChannelItem from './ChannelItem'
-import { channelData } from './mockData'
+import ChannelItem from './_components/ChannelItem'
+import { getChannelData } from './_components/mockData'
 
 export default function ChannelPage() {
+  const params = useParams()
+  const brandId = params?.brandId
+
+  // 브랜드별 채널 데이터 가져오기
+  const channelData = getChannelData(brandId)
+
   // 연동 완료된 채널
   const linkedChannels = channelData.filter(channel => channel.isLinked === true)
 
@@ -73,6 +80,7 @@ export default function ChannelPage() {
                     icon={channel.icon}
                     title={channel.title}
                     isLinked={channel.isLinked}
+                    status={channel.status || 'none'}
                     hasNext={index < unlinkedChannels.length - 1}
                     onLinkClick={() => handleLinkClick(channel.id)}
                     onDetailClick={() => handleDetailClick(channel.id)}

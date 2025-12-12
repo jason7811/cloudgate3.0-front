@@ -1,5 +1,6 @@
 'use client'
 
+import { useParams } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -12,6 +13,9 @@ import AlertTwc from '@components/AlertTwc/AlertTwc'
 import { useCounselNotice } from '@/features/brand/brand-manager/hooks'
 
 function CounselNotice() {
+  const params = useParams()
+  const brandId = params?.brandId
+
   const {
     isDialogOpen,
     selectedRow,
@@ -32,7 +36,7 @@ function CounselNotice() {
     handleSearch,
     handleResetSearch,
     handleRowClick
-  } = useCounselNotice()
+  } = useCounselNotice(brandId)
 
   // 헤더 정의 (checkbox 제외)
   const headCells = [

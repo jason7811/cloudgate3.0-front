@@ -1,11 +1,11 @@
 'use client'
 
-import { useSearchParams } from 'next/navigation'
+import { useSearchParams, useParams } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Grid from '@mui/material/Grid2'
 import TitleHeader from '@components/TitleHeader/TitleHeader'
 import { AssistantFaqList } from './_components/AssistantFaqList'
-import { aiFaqAssistantData } from '@features/brand/ai-service/lib/mockData'
+import { getAiFaqAssistantData } from '@features/brand/ai-service/lib/mockData'
 import { Button, Typography } from '@mui/material'
 import CustomTextField from '@core/components/mui/TextField'
 import { Controller, useForm } from 'react-hook-form'
@@ -22,8 +22,11 @@ const assistantSchema = yup.object().shape({
 })
 
 export default function EditAssistantPage() {
+  const params = useParams()
+  const brandId = params?.brandId
   const searchParams = useSearchParams()
   const assistantId = parseInt(searchParams.get('assistantId'), 10)
+  const aiFaqAssistantData = getAiFaqAssistantData(brandId)
 
   const [assistant, setAssistant] = useState(null)
   const [isLoading, setIsLoading] = useState(true)

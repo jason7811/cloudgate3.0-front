@@ -1,7 +1,9 @@
-import { useState, useCallback } from 'react'
-import { tableData } from '../lib/mockData'
+import { useState, useCallback, useMemo, useEffect } from 'react'
+import { getTableData } from '../lib/mockData'
 
-export const useCounselNotice = () => {
+export const useCounselNotice = brandId => {
+  const tableData = useMemo(() => getTableData(brandId), [brandId])
+
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedRow, setSelectedRow] = useState(null)
   const [dialogMode, setDialogMode] = useState('edit') // 'edit' or 'create'
@@ -15,6 +17,12 @@ export const useCounselNotice = () => {
   })
   const [filteredData, setFilteredData] = useState(tableData)
   const [hasSearched, setHasSearched] = useState(false) // 검색 실행 여부
+
+  // tableData가 변경되면 filteredData도 업데이트
+  useEffect(() => {
+    setFilteredData(tableData)
+    setHasSearched(false)
+  }, [tableData])
 
   const handleDialogClose = () => {
     setIsDialogOpen(false)
@@ -77,14 +85,14 @@ export const useCounselNotice = () => {
     setFilteredData(filtered)
 
     // 실제 API 호출 여기서 처리
-  }, [searchData])
+  }, [searchData, tableData])
 
   // 검색 초기화 핸들러
   const handleResetSearch = useCallback(() => {
     setSearchData({ keyword: '' })
     setFilteredData(tableData)
     setHasSearched(false)
-  }, [])
+  }, [tableData])
 
   const handleRowClick = row => {
     setSelectedRow(row)

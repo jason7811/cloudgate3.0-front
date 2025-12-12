@@ -42,12 +42,7 @@ function CounselNotice() {
       label: '제목',
       align: 'center',
       cellAlign: 'left',
-      render: (value, row) => (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          {row.isPinned && <i className='tabler-pinned' style={{ fontSize: '16px' }} />}
-          <span>{value}</span>
-        </Box>
-      )
+      showPinnedIcon: true
     },
     {
       id: 'registeredDate',

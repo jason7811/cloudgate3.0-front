@@ -1,17 +1,19 @@
 'use client'
 
-import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Grid from '@mui/material/Grid2'
 import TitleHeader from '@components/TitleHeader/TitleHeader'
 import { AssistantFaqList } from './_components/AssistantFaqList'
 import { aiFaqAssistantData } from '@features/brand/ai-service/lib/mockData'
-import { Box, Button, Typography } from '@mui/material'
+import { Button, Typography } from '@mui/material'
 import CustomTextField from '@core/components/mui/TextField'
 import { Controller, useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 import { BrandCard, BrandCardContent } from '@brand/components'
+import InfoBox from '@/@brand/components/InfoBox'
+import { AI_FAQ_EDIT_LIST_INFO_BOX_CONTENT } from '@features/brand/ai-service/lib/constants'
 
 // 어시스턴트명 검증 스키마
 const assistantSchema = yup.object().shape({
@@ -20,8 +22,6 @@ const assistantSchema = yup.object().shape({
 })
 
 export default function EditAssistantPage() {
-  const params = useParams()
-  const router = useRouter()
   const searchParams = useSearchParams()
   const assistantId = parseInt(searchParams.get('assistantId'), 10)
 
@@ -46,9 +46,6 @@ export default function EditAssistantPage() {
   })
 
   const name = watch('name')
-  const description = watch('description')
-  const nameCount = (name || '').length
-  const descriptionCount = (description || '').length
 
   // 이용중 상태 확인
   const isActive = assistant?.status === 'active'
@@ -107,6 +104,7 @@ export default function EditAssistantPage() {
         />
       </Grid>
 
+      <InfoBox content={AI_FAQ_EDIT_LIST_INFO_BOX_CONTENT} />
       {/* 어시스턴트 정보 수정 폼 */}
       <Grid size={12}>
         <BrandCard>
@@ -122,6 +120,7 @@ export default function EditAssistantPage() {
                       {...field}
                       fullWidth
                       labelText='어시스턴트명'
+                      required
                       maxLength={50}
                       value={field.value || ''}
                       placeholder='어시스턴트명을 입력하세요.'

@@ -387,20 +387,24 @@ export default function CustomTable({
                         }}
                       />
                     </TableCell>
-                    {headCells.map(headCell => {
+                    {headCells.map((headCell, cellIndex) => {
                       const cellValue = row[headCell.id]
                       const cellContent = headCell.render ? headCell.render(cellValue, row) : cellValue
+                      const isFirstCell = cellIndex === 0
+                      const isPinned = row.isPinned === true
+                      const showPinnedIcon = headCell.showPinnedIcon === true
 
                       return (
                         <TableCell
                           key={headCell.id}
-                          component={headCell.id === headCells[0]?.id ? 'th' : 'td'}
-                          id={headCell.id === headCells[0]?.id ? labelId : undefined}
-                          scope={headCell.id === headCells[0]?.id ? 'row' : undefined}
+                          component={isFirstCell ? 'th' : 'td'}
+                          id={isFirstCell ? labelId : undefined}
+                          scope={isFirstCell ? 'row' : undefined}
                           align={headCell.cellAlign || headCell.align || 'left'}
                           padding={headCell.disablePadding ? 'none' : 'normal'}
                           sx={{
                             typography: 'body2',
+                            color: 'text.primary',
                             ...(headCell.width && {
                               width: headCell.width,
                               minWidth: headCell.width,
@@ -409,7 +413,14 @@ export default function CustomTable({
                             ...(headCell.cellMargin && { margin: headCell.cellMargin })
                           }}
                         >
-                          {cellContent}
+                          {showPinnedIcon && isPinned ? (
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <i className='tabler-pin' style={{ fontSize: '20px' }} />
+                              {cellContent}
+                            </Box>
+                          ) : (
+                            cellContent
+                          )}
                         </TableCell>
                       )
                     })}

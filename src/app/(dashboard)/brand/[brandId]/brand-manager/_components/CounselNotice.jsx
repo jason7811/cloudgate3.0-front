@@ -124,6 +124,7 @@ function CounselNotice() {
           emptyMessage='등록된 상담 공지 사항이 없습니다.'
           noSearchResultMessage={'검색 결과가 없습니다.\n다른 키워드로 검색해보세요.'}
           isNoSearchResult={hasSearched && filteredData.length === 0}
+          isActionActive={isDialogOpen}
         />
       </BrandCard>
       <NoticeDialog open={isDialogOpen} onClose={handleDialogClose} data={selectedRow} mode={dialogMode} />

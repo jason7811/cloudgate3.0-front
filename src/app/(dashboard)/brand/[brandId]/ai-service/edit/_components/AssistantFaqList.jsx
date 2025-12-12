@@ -1,35 +1,25 @@
 'use client'
 
-import { useState } from 'react'
 import CustomTable from '@/components/CustomTable/CustomTable'
 import { Box, Typography } from '@mui/material'
 import FaqDialog from './FaqDialog'
-import { categoryOptions, subCategoryOptions, detailCategoryOptions } from '@features/brand/ai-service/lib/categoryData'
-
-// ID로 카테고리 이름 찾기
-const getCategoryName = id => {
-  const found = categoryOptions.find(opt => opt.id === id)
-  return found?.name || id
-}
-
-const getSubCategoryName = (categoryId, subCategoryId) => {
-  const subOptions = subCategoryOptions[categoryId] || []
-  const found = subOptions.find(opt => opt.id === subCategoryId)
-  return found?.name || subCategoryId
-}
-
-const getDetailCategoryName = (subCategoryId, detailCategoryId) => {
-  const detailOptions = detailCategoryOptions[subCategoryId] || []
-  const found = detailOptions.find(opt => opt.id === detailCategoryId)
-  return found?.name || detailCategoryId
-}
+import { useFaqList } from '@features/brand/ai-service/hooks'
+import { getCategoryPath } from '@features/brand/ai-service/lib/utils'
 
 /**
  * 어시스턴트 FAQ 리스트 컴포넌트
  */
-export const AssistantFaqList = ({ faqs = [], isActive = false }) => {
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [selectedFaq, setSelectedFaq] = useState(null)
+export const AssistantFaqList = ({ faqs = [], isActive = false, onSave }) => {
+  // FAQ 리스트 관리 비즈니스 로직
+  const {
+    isDialogOpen,
+    selectedFaq,
+    handleAddClick,
+    handleRowClick,
+    handleDeleteClick,
+    handleDialogClose,
+    handleSave
+  } = useFaqList({ isActive, onSave })
   // 헤더 정의
   const headCells = [
     {
@@ -39,10 +29,7 @@ export const AssistantFaqList = ({ faqs = [], isActive = false }) => {
       cellAlign: 'center',
       width: '230px',
       render: (value, row) => {
-        const categoryName = getCategoryName(row.category)
-        const subCategoryName = getSubCategoryName(row.category, row.subCategory)
-        const detailCategoryName = getDetailCategoryName(row.subCategory, row.detailCategory)
-        const categoryPath = [categoryName, subCategoryName, detailCategoryName].filter(Boolean).join(' > ')
+        const categoryPath = getCategoryPath(row.category, row.subCategory, row.detailCategory)
         return (
           <Typography
             variant='body2'
@@ -124,61 +111,22 @@ export const AssistantFaqList = ({ faqs = [], isActive = false }) => {
     console.log('샘플 다운로드')
   }
 
-  // FAQ 추가 핸들러
-  const handleAddClick = isActive
-    ? undefined
-    : () => {
-        setSelectedFaq(null)
-        setIsDialogOpen(true)
-      }
-
-  // FAQ 수정 핸들러
-  const handleRowClick = isActive
-    ? undefined
-    : row => {
-        setSelectedFaq(row)
-        setIsDialogOpen(true)
-      }
-
-  // FAQ 삭제 핸들러
-  const handleDeleteClick = isActive
-    ? undefined
-    : () => {
-        // TODO: FAQ 삭제 로직
-        console.log('FAQ 삭제')
-      }
-
-  // FAQ 저장 핸들러
-  const handleSave = data => {
-    if (selectedFaq) {
-      // 수정
-      console.log('FAQ 수정', data)
-    } else {
-      // 등록
-      console.log('FAQ 등록', data)
-    }
-      }
-
   return (
     <>
-    <CustomTable
-      title={title}
-      data={faqs}
-      headCells={headCells}
-      emptyMessage='등록된 FAQ가 없습니다.'
-      useSampleDownload={true}
-      onSampleDownloadClick={handleSampleDownloadClick}
-      onAddClick={handleAddClick}
-      onDeleteClick={handleDeleteClick}
+      <CustomTable
+        title={title}
+        data={faqs}
+        headCells={headCells}
+        emptyMessage='등록된 FAQ가 없습니다.'
+        useSampleDownload={true}
+        onSampleDownloadClick={handleSampleDownloadClick}
+        onAddClick={handleAddClick}
+        onDeleteClick={handleDeleteClick}
         onRowClick={handleRowClick}
-      disabled={isActive}
-    />
-      <FaqDialog
-        isOpen={isDialogOpen}
-        callbackClose={() => setIsDialogOpen(false)}
-        faqData={selectedFaq}
-        onSave={handleSave}
+        disabled={isActive}
+        isActionActive={isDialogOpen}
       />
+      <FaqDialog isOpen={isDialogOpen} callbackClose={handleDialogClose} faqData={selectedFaq} onSave={handleSave} />
     </>
   )
 }

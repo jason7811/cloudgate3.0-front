@@ -1,4 +1,4 @@
-import * as React from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Box from '@mui/material/Box'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
@@ -205,13 +205,15 @@ export default function CustomTable({
   isNoSearchResult = false,
   useSampleDownload = false,
   onSampleDownloadClick,
-  disabled = false
+  disabled = false,
+  isActionActive
 }) {
-  const [order, setOrder] = React.useState('asc')
-  const [orderBy, setOrderBy] = React.useState(null)
-  const [selected, setSelected] = React.useState([])
-  const [page, setPage] = React.useState(1)
-  const [rowsPerPage, setRowsPerPage] = React.useState(15)
+  const [order, setOrder] = useState('asc')
+  const [orderBy, setOrderBy] = useState(null)
+  const [selected, setSelected] = useState([])
+  const [page, setPage] = useState(1)
+  const [rowsPerPage, setRowsPerPage] = useState(15)
+  const [activeRowId, setActiveRowId] = useState(null)
 
   const handleRequestSort = (event, property) => {
     if (!sortableColumns.includes(property)) return
@@ -258,8 +260,15 @@ export default function CustomTable({
     setPage(1)
   }
 
+  // 모달이 닫히면 (isActionActive가 false가 되면) 하이라이트 해제
+  useEffect(() => {
+    if (isActionActive === false) {
+      setActiveRowId(null)
+    }
+  }, [isActionActive])
+
   // 정렬 및 페이지네이션 적용
-  const visibleRows = React.useMemo(() => {
+  const visibleRows = useMemo(() => {
     let sortedData = [...data]
 
     // isPinned이 true인 항목들을 먼저 분리 (정렬 제외)
@@ -285,7 +294,7 @@ export default function CustomTable({
   }, [data, order, orderBy, page, rowsPerPage, sortableColumns])
 
   // 페이지네이션 계산 (고정된 항목을 제외한 일반 항목들만 계산)
-  const pinnedCount = React.useMemo(() => data.filter(item => item.isPinned === true).length, [data])
+  const pinnedCount = useMemo(() => data.filter(item => item.isPinned === true).length, [data])
   const unpinnedCount = data.length - pinnedCount
   const availableRowsPerPage = Math.max(1, rowsPerPage - pinnedCount)
   const totalPages = Math.ceil(unpinnedCount / availableRowsPerPage) || 1
@@ -352,10 +361,16 @@ export default function CustomTable({
                     aria-checked={isItemSelected}
                     tabIndex={-1}
                     key={row.id}
-                    sx={{ cursor: 'pointer' }}
+                    sx={{
+                      cursor: 'pointer',
+                      ...(activeRowId === row.id && {
+                        backgroundColor: 'primary.lightOpacity'
+                      })
+                    }}
                     onClick={event => {
                       // 체크박스 클릭 시에는 행 클릭 이벤트 발생하지 않도록
                       if (event.target.type !== 'checkbox' && !event.target.closest('input[type="checkbox"]')) {
+                        setActiveRowId(row.id)
                         onRowClick?.(row)
                       }
                     }}

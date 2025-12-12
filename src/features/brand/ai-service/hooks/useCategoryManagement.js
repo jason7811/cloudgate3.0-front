@@ -93,6 +93,27 @@ export const useCategoryManagement = (category, subCategory, setValue) => {
     [setValue]
   )
 
+  // 중복 체크가 필요한지 판단
+  const isDuplicateCheckRequired = useMemo(() => {
+    // 대분류를 신규등록한 경우 → 중분류, 소분류 추가 시 중복체크 불필요
+    if (categoryType === 'subCategory' || categoryType === 'detailCategory') {
+      if (category === NEW_CATEGORY_VALUE || dynamicOptions.category.some(opt => opt.id === category)) {
+        return false
+      }
+    }
+    // 중분류를 신규등록한 경우 → 소분류 추가 시 중복체크 불필요
+    if (categoryType === 'detailCategory') {
+      if (
+        subCategory === NEW_SUB_CATEGORY_VALUE ||
+        dynamicOptions.subCategory[category]?.some(opt => opt.id === subCategory)
+      ) {
+        return false
+      }
+    }
+    // 그 외의 경우 중복체크 필요
+    return true
+  }, [categoryType, category, subCategory, dynamicOptions])
+
   // 중복 체크 핸들러
   const handleDuplicateCheck = useCallback(() => {
     if (!newCategoryInput.trim()) {
@@ -105,7 +126,11 @@ export const useCategoryManagement = (category, subCategory, setValue) => {
 
   // 분류 추가 핸들러
   const handleAddCategory = useCallback(() => {
-    if (!newCategoryInput.trim() || !isDuplicateChecked || !categoryType) {
+    if (!newCategoryInput.trim() || !categoryType) {
+      return
+    }
+    // 중복체크가 필요한 경우에만 체크
+    if (isDuplicateCheckRequired && !isDuplicateChecked) {
       return
     }
 
@@ -146,7 +171,7 @@ export const useCategoryManagement = (category, subCategory, setValue) => {
     setNewCategoryInput('')
     setIsDuplicateChecked(false)
     setCategoryType(null)
-  }, [newCategoryInput, isDuplicateChecked, categoryType, category, subCategory, setValue])
+  }, [newCategoryInput, isDuplicateChecked, categoryType, category, subCategory, setValue, isDuplicateCheckRequired])
 
   // 입력 변경 핸들러
   const handleInputChange = useCallback(e => {
@@ -172,6 +197,7 @@ export const useCategoryManagement = (category, subCategory, setValue) => {
     categoryType,
     setCategoryType,
     isDuplicateChecked,
+    isDuplicateCheckRequired,
     categoryOptionsData,
     // 핸들러
     handleCategoryChange,

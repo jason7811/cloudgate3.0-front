@@ -98,6 +98,7 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
               categoryType={categoryManagement.categoryType}
               newCategoryInput={categoryManagement.newCategoryInput}
               isDuplicateChecked={categoryManagement.isDuplicateChecked}
+              isDuplicateCheckRequired={categoryManagement.isDuplicateCheckRequired}
               onInputChange={categoryManagement.handleInputChange}
               onDuplicateCheck={categoryManagement.handleDuplicateCheck}
               onAdd={categoryManagement.handleAddCategory}

@@ -10,6 +10,7 @@ const CategoryAddForm = ({
   categoryType,
   newCategoryInput,
   isDuplicateChecked,
+  isDuplicateCheckRequired,
   onInputChange,
   onDuplicateCheck,
   onAdd
@@ -32,22 +33,24 @@ const CategoryAddForm = ({
             disabled={!categoryType}
           />
         </Grid>
-        <Grid size='auto'>
-          <Button
-            variant='outlined'
-            color='secondary'
-            onClick={onDuplicateCheck}
-            disabled={!newCategoryInput.trim() || isDuplicateChecked}
-          >
-            중복체크
-          </Button>
-        </Grid>
+        {isDuplicateCheckRequired && (
+          <Grid size='auto'>
+            <Button
+              variant='outlined'
+              color='secondary'
+              onClick={onDuplicateCheck}
+              disabled={!newCategoryInput.trim() || isDuplicateChecked}
+            >
+              중복체크
+            </Button>
+          </Grid>
+        )}
         <Grid size='auto'>
           <Button
             variant='tonal'
             color='primary'
             onClick={onAdd}
-            disabled={!newCategoryInput.trim() || !isDuplicateChecked}
+            disabled={!newCategoryInput.trim() || (isDuplicateCheckRequired && !isDuplicateChecked)}
           >
             추가
           </Button>

@@ -6,7 +6,9 @@ const ChannelItem = ({
   title,
   linkedDate,
   isLinked = false,
-  status = 'none', // 'none' | 'pending' | 'rejected'
+  status = 'none', // 'none' | 'pending' | 'rejected' (카카오 알림톡용)
+  channelType, // 'webchat' | 'kakao_counsel' | 'kakao_alarm' | 'naver_talk' | 'email'
+  isEnabled, // 웹챗/챗봇용: 사용/사용 안 함
   onLinkClick,
   onDetailClick,
   onGuideClick,
@@ -14,8 +16,15 @@ const ChannelItem = ({
 }) => {
   // 상태 텍스트
   const getStatusText = () => {
-    if (status === 'pending') return '(연동 요청 중)'
-    if (status === 'rejected') return '(반려)'
+    // 웹챗/챗봇: 사용 안 함 상태 표시
+    if (channelType === 'webchat' && isLinked && isEnabled === false) {
+      return '(사용 안 함)'
+    }
+    // 카카오 알림톡: 연동 요청 중, 반려 상태 표시
+    if (channelType === 'kakao_alarm') {
+      if (status === 'pending') return '(연동 요청 중)'
+      if (status === 'rejected') return '(반려)'
+    }
     return null
   }
 

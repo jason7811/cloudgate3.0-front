@@ -1,39 +1,51 @@
 /**
  * 채널 연동 목록 Mock 데이터 (브랜드별)
- * status: 'none' (연동 전), 'pending' (요청 중), 'rejected' (반려)
+ *
+ * 채널별 상태 체계:
+ * 1. 웹챗/챗봇: 기본 연동됨, isEnabled로 사용/사용안함 관리 (default: false)
+ * 2. 카카오톡 상담톡: isLinked로 연동 전/연동 완료 관리
+ * 3. 카카오톡 알림톡: status로 연동 전/연동 요청 중(pending)/반려(rejected)/연동 완료 관리
+ * 4. 네이버톡톡: isLinked로 연동 전/연동 완료 관리
+ * 5. 이메일: isLinked로 연동 전/연동 완료 관리
  */
 const channelDataByBrand = {
   daegu: [
     {
       id: 1,
+      channelType: 'webchat', // 웹챗/챗봇
+      icon: '/images/icon/webchat_icon.svg',
+      title: '웹챗/챗봇',
+      isLinked: true, // 기본적으로 연동되어 있음
+      isEnabled: false, // default: 사용 안 함
+      linkedDate: '2024-01-25'
+    },
+    {
+      id: 2,
+      channelType: 'naver_talk',
+      icon: '/images/icon/naver_talk_icon.svg',
+      title: '네이버 톡톡',
+      isLinked: false,
+      linkedDate: '2024-01-20'
+    },
+    {
+      id: 3,
+      channelType: 'kakao_alarm',
+      icon: '/images/icon/kakao_alarm_icon.svg',
+      title: '카카오 알림톡',
+      isLinked: false,
+      status: 'rejected' // 연동 요청 중
+    },
+    {
+      id: 4,
+      channelType: 'kakao_counsel',
       icon: '/images/icon/kakao_counsel_icon.svg',
       title: '카카오 상담톡',
       isLinked: true,
       linkedDate: '2024-01-15'
     },
     {
-      id: 2,
-      icon: '/images/icon/naver_talk_icon.svg',
-      title: '네이버 톡톡',
-      isLinked: true,
-      linkedDate: '2024-01-20'
-    },
-    {
-      id: 3,
-      icon: '/images/icon/kakao_alarm_icon.svg',
-      title: '카카오 알림톡',
-      isLinked: false,
-      status: 'pending' // 요청 중
-    },
-    {
-      id: 4,
-      icon: '/images/icon/webchat_icon.svg',
-      title: '웹채팅',
-      isLinked: false,
-      status: 'rejected' // 반려
-    },
-    {
       id: 5,
+      channelType: 'email',
       icon: '/images/icon/email_icon.svg',
       title: '이메일',
       isLinked: true,
@@ -43,6 +55,7 @@ const channelDataByBrand = {
   seoul: [
     {
       id: 1,
+      channelType: 'kakao_counsel',
       icon: '/images/icon/kakao_counsel_icon.svg',
       title: '카카오 상담톡',
       isLinked: true,
@@ -50,17 +63,34 @@ const channelDataByBrand = {
     },
     {
       id: 2,
+      channelType: 'naver_talk',
       icon: '/images/icon/naver_talk_icon.svg',
       title: '네이버 톡톡',
-      isLinked: false,
-      status: 'pending'
+      isLinked: false
     },
     {
       id: 3,
+      channelType: 'webchat',
       icon: '/images/icon/webchat_icon.svg',
-      title: '웹채팅',
+      title: '웹챗/챗봇',
       isLinked: true,
+      isEnabled: true, // 서울 지점은 사용 중
       linkedDate: '2024-01-25'
+    },
+    {
+      id: 4,
+      channelType: 'kakao_alarm',
+      icon: '/images/icon/kakao_alarm_icon.svg',
+      title: '카카오 알림톡',
+      isLinked: false,
+      status: 'rejected' // 반려 상태
+    },
+    {
+      id: 5,
+      channelType: 'email',
+      icon: '/images/icon/email_icon.svg',
+      title: '이메일',
+      isLinked: false
     }
   ]
 }

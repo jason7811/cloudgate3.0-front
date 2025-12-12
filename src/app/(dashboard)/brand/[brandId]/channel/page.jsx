@@ -56,6 +56,8 @@ export default function ChannelPage() {
                     title={channel.title}
                     linkedDate={channel.linkedDate}
                     isLinked={channel.isLinked}
+                    channelType={channel.channelType}
+                    isEnabled={channel.isEnabled}
                     hasNext={index < linkedChannels.length - 1}
                     onLinkClick={() => handleLinkClick(channel.id)}
                     onDetailClick={() => handleDetailClick(channel.id)}
@@ -80,6 +82,7 @@ export default function ChannelPage() {
                     icon={channel.icon}
                     title={channel.title}
                     isLinked={channel.isLinked}
+                    channelType={channel.channelType}
                     status={channel.status || 'none'}
                     hasNext={index < unlinkedChannels.length - 1}
                     onLinkClick={() => handleLinkClick(channel.id)}

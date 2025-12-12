@@ -1,46 +1,16 @@
 /* MUI Imports */
 import Box from '@mui/material/Box'
-import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
 
 /* Custom Components Imports */
-import { BrandCard, BrandCardContent } from '@brand/components'
+import { ItemCard, ItemEditDeleteButtons } from '@components/ItemCard'
 import { formatDate, getActualSurveyStatus } from '@features/brand/survey/lib'
-import { StatusChip } from '@app/(dashboard)/brand/[brandId]/survey/_components/shared/StatusChip'
+import { SurveyProgressChipStyles } from '@features/brand/survey/lib/styles'
 import { SurveyActionButtonStyles } from '@features/brand/survey/lib/styles'
 
 /* Constants Imports */
-import { SURVEY_ACTION_BUTTONS } from '@features/brand/survey/lib/constants'
-
-/**
- * 설문조사 정보 (제목, 기간, 업데이트일)
- */
-const SurveyInfo = ({ survey, updateDate }) => {
-  return (
-    <Box sx={{ width: '640px', flex: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
-      <Typography variant='h6'>{survey.title}</Typography>
-      <Box sx={{ alignItems: 'center', gap: '4px' }}>
-        <Box>
-          <Typography variant='body2' component='span' color='primary.main' sx={{ fontWeight: '500' }}>
-            기간
-          </Typography>
-          <Typography variant='body2' component='span' color='text.secondary' sx={{ ml: 1 }}>
-            {formatDate(survey.startDate)} ~ {formatDate(survey.endDate)}
-          </Typography>
-        </Box>
-        <Box>
-          <Typography variant='body2' component='span' color='primary.main' sx={{ fontWeight: '500' }}>
-            업데이트
-          </Typography>
-          <Typography variant='body2' component='span' color='secondary' sx={{ ml: 1 }}>
-            {formatDate(updateDate)}
-          </Typography>
-        </Box>
-      </Box>
-    </Box>
-  )
-}
+import { SURVEY_ACTION_BUTTONS, SURVEY_PROGRESS_STATUS } from '@features/brand/survey/lib/constants'
 
 const handleViewClick = surveyId => {
   window.open(`/survey/preview/${surveyId}`, '_blank', 'scrollbars=yes width=800 resizable=yes')
@@ -91,47 +61,6 @@ const SurveyActionButtons = ({ surveyType, surveyId }) => {
   )
 }
 
-/**
- * 수정/삭제 버튼
- * - 대기/예정: 활성화, 검은색 텍스트
- * - 진행중/완료: 비활성화, secondary.mainOpacity 색상
- */
-const EditDeleteButtons = ({ surveyType }) => {
-  const isDisabled = surveyType === 'in-progress' || surveyType === 'completed'
-
-  const buttonSx = theme => ({
-    color: theme.palette.text.secondary,
-    py: '5px',
-    px: 0,
-    minWidth: 0,
-    '&.MuiButton-root': {
-      paddingLeft: 0,
-      paddingRight: 0
-    }
-  })
-
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignSelf: 'flex-center',
-        gap: '4px'
-      }}
-    >
-      <Button variant='none' size='small' disabled={isDisabled} sx={buttonSx}>
-        <i className='tabler-edit text-[18px] mr-1' />
-        수정
-      </Button>
-      <Button variant='none' size='small' disabled={isDisabled} sx={buttonSx}>
-        <i className='tabler-trash text-[18px] mr-1' />
-        삭제
-      </Button>
-    </Box>
-  )
-}
-
 // ** 여기만 export
 // ** 설문조사 카드 메인 컴포넌트
 export const SurveyCard = ({ survey }) => {
@@ -141,29 +70,51 @@ export const SurveyCard = ({ survey }) => {
   // 기간에 따라 실제 상태 계산
   const actualStatus = getActualSurveyStatus(survey)
 
+  // 상태 배지 설정
+  const statusBadge = {
+    label: SURVEY_PROGRESS_STATUS[actualStatus] || actualStatus,
+    variant: 'survey',
+    getStyles: theme => SurveyProgressChipStyles[actualStatus]?.(theme) || SurveyProgressChipStyles.completed(theme)
+  }
+
+  // 정보 영역 설정
+  const info = {
+    title: survey.title,
+    metaItems: [
+      {
+        label: '기간',
+        value: `${formatDate(survey.startDate)} ~ ${formatDate(survey.endDate)}`,
+        labelColor: 'primary.main',
+        valueColor: 'text.secondary'
+      },
+      {
+        label: '업데이트',
+        value: formatDate(updateDate),
+        labelColor: 'primary.main',
+        valueColor: 'secondary'
+      }
+    ]
+  }
+
+  // 액션 영역 설정
+  const actions = {
+    alignItems: 'stretch',
+    gap: '24px'
+  }
+
+  // 수정/삭제 버튼 비활성화 여부
+  const isEditDeleteDisabled = actualStatus === 'in-progress' || actualStatus === 'completed'
+
   return (
-    <BrandCard sx={{ mb: 2 }}>
-      <BrandCardContent>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-          {/* 상태 칩 - 실제 상태 사용 */}
-          <StatusChip surveyType={actualStatus} />
+    <ItemCard statusBadge={statusBadge} info={info} actions={actions}>
+      {/* 설문보기/상태별 액션 버튼 - 실제 상태 사용 */}
+      <SurveyActionButtons surveyType={actualStatus} surveyId={survey.id} />
 
-          {/* 설문조사 정보 */}
-          <SurveyInfo survey={survey} updateDate={updateDate} />
+      {/* 구분선 */}
+      <Divider orientation='vertical' flexItem />
 
-          {/* 액션 버튼 영역 */}
-          <Box sx={{ display: 'flex', alignItems: 'stretch', gap: '24px' }}>
-            {/* 설문보기/상태별 액션 버튼 - 실제 상태 사용 */}
-            <SurveyActionButtons surveyType={actualStatus} surveyId={survey.id} />
-
-            {/* 구분선 */}
-            <Divider orientation='vertical' flexItem />
-
-            {/* 수정/삭제 버튼 - 실제 상태 사용 */}
-            <EditDeleteButtons surveyType={actualStatus} />
-          </Box>
-        </Box>
-      </BrandCardContent>
-    </BrandCard>
+      {/* 수정/삭제 버튼 - 실제 상태 사용 */}
+      <ItemEditDeleteButtons disabled={isEditDeleteDisabled} />
+    </ItemCard>
   )
 }

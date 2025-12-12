@@ -10,7 +10,7 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import classnames from 'classnames'
 
 // Styled Component Imports
-import AppReactDatepicker from '@components/calendar/AppReactDatepicker'
+import AppReactDatepicker from '@/components/Calendar/AppReactDatepicker'
 
 // Slice Imports
 import {

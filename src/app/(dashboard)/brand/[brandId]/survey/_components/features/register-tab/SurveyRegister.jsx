@@ -14,6 +14,7 @@ import AppReactDatepicker from '@/components/DatePicker/AppReactDatepicker'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 import { useSurveyRegister } from '@/features/brand/survey/hooks'
 import { DROPZONE_CONFIG_IMAGE } from '@/utils/dropzone/dropzoneConfigs'
+import AddBoxButton from '@/components/AddSurveyItemButton'
 
 const SurveyRegister = () => {
   const {
@@ -150,25 +151,7 @@ const SurveyRegister = () => {
       ))}
 
       {/* 설문 항목 추가 버튼 */}
-      <Box
-        width={CONTENT_WIDTH}
-        height='63px'
-        border={1}
-        borderColor='customColors.inputBorder'
-        borderRadius='6px'
-        px='11px'
-        backgroundColor='secondary.lighterOpacity'
-        display='flex'
-        alignItems='center'
-        justifyContent='center'
-        sx={{ gap: '10px', cursor: 'pointer', '&:hover': { backgroundColor: 'secondary.lightOpacity' } }}
-        onClick={handleAddSurveyItem}
-      >
-        <i className='tabler-square-plus text-[20px]' style={{ color: 'var(--mui-palette-primary-main)' }} />
-        <Typography variant='h6' color='primary.main'>
-          설문 항목 추가
-        </Typography>
-      </Box>
+      <AddBoxButton onClick={handleAddSurveyItem} children='설문 항목 추가' />
 
       {/* 저장 버튼 */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: CONTENT_WIDTH }}>

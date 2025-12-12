@@ -31,7 +31,7 @@ const SurveyProgress = () => {
 
   return (
     <Grid container direction='column' sx={{ gap: '20px' }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: CONTENT_WIDTH }}>
         <Box sx={{ flex: 1 }}>
           <TabBox tabList={tabBoxData} callbackEvent={handleTabBoxCallback} activeTab={tabBoxValue} />
         </Box>

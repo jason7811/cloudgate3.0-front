@@ -1,6 +1,6 @@
 'use client'
 
-import BaseSettingTitleCard from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/shared/BaseSettingTitleCard'
+import BaseSettingTitleCard from '@/@brand/components/BaseTitleCard'
 import { RadioGroup, Switch } from '@mui/material'
 import RadioBox from '@components/RadioBox/RadioBox'
 import { Radio } from '@mui/material'
@@ -65,7 +65,7 @@ const VertificationSettingForm = () => {
                     value='sms'
                     control={<Radio />}
                     label={
-                      <Typography variant='body1' fontWeight={500} color='text.primary'>
+                      <Typography variant='body1Medium' color='text.primary'>
                         SMS
                       </Typography>
                     }
@@ -87,7 +87,7 @@ const VertificationSettingForm = () => {
                       value='kakao'
                       control={<Radio />}
                       label={
-                        <Typography variant='body1' fontWeight={500} color='text.primary'>
+                        <Typography variant='body1Medium' color='text.primary'>
                           알림톡
                         </Typography>
                       }

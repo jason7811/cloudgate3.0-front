@@ -56,8 +56,12 @@ const tabBoxData = [
     label: 'AI 상담 서비스 관리',
     route: 'ai-service',
     children: [
-      { value: 'ai faq', label: 'AI FAQ 어시스턴트' },
-      { value: 'ai chatbot', label: 'AI 챗봇 어시스턴트' }
+      {
+        value: 'ai faq',
+        label: 'AI FAQ 어시스턴트',
+        children: [{ value: 'edit', label: 'AI FAQ 어시스턴트 수정', route: 'edit' }]
+      },
+      { value: 'ai chatbot', label: 'AI 챗봇 설정' }
     ]
   },
   {

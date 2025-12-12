@@ -1,15 +1,27 @@
 import { Box, Chip } from '@mui/material'
-import { SURVEY_PROGRESS_STATUS } from '@features/brand/survey/lib/constants'
-import { SurveyProgressChipStyles } from '@features/brand/survey/lib/styles'
 
-export const StatusChip = ({ surveyType }) => {
+/**
+ * StatusBadge - 상태 표시 배지 컴포넌트
+ *
+ * @param {string} label - 배지에 표시할 텍스트
+ * @param {string} variant - 'survey' | 'assistant' (width 조정용)
+ * @param {function} getStyles - 스타일을 반환하는 함수 (theme) => ({ backgroundColor, color })
+ */
+export const StatusBadge = ({ label, variant = 'survey', getStyles }) => {
+  const widthMap = {
+    survey: '59px',
+    assistant: '74px'
+  }
+
+  const width = widthMap[variant] || widthMap.survey
+
   return (
     <Box sx={{ mr: 4 }}>
       <Chip
-        label={SURVEY_PROGRESS_STATUS[surveyType] || surveyType}
+        label={label}
         size='small'
         sx={theme => ({
-          width: '59px',
+          width,
           height: 'auto',
           py: 1,
           px: 3,
@@ -27,7 +39,7 @@ export const StatusChip = ({ surveyType }) => {
             justifyContent: 'center',
             alignItems: 'center'
           },
-          ...(SurveyProgressChipStyles[surveyType]?.(theme) || SurveyProgressChipStyles.completed(theme))
+          ...(getStyles ? getStyles(theme) : {})
         })}
       />
     </Box>

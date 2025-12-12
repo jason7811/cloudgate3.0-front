@@ -80,6 +80,8 @@ const typography = fontFamily => ({
     letterSpacing: '0.05rem'
   },
   // Custom Typography
+  body1Medium: { fontSize: '0.9375rem', fontWeight: 500, lineHeight: 1.46667 },
+  body2Medium: { fontSize: '0.8125rem', fontWeight: 500, lineHeight: 1.53846 },
   ButtonLarge: { fontSize: '1.0625rem', fontWeight: 500, lineHeight: 1.52941 },
   ButtonMedium: { fontSize: '0.9375rem', fontWeight: 500, lineHeight: 1.46667 },
   ButtonSmall: { fontSize: '0.8125rem', fontWeight: 500, lineHeight: 1.38462 },

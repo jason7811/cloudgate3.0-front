@@ -1,4 +1,4 @@
-import * as React from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Box from '@mui/material/Box'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
@@ -18,6 +18,7 @@ import FormControl from '@mui/material/FormControl'
 import { visuallyHidden } from '@mui/utils'
 import { Divider } from '@mui/material'
 import { NoContentCard } from '@/components/NoContentCard'
+import Button from '@mui/material/Button'
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -36,7 +37,17 @@ function getComparator(order, orderBy) {
 }
 
 function EnhancedTableHead(props) {
-  const { onSelectAllClick, order, orderBy, numSelected, rowCount, onRequestSort, headCells, sortableColumns } = props
+  const {
+    onSelectAllClick,
+    order,
+    orderBy,
+    numSelected,
+    rowCount,
+    onRequestSort,
+    headCells,
+    sortableColumns,
+    disabled
+  } = props
 
   const createSortHandler = property => event => {
     onRequestSort(event, property)
@@ -77,6 +88,7 @@ function EnhancedTableHead(props) {
             indeterminate={numSelected > 0 && numSelected < rowCount}
             checked={rowCount > 0 && numSelected === rowCount}
             onChange={onSelectAllClick}
+            disabled={disabled}
             sx={{ marginLeft: '15px' }}
             inputProps={{
               'aria-label': 'select all'
@@ -133,7 +145,16 @@ function EnhancedTableHead(props) {
 }
 
 function EnhancedTableToolbar(props) {
-  const { numSelected, title, rowsPerPage, onRowsPerPageChange, onAddClick, onDeleteClick } = props
+  const {
+    numSelected,
+    title,
+    rowsPerPage,
+    onRowsPerPageChange,
+    onAddClick,
+    onDeleteClick,
+    useSampleDownload,
+    onSampleDownloadClick
+  } = props
 
   return (
     <Toolbar
@@ -144,13 +165,18 @@ function EnhancedTableToolbar(props) {
         {title}
       </Typography>
 
-      <Box sx={{ display: 'flex', gap: 1, marginLeft: 'auto', alignItems: 'center' }}>
-        <IconButton onClick={onDeleteClick} disabled={numSelected === 0} title='삭제'>
+      <Box sx={{ display: 'flex', gap: '10px', marginLeft: 'auto', alignItems: 'center' }}>
+        <IconButton onClick={onDeleteClick} disabled={numSelected === 0 || !onDeleteClick} title='삭제'>
           <i className='tabler-trash' />
         </IconButton>
-        <IconButton onClick={onAddClick} title='추가'>
+        <IconButton onClick={onAddClick} disabled={!onAddClick} title='추가'>
           <i className='tabler-plus' />
         </IconButton>
+        {useSampleDownload && (
+          <Button variant='tonal' color='success' onClick={onSampleDownloadClick}>
+            액셀 다운로드
+          </Button>
+        )}
         <FormControl size='small' sx={{ minWidth: 80 }}>
           <Select value={rowsPerPage} onChange={onRowsPerPageChange} displayEmpty sx={{ height: '36px' }}>
             <MenuItem value={15}>15</MenuItem>
@@ -176,13 +202,18 @@ export default function CustomTable({
   onDeleteClick,
   emptyMessage = '등록된 데이터가 없습니다.',
   noSearchResultMessage = '검색 결과가 없습니다.',
-  isNoSearchResult = false
+  isNoSearchResult = false,
+  useSampleDownload = false,
+  onSampleDownloadClick,
+  disabled = false,
+  isActionActive
 }) {
-  const [order, setOrder] = React.useState('asc')
-  const [orderBy, setOrderBy] = React.useState(null)
-  const [selected, setSelected] = React.useState([])
-  const [page, setPage] = React.useState(1)
-  const [rowsPerPage, setRowsPerPage] = React.useState(15)
+  const [order, setOrder] = useState('asc')
+  const [orderBy, setOrderBy] = useState(null)
+  const [selected, setSelected] = useState([])
+  const [page, setPage] = useState(1)
+  const [rowsPerPage, setRowsPerPage] = useState(15)
+  const [activeRowId, setActiveRowId] = useState(null)
 
   const handleRequestSort = (event, property) => {
     if (!sortableColumns.includes(property)) return
@@ -229,8 +260,15 @@ export default function CustomTable({
     setPage(1)
   }
 
+  // 모달이 닫히면 (isActionActive가 false가 되면) 하이라이트 해제
+  useEffect(() => {
+    if (isActionActive === false) {
+      setActiveRowId(null)
+    }
+  }, [isActionActive])
+
   // 정렬 및 페이지네이션 적용
-  const visibleRows = React.useMemo(() => {
+  const visibleRows = useMemo(() => {
     let sortedData = [...data]
 
     // isPinned이 true인 항목들을 먼저 분리 (정렬 제외)
@@ -256,7 +294,7 @@ export default function CustomTable({
   }, [data, order, orderBy, page, rowsPerPage, sortableColumns])
 
   // 페이지네이션 계산 (고정된 항목을 제외한 일반 항목들만 계산)
-  const pinnedCount = React.useMemo(() => data.filter(item => item.isPinned === true).length, [data])
+  const pinnedCount = useMemo(() => data.filter(item => item.isPinned === true).length, [data])
   const unpinnedCount = data.length - pinnedCount
   const availableRowsPerPage = Math.max(1, rowsPerPage - pinnedCount)
   const totalPages = Math.ceil(unpinnedCount / availableRowsPerPage) || 1
@@ -270,6 +308,8 @@ export default function CustomTable({
         onRowsPerPageChange={handleChangeRowsPerPage}
         onAddClick={onAddClick}
         onDeleteClick={onDeleteClick}
+        useSampleDownload={useSampleDownload}
+        onSampleDownloadClick={onSampleDownloadClick}
       />
       <Divider />
       <TableContainer>
@@ -278,7 +318,7 @@ export default function CustomTable({
             minWidth: 750,
             tableLayout: 'fixed',
             '& .MuiTableCell-root': {
-              padding: '2px !important'
+              padding: '9px !important'
             }
           }}
           aria-labelledby='tableTitle'
@@ -294,6 +334,7 @@ export default function CustomTable({
               rowCount={data.length}
               headCells={headCells}
               sortableColumns={sortableColumns}
+              disabled={disabled}
             />
           )}
           {visibleRows.length === 0 && headCells.length > 0 ? (
@@ -320,10 +361,16 @@ export default function CustomTable({
                     aria-checked={isItemSelected}
                     tabIndex={-1}
                     key={row.id}
-                    sx={{ cursor: 'pointer' }}
+                    sx={{
+                      cursor: 'pointer',
+                      ...(activeRowId === row.id && {
+                        backgroundColor: 'primary.lightOpacity'
+                      })
+                    }}
                     onClick={event => {
                       // 체크박스 클릭 시에는 행 클릭 이벤트 발생하지 않도록
                       if (event.target.type !== 'checkbox' && !event.target.closest('input[type="checkbox"]')) {
+                        setActiveRowId(row.id)
                         onRowClick?.(row)
                       }
                     }}
@@ -333,26 +380,31 @@ export default function CustomTable({
                         color='primary'
                         onClick={event => handleClick(event, row.id)}
                         checked={isItemSelected}
+                        disabled={disabled}
                         sx={{ marginLeft: '15px' }}
                         inputProps={{
                           'aria-labelledby': labelId
                         }}
                       />
                     </TableCell>
-                    {headCells.map(headCell => {
+                    {headCells.map((headCell, cellIndex) => {
                       const cellValue = row[headCell.id]
                       const cellContent = headCell.render ? headCell.render(cellValue, row) : cellValue
+                      const isFirstCell = cellIndex === 0
+                      const isPinned = row.isPinned === true
+                      const showPinnedIcon = headCell.showPinnedIcon === true
 
                       return (
                         <TableCell
                           key={headCell.id}
-                          component={headCell.id === headCells[0]?.id ? 'th' : 'td'}
-                          id={headCell.id === headCells[0]?.id ? labelId : undefined}
-                          scope={headCell.id === headCells[0]?.id ? 'row' : undefined}
+                          component={isFirstCell ? 'th' : 'td'}
+                          id={isFirstCell ? labelId : undefined}
+                          scope={isFirstCell ? 'row' : undefined}
                           align={headCell.cellAlign || headCell.align || 'left'}
                           padding={headCell.disablePadding ? 'none' : 'normal'}
                           sx={{
                             typography: 'body2',
+                            color: 'text.primary',
                             ...(headCell.width && {
                               width: headCell.width,
                               minWidth: headCell.width,
@@ -361,7 +413,14 @@ export default function CustomTable({
                             ...(headCell.cellMargin && { margin: headCell.cellMargin })
                           }}
                         >
-                          {cellContent}
+                          {showPinnedIcon && isPinned ? (
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <i className='tabler-pin' style={{ fontSize: '20px' }} />
+                              {cellContent}
+                            </Box>
+                          ) : (
+                            cellContent
+                          )}
                         </TableCell>
                       )
                     })}

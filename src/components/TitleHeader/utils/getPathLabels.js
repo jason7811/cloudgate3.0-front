@@ -13,7 +13,14 @@ export const getPathLabels = (pathname, params, tabParam, getBrandPathLabels, br
 
   // 브랜드 경로인 경우
   if (segments[0] === 'brand' && params?.brandId && getBrandPathLabels) {
-    return getBrandPathLabels(segments, params, brandConfig?.brandName, tabParam, brandConfig?.tabBoxData)
+    return getBrandPathLabels(
+      segments,
+      params,
+      brandConfig?.brandName,
+      tabParam,
+      brandConfig?.tabBoxData,
+      brandConfig?.additionalData
+    )
   }
 
   // 일반 경로 매핑

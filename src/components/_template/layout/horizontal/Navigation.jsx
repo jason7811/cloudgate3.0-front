@@ -25,7 +25,6 @@ const StyledDiv = styled.div`
       isContentCompact &&
       `
       margin-inline: auto;
-      max-inline-size: ${themeConfig.compactContentWidth}px;
     `
     }
   `}

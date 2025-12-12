@@ -7,7 +7,7 @@ import { BrandCard, BrandCardContent } from '@brand/components'
 import CustomTextField from '@core/components/mui/TextField'
 import { Button } from '@mui/material'
 import { CustomTable } from '@components/CustomTable'
-import NoticeDialog from '../../shared/NoticeDialog'
+import NoticeDialog from './shared/NoticeDialog'
 import AlertTwc from '@components/AlertTwc/AlertTwc'
 import { useCounselNotice } from '@/features/brand/brand-manager/hooks'
 
@@ -42,12 +42,7 @@ function CounselNotice() {
       label: '제목',
       align: 'center',
       cellAlign: 'left',
-      render: (value, row) => (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          {row.isPinned && <i className='tabler-pinned' style={{ fontSize: '16px' }} />}
-          <span>{value}</span>
-        </Box>
-      )
+      showPinnedIcon: true
     },
     {
       id: 'registeredDate',
@@ -124,6 +119,7 @@ function CounselNotice() {
           emptyMessage='등록된 상담 공지 사항이 없습니다.'
           noSearchResultMessage={'검색 결과가 없습니다.\n다른 키워드로 검색해보세요.'}
           isNoSearchResult={hasSearched && filteredData.length === 0}
+          isActionActive={isDialogOpen}
         />
       </BrandCard>
       <NoticeDialog open={isDialogOpen} onClose={handleDialogClose} data={selectedRow} mode={dialogMode} />

@@ -104,7 +104,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
 
           {/* 내용 */}
           <Box>
-            <Typography variant='body1' sx={{ mb: 1, fontWeight: 500 }}>
+            <Typography variant='body1Medium' color='text.primary' sx={{ mb: 1 }}>
               내용 <span style={{ color: 'var(--mui-palette-error-main)' }}>*</span>
             </Typography>
             <Box sx={editorContainerStyles}>

@@ -1,5 +1,6 @@
 'use client'
 
+import { useMemo } from 'react'
 import CustomTable from '@/components/CustomTable/CustomTable'
 import { Box, Typography } from '@mui/material'
 import FaqDialog from './FaqDialog'
@@ -10,6 +11,14 @@ import { getCategoryPath } from '@features/brand/ai-service/lib/utils'
  * 어시스턴트 FAQ 리스트 컴포넌트
  */
 export const AssistantFaqList = ({ faqs = [], isActive = false, onSave }) => {
+  // createdAt 기준 최신순 정렬
+  const sortedFaqs = useMemo(() => {
+    return [...faqs].sort((a, b) => {
+      const dateA = new Date(a.createdAt || a.updatedAt || 0)
+      const dateB = new Date(b.createdAt || b.updatedAt || 0)
+      return dateB - dateA // 최신순 (내림차순)
+    })
+  }, [faqs])
   // FAQ 리스트 관리 비즈니스 로직
   const {
     isDialogOpen,
@@ -100,7 +109,7 @@ export const AssistantFaqList = ({ faqs = [], isActive = false, onSave }) => {
     <>
       등록된 FAQ(
       <Box component='span' sx={{ color: 'primary.main' }}>
-        {faqs.length}
+        {sortedFaqs.length}
       </Box>
       )
     </>
@@ -115,7 +124,7 @@ export const AssistantFaqList = ({ faqs = [], isActive = false, onSave }) => {
     <>
       <CustomTable
         title={title}
-        data={faqs}
+        data={sortedFaqs}
         headCells={headCells}
         emptyMessage='등록된 FAQ가 없습니다.'
         useSampleDownload={true}

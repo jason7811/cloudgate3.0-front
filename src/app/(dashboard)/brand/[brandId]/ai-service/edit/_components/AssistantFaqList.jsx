@@ -126,7 +126,13 @@ export const AssistantFaqList = ({ faqs = [], isActive = false, onSave }) => {
         disabled={isActive}
         isActionActive={isDialogOpen}
       />
-      <FaqDialog isOpen={isDialogOpen} callbackClose={handleDialogClose} faqData={selectedFaq} onSave={handleSave} />
+      <FaqDialog
+        isOpen={isDialogOpen}
+        callbackClose={handleDialogClose}
+        faqData={selectedFaq}
+        onSave={handleSave}
+        isReadOnly={isActive}
+      />
     </>
   )
 }

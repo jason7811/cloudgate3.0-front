@@ -125,7 +125,9 @@ export default function EditAssistantPage() {
                       maxLength={50}
                       value={field.value || ''}
                       placeholder='어시스턴트명을 입력하세요.'
-                      disabled={isActive}
+                      inputProps={{ readOnly: isActive }}
+                      error={Boolean(errors.name)}
+                      {...(errors.name && { helperText: errors.name.message })}
                     />
                   )}
                 />

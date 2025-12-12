@@ -21,11 +21,11 @@ export const useFaqList = ({ isActive = false, onSave }) => {
     setIsDialogOpen(true)
   }, [])
 
-  // FAQ 추가 핸들러
+  // FAQ 추가 핸들러 (isActive일 때는 비활성화)
   const handleAddClick = createHandler(isActive, () => handleOpenDialog(null))
 
-  // FAQ 수정 핸들러
-  const handleRowClick = createHandler(isActive, handleOpenDialog)
+  // FAQ 조회 핸들러 (isActive와 무관하게 항상 작동)
+  const handleRowClick = handleOpenDialog
 
   // FAQ 삭제 핸들러
   const handleDeleteClick = createHandler(

@@ -5,7 +5,7 @@ import CustomTextField from '@core/components/mui/TextField'
 /**
  * FAQ 질문/답변 입력 필드 컴포넌트
  */
-const FaqFormFields = ({ control, errors }) => {
+const FaqFormFields = ({ control, errors, disabled = false, readOnly = false }) => {
   return (
     <>
       {/* 질문 */}
@@ -25,7 +25,7 @@ const FaqFormFields = ({ control, errors }) => {
               {...(errors.question && { helperText: errors.question.message })}
               multiline
               maxLength={100}
-              inputProps={{ maxLength: 100 }}
+              inputProps={{ maxLength: 100, readOnly }}
             />
           )}
         />
@@ -48,7 +48,7 @@ const FaqFormFields = ({ control, errors }) => {
               {...(errors.answer && { helperText: errors.answer.message })}
               multiline
               maxLength={1000}
-              inputProps={{ maxLength: 1000 }}
+              inputProps={{ maxLength: 1000, readOnly }}
               sx={{
                 flex: 1,
                 display: 'flex',

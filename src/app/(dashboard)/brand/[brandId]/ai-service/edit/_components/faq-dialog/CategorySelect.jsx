@@ -17,7 +17,8 @@ const CategorySelect = ({
   subCategory,
   handleCategoryChange,
   setValue,
-  setCategoryType
+  setCategoryType,
+  disabled = false
 }) => {
   return (
     <Grid size={12} container spacing={1} sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-end' }}>
@@ -37,6 +38,7 @@ const CategorySelect = ({
               }}
               value={field.value ?? ''}
               callbackData={data => {
+                if (disabled) return
                 const selectedValue = data.category || ''
                 field.onChange(selectedValue)
                 if (selectedValue === NEW_CATEGORY_VALUE) {
@@ -50,6 +52,7 @@ const CategorySelect = ({
                   setCategoryType(null)
                 }
               }}
+              isDisabled={disabled}
             />
           )}
         />
@@ -69,6 +72,7 @@ const CategorySelect = ({
               }}
               value={field.value ?? ''}
               callbackData={data => {
+                if (disabled) return
                 const selectedValue = data.subCategory || ''
                 field.onChange(selectedValue)
                 if (selectedValue === NEW_SUB_CATEGORY_VALUE) {
@@ -80,7 +84,7 @@ const CategorySelect = ({
                   setCategoryType(null)
                 }
               }}
-              isDisabled={!category || category === NEW_CATEGORY_VALUE}
+              isDisabled={disabled || !category || category === NEW_CATEGORY_VALUE}
               required
             />
           )}
@@ -101,6 +105,7 @@ const CategorySelect = ({
               }}
               value={field.value ?? ''}
               callbackData={data => {
+                if (disabled) return
                 const selectedValue = data.detailCategory || ''
                 field.onChange(selectedValue)
                 if (selectedValue === NEW_DETAIL_CATEGORY_VALUE) {
@@ -111,7 +116,11 @@ const CategorySelect = ({
                 }
               }}
               isDisabled={
-                !category || category === NEW_CATEGORY_VALUE || !subCategory || subCategory === NEW_SUB_CATEGORY_VALUE
+                disabled ||
+                !category ||
+                category === NEW_CATEGORY_VALUE ||
+                !subCategory ||
+                subCategory === NEW_SUB_CATEGORY_VALUE
               }
               required
             />

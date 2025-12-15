@@ -7,7 +7,6 @@ import Grid from '@mui/material/Grid2'
 import Button from '@mui/material/Button'
 import DialogActions from '@mui/material/DialogActions'
 import Fade from '@mui/material/Fade'
-import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import CustomDialogTitle from '@/components/BaseDialog/CustomDialogTitle'
 import { useAlert } from '@/components/AlertTwc'
@@ -18,7 +17,6 @@ import * as yup from 'yup'
 import FileUploadWithChip from '@/components/FileUploadWithChip'
 import { bytesToMB } from '@/features/brand/brand-manager/lib/utils'
 import { MAX_FILE_SIZE_MB } from '@/features/brand/brand-manager/lib/constants'
-import TextCountLabel from '@/components/TextCountLabel/TextCountLabel'
 
 // 어시스턴트명 검증 스키마 (50자 제한)
 const assistantNameSchema = yup.object().shape({
@@ -37,16 +35,12 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
     control,
     handleSubmit,
     reset,
-    watch,
     formState: { errors }
   } = useForm({
     defaultValues,
     mode: 'onChange',
     resolver: yupResolver(assistantNameSchema)
   })
-
-  const assistantName = watch('assistantName')
-  const nameCount = (assistantName || '').length
 
   const { open, handleClose: originalHandleClose } = useAlert(null, {
     isOpen,

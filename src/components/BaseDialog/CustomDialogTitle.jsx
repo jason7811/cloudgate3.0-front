@@ -22,7 +22,7 @@ const CustomDialogTitle = ({ title, subtitle, titleSx }) => {
         {title}
       </Typography>
       {subtitle && (
-        <Typography component='div' variant='body1Medium'>
+        <Typography component='div' variant='body1' color='text.secondary'>
           {subtitle}
         </Typography>
       )}

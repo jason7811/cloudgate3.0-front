@@ -49,7 +49,12 @@ const channelDataByBrand = {
       icon: '/images/icon/email_icon.svg',
       title: '이메일',
       isLinked: true,
-      linkedDate: '2024-02-01'
+      linkedDate: '2024-02-01',
+      emails: [
+        { email: 'support@example.com', alias: '고객지원' },
+        { email: 'info@example.com' }, // 별칭 없음
+        { email: 'help@example.com', alias: '도움말' }
+      ] // 이메일 리스트 (별칭은 선택사항)
     }
   ],
   seoul: [
@@ -90,7 +95,8 @@ const channelDataByBrand = {
       channelType: 'email',
       icon: '/images/icon/email_icon.svg',
       title: '이메일',
-      isLinked: false
+      isLinked: false,
+      emails: [] // 연동 전에는 이메일 없음
     }
   ]
 }

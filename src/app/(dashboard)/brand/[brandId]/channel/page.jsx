@@ -36,6 +36,16 @@ export default function ChannelPage() {
     // TODO: 이용가이드 모달/페이지
   }
 
+  const handleAutoCloseClick = channelId => {
+    console.log('자동 종료 설정 클릭', channelId)
+    // TODO: 자동 종료 설정 모달/페이지
+  }
+
+  const handleNewEmailClick = channelId => {
+    console.log('신규 이메일 클릭', channelId)
+    // TODO: 신규 이메일 추가 로직
+  }
+
   return (
     <Grid container rowSpacing={6}>
       <Grid size={12}>
@@ -58,10 +68,13 @@ export default function ChannelPage() {
                     isLinked={channel.isLinked}
                     channelType={channel.channelType}
                     isEnabled={channel.isEnabled}
+                    emails={channel.emails || []}
                     hasNext={index < linkedChannels.length - 1}
                     onLinkClick={() => handleLinkClick(channel.id)}
                     onDetailClick={() => handleDetailClick(channel.id)}
                     onGuideClick={() => handleGuideClick(channel.id)}
+                    onAutoCloseClick={() => handleAutoCloseClick(channel.id)}
+                    onNewEmailClick={() => handleNewEmailClick(channel.id)}
                   />
                 ))
               ) : (

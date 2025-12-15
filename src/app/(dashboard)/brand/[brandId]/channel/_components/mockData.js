@@ -3,10 +3,17 @@
  *
  * 채널별 상태 체계:
  * 1. 웹챗/챗봇: 기본 연동됨, isEnabled로 사용/사용안함 관리 (default: false)
- * 2. 카카오톡 상담톡: isLinked로 연동 전/연동 완료 관리
- * 3. 카카오톡 알림톡: status로 연동 전/연동 요청 중(pending)/반려(rejected)/연동 완료 관리
- * 4. 네이버톡톡: isLinked로 연동 전/연동 완료 관리
- * 5. 이메일: isLinked로 연동 전/연동 완료 관리
+ * 2. 메시지: isLinked로 연동 전/연동 완료 관리, status로 연동 요청 중(pending)/반려(rejected) 관리
+ * 3. 카카오톡 상담톡: isLinked로 연동 전/연동 완료 관리
+ * 4. 카카오톡 알림톡: status로 연동 전/연동 요청 중(pending)/반려(rejected)/연동 완료 관리
+ * 5. 네이버톡톡: isLinked로 연동 전/연동 완료 관리
+ * 6. 이메일: isLinked로 연동 전/연동 완료 관리
+ *
+ * 상태 값:
+ * - 연동전: isLinked=false, status 없음 또는 'none'
+ * - 연동전(연동요청중): isLinked=false, status='pending'
+ * - 연동전(반려): isLinked=false, status='rejected'
+ * - 연동완료: isLinked=true
  */
 const channelDataByBrand = {
   daegu: [
@@ -21,6 +28,15 @@ const channelDataByBrand = {
     },
     {
       id: 2,
+      channelType: 'message',
+      icon: '/images/icon/message_icon.svg',
+      title: '문자 메시지',
+      isLinked: false,
+      status: 'pending', // 연동 요청 중
+      linkedDate: '2024-01-22'
+    },
+    {
+      id: 3,
       channelType: 'naver_talk',
       icon: '/images/icon/naver_talk_icon.svg',
       title: '네이버 톡톡',
@@ -28,23 +44,23 @@ const channelDataByBrand = {
       linkedDate: '2024-01-20'
     },
     {
-      id: 3,
+      id: 4,
       channelType: 'kakao_alarm',
       icon: '/images/icon/kakao_alarm_icon.svg',
       title: '카카오 알림톡',
       isLinked: false,
-      status: 'rejected' // 연동 요청 중
-    },
-    {
-      id: 4,
-      channelType: 'kakao_counsel',
-      icon: '/images/icon/kakao_counsel_icon.svg',
-      title: '카카오 상담톡',
-      isLinked: true,
-      linkedDate: '2024-01-15'
+      status: 'rejected' // 반려
     },
     {
       id: 5,
+      channelType: 'kakao_counsel',
+      icon: '/images/icon/kakao_counsel_icon.svg',
+      title: '카카오 상담톡',
+      isLinked: false,
+      linkedDate: '2024-01-15'
+    },
+    {
+      id: 6,
       channelType: 'email',
       icon: '/images/icon/email_icon.svg',
       title: '이메일',
@@ -84,6 +100,14 @@ const channelDataByBrand = {
     },
     {
       id: 4,
+      channelType: 'message',
+      icon: '/images/icon/message_icon.svg',
+      title: '메시지',
+      isLinked: false,
+      status: 'pending' // 연동 요청 중
+    },
+    {
+      id: 5,
       channelType: 'kakao_alarm',
       icon: '/images/icon/kakao_alarm_icon.svg',
       title: '카카오 알림톡',
@@ -91,7 +115,7 @@ const channelDataByBrand = {
       status: 'rejected' // 반려 상태
     },
     {
-      id: 5,
+      id: 6,
       channelType: 'email',
       icon: '/images/icon/email_icon.svg',
       title: '이메일',

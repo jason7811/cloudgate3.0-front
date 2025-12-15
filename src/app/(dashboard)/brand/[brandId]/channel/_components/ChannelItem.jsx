@@ -8,8 +8,8 @@ const ChannelItem = ({
   title,
   linkedDate,
   isLinked = false,
-  status = 'none', // 'none' | 'pending' | 'rejected' (카카오 알림톡용)
-  channelType, // 'webchat' | 'kakao_counsel' | 'kakao_alarm' | 'naver_talk' | 'email'
+  status = 'none', // 'none' | 'pending' | 'rejected'
+  channelType, // 'webchat' | 'message' | 'kakao_counsel' | 'kakao_alarm' | 'naver_talk' | 'email'
   isEnabled, // 웹챗/챗봇용: 사용/사용 안 함
   emails = [], // 이메일 리스트
   onLinkClick,
@@ -37,8 +37,8 @@ const ChannelItem = ({
     if (channelType === 'webchat' && isLinked && isEnabled === false) {
       return '(사용 안 함)'
     }
-    // 카카오 알림톡: 연동 요청 중, 반려 상태 표시
-    if (channelType === 'kakao_alarm') {
+    // 메시지, 카카오 알림톡: 연동 요청 중, 반려 상태 표시
+    if ((channelType === 'message' || channelType === 'kakao_alarm') && !isLinked) {
       if (status === 'pending') return '(연동 요청 중)'
       if (status === 'rejected') return '(반려)'
     }
@@ -161,12 +161,22 @@ const ChannelItem = ({
               </>
             )}
 
-            {/* 일반 채널: 상세 버튼 */}
-            {channelType !== 'kakao_counsel' && channelType !== 'email' && (
+            {/* 웹챗/챗봇, 메시지: 상세 버튼 */}
+            {(channelType === 'webchat' || channelType === 'message') && (
               <Button variant='tonal' color='primary' size='small' onClick={onDetailClick} sx={{ minWidth: 'unset' }}>
                 상세
               </Button>
             )}
+
+            {/* 일반 채널: 상세 버튼 */}
+            {channelType !== 'kakao_counsel' &&
+              channelType !== 'email' &&
+              channelType !== 'webchat' &&
+              channelType !== 'message' && (
+                <Button variant='tonal' color='primary' size='small' onClick={onDetailClick} sx={{ minWidth: 'unset' }}>
+                  상세
+                </Button>
+              )}
 
             {/* 카카오톡 상담톡: 상세 버튼 */}
             {channelType === 'kakao_counsel' && (

@@ -27,8 +27,6 @@ const GeneralSettingForm = () => {
     ticketId,
     handleFileChange,
     handleRemoveFile,
-    handleDownloadFile,
-    bytesToMB,
     MAX_FILE_SIZE_MB
   } = useGeneralSetting()
 
@@ -157,8 +155,7 @@ const GeneralSettingForm = () => {
             fileInputRef={fileInputRef}
             onFileChange={handleFileChange}
             onRemoveFile={handleRemoveFile}
-            onDownloadFile={handleDownloadFile}
-            bytesToMB={bytesToMB}
+            useBytesToMB={true}
           />
         </Grid>
 

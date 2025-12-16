@@ -36,6 +36,8 @@ const ChannelItem = ({
     // 웹챗/챗봇: 사용 안 함 상태 표시
     if (channelType === 'webchat' && isLinked && isEnabled === false) {
       return '(사용 안 함)'
+    } else if (channelType === 'webchat' && isLinked && isEnabled === true) {
+      return '(사용 중)'
     }
     // 메시지, 카카오 알림톡: 연동 요청 중, 반려 상태 표시
     if ((channelType === 'message' || channelType === 'kakao_alarm') && !isLinked) {

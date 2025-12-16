@@ -23,7 +23,8 @@ const colorSchemes = (skin, layoutType = 'dashboard') => {
           lightOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.16)',
           mainOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.24)',
           darkOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.32)',
-          darkerOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.38)'
+          darkerOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.38)',
+          disabled: 'rgb(var(--mui-palette-primary-mainChannel) / 0.45)'
         },
         secondary: {
           main: '#808390',

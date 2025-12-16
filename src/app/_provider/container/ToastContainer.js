@@ -19,7 +19,7 @@ const ToastContainer = styled(Box)(({ theme }) => {
       fontWeight: 400,
       letterSpacing: '0.14px',
       boxShadow: theme.shadows[4],
-      color: theme.palette.text.primary,
+      color: 'var(--mui-palette-text-primary)',
       borderRadius: theme.shape.borderRadius,
       fontSize: theme.typography.body1.fontSize,
       background: theme.palette.background.paper,

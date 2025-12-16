@@ -10,10 +10,30 @@ const FileUploadWithChip = ({
   fileInputRef,
   onFileChange,
   onRemoveFile,
-  onDownloadFile,
-  bytesToMB,
-  useStorage = 'true'
+  useBytesToMB = false,
+  useStorage = 'true',
+  disabled = false,
+  noContentlabel = '업로드된 파일이 없습니다.'
 }) => {
+  const bytesToMB = ({ bytes, fixed = 2 }) => {
+    return (bytes / (1024 * 1024)).toFixed(fixed)
+  }
+
+  const handleDownloadFile = () => {
+    if (!uploadedFile) return
+
+    // Blob URL 생성
+    const url = URL.createObjectURL(uploadedFile)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = uploadedFile.name
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    // 메모리 해제
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <Box>
       {useStorage === 'true' && (
@@ -21,27 +41,36 @@ const FileUploadWithChip = ({
           <Typography variant='InputLabel' color='text.primary'>
             {label}
           </Typography>
-          <TextCountLabel
-            label=''
-            value={uploadedFile ? parseFloat(bytesToMB({ bytes: uploadedFile.size, fixed: 2 })) : 0}
-            limit={maxFileSizeMB}
-            unit='MB'
-            typoType='body2'
-            sx={{ mt: 0 }}
-          />
+          {useBytesToMB && (
+            <TextCountLabel
+              label=''
+              value={uploadedFile ? parseFloat(bytesToMB({ bytes: uploadedFile.size, fixed: 2 })) : 0}
+              limit={maxFileSizeMB}
+              unit='MB'
+              typoType='body2'
+              sx={{ mt: 0 }}
+            />
+          )}
         </Box>
       )}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-        <Button variant='contained' color='primary' component='label' size='small' sx={{ px: '14px', py: '6px' }}>
+        <Button
+          variant='contained'
+          color='primary'
+          component='label'
+          size='small'
+          disabled={disabled}
+          sx={{ px: '14px', py: '6px' }}
+        >
           파일 업로드
-          <input ref={fileInputRef} type='file' hidden accept={accept} onChange={onFileChange} />
+          <input ref={fileInputRef} type='file' hidden accept={accept} onChange={onFileChange} disabled={disabled} />
         </Button>
         {uploadedFile ? (
           <Tooltip title={uploadedFile.name} arrow>
             <Chip
               label={`${uploadedFile.name}`}
               onDelete={onRemoveFile}
-              onClick={onDownloadFile}
+              onClick={handleDownloadFile}
               color='secondary'
               variant='tonal'
               sx={{
@@ -54,7 +83,7 @@ const FileUploadWithChip = ({
             />
           </Tooltip>
         ) : (
-          <Typography variant='body2'>업로드 된 파일이 없습니다.</Typography>
+          <Typography variant='body2'>{noContentlabel}</Typography>
         )}
       </Box>
     </Box>

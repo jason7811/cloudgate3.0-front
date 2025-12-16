@@ -12,16 +12,9 @@ import CustomDialogTitle from '@/components/BaseDialog/CustomDialogTitle'
 import { useAlert } from '@/components/AlertTwc'
 import CustomTextField from '@core/components/mui/TextField'
 import { Controller, useForm } from 'react-hook-form'
-import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 import FileUploadWithChip from '@/components/FileUploadWithChip'
-import { bytesToMB } from '@/features/brand/brand-manager/lib/utils'
 import { MAX_FILE_SIZE_MB } from '@/features/brand/brand-manager/lib/constants'
-
-// 어시스턴트명 검증 스키마 (50자 제한)
-const assistantNameSchema = yup.object().shape({
-  assistantName: yup.string().required('어시스턴트명을 입력해주세요.').max(50, '어시스턴트명은 50자 이하여야 합니다.')
-})
 
 const AddAssistantDialog = ({ isOpen, callbackClose }) => {
   const defaultValues = {
@@ -38,8 +31,7 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
     formState: { errors }
   } = useForm({
     defaultValues,
-    mode: 'onChange',
-    resolver: yupResolver(assistantNameSchema)
+    mode: 'onChange'
   })
 
   const { open, handleClose: originalHandleClose } = useAlert(null, {
@@ -61,20 +53,6 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
     }
-  }
-
-  // 파일 다운로드 핸들러
-  const handleDownloadFile = () => {
-    if (!uploadedFile) return
-
-    const url = URL.createObjectURL(uploadedFile)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = uploadedFile.name
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    URL.revokeObjectURL(url)
   }
 
   // 샘플 다운로드 핸들러
@@ -164,8 +142,7 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
                 fileInputRef={fileInputRef}
                 onFileChange={handleFileChange}
                 onRemoveFile={handleRemoveFile}
-                onDownloadFile={handleDownloadFile}
-                bytesToMB={bytesToMB}
+                useBytesToMB={false}
                 useStorage='false'
               />
             </Grid>

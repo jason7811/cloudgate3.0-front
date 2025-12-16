@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 import { useBrandName } from '@/components/TitleHeader/hooks/useBrandName'
-import { bytesToMB } from '../lib/utils'
 import { MAX_FILE_SIZE_MB } from '../lib/constants'
 
 export const useGeneralSetting = () => {
@@ -58,21 +57,6 @@ export const useGeneralSetting = () => {
     }
   }
 
-  const handleDownloadFile = () => {
-    if (!uploadedFile) return
-
-    // Blob URL 생성
-    const url = URL.createObjectURL(uploadedFile)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = uploadedFile.name
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    // 메모리 해제
-    URL.revokeObjectURL(url)
-  }
-
   return {
     brandName,
     uploadedFile,
@@ -88,8 +72,6 @@ export const useGeneralSetting = () => {
     ticketId,
     handleFileChange,
     handleRemoveFile,
-    handleDownloadFile,
-    bytesToMB,
     MAX_FILE_SIZE_MB
   }
 }

@@ -17,9 +17,10 @@ import { useSelectTwc } from '../hooks/useSelectTwc'
  * @param {boolean} isInit - 초기화 여부
  * @param {boolean} required - 필수 여부
  * @param {function} callbackData - 선택된 값 변경 시 호출되는 콜백 함수
+ * @param {object} menuProps - MenuProps 설정 (PaperProps 등 포함)
  */
 const SelectTwc = props => {
-  const { listData, value = '', useAll, isDisabled, isInit, required, callbackData } = props
+  const { listData, value = '', useAll, isDisabled, isInit, required, callbackData, menuProps } = props
 
   // ** Hooks
   const { handleChange } = useSelectTwc(listData, value, isInit, required, callbackData)
@@ -33,7 +34,8 @@ const SelectTwc = props => {
         onChange: handleChange,
         displayEmpty: true,
         MenuProps: {
-          disableAutoFocusItem: true // 자동 포커스 비활성화
+          disableAutoFocusItem: true, // 자동 포커스 비활성화
+          ...menuProps // 추가 MenuProps 병합
         }
       }}
       name={listData.id} // 셀렉트 박스 이름

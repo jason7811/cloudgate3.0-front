@@ -109,7 +109,7 @@ export default function useLoginCard() {
           if (otpType === 'EMAIL') {
             router.push('/otp/email?step=2')
           } else if (otpType === 'AUTHY') {
-            router.push('/otp/authy?step=2')
+            router.push('/otp/authy?step=1')
           }
           return
         }

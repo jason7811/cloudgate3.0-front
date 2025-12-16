@@ -17,11 +17,17 @@ import { WEBCHAT_NATIVE_SDK_PUSH_ALARM_INFO } from '../../const'
 
 const SDKPushAlarmView = ({ onValidationChange }) => {
   const fileInputRef = useRef(null)
+  const onValidationChangeRef = useRef(onValidationChange)
   const [sdkPushAlarmUse, setSDKPushAlarmUse] = useState('unused')
   const [sdkPushAlarmTitle, setSDKPushAlarmTitle] = useState('')
   const [firebaseKeyFile, setFirebaseKeyFile] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
   const [uploadedFile, setUploadedFile] = useState(null)
+
+  // onValidationChange ref 업데이트
+  useEffect(() => {
+    onValidationChangeRef.current = onValidationChange
+  }, [onValidationChange])
 
   const options = [
     { value: 'used', label: '사용' },
@@ -36,13 +42,32 @@ const SDKPushAlarmView = ({ onValidationChange }) => {
     setSDKPushAlarmTitle(event.target.value)
   }
 
-  // 유효성 검사: 사용일 경우 어플명이 필수
+  // 유효성 검사: 사용일 경우 어플명이 필수, Firebase 키 파일 체크 시 파일 업로드 필수
   useEffect(() => {
-    if (onValidationChange) {
-      const isValid = sdkPushAlarmUse === 'unused' || sdkPushAlarmTitle.trim() !== ''
-      onValidationChange(isValid)
+    if (onValidationChangeRef.current) {
+      let isValid = false
+
+      if (sdkPushAlarmUse === 'unused') {
+        // 사용 안 함일 경우 항상 유효
+        isValid = true
+      } else if (sdkPushAlarmUse === 'used') {
+        // 사용일 경우 어플명이 필수
+        if (sdkPushAlarmTitle.trim() === '') {
+          isValid = false
+        } else {
+          // Firebase 키 파일을 체크했으면 파일 업로드 필수
+          if (firebaseKeyFile) {
+            isValid = uploadedFile !== null
+          } else {
+            // Firebase 키 파일을 체크하지 않았으면 어플명만 있으면 유효
+            isValid = true
+          }
+        }
+      }
+
+      onValidationChangeRef.current(isValid)
     }
-  }, [sdkPushAlarmUse, sdkPushAlarmTitle, onValidationChange])
+  }, [sdkPushAlarmUse, sdkPushAlarmTitle, firebaseKeyFile, uploadedFile])
 
   const handleFirebaseKeyFileChange = event => {
     setFirebaseKeyFile(event.target.checked)

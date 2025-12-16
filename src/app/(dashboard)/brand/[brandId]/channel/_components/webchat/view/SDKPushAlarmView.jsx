@@ -13,26 +13,17 @@ import FileUploadWithChip from '@components/FileUploadWithChip'
 import StyledRadioBox from '@components/RadioBox/styled/styledRadioBox'
 
 import ChannelRadioBox from '../../ChannelRadioBox'
-import { WEBCHAT_NATIVE_SDK_PUSH_ALARM_INFO } from '../../const'
+import { WEBCHAT_NATIVE_SDK_PUSH_ALARM_INFO, USE_OPTIONS } from '../../const'
 
 const SDKPushAlarmView = ({ onValidationChange }) => {
   const fileInputRef = useRef(null)
-  const onValidationChangeRef = useRef(onValidationChange)
   const [sdkPushAlarmUse, setSDKPushAlarmUse] = useState('unused')
   const [sdkPushAlarmTitle, setSDKPushAlarmTitle] = useState('')
   const [firebaseKeyFile, setFirebaseKeyFile] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
   const [uploadedFile, setUploadedFile] = useState(null)
 
-  // onValidationChange ref 업데이트
-  useEffect(() => {
-    onValidationChangeRef.current = onValidationChange
-  }, [onValidationChange])
-
-  const options = [
-    { value: 'used', label: '사용' },
-    { value: 'unused', label: '사용 안 함' }
-  ]
+  const isUsed = sdkPushAlarmUse === 'used'
 
   const handleSDKPushAlarmUseChange = event => {
     setSDKPushAlarmUse(event.target.value)
@@ -44,30 +35,30 @@ const SDKPushAlarmView = ({ onValidationChange }) => {
 
   // 유효성 검사: 사용일 경우 어플명이 필수, Firebase 키 파일 체크 시 파일 업로드 필수
   useEffect(() => {
-    if (onValidationChangeRef.current) {
-      let isValid = false
+    if (!onValidationChange) return
 
-      if (sdkPushAlarmUse === 'unused') {
-        // 사용 안 함일 경우 항상 유효
+    let isValid = false
+
+    if (sdkPushAlarmUse === 'unused') {
+      // 사용 안 함일 경우 항상 유효
+      isValid = true
+    } else {
+      // 사용일 경우 어플명이 필수
+      const hasAppName = sdkPushAlarmTitle.trim() !== ''
+
+      if (!hasAppName) {
+        isValid = false
+      } else if (firebaseKeyFile) {
+        // Firebase 키 파일을 체크했으면 파일 업로드 필수
+        isValid = uploadedFile !== null
+      } else {
+        // Firebase 키 파일을 체크하지 않았으면 어플명만 있으면 유효
         isValid = true
-      } else if (sdkPushAlarmUse === 'used') {
-        // 사용일 경우 어플명이 필수
-        if (sdkPushAlarmTitle.trim() === '') {
-          isValid = false
-        } else {
-          // Firebase 키 파일을 체크했으면 파일 업로드 필수
-          if (firebaseKeyFile) {
-            isValid = uploadedFile !== null
-          } else {
-            // Firebase 키 파일을 체크하지 않았으면 어플명만 있으면 유효
-            isValid = true
-          }
-        }
       }
-
-      onValidationChangeRef.current(isValid)
     }
-  }, [sdkPushAlarmUse, sdkPushAlarmTitle, firebaseKeyFile, uploadedFile])
+
+    onValidationChange(isValid)
+  }, [sdkPushAlarmUse, sdkPushAlarmTitle, firebaseKeyFile, uploadedFile, onValidationChange])
 
   const handleFirebaseKeyFileChange = event => {
     setFirebaseKeyFile(event.target.checked)
@@ -79,7 +70,7 @@ const SDKPushAlarmView = ({ onValidationChange }) => {
 
   const handleChevronClick = () => {
     // 사용 안 함일 때는 클릭 불가
-    if (sdkPushAlarmUse !== 'used') return
+    if (!isUsed) return
     setIsExpanded(!isExpanded)
   }
 
@@ -101,7 +92,7 @@ const SDKPushAlarmView = ({ onValidationChange }) => {
     <Grid container direction='column' spacing={2}>
       <ChannelRadioBox
         title='네이티브 SDK 푸시 알림 사용 설정'
-        options={options}
+        options={USE_OPTIONS}
         value={sdkPushAlarmUse}
         onChange={handleSDKPushAlarmUseChange}
         name='sdk-push-alarm-use-radio-group'
@@ -113,34 +104,24 @@ const SDKPushAlarmView = ({ onValidationChange }) => {
         onChange={handleSDKPushAlarmTitleChange}
         name='sdk-push-alarm-title-text-field'
         placeholder='알림을 받을 어플리케이션 이름을 입력해주세요.'
-        disabled={sdkPushAlarmUse !== 'used'}
+        disabled={!isUsed}
       />
       <StyledRadioBox padding={16} sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
         <Box sx={{ display: 'flex', flexDirection: 'row', gap: 1, alignItems: 'center', width: '100%' }}>
-          <Grid container direction='column' sx={{ flex: 1 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
             <FormControlLabel
-              control={
-                <Checkbox
-                  checked={firebaseKeyFile}
-                  onChange={handleFirebaseKeyFileChange}
-                  disabled={sdkPushAlarmUse !== 'used'}
-                />
-              }
+              control={<Checkbox checked={firebaseKeyFile} onChange={handleFirebaseKeyFileChange} disabled={!isUsed} />}
               label={
-                <Typography
-                  variant='h6'
-                  component='span'
-                  color={sdkPushAlarmUse === 'used' ? 'text.primary' : 'text.disabled'}
-                >
+                <Typography variant='h6' component='span' color={isUsed ? 'text.primary' : 'text.disabled'}>
                   Firebase 서비스 계정 키 파일
                 </Typography>
               }
             />
-            <Typography variant='body2' color={sdkPushAlarmUse === 'used' ? 'text.primary' : 'text.disabled'} ml={7}>
+            <Typography variant='body2' color={isUsed ? 'text.primary' : 'text.disabled'} ml={7}>
               <Typography
                 variant='body2'
                 component='span'
-                color={sdkPushAlarmUse === 'used' ? 'primary.main' : 'primary.disabled'}
+                color={isUsed ? 'primary.main' : 'primary.disabled'}
                 sx={{ cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
                 onClick={() => {
                   window.open(
@@ -154,13 +135,13 @@ const SDKPushAlarmView = ({ onValidationChange }) => {
               방법을 참고하여, <br />
               비공개 키 JSON 파일을 첨부해 주세요.
             </Typography>
-          </Grid>
+          </Box>
           <Box
             sx={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              cursor: sdkPushAlarmUse === 'used' ? 'pointer' : 'not-allowed',
+              cursor: isUsed ? 'pointer' : 'not-allowed',
               ml: 'auto'
             }}
             onClick={handleChevronClick}
@@ -168,14 +149,13 @@ const SDKPushAlarmView = ({ onValidationChange }) => {
             <i
               className={`tabler-chevron-${isExpanded ? 'down' : 'right'} text-[24px]`}
               style={{
-                color:
-                  sdkPushAlarmUse === 'used' ? 'var(--mui-palette-text-primary)' : 'var(--mui-palette-action-disabled)',
-                pointerEvents: sdkPushAlarmUse === 'used' ? 'auto' : 'none'
+                color: isUsed ? 'var(--mui-palette-text-primary)' : 'var(--mui-palette-action-disabled)',
+                pointerEvents: isUsed ? 'auto' : 'none'
               }}
             />
           </Box>
         </Box>
-        {isExpanded && sdkPushAlarmUse === 'used' && (
+        {isExpanded && isUsed && (
           <Box sx={{ pl: 4 }}>
             <FileUploadWithChip
               accept='.json'

@@ -1,13 +1,9 @@
 import ChannelRadioBox from '../../ChannelRadioBox'
+import { USE_OPTIONS } from '../../const'
 
 const UseSettingView = ({ value, onChange }) => {
-  const options = [
-    { value: 'used', label: '사용' },
-    { value: 'unused', label: '사용 안 함' }
-  ]
-
   return (
-    <ChannelRadioBox title='사용 설정' options={options} value={value} onChange={onChange} name='use-radio-group' />
+    <ChannelRadioBox title='사용 설정' options={USE_OPTIONS} value={value} onChange={onChange} name='use-radio-group' />
   )
 }
 

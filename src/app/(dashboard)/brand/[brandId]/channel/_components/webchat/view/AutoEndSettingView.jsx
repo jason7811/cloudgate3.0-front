@@ -9,7 +9,13 @@ import { Box } from '@mui/material'
 import { SelectTwc } from '@components/SelectTwc'
 
 import ChannelRadioBox from '../../ChannelRadioBox'
-import { AUTO_END_TIME_HOUR_OPTIONS, AUTO_END_TIME_MINUTE_OPTIONS } from '../../const'
+import {
+  AUTO_END_TIME_HOUR_OPTIONS,
+  AUTO_END_TIME_MINUTE_OPTIONS,
+  USE_OPTIONS,
+  AUTO_END_TIME_PRESETS,
+  AUTO_END_APPLY_CRITERIA_OPTIONS
+} from '../../const'
 
 // 시간 선택 버튼 컴포넌트
 const TimePresetButton = ({ label, hour, minute, currentHour, currentMinute, onSelect }) => {
@@ -33,23 +39,7 @@ const AutoEndSettingView = () => {
   const [applyTimeHour, setApplyTimeHour] = useState('0hours')
   const [applyTimeMinute, setApplyTimeMinute] = useState('0minutes')
 
-  // 시간 프리셋 버튼 설정
-  const timePresets = [
-    { label: '30분', hour: '0hours', minute: '30minutes' },
-    { label: '2시간', hour: '2hours', minute: '0minutes' },
-    { label: '6시간', hour: '6hours', minute: '0minutes' },
-    { label: '8시간', hour: '8hours', minute: '0minutes' }
-  ]
-
-  const autoEndUseOptions = [
-    { value: 'used', label: '사용' },
-    { value: 'unused', label: '사용 안 함' }
-  ]
-
-  const applyCriteriaOptions = [
-    { value: 'availableTime', label: '채팅 가능 시간에만' },
-    { value: 'outsideWorkTime', label: '근무 외 시간도 포함' }
-  ]
+  const isUsed = autoEndUse === 'used'
 
   const handleAutoEndUseChange = event => {
     setAutoEndUse(event.target.value)
@@ -71,22 +61,27 @@ const AutoEndSettingView = () => {
     }
   }
 
+  const handlePresetSelect = (hour, minute) => {
+    setApplyTimeHour(hour)
+    setApplyTimeMinute(minute)
+  }
+
   return (
     <Grid container direction='column'>
       <ChannelRadioBox
         title='상담 자동 종료 시간 사용 설정'
-        options={autoEndUseOptions}
+        options={USE_OPTIONS}
         value={autoEndUse}
         onChange={handleAutoEndUseChange}
         name='auto-end-use-radio-group'
       />
       <ChannelRadioBox
         title='적용 기준'
-        options={applyCriteriaOptions}
+        options={AUTO_END_APPLY_CRITERIA_OPTIONS}
         value={applyCriteria}
         onChange={handleApplyCriteriaChange}
         name='apply-criteria-radio-group'
-        disabled={autoEndUse !== 'used'}
+        disabled={!isUsed}
       />
 
       {/* 자동 종료 시간 설정 section */}
@@ -101,7 +96,7 @@ const AutoEndSettingView = () => {
               }}
               value={applyTimeHour}
               callbackData={handleApplyTimeHourChange}
-              isDisabled={autoEndUse !== 'used'}
+              isDisabled={!isUsed}
               menuProps={{
                 PaperProps: {
                   sx: {
@@ -122,13 +117,13 @@ const AutoEndSettingView = () => {
               }}
               value={applyTimeMinute}
               callbackData={handleApplyTimeMinuteChange}
-              isDisabled={autoEndUse !== 'used'}
+              isDisabled={!isUsed}
             />
           </Box>
         </Grid>
         <Grid size='auto'>
-          <ButtonGroup variant='outlined' color='primary' disabled={autoEndUse !== 'used'}>
-            {timePresets.map(preset => (
+          <ButtonGroup variant='outlined' color='primary' disabled={!isUsed}>
+            {AUTO_END_TIME_PRESETS.map(preset => (
               <TimePresetButton
                 key={preset.label}
                 label={preset.label}
@@ -136,10 +131,7 @@ const AutoEndSettingView = () => {
                 minute={preset.minute}
                 currentHour={applyTimeHour}
                 currentMinute={applyTimeMinute}
-                onSelect={() => {
-                  setApplyTimeHour(preset.hour)
-                  setApplyTimeMinute(preset.minute)
-                }}
+                onSelect={() => handlePresetSelect(preset.hour, preset.minute)}
               />
             ))}
           </ButtonGroup>

@@ -14,22 +14,7 @@ import { useAlert } from '@/components/AlertTwc'
 import ProgressBox from '@/components/ProgressBox/ProgressBox'
 
 import { UseSettingView, AutoEndSettingView, SDKPushAlarmView } from './view'
-
-// ProgressBox 아이템 정의
-const progressItems = [
-  {
-    icon: 'tabler-settings',
-    text: '사용 설정'
-  },
-  {
-    icon: 'tabler-checkbox',
-    text: '상담 자동종료시간 설정'
-  },
-  {
-    icon: 'tabler-bell-ringing',
-    text: '네이티브 SDK 푸시 알림 설정'
-  }
-]
+import { WEBCHAT_DIALOG_PROGRESS_ITEMS } from '../const'
 
 const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
   const [currentStep, setCurrentStep] = useState(0)
@@ -41,7 +26,7 @@ const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
   }
 
   const handleNext = () => {
-    if (currentStep < progressItems.length - 1) {
+    if (currentStep < WEBCHAT_DIALOG_PROGRESS_ITEMS.length - 1) {
       setCurrentStep(currentStep + 1)
     }
   }
@@ -78,7 +63,7 @@ const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
   const content = getContent()
   const isUsed = use === 'used'
   const isFirstStep = currentStep === 0
-  const isLastStep = currentStep === progressItems.length - 1
+  const isLastStep = currentStep === WEBCHAT_DIALOG_PROGRESS_ITEMS.length - 1
 
   return (
     <Dialog
@@ -98,7 +83,7 @@ const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
         <Grid container spacing={4}>
           {/* 왼쪽: ProgressBox */}
           <Grid size={4}>
-            <ProgressBox items={progressItems} currentStep={currentStep} />
+            <ProgressBox items={WEBCHAT_DIALOG_PROGRESS_ITEMS} currentStep={currentStep} />
           </Grid>
 
           {/* 오른쪽: 컨텐츠 영역 */}

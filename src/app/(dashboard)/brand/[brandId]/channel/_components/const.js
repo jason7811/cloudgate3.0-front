@@ -1,3 +1,19 @@
+export const CHANNEL_GUIDE_URL = {
+  webchat: 'https://thewhitecommunication.notion.site/cec838d03a554db590492aaff5ea26d4',
+  message: 'https://thewhitecommunication.notion.site/ca88bd6d3adf4b788dcdb69e26c53504',
+  kakao_alarm: 'https://thewhitecommunication.notion.site/809766b5160b4354980b93832b3ee622',
+  kakao_counsel: 'https://thewhitecommunication.notion.site/ef6ab26d280f42888eda30ccbfdbccb6',
+  naver_talk: 'https://thewhitecommunication.notion.site/edf84815ee52488d8b64e39cfa72ebc7',
+  email: 'https://thewhitecommunication.notion.site/ac46d9c8b8504979ae969516ede23e7a'
+}
+
+// ** 웹챗 상수
+
+// SDK 푸시 알림 사용 설정 정보
+export const WEBCHAT_NATIVE_SDK_PUSH_ALARM_INFO = `∙ Android 및 iOS 네이티브 앱을 운영 중이라면, SDK를 연동하여 실시간 푸시 알림을 받을 수 있습니다.
+∙ 해당 플랫폼의 푸시 알림 연동을 설정합니다. 체크 시 연동이 활성화되며, 체크 해제 시 연동이 중지되고 해당 플랫폼의 등록 정보는 삭제됩니다.
+∙ 현재 푸시 알림은 Firebase Cloud Messaging(FCM) 기반으로 제공합니다.`
+
 // 자동 종료 시간 설정 - 시간 옵션
 export const AUTO_END_TIME_HOUR_OPTIONS = [
   { id: '0hours', name: '0시간' },
@@ -36,7 +52,3 @@ export const AUTO_END_TIME_MINUTE_OPTIONS = [
   { id: '40minutes', name: '40분' },
   { id: '50minutes', name: '50분' }
 ]
-
-export const WEBCHAT_NATIVE_SDK_PUSH_ALARM_INFO = `∙ Android 및 iOS 네이티브 앱을 운영 중이라면, SDK를 연동하여 실시간 푸시 알림을 받을 수 있습니다.
-∙ 해당 플랫폼의 푸시 알림 연동을 설정합니다. 체크 시 연동이 활성화되며, 체크 해제 시 연동이 중지되고 해당 플랫폼의 등록 정보는 삭제됩니다.
-∙ 현재 푸시 알림은 Firebase Cloud Messaging(FCM) 기반으로 제공합니다.`

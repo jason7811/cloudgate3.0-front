@@ -1,22 +1,54 @@
 'use client'
 import { useState } from 'react'
-import ChannelRadioBox from '../ChannelRadioBox'
+
 import Grid from '@mui/material/Grid2'
 import ButtonGroup from '@mui/material/ButtonGroup'
 import Button from '@mui/material/Button'
 import { Box } from '@mui/material'
-import { SelectTwc } from '@/components/SelectTwc'
-import { AUTO_END_TIME_HOUR_OPTIONS, AUTO_END_TIME_MINUTE_OPTIONS } from '../const'
+
+import { SelectTwc } from '@components/SelectTwc'
+
+import ChannelRadioBox from '../../ChannelRadioBox'
+import { AUTO_END_TIME_HOUR_OPTIONS, AUTO_END_TIME_MINUTE_OPTIONS } from '../../const'
+
+// 시간 선택 버튼 컴포넌트
+const TimePresetButton = ({ label, hour, minute, currentHour, currentMinute, onSelect }) => {
+  const isSelected = currentHour === hour && currentMinute === minute
+
+  return (
+    <Button
+      onClick={onSelect}
+      sx={{
+        backgroundColor: isSelected ? 'var(--mui-palette-primary-lightOpacity)' : 'transparent'
+      }}
+    >
+      {label}
+    </Button>
+  )
+}
 
 const AutoEndSettingView = () => {
   const [autoEndUse, setAutoEndUse] = useState('unused')
-  const [applyCriteria, setApplyCriteria] = useState('')
+  const [applyCriteria, setApplyCriteria] = useState('availableTime')
   const [applyTimeHour, setApplyTimeHour] = useState('0hours')
   const [applyTimeMinute, setApplyTimeMinute] = useState('0minutes')
 
-  const options = [
+  // 시간 프리셋 버튼 설정
+  const timePresets = [
+    { label: '30분', hour: '0hours', minute: '30minutes' },
+    { label: '2시간', hour: '2hours', minute: '0minutes' },
+    { label: '6시간', hour: '6hours', minute: '0minutes' },
+    { label: '8시간', hour: '8hours', minute: '0minutes' }
+  ]
+
+  const autoEndUseOptions = [
     { value: 'used', label: '사용' },
     { value: 'unused', label: '사용 안 함' }
+  ]
+
+  const applyCriteriaOptions = [
+    { value: 'availableTime', label: '채팅 가능 시간에만' },
+    { value: 'outsideWorkTime', label: '근무 외 시간도 포함' }
   ]
 
   const handleAutoEndUseChange = event => {
@@ -43,14 +75,14 @@ const AutoEndSettingView = () => {
     <Grid container direction='column'>
       <ChannelRadioBox
         title='상담 자동 종료 시간 사용 설정'
-        options={options}
+        options={autoEndUseOptions}
         value={autoEndUse}
         onChange={handleAutoEndUseChange}
         name='auto-end-use-radio-group'
       />
       <ChannelRadioBox
         title='적용 기준'
-        options={options}
+        options={applyCriteriaOptions}
         value={applyCriteria}
         onChange={handleApplyCriteriaChange}
         name='apply-criteria-radio-group'
@@ -96,67 +128,20 @@ const AutoEndSettingView = () => {
         </Grid>
         <Grid size='auto'>
           <ButtonGroup variant='outlined' color='primary' disabled={autoEndUse !== 'used'}>
-            <Button
-              value='30min'
-              onClick={() => {
-                setApplyTimeHour('0hours')
-                setApplyTimeMinute('30minutes')
-              }}
-              sx={{
-                backgroundColor:
-                  applyTimeHour === '0hours' && applyTimeMinute === '30minutes'
-                    ? 'var(--mui-palette-primary-lightOpacity)'
-                    : 'transparent'
-              }}
-            >
-              30분
-            </Button>
-            <Button
-              value='2hours'
-              onClick={() => {
-                setApplyTimeHour('2hours')
-                setApplyTimeMinute('0minutes')
-              }}
-              sx={{
-                backgroundColor:
-                  applyTimeHour === '2hours' && applyTimeMinute === '0minutes'
-                    ? 'var(--mui-palette-primary-lightOpacity)'
-                    : 'transparent'
-              }}
-            >
-              2시간
-            </Button>
-
-            <Button
-              value='6hours'
-              onClick={() => {
-                setApplyTimeHour('6hours')
-                setApplyTimeMinute('0minutes')
-              }}
-              sx={{
-                backgroundColor:
-                  applyTimeHour === '6hours' && applyTimeMinute === '0minutes'
-                    ? 'var(--mui-palette-primary-lightOpacity)'
-                    : 'transparent'
-              }}
-            >
-              6시간
-            </Button>
-            <Button
-              value='8hours'
-              onClick={() => {
-                setApplyTimeHour('8hours')
-                setApplyTimeMinute('0minutes')
-              }}
-              sx={{
-                backgroundColor:
-                  applyTimeHour === '8hours' && applyTimeMinute === '0minutes'
-                    ? 'var(--mui-palette-primary-lightOpacity)'
-                    : 'transparent'
-              }}
-            >
-              8시간
-            </Button>
+            {timePresets.map(preset => (
+              <TimePresetButton
+                key={preset.label}
+                label={preset.label}
+                hour={preset.hour}
+                minute={preset.minute}
+                currentHour={applyTimeHour}
+                currentMinute={applyTimeMinute}
+                onSelect={() => {
+                  setApplyTimeHour(preset.hour)
+                  setApplyTimeMinute(preset.minute)
+                }}
+              />
+            ))}
           </ButtonGroup>
         </Grid>
       </Grid>

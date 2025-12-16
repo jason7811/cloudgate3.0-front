@@ -1,19 +1,21 @@
 'use client'
-import { useState, useRef } from 'react'
-import CustomTextField from '@/@core/components/mui/TextField'
-import ChannelRadioBox from '../ChannelRadioBox'
+import { useState, useRef, useEffect } from 'react'
+
 import Grid from '@mui/material/Grid2'
-import StyledRadioBox from '@/components/RadioBox/styled/styledRadioBox'
+import Box from '@mui/material/Box'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Typography from '@mui/material/Typography'
-import { Box, useTheme } from '@mui/material'
-import InfoBox from '@/@brand/components/InfoBox'
-import FileUploadWithChip from '@/components/FileUploadWithChip'
-import { WEBCHAT_NATIVE_SDK_PUSH_ALARM_INFO } from '../const'
 
-const SDKPushAlarmView = () => {
-  const theme = useTheme()
+import CustomTextField from '@core/components/mui/TextField'
+import InfoBox from '@brand/components/InfoBox'
+import FileUploadWithChip from '@components/FileUploadWithChip'
+import StyledRadioBox from '@components/RadioBox/styled/styledRadioBox'
+
+import ChannelRadioBox from '../../ChannelRadioBox'
+import { WEBCHAT_NATIVE_SDK_PUSH_ALARM_INFO } from '../../const'
+
+const SDKPushAlarmView = ({ onValidationChange }) => {
   const fileInputRef = useRef(null)
   const [sdkPushAlarmUse, setSDKPushAlarmUse] = useState('unused')
   const [sdkPushAlarmTitle, setSDKPushAlarmTitle] = useState('')
@@ -33,6 +35,14 @@ const SDKPushAlarmView = () => {
   const handleSDKPushAlarmTitleChange = event => {
     setSDKPushAlarmTitle(event.target.value)
   }
+
+  // 유효성 검사: 사용일 경우 어플명이 필수
+  useEffect(() => {
+    if (onValidationChange) {
+      const isValid = sdkPushAlarmUse === 'unused' || sdkPushAlarmTitle.trim() !== ''
+      onValidationChange(isValid)
+    }
+  }, [sdkPushAlarmUse, sdkPushAlarmTitle, onValidationChange])
 
   const handleFirebaseKeyFileChange = event => {
     setFirebaseKeyFile(event.target.checked)
@@ -81,7 +91,7 @@ const SDKPushAlarmView = () => {
         disabled={sdkPushAlarmUse !== 'used'}
       />
       <StyledRadioBox padding={16} sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-        <Box sx={{ display: 'flex', flexDirection: 'row', gap: 1, alignItems: 'center' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'row', gap: 1, alignItems: 'center', width: '100%' }}>
           <Grid container direction='column' sx={{ flex: 1 }}>
             <FormControlLabel
               control={
@@ -106,10 +116,18 @@ const SDKPushAlarmView = () => {
                 variant='body2'
                 component='span'
                 color={sdkPushAlarmUse === 'used' ? 'primary.main' : 'primary.disabled'}
+                sx={{ cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}
+                onClick={() => {
+                  window.open(
+                    'https://firebase.google.com/docs/cloud-messaging/send/v1-api?hl=ko#authorize-http-v1-send-requests',
+                    '_blank'
+                  )
+                }}
               >
                 '수동으로 사용자 인증 정보 제공'
               </Typography>{' '}
-              방법을 참고하여, 비공개 키 JSON 파일을 첨부해 주세요.
+              방법을 참고하여, <br />
+              비공개 키 JSON 파일을 첨부해 주세요.
             </Typography>
           </Grid>
           <Box

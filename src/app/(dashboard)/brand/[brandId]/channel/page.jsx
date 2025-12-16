@@ -138,6 +138,8 @@ export default function ChannelPage() {
       </Grid>
 
       {/* 모달들 */}
+
+      {/* 웹챗/챗봇 모달 */}
       {openModal.type === 'webchat' && openModal.channel && (
         <WebChatDialog
           isOpen={openModal.type === 'webchat'}
@@ -147,6 +149,8 @@ export default function ChannelPage() {
           isEnabled={openModal.channel.isEnabled}
         />
       )}
+
+      {/* 문자 메시지 모달 */}
       {openModal.type === 'message' && openModal.channel && (
         <MessageDialog
           isOpen={openModal.type === 'message'}
@@ -155,6 +159,8 @@ export default function ChannelPage() {
           isLinked={openModal.channel.isLinked}
         />
       )}
+
+      {/* 카카오 알림톡 모달 */}
       {openModal.type === 'kakao_alarm' && openModal.channel && (
         <KakaoAlarmDialog
           isOpen={openModal.type === 'kakao_alarm'}
@@ -163,6 +169,8 @@ export default function ChannelPage() {
           isLinked={openModal.channel.isLinked}
         />
       )}
+
+      {/* 카카오 상담톡 모달 */}
       {openModal.type === 'kakao_counsel' && openModal.channel && (
         <KakaoCounselDialog
           isOpen={openModal.type === 'kakao_counsel'}
@@ -171,6 +179,8 @@ export default function ChannelPage() {
           isLinked={openModal.channel.isLinked}
         />
       )}
+
+      {/* 네이버 톡톡 모달 */}
       {openModal.type === 'naver_talk' && openModal.channel && (
         <NaverTalkDialog
           isOpen={openModal.type === 'naver_talk'}
@@ -179,6 +189,8 @@ export default function ChannelPage() {
           isLinked={openModal.channel.isLinked}
         />
       )}
+
+      {/* 이메일 모달 */}
       {openModal.type === 'email' && openModal.channel && (
         <EmailDialog
           isOpen={openModal.type === 'email'}

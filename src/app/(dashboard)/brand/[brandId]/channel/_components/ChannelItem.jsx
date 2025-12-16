@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Box, Typography, Button, Select, MenuItem } from '@mui/material'
 import Image from 'next/image'
+import { Box, Typography, Button, Select, MenuItem } from '@mui/material'
 import CustomTextField from '@core/components/mui/TextField'
+import { CHANNEL_GUIDE_URL } from './const'
 
 const ChannelItem = ({
   icon,
@@ -31,9 +32,10 @@ const ChannelItem = ({
   }
 
   const [selectedEmail, setSelectedEmail] = useState(emails.length > 0 ? getEmailValue(emails[0]) : '')
+
   // 상태 텍스트
   const getStatusText = () => {
-    // 웹챗/챗봇: 사용 안 함 상태 표시
+    // 웹챗/챗봇: 사용 중 / 사용 안 함 상태 표시
     if (channelType === 'webchat' && isLinked && isEnabled === false) {
       return '(사용 안 함)'
     } else if (channelType === 'webchat' && isLinked && isEnabled === true) {
@@ -48,6 +50,110 @@ const ChannelItem = ({
   }
 
   const statusText = getStatusText()
+
+  // 이용가이드 클릭 핸들러
+  const handleGuideClick = () => {
+    // onGuideClick이 있으면 실행
+    if (onGuideClick) {
+      onGuideClick()
+    }
+    // channelType에 맞는 링크 열기
+    if (channelType && CHANNEL_GUIDE_URL[channelType]) {
+      window.open(CHANNEL_GUIDE_URL[channelType], '_blank')
+    }
+  }
+
+  // 이메일 입력 필드 렌더링
+  const renderEmailField = () => {
+    if (emails.length > 1) {
+      return (
+        <CustomTextField
+          select
+          size='small'
+          value={selectedEmail}
+          onChange={e => setSelectedEmail(e.target.value)}
+          placeholder={emails.length > 0 ? getEmailDisplayText(emails[0]) : ''}
+          sx={{
+            '& .MuiInputBase-root': {
+              height: '32px'
+            }
+          }}
+          SelectProps={{
+            renderValue: value => {
+              const emailItem = emails.find(e => getEmailValue(e) === value)
+              return emailItem ? getEmailDisplayText(emailItem) : value
+            }
+          }}
+        >
+          {emails.map((emailItem, index) => {
+            const emailValue = getEmailValue(emailItem)
+            const displayText = getEmailDisplayText(emailItem)
+            return (
+              <MenuItem key={index} value={emailValue}>
+                {displayText}
+              </MenuItem>
+            )
+          })}
+        </CustomTextField>
+      )
+    }
+    return (
+      <CustomTextField
+        size='small'
+        value={emails.length > 0 ? getEmailDisplayText(emails[0]) : ''}
+        placeholder={emails.length > 0 ? getEmailDisplayText(emails[0]) : '이메일을 입력하세요'}
+        InputProps={{
+          readOnly: true
+        }}
+        sx={{
+          '& .MuiInputBase-root': {
+            height: '32px'
+          }
+        }}
+      />
+    )
+  }
+
+  // 연동 완료 상태의 버튼들 렌더링
+  const renderLinkedButtons = () => {
+    // 이메일: 이메일 입력창 + 상세 + 신규
+    if (channelType === 'email') {
+      return (
+        <>
+          {renderEmailField()}
+          <Button variant='outlined' color='secondary' size='small' onClick={onDetailClick} sx={{ minWidth: 'unset' }}>
+            상세
+          </Button>
+          <Button variant='contained' color='primary' size='small' onClick={onNewEmailClick} sx={{ minWidth: 'unset' }}>
+            신규
+          </Button>
+        </>
+      )
+    }
+
+    // 카카오 상담톡: 자동 종료 설정 + 상세
+    if (channelType === 'kakao_counsel') {
+      return (
+        <>
+          <Button variant='outlined' color='primary' size='small' onClick={onAutoCloseClick}>
+            자동 종료 설정
+          </Button>
+          <Button variant='tonal' color='primary' size='small' onClick={onDetailClick} sx={{ minWidth: 'unset' }}>
+            상세
+          </Button>
+        </>
+      )
+    }
+
+    // 나머지 채널: 상세 버튼만
+    return (
+      <Button variant='tonal' color='primary' size='small' onClick={onDetailClick} sx={{ minWidth: 'unset' }}>
+        상세
+      </Button>
+    )
+  }
+
+  //* 최종 Channel Item 렌더링
   return (
     <Box
       sx={{
@@ -86,113 +192,13 @@ const ChannelItem = ({
       {/* 오른쪽 정렬: 버튼들 */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         {isLinked ? (
-          <>
-            {/* 카카오톡 상담톡: 자동 종료 설정 버튼 */}
-            {channelType === 'kakao_counsel' && (
-              <Button variant='outlined' color='primary' size='small' onClick={onAutoCloseClick}>
-                자동 종료 설정
-              </Button>
-            )}
-
-            {/* 이메일: 이메일 입력창, 상세 버튼, 신규 버튼 */}
-            {channelType === 'email' && (
-              <>
-                {emails.length > 1 ? (
-                  <CustomTextField
-                    select
-                    size='small'
-                    value={selectedEmail}
-                    onChange={e => setSelectedEmail(e.target.value)}
-                    placeholder={emails.length > 0 ? getEmailDisplayText(emails[0]) : ''}
-                    sx={{
-                      '& .MuiInputBase-root': {
-                        height: '32px' // 원하는 높이로 조절
-                      }
-                    }}
-                    SelectProps={{
-                      renderValue: value => {
-                        const emailItem = emails.find(e => getEmailValue(e) === value)
-                        return emailItem ? getEmailDisplayText(emailItem) : value
-                      }
-                    }}
-                  >
-                    {emails.map((emailItem, index) => {
-                      const emailValue = getEmailValue(emailItem)
-                      const displayText = getEmailDisplayText(emailItem)
-                      return (
-                        <MenuItem key={index} value={emailValue}>
-                          {displayText}
-                        </MenuItem>
-                      )
-                    })}
-                  </CustomTextField>
-                ) : (
-                  <CustomTextField
-                    size='small'
-                    value={emails.length > 0 ? getEmailDisplayText(emails[0]) : ''}
-                    placeholder={emails.length > 0 ? getEmailDisplayText(emails[0]) : '이메일을 입력하세요'}
-                    InputProps={{
-                      readOnly: true
-                    }}
-                    sx={{
-                      '& .MuiInputBase-root': {
-                        height: '32px' // 원하는 높이로 조절
-                      }
-                    }}
-                  />
-                )}
-
-                <Button
-                  variant='outlined'
-                  color='secondary'
-                  size='small'
-                  onClick={onDetailClick}
-                  sx={{ minWidth: 'unset' }}
-                >
-                  상세
-                </Button>
-                <Button
-                  variant='contained'
-                  color='primary'
-                  size='small'
-                  onClick={onNewEmailClick}
-                  sx={{ minWidth: 'unset' }}
-                >
-                  신규
-                </Button>
-              </>
-            )}
-
-            {/* 웹챗/챗봇, 메시지: 상세 버튼 */}
-            {(channelType === 'webchat' || channelType === 'message') && (
-              <Button variant='tonal' color='primary' size='small' onClick={onDetailClick} sx={{ minWidth: 'unset' }}>
-                상세
-              </Button>
-            )}
-
-            {/* 일반 채널: 상세 버튼 */}
-            {channelType !== 'kakao_counsel' &&
-              channelType !== 'email' &&
-              channelType !== 'webchat' &&
-              channelType !== 'message' && (
-                <Button variant='tonal' color='primary' size='small' onClick={onDetailClick} sx={{ minWidth: 'unset' }}>
-                  상세
-                </Button>
-              )}
-
-            {/* 카카오톡 상담톡: 상세 버튼 */}
-            {channelType === 'kakao_counsel' && (
-              <Button variant='tonal' color='primary' size='small' onClick={onDetailClick} sx={{ minWidth: 'unset' }}>
-                상세
-              </Button>
-            )}
-          </>
+          renderLinkedButtons()
         ) : (
           <Button variant='contained' color='primary' size='small' onClick={onLinkClick} sx={{ minWidth: 'unset' }}>
             연동
           </Button>
         )}
-        <Button variant='outlined' color='secondary' size='small' onClick={onGuideClick}>
+        <Button variant='outlined' color='secondary' size='small' onClick={handleGuideClick}>
           이용가이드
         </Button>
       </Box>

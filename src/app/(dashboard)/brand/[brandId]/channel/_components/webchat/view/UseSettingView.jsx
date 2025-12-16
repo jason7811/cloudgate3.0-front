@@ -1,4 +1,4 @@
-import ChannelRadioBox from '../ChannelRadioBox'
+import ChannelRadioBox from '../../ChannelRadioBox'
 
 const UseSettingView = ({ value, onChange }) => {
   const options = [

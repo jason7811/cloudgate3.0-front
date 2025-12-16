@@ -1,10 +1,10 @@
 'use client'
-import { useId } from 'react'
 import { Box } from '@mui/material'
 import Grid from '@mui/material/Grid2'
-import RadioBox from '@components/RadioBox/RadioBox'
-import { Radio, RadioGroup } from '@mui/material'
 import Typography from '@mui/material/Typography'
+import { Radio, RadioGroup } from '@mui/material'
+
+import RadioBox from '@components/RadioBox/RadioBox'
 
 /**
  * ChannelRadioBox - 라디오 버튼 그룹 컴포넌트
@@ -17,9 +17,6 @@ import Typography from '@mui/material/Typography'
  * @param {string} name - RadioGroup의 name (optional)
  */
 const ChannelRadioBox = ({ title, options = [], value, onChange, disabled = false, name }) => {
-  const generatedId = useId()
-  const radioGroupName = name || generatedId
-
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
       {title && (
@@ -29,13 +26,7 @@ const ChannelRadioBox = ({ title, options = [], value, onChange, disabled = fals
           </Typography>
         </div>
       )}
-      <RadioGroup
-        name={radioGroupName}
-        value={value || ''}
-        onChange={onChange}
-        sx={{ display: 'block' }}
-        disabled={disabled}
-      >
+      <RadioGroup value={value || ''} onChange={onChange} sx={{ display: 'block' }} disabled={disabled}>
         <Grid container columnSpacing={'24px'}>
           {options.map((option, index) => (
             <Grid

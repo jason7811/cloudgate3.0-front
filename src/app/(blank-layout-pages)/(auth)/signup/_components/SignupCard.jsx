@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
@@ -34,24 +35,63 @@ export default function SignupCard({
     }
   })
 
+  // 약관 동의 상태 관리
+  const [termsAgreement, setTermsAgreement] = useState('')
+
   // 약관 데이터
   const termsList = [
     { key: 'allAgree', name: '전체 약관동의', variant: 'primary' },
     {
       key: 'termsOfService',
       name: '회원가입 및 이용약관 (필수)',
-      href: '/terms/service'
+      href: 'https://thewc.co.kr/termsofservice/'
     },
     {
       key: 'privacyPolicy',
       name: '개인정보 수집 및 이용 동의 (필수)',
-      href: '/terms/privacy'
+      href: 'https://thewc.co.kr/privacypolicy-cgterms/'
     },
     {
       key: 'marketingInfo',
       name: '마케팅 활용 동의 및 광고 수신 동의 (선택)'
     }
   ]
+
+  // 개별 약관 키 목록 (전체 약관동의 제외)
+  const individualTermsKeys = ['termsOfService', 'privacyPolicy', 'marketingInfo']
+
+  // 약관 동의 변경 핸들러
+  const handleTermsChange = data => {
+    const newValue = data.signupTerms || ''
+    const selectedArray = newValue.split(',').filter(v => v)
+    const prevArray = (termsAgreement || '').split(',').filter(v => v)
+
+    // 변경된 항목 확인
+    const clickedKey =
+      selectedArray.find(key => !prevArray.includes(key)) || prevArray.find(key => !selectedArray.includes(key))
+
+    let finalSelected = []
+
+    // 전체 약관동의 클릭
+    if (clickedKey === 'allAgree') {
+      finalSelected = selectedArray.includes('allAgree')
+        ? ['allAgree', ...individualTermsKeys] // 체크: 모두 선택
+        : [] // 해제: 모두 해제
+    }
+    // 개별 약관 클릭
+    else {
+      const individualSelected = selectedArray.filter(key => individualTermsKeys.includes(key))
+
+      // 개별 약관이 모두 체크되면 전체 약관동의도 체크
+      if (individualSelected.length === individualTermsKeys.length) {
+        finalSelected = ['allAgree', ...individualTermsKeys]
+      } else {
+        finalSelected = individualSelected
+      }
+    }
+
+    setTermsAgreement(finalSelected.join(','))
+  }
 
   return (
     <SignupAuthCard>
@@ -298,6 +338,9 @@ export default function SignupCard({
                   id: 'signupTerms',
                   data: termsList
                 }}
+                value={termsAgreement}
+                setKey='key'
+                callbackData={handleTermsChange}
                 renderLabel={item => (
                   <Box
                     sx={{
@@ -317,6 +360,7 @@ export default function SignupCard({
                     {item.href && (
                       <Link
                         href={item.href}
+                        target='_blank'
                         underline='hover'
                         sx={{
                           position: 'absolute',

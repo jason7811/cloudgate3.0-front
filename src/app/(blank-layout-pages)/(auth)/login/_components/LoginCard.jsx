@@ -36,7 +36,9 @@ export default function LoginCard() {
     onSubmit,
     alertOpen,
     alertMessage,
-    closeAlert
+    closeAlert,
+    saveCheckId,
+    handleChangeCheckBox
   } = useLoginCard()
 
   return (
@@ -103,6 +105,9 @@ export default function LoginCard() {
                     label: '',
                     data: [{ key: 'saveEmail', name: '아이디 저장' }]
                   }}
+                  value={saveCheckId.isSave ? 'saveEmail' : ''}
+                  setKey='key'
+                  callbackData={data => handleChangeCheckBox(!!data.saveEmail)}
                 />
                 <Link href='/find-account'>
                   <Typography

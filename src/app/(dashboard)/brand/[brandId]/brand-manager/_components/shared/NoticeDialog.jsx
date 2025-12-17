@@ -60,7 +60,12 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
   if (!editor) return null
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='sm'>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth='sm' // 650px
+    >
       <CustomDialogTitle
         title={isCreateMode ? '상담 공지사항 등록' : '상담 공지사항 수정'}
         subtitle={isCreateMode ? '상담 공지사항을 등록합니다.' : '상담 공지사항을 수정합니다.'}

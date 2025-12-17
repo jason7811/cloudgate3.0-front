@@ -39,7 +39,18 @@ const AlertTwc = props => {
   }
 
   return (
-    <Dialog open={open} onClose={handleClose} fullWidth width='600px'>
+    <Dialog
+      open={open}
+      onClose={handleClose}
+      maxWidth={false}
+      sx={{
+        '& .MuiDialog-paper': {
+          width: '600px',
+          maxWidth: '600px',
+          margin: 'auto'
+        }
+      }}
+    >
       {/* 다이얼로그 제목 */}
       {title && <DialogTitle>{title}</DialogTitle>}
 

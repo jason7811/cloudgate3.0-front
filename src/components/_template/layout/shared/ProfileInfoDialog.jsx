@@ -278,10 +278,15 @@ const ProfileInfoDialog = ({ isOpen, callbackClose }) => {
 
   return (
     <>
-      <Dialog maxWidth='sm' fullWidth open={open} onClose={handleClose} disableEnforceFocus TransitionComponent={Fade}>
+      <Dialog
+        maxWidth='sm' // 650px
+        fullWidth
+        open={open}
+        onClose={handleClose}
+        TransitionComponent={Fade}
+      >
+        <CustomDialogTitle title='프로필 설정' subtitle='나의 프로필 설정이 가능합니다' />
         <form noValidate autoComplete='off' onSubmit={handleSubmit(onSubmit)}>
-          <CustomDialogTitle title='프로필 설정' subtitle='나의 프로필 설정이 가능합니다' />
-
           <DialogContent>
             <Box sx={{ px: '20px', display: 'flex', flexDirection: 'column', gap: 3 }}>
               {/* 이름 | 아이디 */}
@@ -378,7 +383,7 @@ const ProfileInfoDialog = ({ isOpen, callbackClose }) => {
           </DialogContent>
 
           <DialogActions sx={{ justifyContent: 'center', pb: '44px' }}>
-            <Button variant='tonal' color='secondary' onClick={handleClose}>
+            <Button type='button' variant='tonal' color='secondary' onClick={handleClose}>
               취소
             </Button>
             <Button type='submit' variant='contained' color='primary' disabled={!isDirty || !isValid}>

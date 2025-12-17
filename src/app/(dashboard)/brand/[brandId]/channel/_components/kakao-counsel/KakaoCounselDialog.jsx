@@ -52,12 +52,11 @@ const KakaoCounselDialog = ({ isOpen, onClose, isLinked, channel }) => {
   if (isLinked && channel) {
     return (
       <Dialog
-        maxWidth={false}
+        maxWidth='md' //900px
+        fullWidth
         open={open}
         onClose={handleClose}
-        disableEnforceFocus
         TransitionComponent={Fade}
-        PaperProps={{ sx: { width: DIALOG_WIDTH } }}
       >
         <CustomDialogTitle title={KAKAO_COUNSEL_DIALOG_TITLE} subtitle={KAKAO_COUNSEL_DIALOG_SUBTITLE} />
         <DialogContent sx={{ px: 11, py: 6 }}>
@@ -75,12 +74,11 @@ const KakaoCounselDialog = ({ isOpen, onClose, isLinked, channel }) => {
   // 연동 전 상태 렌더링
   return (
     <Dialog
-      maxWidth={false}
+      maxWidth='md' //900px
+      fullWidth
       open={open}
       onClose={handleClose}
-      disableEnforceFocus
       TransitionComponent={Fade}
-      PaperProps={{ sx: { width: DIALOG_WIDTH } }}
     >
       <CustomDialogTitle title={KAKAO_COUNSEL_DIALOG_TITLE} subtitle={KAKAO_COUNSEL_DIALOG_SUBTITLE} />
       <DialogContent sx={{ px: 11, py: 6 }}>

@@ -67,16 +67,11 @@ const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
 
   return (
     <Dialog
-      maxWidth={false}
+      maxWidth='md' // 900px
+      fullWidth
       open={open}
       onClose={handleClose}
-      disableEnforceFocus
       TransitionComponent={Fade}
-      PaperProps={{
-        sx: {
-          width: '900px'
-        }
-      }}
     >
       <CustomDialogTitle title='웹챗/챗봇' subtitle='웹챗/챗봇 설정을 합니다.' />
       <DialogContent sx={{ px: 11, py: 11 }}>

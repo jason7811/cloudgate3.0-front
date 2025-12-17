@@ -54,17 +54,11 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
 
   return (
     <Dialog
-      maxWidth={false}
+      maxWidth='sm' // 650px
+      fullWidth
       open={open}
       onClose={handleClose}
-      disableEnforceFocus
       TransitionComponent={Fade}
-      PaperProps={{
-        sx: {
-          width: '650px',
-          maxWidth: '650px'
-        }
-      }}
     >
       <CustomDialogTitle title={isEdit ? 'FAQ 수정' : 'FAQ 등록'} />
       <DialogContent sx={{ px: 11, pb: 6, textAlign: 'left' }}>

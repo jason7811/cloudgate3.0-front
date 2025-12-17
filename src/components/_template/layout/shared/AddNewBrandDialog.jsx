@@ -47,7 +47,13 @@ const AddNewBrandDialog = ({ isOpen, callbackClose }) => {
 
   return (
     <>
-      <Dialog maxWidth='sm' fullWidth open={open} onClose={handleClose} disableEnforceFocus TransitionComponent={Fade}>
+      <Dialog
+        maxWidth='sm' // 650px
+        fullWidth
+        open={open}
+        onClose={handleClose}
+        TransitionComponent={Fade}
+      >
         <CustomDialogTitle
           title={`${themeConfig.brandLabel} 생성`}
           subtitle={`상담을 진행할 ${themeConfig.brandLabel}를 생성합니다.`}
@@ -78,7 +84,7 @@ const AddNewBrandDialog = ({ isOpen, callbackClose }) => {
         </DialogContent>
 
         <DialogActions sx={{ justifyContent: 'center', pb: '44px' }}>
-          <Button variant='tonal' color='secondary' onClick={() => handleClose()}>
+          <Button type='button' variant='tonal' color='secondary' onClick={() => handleClose()}>
             취소
           </Button>
           <Button variant='contained' color='primary' onClick={() => handleClose()}>

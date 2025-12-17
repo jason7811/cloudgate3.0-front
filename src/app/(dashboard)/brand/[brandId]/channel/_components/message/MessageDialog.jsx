@@ -46,7 +46,13 @@ const MessageDialog = ({ isOpen, onClose, status, isLinked }) => {
   const { title, content } = getContent()
 
   return (
-    <Dialog maxWidth='sm' fullWidth open={open} onClose={handleClose} disableEnforceFocus TransitionComponent={Fade}>
+    <Dialog
+      maxWidth='sm' // 650px
+      fullWidth
+      open={open}
+      onClose={handleClose}
+      TransitionComponent={Fade}
+    >
       <CustomDialogTitle title={title} />
       <DialogContent>
         <Box sx={{ textAlign: 'center', py: 2 }}>
@@ -63,4 +69,3 @@ const MessageDialog = ({ isOpen, onClose, status, isLinked }) => {
 }
 
 export default MessageDialog
-

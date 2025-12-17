@@ -84,17 +84,11 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
   return (
     <>
       <Dialog
-        maxWidth={false}
+        maxWidth='sm' // 650px
+        fullWidth
         open={open}
         onClose={handleClose}
-        disableEnforceFocus
         TransitionComponent={Fade}
-        PaperProps={{
-          sx: {
-            width: '650px',
-            maxWidth: '650px'
-          }
-        }}
       >
         <CustomDialogTitle title='어시스턴트 등록' />
 

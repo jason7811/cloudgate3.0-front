@@ -219,12 +219,11 @@ const AddEventDialog = props => {
 
   return (
     <Dialog
-      maxWidth='sm'
+      maxWidth='sm' // 650px
       fullWidth
       open={addEventSidebarOpen}
       onClose={handleSidebarClose}
       TransitionComponent={Fade}
-      disableEnforceFocus
     >
       <form onSubmit={handleSubmit(onSubmit)} autoComplete='off'>
         <CustomDialogTitle

@@ -78,7 +78,13 @@ const ChangePasswordDialog = ({ isOpen, callbackClose }) => {
 
   return (
     <>
-      <Dialog maxWidth='sm' fullWidth open={open} onClose={handleClose} disableEnforceFocus TransitionComponent={Fade}>
+      <Dialog
+        maxWidth='sm' // 650px
+        fullWidth
+        open={open}
+        onClose={handleClose}
+        TransitionComponent={Fade}
+      >
         <form noValidate autoComplete='off' onSubmit={handleSubmit(onSubmit)}>
           <CustomDialogTitle title='비밀번호 변경' subtitle='비밀번호를 변경할 수 있습니다' />
 

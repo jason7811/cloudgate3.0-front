@@ -92,12 +92,11 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel }) => {
 
   return (
     <Dialog
-      maxWidth={false}
+      maxWidth='md' //900px
+      fullWidth
       open={open}
       onClose={handleClose}
-      disableEnforceFocus
       TransitionComponent={Fade}
-      PaperProps={{ sx: { width: DIALOG_WIDTH } }}
     >
       <CustomDialogTitle title='자동 종료 설정' subtitle='카카오 상담톡 자동 종료 시간을 설정합니다.' />
       <DialogContent sx={{ px: 11, py: 6 }}>

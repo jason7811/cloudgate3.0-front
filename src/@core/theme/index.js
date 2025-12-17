@@ -17,6 +17,15 @@ const theme = (settings, mode, direction, layoutType = 'dashboard') => {
     components: overrides(settings.skin),
     colorSchemes: colorSchemes(settings.skin, layoutType),
     ...spacing,
+    breakpoints: {
+      values: {
+        xs: 0,
+        sm: 650,
+        md: 900,
+        lg: 1200,
+        xl: 1536
+      }
+    },
     shape: {
       borderRadius: 6,
       customBorderRadius: {

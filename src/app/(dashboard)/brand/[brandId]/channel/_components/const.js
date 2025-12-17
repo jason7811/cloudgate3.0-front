@@ -7,7 +7,7 @@ export const CHANNEL_GUIDE_URL = {
   email: 'https://thewhitecommunication.notion.site/ac46d9c8b8504979ae969516ede23e7a'
 }
 
-// ** 웹챗 상수
+// ** 웹챗
 
 // 웹챗 다이얼로그 ProgressBox 아이템
 export const WEBCHAT_DIALOG_PROGRESS_ITEMS = [
@@ -88,3 +88,13 @@ export const AUTO_END_APPLY_CRITERIA_OPTIONS = [
   { value: 'availableTime', label: '채팅 가능 시간에만' },
   { value: 'outsideWorkTime', label: '근무 외 시간도 포함' }
 ]
+
+//* 카카오 상담톡
+
+export const KAKAO_COUNSEL_CONNECT_STATUS_COMMENT =
+  '∙ 연동 후에는 수정이 불가능하며, 수정을 원할 시 연동 해지(발신 프로필 삭제) 후 다시 연동해 주세요.'
+
+export const KAKAO_COUNSEL_DIALOG_TITLE = '카카오톡 상담톡'
+export const KAKAO_COUNSEL_DIALOG_SUBTITLE =
+  '카카오톡 상담톡은 비즈니스 채널 인증이 완료된 카카오톡 채널만 이용 가능합니다.'
+export const KAKAO_COUNSEL_SUCCESS_MESSAGE = '카카오톡 상담톡이 연동되었습니다.'

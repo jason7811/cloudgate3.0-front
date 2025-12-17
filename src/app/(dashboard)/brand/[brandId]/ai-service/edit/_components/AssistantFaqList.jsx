@@ -118,29 +118,30 @@ export const AssistantFaqList = ({ faqs = [], isActive = false, onSave }) => {
   // 샘플 다운로드 핸들러
   const handleSampleDownloadClick = () => {
     console.log('샘플 다운로드')
-      }
+  }
 
   return (
     <>
-    <CustomTable
-      title={title}
+      <CustomTable
+        title={title}
         data={sortedFaqs}
-      headCells={headCells}
-      emptyMessage='등록된 FAQ가 없습니다.'
-      useSampleDownload={true}
-      onSampleDownloadClick={handleSampleDownloadClick}
-      onAddClick={handleAddClick}
-      onDeleteClick={handleDeleteClick}
+        headCells={headCells}
+        emptyMessage='등록된 FAQ가 없습니다.'
+        useSampleDownload={true}
+        onSampleDownloadClick={handleSampleDownloadClick}
+        onAddClick={handleAddClick}
+        onDeleteClick={handleDeleteClick}
         onRowClick={handleRowClick}
-      disabled={isActive}
+        disabled={isActive}
         isActionActive={isDialogOpen}
-    />
+      />
       <FaqDialog
         isOpen={isDialogOpen}
         callbackClose={handleDialogClose}
         faqData={selectedFaq}
         onSave={handleSave}
         isReadOnly={isActive}
+        channel={selectedFaq}
       />
     </>
   )

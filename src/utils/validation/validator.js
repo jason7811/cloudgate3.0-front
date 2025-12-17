@@ -64,6 +64,9 @@ const COMMON_FIELDS = {
       return /^\d{3}-\d{2}-\d{5}$/.test(value)
     }),
 
+  // 검색용 아이디 검증 (@로 시작)
+  searchId: yup.string().required('검색용 아이디를 입력해주세요.').matches(/^@.+$/, '@로 시작해야 합니다.'),
+
   required: (message = '필수 입력 항목입니다.') => yup.string().required(message)
 }
 
@@ -118,6 +121,11 @@ export const VALIDATION_SCHEMAS = {
     ticketId: COMMON_FIELDS.contentName,
     homepageUrl: COMMON_FIELDS.url,
     businessRegistrationNumber: COMMON_FIELDS.businessRegistrationNumber
+  }),
+
+  // 카카오 상담톡 연동 폼
+  kakaoCounsel: yup.object().shape({
+    kakaoCounselChannelId: COMMON_FIELDS.searchId
   })
 }
 

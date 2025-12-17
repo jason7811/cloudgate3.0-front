@@ -14,7 +14,7 @@ import { FAQ_DIALOG_INFO_BOX_CONTENT } from '@features/brand/ai-service/lib/cons
 import { useFaqForm, useCategoryManagement } from '@features/brand/ai-service/hooks'
 import { CategorySelect, CategoryAddForm, FaqFormFields } from './faq-dialog'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { getCategoryPath } from '@features/brand/ai-service/lib/utils'
+import { getCategoryNames } from '@features/brand/ai-service/lib/utils'
 
 const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly = false }) => {
   const isEdit = !!faqData
@@ -29,6 +29,9 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
 
   // 카테고리 관리 훅
   const categoryManagement = useCategoryManagement(category, subCategory, setValue)
+
+  // 카테고리 이름 배열 가져오기 (읽기 전용 모드용)
+  const [categoryName, subCategoryName, detailCategoryName] = getCategoryNames(category, subCategory, detailCategory)
 
   // Dialog 닫을 때 폼 초기화
   const handleClose = useCallback(
@@ -86,12 +89,27 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
               setCategoryType={categoryManagement.setCategoryType}
             />
           ) : (
-            <CustomTextField
-              required
-              value={getCategoryPath(category, subCategory, detailCategory)}
-              labelText='질문 유형'
-              inputProps={{ readOnly: true }}
-            />
+            <Grid
+              size={12}
+              container
+              spacing={2}
+              sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-end' }}
+            >
+              <Grid size={4}>
+                <CustomTextField required value={categoryName} labelText='대분류' inputProps={{ readOnly: true }} />
+              </Grid>
+              <Grid size={4}>
+                <CustomTextField required value={subCategoryName} labelText='중분류' inputProps={{ readOnly: true }} />
+              </Grid>
+              <Grid size={4}>
+                <CustomTextField
+                  required
+                  value={detailCategoryName}
+                  labelText='소분류'
+                  inputProps={{ readOnly: true }}
+                />
+              </Grid>
+            </Grid>
           )}
           {categoryManagement.categoryType && !isReadOnly && (
             <CategoryAddForm

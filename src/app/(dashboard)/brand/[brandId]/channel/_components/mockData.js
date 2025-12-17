@@ -80,7 +80,15 @@ const channelDataByBrand = {
       icon: '/images/icon/kakao_counsel_icon.svg',
       title: '카카오 상담톡',
       isLinked: true,
-      linkedDate: '2024-01-10'
+      linkedDate: '2024-01-10',
+      // 연동 완료 상태 데이터
+      kakaoCounselChannelId: '@twc_cloudgate',
+      kakaoCounselChannelPhoneNumber: '01012345678',
+      authToken: 'AUTH_TOKEN_ABC123XYZ789',
+      kakaoCounselChannelProfileKey: 'PROFILE_KEY_1234567890',
+      category: 'product',
+      subCategory: 'appliance',
+      detailCategory: 'refrigerator'
     },
     {
       id: 2,

@@ -177,6 +177,7 @@ export default function ChannelPage() {
           onClose={handleCloseModal}
           status={openModal.channel.status || 'none'}
           isLinked={openModal.channel.isLinked}
+          channel={openModal.channel}
         />
       )}
 

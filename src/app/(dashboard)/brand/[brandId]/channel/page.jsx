@@ -11,6 +11,7 @@ import WebChatDialog from './_components/webchat/WebChatDialog'
 import MessageDialog from './_components/message/MessageDialog'
 import KakaoAlarmDialog from './_components/kakao-alarm/KakaoAlarmDialog'
 import KakaoCounselDialog from './_components/kakao-counsel/KakaoCounselDialog'
+import AutoTimeoutSettingDialog from './_components/kakao-counsel/AutoTimeoutSettingDialog'
 import NaverTalkDialog from './_components/naver-talk/NaverTalkDialog'
 import EmailDialog from './_components/email/EmailDialog'
 
@@ -29,6 +30,8 @@ export default function ChannelPage() {
 
   // 모달 상태 관리
   const [openModal, setOpenModal] = useState({ type: null, channel: null })
+  const [isAutoTimeoutDialogOpen, setIsAutoTimeoutDialogOpen] = useState(false)
+  const [autoTimeoutChannel, setAutoTimeoutChannel] = useState(null)
 
   // 핸들러 함수들
   const handleLinkClick = channel => {
@@ -59,9 +62,14 @@ export default function ChannelPage() {
     // TODO: 이용가이드 모달/페이지
   }
 
-  const handleAutoCloseClick = channelId => {
-    console.log('자동 종료 설정 클릭', channelId)
-    // TODO: 자동 종료 설정 모달/페이지
+  const handleAutoCloseClick = channel => {
+    setAutoTimeoutChannel(channel)
+    setIsAutoTimeoutDialogOpen(true)
+  }
+
+  const handleCloseAutoTimeoutDialog = () => {
+    setIsAutoTimeoutDialogOpen(false)
+    setAutoTimeoutChannel(null)
   }
 
   const handleNewEmailClick = channelId => {
@@ -98,7 +106,7 @@ export default function ChannelPage() {
                       onLinkClick={() => handleLinkClick(channel)}
                       onDetailClick={() => handleDetailClick(channel)}
                       onGuideClick={() => handleGuideClick(channel.id)}
-                      onAutoCloseClick={() => handleAutoCloseClick(channel.id)}
+                      onAutoCloseClick={() => handleAutoCloseClick(channel)}
                       onNewEmailClick={() => handleNewEmailClick(channel.id)}
                     />
                   ))
@@ -198,6 +206,15 @@ export default function ChannelPage() {
           onClose={handleCloseModal}
           status={openModal.channel.status || 'none'}
           isLinked={openModal.channel.isLinked}
+        />
+      )}
+
+      {/* 카카오 상담톡 자동 종료 설정 모달 */}
+      {isAutoTimeoutDialogOpen && autoTimeoutChannel && (
+        <AutoTimeoutSettingDialog
+          isOpen={isAutoTimeoutDialogOpen}
+          onClose={handleCloseAutoTimeoutDialog}
+          channel={autoTimeoutChannel}
         />
       )}
     </>

@@ -60,7 +60,7 @@ const KakaoCounselDialog = ({ isOpen, onClose, isLinked, channel }) => {
         PaperProps={{ sx: { width: DIALOG_WIDTH } }}
       >
         <CustomDialogTitle title={KAKAO_COUNSEL_DIALOG_TITLE} subtitle={KAKAO_COUNSEL_DIALOG_SUBTITLE} />
-        <DialogContent sx={{ px: 11, py: 11 }}>
+        <DialogContent sx={{ px: 11, py: 6 }}>
           <LinkedView channel={channel} statusText={statusText} onUnlink={handleUnlink} />
         </DialogContent>
         <DialogActions sx={{ justifyContent: 'center', pb: '44px' }}>
@@ -83,7 +83,7 @@ const KakaoCounselDialog = ({ isOpen, onClose, isLinked, channel }) => {
       PaperProps={{ sx: { width: DIALOG_WIDTH } }}
     >
       <CustomDialogTitle title={KAKAO_COUNSEL_DIALOG_TITLE} subtitle={KAKAO_COUNSEL_DIALOG_SUBTITLE} />
-      <DialogContent sx={{ px: 11, py: 11 }}>
+      <DialogContent sx={{ px: 11, py: 6 }}>
         <UnlinkedView
           control={control}
           errors={errors}

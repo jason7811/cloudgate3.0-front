@@ -1,3 +1,5 @@
+import { Typography } from '@mui/material'
+
 export const CHANNEL_GUIDE_URL = {
   webchat: 'https://thewhitecommunication.notion.site/cec838d03a554db590492aaff5ea26d4',
   message: 'https://thewhitecommunication.notion.site/ca88bd6d3adf4b788dcdb69e26c53504',
@@ -6,6 +8,18 @@ export const CHANNEL_GUIDE_URL = {
   naver_talk: 'https://thewhitecommunication.notion.site/edf84815ee52488d8b64e39cfa72ebc7',
   email: 'https://thewhitecommunication.notion.site/ac46d9c8b8504979ae969516ede23e7a'
 }
+
+// 사용 설정 라디오 옵션 (공통)
+export const USE_OPTIONS = [
+  { value: 'used', label: '사용' },
+  { value: 'unused', label: '사용 안 함' }
+]
+
+// 자동 종료 적용 기준 옵션 (웹챗, 카카오 상담톡 자동 종료 설정)
+export const AUTO_END_APPLY_CRITERIA_OPTIONS = [
+  { value: 'availableTime', label: '채팅 가능 시간에만' },
+  { value: 'outsideWorkTime', label: '근무 외 시간도 포함' }
+]
 
 // ** 웹챗
 
@@ -77,18 +91,6 @@ export const AUTO_END_TIME_MINUTE_OPTIONS = [
   { id: '50minutes', name: '50분' }
 ]
 
-// 사용 설정 라디오 옵션 (공통)
-export const USE_OPTIONS = [
-  { value: 'used', label: '사용' },
-  { value: 'unused', label: '사용 안 함' }
-]
-
-// 자동 종료 적용 기준 옵션
-export const AUTO_END_APPLY_CRITERIA_OPTIONS = [
-  { value: 'availableTime', label: '채팅 가능 시간에만' },
-  { value: 'outsideWorkTime', label: '근무 외 시간도 포함' }
-]
-
 //* 카카오 상담톡
 
 export const KAKAO_COUNSEL_CONNECT_STATUS_COMMENT =
@@ -98,3 +100,13 @@ export const KAKAO_COUNSEL_DIALOG_TITLE = '카카오톡 상담톡'
 export const KAKAO_COUNSEL_DIALOG_SUBTITLE =
   '카카오톡 상담톡은 비즈니스 채널 인증이 완료된 카카오톡 채널만 이용 가능합니다.'
 export const KAKAO_COUNSEL_SUCCESS_MESSAGE = '카카오톡 상담톡이 연동되었습니다.'
+
+export const KAKAO_COUNSEL_AUTO_END_TIME_INFO = [
+  '∙ 카카오톡 상담톡 자동 종료 사용 설정은 유료 서비스로, 사용 설정 시 종료 시간 전 총 2회 카카오 알림톡 메시지가 발송되며, 발송 건당 비용이 과금됩니다.',
+  '∙ 채팅 가능 시간 내 고객이 채팅 시작 후, 해당 상담의 마지막 대화부터 자동 종료 시간이 적용되며 자동 종료 5분 전 / 3분 전 총 2회 고객에게 안내 멘트가 전송됩니다.',
+  <Typography variant='body2' color='text.secondary'>
+    ∙ <span style={{ color: 'var(--mui-palette-primary-main)' }}>[근무 일정 관리]</span>의 근무 외 시간은 자동 종료
+    시간에서 제외됩니다.
+  </Typography>,
+  '∙ 상담 자동 종료 시간 미설정 시 기본 30일 후 자동 종료됩니다.'
+]

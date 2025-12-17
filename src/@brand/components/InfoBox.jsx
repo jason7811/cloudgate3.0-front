@@ -1,22 +1,46 @@
+import React from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 
-const InfoBox = ({ children, content, width = CONTENT_WIDTH, title, icon }) => {
+const InfoBox = ({ children, content, width = CONTENT_WIDTH, title, icon, sx = {} }) => {
   // content가 배열인 경우 처리
   const renderContent = () => {
     if (Array.isArray(content)) {
       return (
         <>
           {content.map((item, index) => {
-            const isLastItem = index === content.length - 1
+            // 객체 형태인 경우 (text, color 등 포함)
+            if (typeof item === 'object' && item !== null && !React.isValidElement(item)) {
+              const { text, color, sx: itemSx, ...restProps } = item
+              return (
+                <Typography
+                  key={index}
+                  variant='body2'
+                  sx={{
+                    whiteSpace: 'pre-line',
+                    color: color || 'text.secondary',
+                    mb: index < content.length - 1 ? 0 : 0,
+                    ...itemSx
+                  }}
+                  {...restProps}
+                >
+                  {text || item}
+                </Typography>
+              )
+            }
+            // ReactNode인 경우 그대로 렌더링
+            if (React.isValidElement(item)) {
+              return <Box key={index}>{item}</Box>
+            }
+            // 문자열인 경우 기본 처리
             return (
               <Typography
                 key={index}
                 variant='body2'
                 sx={{
                   whiteSpace: 'pre-line',
-                  color: isLastItem ? 'primary.main' : 'inherit',
+                  color: 'text.secondary',
                   mb: index < content.length - 1 ? 0 : 0
                 }}
               >
@@ -36,7 +60,7 @@ const InfoBox = ({ children, content, width = CONTENT_WIDTH, title, icon }) => {
   }
 
   return (
-    <Box sx={{ backgroundColor: 'secondary.lighterOpacity', px: 5, py: 6, gap: 2, borderRadius: 1, width }}>
+    <Box sx={{ backgroundColor: 'secondary.lighterOpacity', px: 5, py: 6, gap: 2, borderRadius: 1, width, ...sx }}>
       {/* 타이틀 영역 */}
       {(title || icon) && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: content || children ? 2 : 0 }}>

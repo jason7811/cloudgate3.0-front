@@ -7,9 +7,9 @@ import Typography from '@mui/material/Typography'
 import { BrandCard, BrandCardContent } from '@brand/components'
 import CustomTextField from '@core/components/mui/TextField'
 import { Button } from '@mui/material'
-import { CustomTable } from '@components/CustomTable'
+import { CustomTable } from '@/components/display/CustomTable'
 import NoticeDialog from './shared/NoticeDialog'
-import AlertTwc from '@components/AlertTwc/AlertTwc'
+import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 import { useCounselNotice } from '@/features/brand/brand-manager/hooks'
 
 function CounselNotice() {

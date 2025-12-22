@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useParams } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
-import TitleHeader from '@components/TitleHeader/TitleHeader'
+import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 import BaseTitleCard from '@brand/components/BaseTitleCard'
 import ChannelItem from './_components/ChannelItem'
 import { getChannelData } from './_components/mockData'

@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import Image from 'next/image'
+
+// MUI Imports
 import { Box, Typography, Button, Select, MenuItem } from '@mui/material'
+
+// Core Components Imports
 import CustomTextField from '@core/components/mui/TextField'
+
+// Constants Imports
 import { CHANNEL_GUIDE_URL } from './const'
 
 const ChannelItem = ({

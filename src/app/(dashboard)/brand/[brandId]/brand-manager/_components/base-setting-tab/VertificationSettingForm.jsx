@@ -2,15 +2,15 @@
 
 import BaseSettingTitleCard from '@/@brand/components/BaseTitleCard'
 import { RadioGroup, Switch } from '@mui/material'
-import RadioBox from '@components/RadioBox/RadioBox'
+import RadioBox from '@/components/forms/RadioBox/RadioBox'
 import { Radio } from '@mui/material'
 import { useState } from 'react'
 import Grid from '@mui/material/Grid2'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import StyledRadioBox from '@/components/RadioBox/styled/styledRadioBox'
-import InfoTooltip from '@/components/InfoTooltip/InfoTooltip'
+import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
+import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
 import { VERIFICATION_SETTING_TOOLTIP_CONTENTS } from '@features/brand/brand-manager/lib/constants'
 
 const VertificationSettingForm = () => {

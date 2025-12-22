@@ -11,9 +11,9 @@ import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
 
 /* Custom Components Imports */
-import TextCountLabel from '@components/TextCountLabel/TextCountLabel'
+import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
 import BaseSettingTitleCard from '@/@brand/components/BaseTitleCard'
-import FileUploadWithChip from '@/components/FileUploadWithChip'
+import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
 
 /* Hooks Imports */
 import { useGeneralSetting } from '@features/brand/brand-manager/hooks'

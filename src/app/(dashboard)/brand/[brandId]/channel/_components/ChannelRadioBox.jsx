@@ -4,7 +4,7 @@ import Grid from '@mui/material/Grid2'
 import Typography from '@mui/material/Typography'
 import { Radio, RadioGroup } from '@mui/material'
 
-import RadioBox from '@components/RadioBox/RadioBox'
+import RadioBox from '@/components/forms/RadioBox/RadioBox'
 
 /**
  * ChannelRadioBox - 라디오 버튼 그룹 컴포넌트

@@ -15,7 +15,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 /* Custom Components Imports */
 import BaseSettingTitleCard from '@/@brand/components/BaseTitleCard'
-import InfoTooltip from '@components/InfoTooltip/InfoTooltip'
+import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
 
 /* Constants Imports */
 import { WAITING_GUIDE_ENABLED_TOOLTIP_CONTENTS } from '@features/brand/brand-manager/lib/constants'

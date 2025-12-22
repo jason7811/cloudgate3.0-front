@@ -13,13 +13,13 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { Controller, useForm } from 'react-hook-form'
 
 // Custom Components
-import CustomDialogTitle from '../../../BaseDialog/CustomDialogTitle'
+import CustomDialogTitle from '../../../dialog/BaseDialog/CustomDialogTitle'
 import PasswordField from '@/app/(blank-layout-pages)/(auth)/_components/shared/PasswordField'
 
 // Utils & Components
-import { AlertTwc } from '@/components/AlertTwc'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
-import { useAlert } from '@/components/AlertTwc'
+import { useAlert } from '@/components/dialog/AlertTwc'
 import { Typography } from '@mui/material'
 
 const changePasswordSchema = VALIDATION_SCHEMAS.changePassword

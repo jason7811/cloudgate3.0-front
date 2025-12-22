@@ -1,12 +1,15 @@
+// MUI Imports
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Fade from '@mui/material/Fade'
-import CustomDialogTitle from '@/components/BaseDialog/CustomDialogTitle'
-import { useAlert } from '@/components/AlertTwc'
 import { Box } from '@mui/material'
+
+// Custom Components Imports
+import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
+import { useAlert } from '@/components/dialog/AlertTwc'
 
 const MessageDialog = ({ isOpen, onClose, status, isLinked }) => {
   const { open, handleClose } = useAlert(null, {

@@ -4,8 +4,8 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 
 // Components
-import CloudgateLogo from '@/components/Logo/CloudgateLogo'
-import HimartLogo from '@/components/Logo/HimartLogo'
+import CloudgateLogo from '@/components/utils/Logo/CloudgateLogo'
+import HimartLogo from '@/components/utils/Logo/HimartLogo'
 
 // ** 인증 페이지 헤더 (로고 + 제목)
 export default function AuthHeader({

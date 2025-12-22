@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useDropzoneFile } from '@/utils/dropzone'
 import { DROPZONE_CONFIG_IMAGE } from '@/utils/dropzone/dropzoneConfigs'
-import { useAlert } from '@components/AlertTwc'
+import { useAlert } from '@/components/dialog/AlertTwc'
 import { SURVEY_TITLE_MAX_LENGTH } from '../lib/constants'
 
 /**

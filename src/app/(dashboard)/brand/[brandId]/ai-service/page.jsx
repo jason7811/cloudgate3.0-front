@@ -7,7 +7,7 @@ import { useSearchParams } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
 
 /* Custom Components Imports */
-import TitleHeader from '@components/TitleHeader/TitleHeader'
+import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 
 /* PageContents Imports */
 import AiFaq from '@app/(dashboard)/brand/[brandId]/ai-service/_components/AiFaq'

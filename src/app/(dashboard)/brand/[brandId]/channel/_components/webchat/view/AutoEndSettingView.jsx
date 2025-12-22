@@ -6,7 +6,7 @@ import ButtonGroup from '@mui/material/ButtonGroup'
 import Button from '@mui/material/Button'
 import { Box } from '@mui/material'
 
-import { SelectTwc } from '@components/SelectTwc'
+import { SelectTwc } from '@/components/forms/SelectTwc'
 
 import ChannelRadioBox from '../../ChannelRadioBox'
 import {

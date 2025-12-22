@@ -1,9 +1,9 @@
 'use client'
 
-import { Box, Divider, Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { useRouter } from 'next/navigation'
-import { ItemCard, ItemEditDeleteButtons, ItemViewButton } from '@components/ItemCard'
+import { ItemCard } from '@/components/cards/ItemCard'
 import { ASSISTANT_STATUS_LABELS, AssistantStatusStyles } from '@features/brand/ai-service/lib/styles'
 
 /**
@@ -35,16 +35,11 @@ export const AssistantCard = ({ assistant, onDelete }) => {
           {
             label: '',
             value: `새로운 설정으로 어시스턴트가 동기화 중입니다.\n설정된 내용을 확인하시려면 새로고침을 해주세요.`,
-            valueColor: 'primary.main'
+            valueColor: 'primary.main',
+            valueVariant: 'body2'
           }
         ]
       : []
-  }
-
-  // 액션 영역 설정
-  const actions = {
-    alignItems: 'stretch',
-    gap: '24px'
   }
 
   // 등록된 FAQ 영역 (name, description과 같은 선상에 배치)
@@ -72,19 +67,20 @@ export const AssistantCard = ({ assistant, onDelete }) => {
     <ItemCard
       statusBadge={statusBadge}
       info={info}
-      actions={actions}
       extraContent={!isSyncing ? extraContent : undefined}
-    >
-      <Divider orientation='vertical' flexItem sx={{ height: '67px' }} />
-      {isSyncing ? (
-        // 동기화 중일 때는 보기 버튼만 표시
-        <ItemViewButton />
-      ) : (
-        // 일반 상태일 때는 수정/삭제 버튼 표시
-        <>
-          <ItemEditDeleteButtons onEdit={handleEdit} onDelete={onDelete} />
-        </>
-      )}
-    </ItemCard>
+      actions={{
+        showDivider: true,
+        hasButtons: isSyncing
+          ? {
+              // 동기화 중일 때는 보기 버튼만 표시
+              onView: () => {}
+            }
+          : {
+              // 일반 상태일 때는 수정/삭제 버튼 표시
+              onEdit: handleEdit,
+              onDelete: onDelete
+            }
+      }}
+    />
   )
 }

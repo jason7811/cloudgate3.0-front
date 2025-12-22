@@ -19,9 +19,9 @@ import { useForm, Controller } from 'react-hook-form'
 
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
-import CustomDialogTitle from '@components/BaseDialog/CustomDialogTitle'
-import AppReactDatepicker from '@/components/Calendar/AppReactDatepicker'
-import DoubleSelect from '@components/CustomSelect/DoubleSelect'
+import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
+import AppReactDatepicker from '@/components/utils/Calendar/AppReactDatepicker'
+import DoubleSelect from '@/components/forms/CustomSelect/DoubleSelect'
 
 // Slice Imports
 import { addEvent, deleteEvent, updateEvent, selectedEvent, filterEvents } from '@store/calendar'

@@ -9,7 +9,7 @@ import TextField from '@mui/material/TextField'
 import Box from '@mui/material/Box'
 
 // Components
-import TextCountLabel from '@/components/TextCountLabel/TextCountLabel'
+import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
 
 const TextFieldStyled = styled(TextField)(({ theme }) => ({
   '& .MuiInputLabel-root': {

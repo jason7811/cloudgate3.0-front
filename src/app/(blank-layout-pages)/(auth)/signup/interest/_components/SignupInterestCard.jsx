@@ -11,7 +11,7 @@ import { Box } from '@mui/material'
 
 // Components
 import { SignupAuthCard, AuthCardContent } from '@/app/(blank-layout-pages)/(auth)/_components/shared'
-import { CheckboxTwc } from '@/components/Checkbox'
+import { CheckboxTwc } from '@/components/forms/Checkbox'
 
 export default function SignupStep2Card({ onSkip, onNext }) {
   const [selectedFeatures, setSelectedFeatures] = useState('')

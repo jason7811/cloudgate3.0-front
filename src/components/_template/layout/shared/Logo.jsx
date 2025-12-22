@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react'
 import styled from '@emotion/styled'
 
 // Component Imports
-import CloudgateLogo from '@components/Logo/CloudgateLogo'
+import CloudgateLogo from '@/components/utils/Logo/CloudgateLogo'
 
 // Hook Imports
 import useVerticalNav from '@menu/hooks/useVerticalNav'

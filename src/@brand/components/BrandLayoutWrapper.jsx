@@ -11,7 +11,7 @@ import Grid from '@mui/material/Grid2'
 import { getBrandById } from '@data/mockBrands'
 
 // Component Imports
-import TabBoxWrapper from '@components/TabBox'
+import TabBoxWrapper from '@components/navigation/TabBox/TabBoxWrapper'
 import tabBoxData from '@brand/config/tabBoxData'
 import { brandFindParentTab } from '@brand/utils/brandTabUtils'
 

@@ -8,12 +8,11 @@ import Button from '@mui/material/Button'
 import DialogActions from '@mui/material/DialogActions'
 import Fade from '@mui/material/Fade'
 import Typography from '@mui/material/Typography'
-import CustomDialogTitle from '@/components/BaseDialog/CustomDialogTitle'
-import { useAlert } from '@/components/AlertTwc'
+import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import CustomTextField from '@core/components/mui/TextField'
 import { Controller, useForm } from 'react-hook-form'
 import * as yup from 'yup'
-import FileUploadWithChip from '@/components/FileUploadWithChip'
+import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
 import { MAX_FILE_SIZE_MB } from '@/features/brand/brand-manager/lib/constants'
 
 const AddAssistantDialog = ({ isOpen, callbackClose }) => {
@@ -32,11 +31,6 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
   } = useForm({
     defaultValues,
     mode: 'onChange'
-  })
-
-  const { open, handleClose: originalHandleClose } = useAlert(null, {
-    isOpen,
-    callbackEvent: callbackClose
   })
 
   // 파일 변경 핸들러
@@ -69,9 +63,9 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
-      originalHandleClose(event, reason)
+      callbackClose?.()
     },
-    [reset, defaultValues, originalHandleClose]
+    [reset, defaultValues, callbackClose]
   )
 
   // 등록 핸들러
@@ -86,7 +80,7 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
       <Dialog
         maxWidth='sm' // 650px
         fullWidth
-        open={open}
+        open={isOpen}
         onClose={handleClose}
         TransitionComponent={Fade}
       >

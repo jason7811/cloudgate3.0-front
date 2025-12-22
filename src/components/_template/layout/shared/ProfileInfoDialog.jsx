@@ -21,12 +21,12 @@ import { Controller, useForm } from 'react-hook-form'
 
 // Store & Actions Imports
 import { useDispatch, useSelector } from 'react-redux'
-import { useAlert } from '@/components/AlertTwc'
+import { useAlert } from '@/components/dialog/AlertTwc'
 
 // Utils & Components
-import { AlertTwc } from '@/components/AlertTwc'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 import CustomTextField from '@/@core/components/mui/TextField'
-import CustomDialogTitle from '../../../BaseDialog/CustomDialogTitle'
+import CustomDialogTitle from '../../../dialog/BaseDialog/CustomDialogTitle'
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 
 const profileInfoSchema = VALIDATION_SCHEMAS.profile

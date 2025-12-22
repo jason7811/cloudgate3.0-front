@@ -2,7 +2,7 @@
 import { createSlice } from '@reduxjs/toolkit'
 
 // Data Imports
-import { events } from '@/components/Calendar/data'
+import { events } from '@/components/utils/Calendar/data'
 
 // 데이터를 FullCalendar 형식으로 변환하는 함수
 const convertToFullCalendarFormat = eventData => {

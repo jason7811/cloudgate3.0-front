@@ -3,7 +3,7 @@ import { useParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
-import { useBrandName } from '@/components/TitleHeader/hooks/useBrandName'
+import { useBrandName } from '@/components/navigation/TitleHeader/hooks/useBrandName'
 import { MAX_FILE_SIZE_MB } from '../lib/constants'
 
 export const useGeneralSetting = () => {

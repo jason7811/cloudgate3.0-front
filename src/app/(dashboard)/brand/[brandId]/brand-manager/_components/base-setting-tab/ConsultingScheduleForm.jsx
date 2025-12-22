@@ -11,11 +11,11 @@ import RadioGroup from '@mui/material/RadioGroup'
 import CustomTextField from '@core/components/mui/TextField'
 
 /* Custom Components Imports */
-import DoubleSelect from '@components/CustomSelect/DoubleSelect'
-import RadioBox from '@components/RadioBox/RadioBox'
-import StyledRadioBox from '@components/RadioBox/styled/styledRadioBox'
+import DoubleSelect from '@/components/forms/CustomSelect/DoubleSelect'
+import RadioBox from '@/components/forms/RadioBox/RadioBox'
+import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
 import BaseSettingTitleCard from '@/@brand/components/BaseTitleCard'
-import ScheduleForm from '@components/ScheduleForm'
+import ScheduleForm from '@/components/forms/ScheduleForm'
 
 /* Hooks Imports */
 import { useConsultingSchedule } from '@features/brand/brand-manager/hooks'

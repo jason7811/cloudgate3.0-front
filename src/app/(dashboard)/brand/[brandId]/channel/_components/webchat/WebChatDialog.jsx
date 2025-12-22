@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+// MUI Imports
 import { Box } from '@mui/material'
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
@@ -9,10 +10,12 @@ import Typography from '@mui/material/Typography'
 import Fade from '@mui/material/Fade'
 import Grid from '@mui/material/Grid2'
 
-import CustomDialogTitle from '@/components/BaseDialog/CustomDialogTitle'
-import { useAlert } from '@/components/AlertTwc'
-import ProgressBox from '@/components/ProgressBox/ProgressBox'
+// Custom Components Imports
+import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
+import { useAlert } from '@/components/dialog/AlertTwc'
+import ProgressBox from '@/components/display/ProgressBox/ProgressBox'
 
+// Local Imports
 import { UseSettingView, AutoEndSettingView, SDKPushAlarmView } from './view'
 import { WEBCHAT_DIALOG_PROGRESS_ITEMS } from '../const'
 

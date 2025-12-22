@@ -10,7 +10,7 @@ import Box from '@mui/material/Box'
 
 // Components
 import CustomTextField from '@core/components/mui/TextField'
-import { CheckboxTwc } from '@/components/Checkbox'
+import { CheckboxTwc } from '@/components/forms/Checkbox'
 import {
   AuthCard,
   AuthCardContent,
@@ -23,7 +23,7 @@ import {
 } from '@/app/(blank-layout-pages)/(auth)/_components/shared'
 
 import useLoginCard from './useLoginCard'
-import { AlertTwc } from '@/components/AlertTwc'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 
 export default function LoginCard() {
   const {

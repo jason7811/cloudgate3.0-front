@@ -14,8 +14,8 @@ import ListItemButton from '@mui/material/ListItemButton'
 import Checkbox from '@mui/material/Checkbox'
 import Divider from '@mui/material/Divider'
 import { useTheme } from '@mui/material/styles'
-import AlertTwc from '@components/AlertTwc/AlertTwc'
-import NoContentCard from '@components/NoContentCard/NoContentCard'
+import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
+import NoContentCard from '@/components/cards/NoContentCard/NoContentCard'
 
 // Hooks Imports
 import { useWorkCalendar } from '@features/brand/brand-manager/work-calendar/hooks'

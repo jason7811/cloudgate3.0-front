@@ -1,15 +1,22 @@
 'use client'
+
+// MUI Imports
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
 import Fade from '@mui/material/Fade'
-import CustomDialogTitle from '@components/BaseDialog/CustomDialogTitle'
-import { useAlert, AlertTwc } from '@components/AlertTwc'
+
+// Custom Components Imports
+import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
+import { useAlert, AlertTwc } from '@/components/dialog/AlertTwc'
+
+// Hooks Imports
 import { useKakaoCounselDialog } from './hooks/useKakaoCounselDialog'
+
+// Local Imports
 import LinkedView from './view/LinkedView'
 import UnlinkedView from './view/UnlinkedView'
-
 import { KAKAO_COUNSEL_DIALOG_TITLE, KAKAO_COUNSEL_DIALOG_SUBTITLE, KAKAO_COUNSEL_SUCCESS_MESSAGE } from '../const'
 import { DIALOG_WIDTH } from '@brand/config/sizeConfig'
 

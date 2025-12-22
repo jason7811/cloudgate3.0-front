@@ -1,4 +1,8 @@
 'use client'
+
+import { useState } from 'react'
+
+// MUI Imports
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
@@ -7,9 +11,16 @@ import Fade from '@mui/material/Fade'
 import Grid from '@mui/material/Grid2'
 import { Box } from '@mui/material'
 import ButtonGroup from '@mui/material/ButtonGroup'
-import CustomDialogTitle from '@components/BaseDialog/CustomDialogTitle'
-import { useAlert } from '@components/AlertTwc'
-import { DIALOG_WIDTH } from '@brand/config/sizeConfig'
+
+// Custom Components Imports
+import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
+import { useAlert } from '@/components/dialog/AlertTwc'
+import { SelectTwc } from '@/components/forms/SelectTwc'
+
+// Brand Components Imports
+import InfoBox from '@brand/components/InfoBox'
+
+// Local Imports
 import ChannelRadioBox from '../ChannelRadioBox'
 import {
   AUTO_END_TIME_HOUR_OPTIONS,
@@ -19,9 +30,7 @@ import {
   AUTO_END_APPLY_CRITERIA_OPTIONS,
   KAKAO_COUNSEL_AUTO_END_TIME_INFO
 } from '../const'
-import { useState } from 'react'
-import { SelectTwc } from '@components/SelectTwc'
-import InfoBox from '@/@brand/components/InfoBox'
+import { DIALOG_WIDTH } from '@brand/config/sizeConfig'
 
 // 시간 선택 버튼 컴포넌트
 const TimePresetButton = ({ label, hour, minute, currentHour, currentMinute, onSelect }) => {

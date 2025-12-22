@@ -11,7 +11,7 @@ import { Box } from '@mui/material'
 import CustomTextField from '@core/components/mui/TextField'
 import PasswordField from '@/app/(blank-layout-pages)/(auth)/_components/shared/PasswordField'
 import { SignupAuthCard, AuthCardContent } from '@/app/(blank-layout-pages)/(auth)/_components/shared'
-import { CheckboxTwc } from '@/components/Checkbox'
+import { CheckboxTwc } from '@/components/forms/Checkbox'
 import { Link } from '@mui/material'
 
 export default function SignupCard({

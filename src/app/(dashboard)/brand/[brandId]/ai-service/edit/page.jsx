@@ -3,7 +3,7 @@
 import { useSearchParams, useParams } from 'next/navigation'
 import { useState, useEffect } from 'react'
 import Grid from '@mui/material/Grid2'
-import TitleHeader from '@components/TitleHeader/TitleHeader'
+import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 import { AssistantFaqList } from './_components/AssistantFaqList'
 import { getAiFaqAssistantData } from '@features/brand/ai-service/lib/mockData'
 import { Button, Typography } from '@mui/material'

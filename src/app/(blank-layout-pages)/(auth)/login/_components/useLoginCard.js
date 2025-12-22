@@ -13,7 +13,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 import { writeSavedId } from '@/utils/storage/authStorage'
 import { getErrorMessage } from '@/utils/errors/error-code'
-import { useAlert } from '@/components/AlertTwc/useAlert'
+import { useAlert } from '@/components/dialog/AlertTwc/useAlert'
 
 export const DEFAULT_VALUES = {
   id: '',

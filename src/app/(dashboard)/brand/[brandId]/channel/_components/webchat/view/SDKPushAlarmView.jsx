@@ -9,8 +9,8 @@ import Typography from '@mui/material/Typography'
 
 import CustomTextField from '@core/components/mui/TextField'
 import InfoBox from '@brand/components/InfoBox'
-import FileUploadWithChip from '@components/FileUploadWithChip'
-import StyledRadioBox from '@components/RadioBox/styled/styledRadioBox'
+import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
+import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
 
 import ChannelRadioBox from '../../ChannelRadioBox'
 import { WEBCHAT_NATIVE_SDK_PUSH_ALARM_INFO, USE_OPTIONS } from '../../const'

@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
-import CustomTable from '@/components/CustomTable/CustomTable'
+import CustomTable from '@/components/display/CustomTable/CustomTable'
 import { Box, Typography } from '@mui/material'
 import FaqDialog from './FaqDialog'
 import { useFaqList } from '@features/brand/ai-service/hooks'

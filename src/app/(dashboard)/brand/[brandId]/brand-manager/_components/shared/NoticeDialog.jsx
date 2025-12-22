@@ -20,8 +20,8 @@ import { EditorContent } from '@tiptap/react'
 import CustomTextField from '@core/components/mui/TextField'
 
 /* Custom Components Imports */
-import CustomDialogTitle from '@components/BaseDialog/CustomDialogTitle'
-import AlertTwc from '@components/AlertTwc/AlertTwc'
+import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
+import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 import {
   EditorToolbar,
   ImageUploadPopover,
@@ -29,7 +29,7 @@ import {
   editorContainerStyles,
   editorToolbarStyles,
   editorContentStyles
-} from '@components/TextEditor'
+} from '@/components/inputs/TextEditor'
 
 /* Hooks Imports */
 import { useNoticeDialog } from '@features/brand/brand-manager/hooks'
@@ -38,8 +38,8 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
   const {
     isCreateMode,
     formData,
-    alertOpen,
-    confirmAlertOpen,
+    confirmAlert,
+    successAlert,
     linkPopoverOpen,
     setLinkPopoverOpen,
     imageUploadRef,
@@ -146,15 +146,15 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
         </Button>
       </DialogActions>
       <AlertTwc
-        title={isCreateMode ? '등록 확인' : '수정 확인'}
-        message={isCreateMode ? '공지사항을 등록하시겠습니까?' : '공지사항을 수정하시겠습니까?'}
-        isOpen={confirmAlertOpen}
+        title={confirmAlert.alertMessage.title}
+        message={confirmAlert.alertMessage.message}
+        isOpen={confirmAlert.alertOpen}
         useCancel={true}
         callbackAlertEvent={handleConfirmAlertClose}
       />
       <AlertTwc
-        message={isCreateMode ? '상담 공지사항이 등록되었습니다.' : '상담 공지사항이 수정되었습니다.'}
-        isOpen={alertOpen}
+        message={successAlert.alertMessage.message}
+        isOpen={successAlert.alertOpen}
         callbackAlertEvent={buttonName => {
           handleAlertClose(buttonName)
           if (buttonName === 'ok') onClose()

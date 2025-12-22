@@ -1,6 +1,6 @@
 import Grid from '@mui/material/Grid2'
 import { Controller } from 'react-hook-form'
-import { SelectTwc } from '@/components/SelectTwc'
+import { SelectTwc } from '@/components/forms/SelectTwc'
 import {
   NEW_CATEGORY_VALUE,
   NEW_SUB_CATEGORY_VALUE,

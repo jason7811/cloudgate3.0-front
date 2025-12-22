@@ -33,11 +33,18 @@ const changePasswordSchema = VALIDATION_SCHEMAS.changePassword
  * 5. 서버 에러 처리
  */
 const ChangePasswordDialog = ({ isOpen, callbackClose }) => {
-  const { open, handleClose, close } = useAlert(null, {
+  // Dialog 모드 (MUI Dialog용)
+  const {
+    open,
+    handleClose: dialogHandleClose,
+    closeAlert: dialogCloseAlert
+  } = useAlert(null, {
     isOpen,
     callbackEvent: callbackClose
   })
-  const { showAlert, setAlertOpen, alertMessage, alertOpen } = useAlert()
+
+  // Alert 모드 (완료 알림용)
+  const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert()
 
   const defaultValues = {
     currentPassword: '',
@@ -57,23 +64,38 @@ const ChangePasswordDialog = ({ isOpen, callbackClose }) => {
     resolver: yupResolver(changePasswordSchema) // yup 스키마 적용
   })
 
+  // Dialog 닫을 때 폼 초기화
+  const handleClose = (event, reason) => {
+    reset(defaultValues)
+    dialogHandleClose(event, reason)
+  }
+
+  // 취소 버튼 클릭 시
+  const handleCancel = () => {
+    reset(defaultValues)
+    dialogCloseAlert()
+  }
+
+  // 폼 제출 핸들러
   const onSubmit = async data => {
+    // TODO: 실제 비밀번호 변경 API 호출
+    console.log('비밀번호 변경:', data)
+
+    // 완료 알림 표시 (showAlert가 내부에서 setAlertOpen(true)도 처리함)
     showAlert({
       title: '',
       message: '변경된 정보는 재로그인 시 반영됩니다.',
       process: ''
     })
-    setAlertOpen(true)
   }
 
-  const handleCancel = () => {
-    reset(defaultValues)
-    close()
-  }
-
-  const handleAlertClose = () => {
-    setAlertOpen(false)
-    close('ok')
+  // 완료 알림 닫기 핸들러
+  const handleAlertClose = buttonName => {
+    closeAlert()
+    if (buttonName === 'ok') {
+      // 알림 닫은 후 다이얼로그도 닫기
+      dialogCloseAlert()
+    }
   }
 
   return (
@@ -81,7 +103,7 @@ const ChangePasswordDialog = ({ isOpen, callbackClose }) => {
       <Dialog
         maxWidth='sm' // 650px
         fullWidth
-        open={open}
+        open={isOpen}
         onClose={handleClose}
         TransitionComponent={Fade}
       >
@@ -161,6 +183,7 @@ const ChangePasswordDialog = ({ isOpen, callbackClose }) => {
         </form>
       </Dialog>
 
+      {/* 완료 알림 */}
       <AlertTwc
         title={alertMessage.title}
         message={alertMessage.message}

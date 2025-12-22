@@ -11,7 +11,6 @@ import Typography from '@mui/material/Typography'
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import CustomTextField from '@core/components/mui/TextField'
 import { Controller, useForm } from 'react-hook-form'
-import * as yup from 'yup'
 import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
 import { MAX_FILE_SIZE_MB } from '@/features/brand/brand-manager/lib/constants'
 

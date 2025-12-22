@@ -9,7 +9,7 @@ import Fade from '@mui/material/Fade'
 
 // Custom Components Imports
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
-import { useAlert, AlertTwc } from '@/components/dialog/AlertTwc'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 
 // Hooks Imports
 import { useKakaoCounselDialog } from './hooks/useKakaoCounselDialog'
@@ -24,11 +24,6 @@ import { DIALOG_WIDTH } from '@brand/config/sizeConfig'
  * 카카오 상담톡 연동 다이얼로그
  */
 const KakaoCounselDialog = ({ isOpen, onClose, isLinked, channel }) => {
-  const { open, handleClose } = useAlert(null, {
-    isOpen,
-    callbackEvent: onClose
-  })
-
   const {
     // 상태
     statusText,
@@ -53,7 +48,7 @@ const KakaoCounselDialog = ({ isOpen, onClose, isLinked, channel }) => {
     onSubmit,
     handleLinkSuccessAlertConfirm,
     handleUnlink
-  } = useKakaoCounselDialog({ isLinked, channel, onClose: handleClose })
+  } = useKakaoCounselDialog({ isLinked, channel, onClose })
 
   // 연동 완료 상태 렌더링
   if (isLinked && channel) {
@@ -61,8 +56,8 @@ const KakaoCounselDialog = ({ isOpen, onClose, isLinked, channel }) => {
       <Dialog
         maxWidth='md' //900px
         fullWidth
-        open={open}
-        onClose={handleClose}
+        open={isOpen}
+        onClose={onClose}
         TransitionComponent={Fade}
       >
         <CustomDialogTitle title={KAKAO_COUNSEL_DIALOG_TITLE} subtitle={KAKAO_COUNSEL_DIALOG_SUBTITLE} />
@@ -70,7 +65,7 @@ const KakaoCounselDialog = ({ isOpen, onClose, isLinked, channel }) => {
           <LinkedView channel={channel} statusText={statusText} onUnlink={handleUnlink} />
         </DialogContent>
         <DialogActions sx={{ justifyContent: 'center', pb: '44px' }}>
-          <Button variant='contained' color='primary' onClick={handleClose}>
+          <Button variant='contained' color='primary' onClick={onClose}>
             확인
           </Button>
         </DialogActions>
@@ -83,8 +78,8 @@ const KakaoCounselDialog = ({ isOpen, onClose, isLinked, channel }) => {
     <Dialog
       maxWidth='md' //900px
       fullWidth
-      open={open}
-      onClose={handleClose}
+      open={isOpen}
+      onClose={onClose}
       TransitionComponent={Fade}
     >
       <CustomDialogTitle title={KAKAO_COUNSEL_DIALOG_TITLE} subtitle={KAKAO_COUNSEL_DIALOG_SUBTITLE} />
@@ -106,7 +101,7 @@ const KakaoCounselDialog = ({ isOpen, onClose, isLinked, channel }) => {
         />
       </DialogContent>
       <DialogActions sx={{ justifyContent: 'center', pb: '44px' }}>
-        <Button variant='tonal' color='secondary' onClick={handleClose}>
+        <Button variant='tonal' color='secondary' onClick={onClose}>
           취소
         </Button>
         <Button type='submit' variant='contained' color='primary' form='kakao-counsel-form' disabled={!isLinkEnabled}>

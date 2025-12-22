@@ -8,9 +8,6 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContentText from '@mui/material/DialogContentText'
 import Dialog from '@mui/material/Dialog'
 
-// ** Hooks
-import { useAlert } from './useAlert'
-
 /**
  * AlertTwc - 커스텀 알림 다이얼로그 UI 컴포넌트
  *
@@ -24,23 +21,25 @@ import { useAlert } from './useAlert'
 const AlertTwc = props => {
   const { title, message, isOpen, useCancel, setButton, callbackAlertEvent } = props
 
-  // useAlert 훅 사용 (handleClose 포함)
-  const { open, handleClose, close } = useAlert(null, {
-    isOpen,
-    preventCloseOnBackdrop: true // 백드롭 클릭 방지
-  })
+  // Dialog 닫기 핸들러 (backdrop, escapeKeyDown 처리)
+  const handleClose = (event, reason) => {
+    // 백드롭 클릭 시 닫기 방지
+    if (reason === 'backdropClick' || reason === 'escapeKeyDown') {
+      return
+    }
+    // 다른 방법으로 닫을 때는 콜백 호출
+    callbackAlertEvent?.('cancel')
+  }
 
   // 버튼 클릭 핸들러 (버튼 name 전달하고 다이얼로그 닫기)
   const buttonClickHandler = event => {
     const buttonName = event.currentTarget.name
-
-    close(buttonName) // 다이얼로그 닫기
     callbackAlertEvent?.(buttonName) // 콜백 호출 (버튼 이름 전달)
   }
 
   return (
     <Dialog
-      open={open}
+      open={isOpen}
       onClose={handleClose}
       maxWidth={false}
       sx={{

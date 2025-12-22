@@ -8,7 +8,6 @@ import Button from '@mui/material/Button'
 import DialogActions from '@mui/material/DialogActions'
 import Fade from '@mui/material/Fade'
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
-import { useAlert } from '@/components/dialog/AlertTwc'
 import InfoBox from '@/@brand/components/InfoBox'
 import { FAQ_DIALOG_INFO_BOX_CONTENT } from '@features/brand/ai-service/lib/constants'
 import { useFaqForm, useCategoryManagement } from '@features/brand/ai-service/hooks'
@@ -19,13 +18,8 @@ import { getCategoryNames } from '@features/brand/ai-service/lib/utils'
 const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly = false }) => {
   const isEdit = !!faqData
 
-  const { open, handleClose: originalHandleClose } = useAlert(null, {
-    isOpen,
-    callbackEvent: callbackClose
-  })
-
   // 폼 관리 훅
-  const { control, handleSubmit, setValue, errors, category, subCategory, detailCategory } = useFaqForm(faqData, open)
+  const { control, handleSubmit, setValue, errors, category, subCategory, detailCategory } = useFaqForm(faqData, isOpen)
 
   // 카테고리 관리 훅
   const categoryManagement = useCategoryManagement(category, subCategory, setValue)
@@ -37,26 +31,32 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
   const handleClose = useCallback(
     (event, reason) => {
       categoryManagement.resetCategoryState()
-      originalHandleClose(event, reason)
+      callbackClose?.()
     },
-    [originalHandleClose, categoryManagement]
+    [callbackClose, categoryManagement]
   )
+
+  // 직접 닫기 함수 (버튼 클릭 등)
+  const handleDirectClose = useCallback(() => {
+    categoryManagement.resetCategoryState()
+    callbackClose?.()
+  }, [callbackClose, categoryManagement])
 
   // 등록/수정 핸들러
   const onSubmit = useCallback(
     data => {
       console.log('저장', data)
       onSave?.(data)
-      handleClose()
+      handleDirectClose()
     },
-    [onSave, handleClose]
+    [onSave, handleDirectClose]
   )
 
   return (
     <Dialog
       maxWidth='sm' // 650px
       fullWidth
-      open={open}
+      open={isOpen}
       onClose={handleClose}
       TransitionComponent={Fade}
     >
@@ -121,10 +121,10 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
         </Grid>
       </DialogContent>
       <DialogActions sx={{ justifyContent: 'center', px: 11, pb: 6, textAlign: 'center' }}>
-        <Button variant='tonal' color='secondary' onClick={handleClose}>
+        <Button variant='tonal' color='secondary' onClick={handleDirectClose}>
           취소
         </Button>
-        <Button variant='contained' color='primary' onClick={isReadOnly ? handleClose : handleSubmit(onSubmit)}>
+        <Button variant='contained' color='primary' onClick={isReadOnly ? handleDirectClose : handleSubmit(onSubmit)}>
           {isReadOnly ? '확인' : isEdit ? '수정' : '등록'}
         </Button>
       </DialogActions>

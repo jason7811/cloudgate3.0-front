@@ -9,13 +9,8 @@ import { Box } from '@mui/material'
 
 // Custom Components Imports
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
-import { useAlert } from '@/components/dialog/AlertTwc'
 
 const MessageDialog = ({ isOpen, onClose, status, isLinked }) => {
-  const { open, handleClose } = useAlert(null, {
-    isOpen,
-    callbackEvent: onClose
-  })
 
   // 상태에 따른 내용 결정
   const getContent = () => {
@@ -52,8 +47,8 @@ const MessageDialog = ({ isOpen, onClose, status, isLinked }) => {
     <Dialog
       maxWidth='sm' // 650px
       fullWidth
-      open={open}
-      onClose={handleClose}
+      open={isOpen}
+      onClose={onClose}
       TransitionComponent={Fade}
     >
       <CustomDialogTitle title={title} />
@@ -63,7 +58,7 @@ const MessageDialog = ({ isOpen, onClose, status, isLinked }) => {
         </Box>
       </DialogContent>
       <DialogActions sx={{ justifyContent: 'center', pb: '44px' }}>
-        <Button variant='contained' color='primary' onClick={handleClose}>
+        <Button variant='contained' color='primary' onClick={onClose}>
           확인
         </Button>
       </DialogActions>

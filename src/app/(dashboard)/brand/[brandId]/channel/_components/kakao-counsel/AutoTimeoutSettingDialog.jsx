@@ -14,7 +14,6 @@ import ButtonGroup from '@mui/material/ButtonGroup'
 
 // Custom Components Imports
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
-import { useAlert } from '@/components/dialog/AlertTwc'
 import { SelectTwc } from '@/components/forms/SelectTwc'
 
 // Brand Components Imports
@@ -56,11 +55,6 @@ const TimePresetButton = ({ label, hour, minute, currentHour, currentMinute, onS
  * 카카오 상담톡 자동 종료 설정 다이얼로그
  */
 const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel }) => {
-  const { open, handleClose } = useAlert(null, {
-    isOpen,
-    callbackEvent: onClose
-  })
-
   const [autoEndUse, setAutoEndUse] = useState('unused')
   const [applyCriteria, setApplyCriteria] = useState('availableTime')
   const [applyTimeHour, setApplyTimeHour] = useState('0hours')
@@ -96,15 +90,15 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel }) => {
   const handleSave = () => {
     // TODO: 자동 종료 시간 저장 API 호출
     console.log('자동 종료 시간 저장:', channel)
-    handleClose()
+    onClose?.()
   }
 
   return (
     <Dialog
       maxWidth='md' //900px
       fullWidth
-      open={open}
-      onClose={handleClose}
+      open={isOpen}
+      onClose={onClose}
       TransitionComponent={Fade}
     >
       <CustomDialogTitle title='자동 종료 설정' subtitle='카카오 상담톡 자동 종료 시간을 설정합니다.' />
@@ -189,7 +183,7 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel }) => {
         </Grid>
       </DialogContent>
       <DialogActions sx={{ justifyContent: 'center', pb: '44px' }}>
-        <Button variant='tonal' color='secondary' onClick={handleClose}>
+        <Button variant='tonal' color='secondary' onClick={onClose}>
           취소
         </Button>
         <Button variant='contained' color='primary' onClick={handleSave}>

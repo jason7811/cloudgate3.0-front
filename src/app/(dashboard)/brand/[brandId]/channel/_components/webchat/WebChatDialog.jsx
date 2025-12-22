@@ -12,7 +12,6 @@ import Grid from '@mui/material/Grid2'
 
 // Custom Components Imports
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
-import { useAlert } from '@/components/dialog/AlertTwc'
 import ProgressBox from '@/components/display/ProgressBox/ProgressBox'
 
 // Local Imports
@@ -39,11 +38,6 @@ const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
       setCurrentStep(currentStep - 1)
     }
   }
-
-  const { open, handleClose } = useAlert(null, {
-    isOpen,
-    callbackEvent: onClose
-  })
 
   // 단계에 따른 내용 결정
   const getContent = () => {
@@ -72,8 +66,8 @@ const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
     <Dialog
       maxWidth='md' // 900px
       fullWidth
-      open={open}
-      onClose={handleClose}
+      open={isOpen}
+      onClose={onClose}
       TransitionComponent={Fade}
     >
       <CustomDialogTitle title='웹챗/챗봇' subtitle='웹챗/챗봇 설정을 합니다.' />
@@ -96,7 +90,7 @@ const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
                 variant='contained'
                 color='primary'
                 disabled={isLastStep && !isSDKPushAlarmValid}
-                onClick={isLastStep || (!isUsed && isFirstStep) ? handleClose : handleNext}
+                onClick={isLastStep || (!isUsed && isFirstStep) ? onClose : handleNext}
               >
                 {/* 웹챗 사용 안 함 / 마지막 step일 경우 저장, 이외에는 다음 버튼 */}
                 {isLastStep ? (

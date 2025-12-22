@@ -169,12 +169,8 @@ const ProfileInfoDialog = ({ isOpen, callbackClose }) => {
   // 이메일 변경 관련 상태 (하나의 객체로 통합)
   const [emailState, setEmailState] = useState(initialEmailState)
 
-  // Alert 관련 훅
+  // Alert 관련 훅 (프로필 변경 완료 알림용)
   const { showAlert, alertOpen, setAlertOpen, alertMessage } = useAlert()
-  const { open, handleClose: originalHandleClose } = useAlert(null, {
-    isOpen,
-    callbackEvent: callbackClose
-  })
 
   // 폼 기본값 (메모이제이션)
   const defaultValues = useMemo(
@@ -215,10 +211,16 @@ const ProfileInfoDialog = ({ isOpen, callbackClose }) => {
   const handleClose = useCallback(
     (event, reason) => {
       resetDialogState()
-      originalHandleClose(event, reason)
+      callbackClose?.()
     },
-    [resetDialogState, originalHandleClose]
+    [resetDialogState, callbackClose]
   )
+
+  // 직접 닫기 함수 (버튼 클릭 등)
+  const handleDirectClose = useCallback(() => {
+    resetDialogState()
+    callbackClose?.()
+  }, [resetDialogState, callbackClose])
 
   // 이메일 변경 버튼 핸들러
   const handleEmailChange = useCallback(() => {
@@ -281,7 +283,7 @@ const ProfileInfoDialog = ({ isOpen, callbackClose }) => {
       <Dialog
         maxWidth='sm' // 650px
         fullWidth
-        open={open}
+        open={isOpen}
         onClose={handleClose}
         TransitionComponent={Fade}
       >
@@ -383,7 +385,7 @@ const ProfileInfoDialog = ({ isOpen, callbackClose }) => {
           </DialogContent>
 
           <DialogActions sx={{ justifyContent: 'center', pb: '44px' }}>
-            <Button type='button' variant='tonal' color='secondary' onClick={handleClose}>
+            <Button type='button' variant='tonal' color='secondary' onClick={handleDirectClose}>
               취소
             </Button>
             <Button type='submit' variant='contained' color='primary' disabled={!isDirty || !isValid}>

@@ -8,7 +8,6 @@ import Button from '@mui/material/Button'
 import DialogActions from '@mui/material/DialogActions'
 import Fade from '@mui/material/Fade'
 import CustomDialogTitle from '../../../dialog/BaseDialog/CustomDialogTitle'
-import { useAlert } from '@/components/dialog/AlertTwc'
 import CustomTextField from '@core/components/mui/TextField'
 import { Controller, useForm } from 'react-hook-form'
 import themeConfig from '@configs/themeConfig'
@@ -31,18 +30,13 @@ const AddNewBrandDialog = ({ isOpen, callbackClose }) => {
     resolver: yupResolver(VALIDATION_SCHEMAS.contentName)
   })
 
-  const { open, handleClose: originalHandleClose } = useAlert(null, {
-    isOpen,
-    callbackEvent: callbackClose
-  })
-
   // Dialog 닫을 때 폼 초기화
   const handleClose = useCallback(
     (event, reason) => {
       reset(defaultValues)
-      originalHandleClose(event, reason)
+      callbackClose?.()
     },
-    [reset, defaultValues, originalHandleClose]
+    [reset, defaultValues, callbackClose]
   )
 
   return (
@@ -50,7 +44,7 @@ const AddNewBrandDialog = ({ isOpen, callbackClose }) => {
       <Dialog
         maxWidth='sm' // 650px
         fullWidth
-        open={open}
+        open={isOpen}
         onClose={handleClose}
         TransitionComponent={Fade}
       >
@@ -84,10 +78,10 @@ const AddNewBrandDialog = ({ isOpen, callbackClose }) => {
         </DialogContent>
 
         <DialogActions sx={{ justifyContent: 'center', pb: '44px' }}>
-          <Button type='button' variant='tonal' color='secondary' onClick={() => handleClose()}>
+          <Button type='button' variant='tonal' color='secondary' onClick={handleClose}>
             취소
           </Button>
-          <Button variant='contained' color='primary' onClick={() => handleClose()}>
+          <Button variant='contained' color='primary' onClick={handleClose}>
             생성
           </Button>
         </DialogActions>

@@ -53,6 +53,7 @@ function CounselNotice() {
       label: '등록일',
       align: 'center',
       width: '180px',
+      sortable: true, // 정렬 가능
       render: value => {
         if (!value) return value
         const [date, time] = value.split(' ')
@@ -78,9 +79,6 @@ function CounselNotice() {
       render: value => (value ? '노출' : '비노출')
     }
   ]
-
-  // 정렬 가능한 컬럼 (: 등록일만)
-  const sortableColumns = ['registeredDate']
 
   return (
     <>
@@ -115,14 +113,15 @@ function CounselNotice() {
           title='공지사항 목록'
           data={filteredData}
           headCells={headCells}
-          sortableColumns={sortableColumns}
           onRowClick={handleRowClick}
           onSelectedChange={setSelectedIds}
           onAddClick={handleAddClick}
           onDeleteClick={handleDeleteClick}
-          emptyMessage='등록된 상담 공지 사항이 없습니다.'
-          noSearchResultMessage={'검색 결과가 없습니다.\n다른 키워드로 검색해보세요.'}
-          isNoSearchResult={hasSearched && filteredData.length === 0}
+          emptyMessage={
+            hasSearched && filteredData.length === 0
+              ? '검색 결과가 없습니다.\n다른 키워드로 검색해보세요.'
+              : '등록된 상담 공지 사항이 없습니다.'
+          }
           isActionActive={isDialogOpen}
         />
       </BrandCard>

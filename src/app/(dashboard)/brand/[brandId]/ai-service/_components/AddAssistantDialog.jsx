@@ -122,7 +122,6 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
             {/* 파일 업로드 */}
             <Grid size={12}>
               <FileUploadWithChip
-                label='파일 업로드'
                 accept='.pdf,.jpg,.jpeg,.png'
                 maxFileSizeMB={MAX_FILE_SIZE_MB}
                 uploadedFile={uploadedFile}

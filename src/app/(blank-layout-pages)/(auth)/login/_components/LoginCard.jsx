@@ -101,13 +101,13 @@ export default function LoginCard() {
               >
                 <CheckboxTwc
                   listData={{
-                    id: 'saveEmail',
+                    id: 'saveId',
                     label: '',
-                    data: [{ key: 'saveEmail', name: '아이디 저장' }]
+                    data: [{ key: 'saveId', name: '아이디 저장' }]
                   }}
-                  value={saveCheckId.isSave ? 'saveEmail' : ''}
+                  value={saveCheckId.isSave ? 'saveId' : ''}
                   setKey='key'
-                  callbackData={data => handleChangeCheckBox(!!data.saveEmail)}
+                  callbackData={data => handleChangeCheckBox(!!data.saveId)}
                 />
                 <Link href='/find-account'>
                   <Typography

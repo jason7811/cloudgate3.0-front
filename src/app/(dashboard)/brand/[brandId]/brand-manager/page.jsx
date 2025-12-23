@@ -37,11 +37,7 @@ export default function BrandManagerPage() {
   return (
     <Grid container rowSpacing={6}>
       <Grid size={12}>
-        <TitleHeader
-          title={currentConfig.title}
-          subtitle={currentConfig.subtitle}
-          tooltipContent={currentConfig.tooltipContent}
-        />
+        <TitleHeader title={currentConfig.title} subtitle={currentConfig.subtitle} />
       </Grid>
       <Grid size={12}>
         <Grid container rowSpacing={6}>

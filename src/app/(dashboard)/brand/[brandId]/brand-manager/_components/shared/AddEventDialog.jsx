@@ -269,8 +269,6 @@ const AddEventDialog = props => {
               anchorEl={timeMenuAnchor}
               open={timeMenuOpen}
               onClose={handleTimeMenuClose}
-              startLabel='시작 시간'
-              endLabel='종료 시간'
               label='근무 시간'
               id='work-time'
               onClick={handleTimeMenuToggle}

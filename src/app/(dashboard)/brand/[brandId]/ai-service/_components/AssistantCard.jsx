@@ -72,11 +72,11 @@ export const AssistantCard = ({ assistant, onDelete }) => {
         showDivider: true,
         hasButtons: isSyncing
           ? {
-              // 동기화 중일 때는 보기 버튼만 표시
+        // 동기화 중일 때는 보기 버튼만 표시
               onView: () => {}
             }
           : {
-              // 일반 상태일 때는 수정/삭제 버튼 표시
+        // 일반 상태일 때는 수정/삭제 버튼 표시
               onEdit: handleEdit,
               onDelete: onDelete
             }

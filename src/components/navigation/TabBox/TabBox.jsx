@@ -22,6 +22,9 @@ const TabList = styled(MuiTabList)(({ theme }) => ({
     padding: theme.spacing(1.25, 1.25, 2),
     margin: `${theme.spacing(-1.25, -1.25, -2)} !important`
   },
+  '& .MuiTabs-flexContainer': {
+    gap: theme.spacing(1) // 탭들 사이의 간격 추가
+  },
   '& .MuiTabs-indicator': {
     display: 'none'
   },

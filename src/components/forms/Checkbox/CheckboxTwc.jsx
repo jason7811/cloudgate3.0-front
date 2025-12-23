@@ -6,8 +6,9 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import { useTheme } from '@mui/material/styles'
 import FormControl from '@mui/material/FormControl'
 
-// ** Hooks
-import { useCheckboxTwc } from './hooks/useCheckboxTwc'
+// ** Utils
+import { formatCheckedItems } from '@/utils/formatters'
+import { useMemo } from 'react'
 
 /**
  * CheckboxTwc - 커스텀 체크박스 UI 컴포넌트
@@ -27,8 +28,43 @@ const CheckboxTwc = props => {
   // ** MUI 테마 사용
   const theme = useTheme()
 
-  // ** Hooks
-  const { handleChange, processCheckboxData } = useCheckboxTwc(value, listData, setKey, callbackData)
+  // 현재 선택된 값을 배열로 변환 (콤마 구분 문자열 → 배열)
+  const valueArray = useMemo(() => {
+    return (value || '').split(',').filter(v => v)
+  }, [value])
+
+  // 체크박스 변경 핸들러
+  const handleChange = event => {
+    const { name, checked } = event.target
+    let newValue = [...valueArray]
+
+    if (checked) {
+      // 체크된 경우 값을 추가
+      newValue.push(name)
+    } else {
+      // 체크 해제된 경우 값을 제거
+      newValue = newValue.filter(val => val !== name)
+    }
+
+    // 변경된 값을 콜백 함수로 전달 (부모 컴포넌트로 값 전달)
+    callbackData({ [listData.id]: formatCheckedItems(newValue) })
+  }
+
+  // 체크박스 데이터 처리 함수
+  const processCheckboxData = (data, disabled, disabledList) => {
+    // 데이터에서 키로 사용할 필드 설정 (setKey가 있으면 해당 필드, 없으면 id)
+    const key = setKey ? data[setKey] : data.id
+
+    // 전체 disabled 또는 disabledList에 포함된 경우 비활성화
+    const isDisabled = disabled || disabledList.includes(key)
+
+    return {
+      key,
+      name: data.name,
+      checked: valueArray.includes(key),
+      disabled: isDisabled
+    }
+  }
 
   return (
     <FormControl sx={{ mt: -1, mr: 4, width: '100%', ...sx }}>
@@ -42,7 +78,7 @@ const CheckboxTwc = props => {
         {listData.label}
       </FormLabel>
 
-      {/* 체크박스 그룹 렌더링     ex) 연동, 미연동 체크박스*/}
+      {/* 체크박스 그룹 렌더링 */}
       <FormGroup row={isRow}>
         {listData.data &&
           listData.data.map((data, index) => {

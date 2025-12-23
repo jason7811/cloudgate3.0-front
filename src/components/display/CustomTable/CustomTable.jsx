@@ -20,6 +20,7 @@ import { Divider } from '@mui/material'
 import { NoContentCard } from '@/components/cards/NoContentCard'
 import Button from '@mui/material/Button'
 
+// * 정렬 비교 함수
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
     return -1
@@ -30,24 +31,63 @@ function descendingComparator(a, b, orderBy) {
   return 0
 }
 
+// * 정렬 비교 함수 반환
 function getComparator(order, orderBy) {
   return order === 'desc'
     ? (a, b) => descendingComparator(a, b, orderBy)
     : (a, b) => -descendingComparator(a, b, orderBy)
 }
 
-function EnhancedTableHead(props) {
+// * 테이블 툴바 컴포넌트
+function EnhancedTableToolbar(props) {
   const {
-    onSelectAllClick,
-    order,
-    orderBy,
     numSelected,
-    rowCount,
-    onRequestSort,
-    headCells,
-    sortableColumns,
-    disabled
+    title,
+    rowsPerPage,
+    onRowsPerPageChange,
+    onAddClick,
+    onDeleteClick,
+    useSampleDownload,
+    onSampleDownloadClick
   } = props
+
+  return (
+    <Toolbar
+      disableGutters
+      sx={{ paddingTop: '24px', paddingBottom: '24px', paddingLeft: '24px', paddingRight: '24px' }}
+    >
+      <Typography variant='h5' id='tableTitle' component='div'>
+        {title}
+      </Typography>
+
+      <Box sx={{ display: 'flex', gap: '10px', marginLeft: 'auto', alignItems: 'center' }}>
+        <IconButton onClick={onDeleteClick} disabled={numSelected === 0 || !onDeleteClick} title='삭제'>
+          <i className='tabler-trash' />
+        </IconButton>
+        <IconButton onClick={onAddClick} disabled={!onAddClick} title='추가'>
+          <i className='tabler-plus' />
+        </IconButton>
+        {useSampleDownload && (
+          <Button variant='tonal' color='success' onClick={onSampleDownloadClick}>
+            액셀 다운로드
+          </Button>
+        )}
+        <FormControl size='small' sx={{ minWidth: 80 }}>
+          <Select value={rowsPerPage} onChange={onRowsPerPageChange} displayEmpty sx={{ height: '36px' }}>
+            <MenuItem value={15}>15</MenuItem>
+            <MenuItem value={20}>20</MenuItem>
+            <MenuItem value={25}>25</MenuItem>
+            <MenuItem value={100}>100</MenuItem>
+          </Select>
+        </FormControl>
+      </Box>
+    </Toolbar>
+  )
+}
+
+// * 테이블 헤더 컴포넌트
+function EnhancedTableHead(props) {
+  const { onSelectAllClick, order, orderBy, numSelected, rowCount, onRequestSort, headCells, disabled } = props
 
   const createSortHandler = property => event => {
     onRequestSort(event, property)
@@ -96,7 +136,7 @@ function EnhancedTableHead(props) {
           />
         </TableCell>
         {headCells.map(headCell => {
-          const isSortable = sortableColumns && sortableColumns.includes(headCell.id)
+          const isSortable = headCell.sortable === true
 
           return (
             <TableCell
@@ -144,65 +184,16 @@ function EnhancedTableHead(props) {
   )
 }
 
-function EnhancedTableToolbar(props) {
-  const {
-    numSelected,
-    title,
-    rowsPerPage,
-    onRowsPerPageChange,
-    onAddClick,
-    onDeleteClick,
-    useSampleDownload,
-    onSampleDownloadClick
-  } = props
-
-  return (
-    <Toolbar
-      disableGutters
-      sx={{ paddingTop: '24px', paddingBottom: '24px', paddingLeft: '24px', paddingRight: '24px' }}
-    >
-      <Typography variant='h5' id='tableTitle' component='div'>
-        {title}
-      </Typography>
-
-      <Box sx={{ display: 'flex', gap: '10px', marginLeft: 'auto', alignItems: 'center' }}>
-        <IconButton onClick={onDeleteClick} disabled={numSelected === 0 || !onDeleteClick} title='삭제'>
-          <i className='tabler-trash' />
-        </IconButton>
-        <IconButton onClick={onAddClick} disabled={!onAddClick} title='추가'>
-          <i className='tabler-plus' />
-        </IconButton>
-        {useSampleDownload && (
-          <Button variant='tonal' color='success' onClick={onSampleDownloadClick}>
-            액셀 다운로드
-          </Button>
-        )}
-        <FormControl size='small' sx={{ minWidth: 80 }}>
-          <Select value={rowsPerPage} onChange={onRowsPerPageChange} displayEmpty sx={{ height: '36px' }}>
-            <MenuItem value={15}>15</MenuItem>
-            <MenuItem value={20}>20</MenuItem>
-            <MenuItem value={25}>25</MenuItem>
-            <MenuItem value={100}>100</MenuItem>
-          </Select>
-        </FormControl>
-      </Box>
-    </Toolbar>
-  )
-}
-
+// * 최종 컴포넌트
 export default function CustomTable({
   title,
   data = [],
   headCells = [],
-  sortableColumns = [],
-  renderCell = null,
   onRowClick,
   onSelectedChange,
   onAddClick,
   onDeleteClick,
   emptyMessage = '등록된 데이터가 없습니다.',
-  noSearchResultMessage = '검색 결과가 없습니다.',
-  isNoSearchResult = false,
   useSampleDownload = false,
   onSampleDownloadClick,
   disabled = false,
@@ -214,6 +205,11 @@ export default function CustomTable({
   const [page, setPage] = useState(1)
   const [rowsPerPage, setRowsPerPage] = useState(15)
   const [activeRowId, setActiveRowId] = useState(null)
+
+  // 정렬 가능한 컬럼 ID 배열 생성 (headCells에서 sortable이 true인 것만)
+  const sortableColumns = useMemo(() => {
+    return headCells.filter(headCell => headCell.sortable === true).map(headCell => headCell.id)
+  }, [headCells])
 
   const handleRequestSort = (event, property) => {
     if (!sortableColumns.includes(property)) return
@@ -291,7 +287,7 @@ export default function CustomTable({
 
     // 고정된 항목 + 해당 페이지의 일반 항목들
     return [...pinnedItems, ...unpinnedPageItems]
-  }, [data, order, orderBy, page, rowsPerPage, sortableColumns])
+  }, [data, order, orderBy, page, rowsPerPage, headCells])
 
   // 페이지네이션 계산 (고정된 항목을 제외한 일반 항목들만 계산)
   const pinnedCount = useMemo(() => data.filter(item => item.isPinned === true).length, [data])
@@ -333,7 +329,6 @@ export default function CustomTable({
               onRequestSort={handleRequestSort}
               rowCount={data.length}
               headCells={headCells}
-              sortableColumns={sortableColumns}
               disabled={disabled}
             />
           )}
@@ -341,10 +336,7 @@ export default function CustomTable({
             <TableBody>
               <TableRow>
                 <TableCell colSpan={headCells.length + 1} sx={{ padding: '0 !important', border: 'none' }}>
-                  <NoContentCard
-                    message={isNoSearchResult ? noSearchResultMessage : emptyMessage}
-                    sx={{ boxShadow: 'none' }}
-                  />
+                  <NoContentCard message={emptyMessage} sx={{ boxShadow: 'none' }} />
                 </TableCell>
               </TableRow>
             </TableBody>

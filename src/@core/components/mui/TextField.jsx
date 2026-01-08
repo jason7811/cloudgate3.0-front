@@ -15,12 +15,13 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
   '& .MuiInputLabel-root': {
     transform: 'none',
     width: 'fit-content',
-    maxWidth: '100%',
+    maxWidth: 'none',
     lineHeight: 1.153,
     position: 'relative',
     fontSize: theme.typography.InputLabel.fontSize,
     marginBottom: theme.spacing(1),
     color: 'var(--mui-palette-text-primary)',
+    whiteSpace: 'nowrap',
     '&:not(.Mui-error).MuiFormLabel-colorPrimary.Mui-focused': {
       color: 'var(--mui-palette-primary-main) !important'
     },

@@ -2,6 +2,10 @@
 import { SubMenu as HorizontalSubMenu, MenuItem as HorizontalMenuItem } from '@menu/horizontal-menu'
 import { SubMenu as VerticalSubMenu, MenuItem as VerticalMenuItem, MenuSection } from '@menu/vertical-menu'
 import CustomChip from '@core/components/mui/Chip'
+import CustomTextField from '@core/components/mui/TextField'
+
+// Config Imports
+import themeConfig from '@configs/themeConfig'
 
 // Generate a menu from the menu data array
 export const GenerateVerticalMenu = ({ menuData }) => {
@@ -17,9 +21,16 @@ export const GenerateVerticalMenu = ({ menuData }) => {
       if (menuSectionItem.isSection) {
         const { children, isSection, ...rest } = menuSectionItem
 
+        // 브랜드 섹션인지 확인 (label이 themeConfig.brandLabel과 일치하는 경우)
+        const isBrandSection = rest.label === themeConfig.brandLabel
+
         // If it is, return a MenuSection component and call generateMenu with the current menuSectionItem's children
         return (
           <MenuSection key={index} {...rest}>
+            {/* 브랜드 섹션인 경우 검색 필드 추가 */}
+            {isBrandSection && (
+              <CustomTextField fullWidth size='small' placeholder={`${themeConfig.brandLabel} 검색...`} />
+            )}
             {children && renderMenuItems(children, level)}
           </MenuSection>
         )

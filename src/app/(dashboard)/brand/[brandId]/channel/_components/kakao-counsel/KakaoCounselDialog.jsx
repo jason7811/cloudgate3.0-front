@@ -54,7 +54,7 @@ const KakaoCounselDialog = ({ isOpen, onClose, isLinked, channel }) => {
   if (isLinked && channel) {
     return (
       <Dialog
-        maxWidth='md' //900px
+        maxWidth='sm' // 650px
         fullWidth
         open={isOpen}
         onClose={onClose}
@@ -76,7 +76,7 @@ const KakaoCounselDialog = ({ isOpen, onClose, isLinked, channel }) => {
   // 연동 전 상태 렌더링
   return (
     <Dialog
-      maxWidth='md' //900px
+      maxWidth='sm' //650px
       fullWidth
       open={isOpen}
       onClose={onClose}

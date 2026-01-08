@@ -2,36 +2,10 @@
 import { useState } from 'react'
 
 import Grid from '@mui/material/Grid2'
-import ButtonGroup from '@mui/material/ButtonGroup'
-import Button from '@mui/material/Button'
-import { Box } from '@mui/material'
-
-import { SelectTwc } from '@/components/forms/SelectTwc'
 
 import ChannelRadioBox from '../../ChannelRadioBox'
-import {
-  AUTO_END_TIME_HOUR_OPTIONS,
-  AUTO_END_TIME_MINUTE_OPTIONS,
-  USE_OPTIONS,
-  AUTO_END_TIME_PRESETS,
-  AUTO_END_APPLY_CRITERIA_OPTIONS
-} from '../../const'
-
-// 시간 선택 버튼 컴포넌트
-const TimePresetButton = ({ label, hour, minute, currentHour, currentMinute, onSelect }) => {
-  const isSelected = currentHour === hour && currentMinute === minute
-
-  return (
-    <Button
-      onClick={onSelect}
-      sx={{
-        backgroundColor: isSelected ? 'var(--mui-palette-primary-lightOpacity)' : 'transparent'
-      }}
-    >
-      {label}
-    </Button>
-  )
-}
+import { TimePresetSelector } from '@components/forms/TimePresetSelector'
+import { USE_OPTIONS, AUTO_END_APPLY_CRITERIA_OPTIONS } from '../../const'
 
 const AutoEndSettingView = () => {
   const [autoEndUse, setAutoEndUse] = useState('unused')
@@ -49,21 +23,14 @@ const AutoEndSettingView = () => {
     setApplyCriteria(event.target.value)
   }
 
-  const handleApplyTimeHourChange = data => {
+  // 통합된 시간 변경 핸들러 - SelectTwc와 프리셋 모두 동일한 데이터 형태 사용
+  const handleTimeChange = data => {
     if (data?.applyTimeHour) {
       setApplyTimeHour(data.applyTimeHour)
     }
-  }
-
-  const handleApplyTimeMinuteChange = data => {
     if (data?.applyTimeMinute) {
       setApplyTimeMinute(data.applyTimeMinute)
     }
-  }
-
-  const handlePresetSelect = (hour, minute) => {
-    setApplyTimeHour(hour)
-    setApplyTimeMinute(minute)
   }
 
   return (
@@ -85,58 +52,12 @@ const AutoEndSettingView = () => {
       />
 
       {/* 자동 종료 시간 설정 section */}
-      <Grid container direction='row' spacing={2} sx={{ alignItems: 'flex-end' }}>
-        <Grid size='auto'>
-          <Box sx={{ width: 'fit-content', minWidth: '100px' }}>
-            <SelectTwc
-              listData={{
-                id: 'applyTimeHour',
-                label: '자동종료 시간 설정',
-                data: AUTO_END_TIME_HOUR_OPTIONS
-              }}
-              value={applyTimeHour}
-              callbackData={handleApplyTimeHourChange}
-              isDisabled={!isUsed}
-              menuProps={{
-                PaperProps: {
-                  sx: {
-                    maxHeight: '348px'
-                  }
-                }
-              }}
-            />
-          </Box>
-        </Grid>
-        <Grid size='auto'>
-          <Box sx={{ width: 'fit-content', minWidth: '100px' }}>
-            <SelectTwc
-              listData={{
-                id: 'applyTimeMinute',
-                label: '(채팅 가능 시간 내)',
-                data: AUTO_END_TIME_MINUTE_OPTIONS
-              }}
-              value={applyTimeMinute}
-              callbackData={handleApplyTimeMinuteChange}
-              isDisabled={!isUsed}
-            />
-          </Box>
-        </Grid>
-        <Grid size='auto'>
-          <ButtonGroup variant='outlined' color='primary' disabled={!isUsed}>
-            {AUTO_END_TIME_PRESETS.map(preset => (
-              <TimePresetButton
-                key={preset.label}
-                label={preset.label}
-                hour={preset.hour}
-                minute={preset.minute}
-                currentHour={applyTimeHour}
-                currentMinute={applyTimeMinute}
-                onSelect={() => handlePresetSelect(preset.hour, preset.minute)}
-              />
-            ))}
-          </ButtonGroup>
-        </Grid>
-      </Grid>
+      <TimePresetSelector
+        applyTimeHour={applyTimeHour}
+        applyTimeMinute={applyTimeMinute}
+        isUsed={isUsed}
+        onTimeChange={handleTimeChange}
+      />
     </Grid>
   )
 }

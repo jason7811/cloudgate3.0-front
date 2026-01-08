@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { toastRefresh } from '@/utils/toast'
 
 // MUI Imports
 import Dialog from '@mui/material/Dialog'
@@ -9,47 +10,18 @@ import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
 import Fade from '@mui/material/Fade'
 import Grid from '@mui/material/Grid2'
-import { Box } from '@mui/material'
-import ButtonGroup from '@mui/material/ButtonGroup'
 
 // Custom Components Imports
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
-import { SelectTwc } from '@/components/forms/SelectTwc'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 
 // Brand Components Imports
 import InfoBox from '@brand/components/InfoBox'
 
 // Local Imports
 import ChannelRadioBox from '../ChannelRadioBox'
-import {
-  AUTO_END_TIME_HOUR_OPTIONS,
-  AUTO_END_TIME_MINUTE_OPTIONS,
-  USE_OPTIONS,
-  AUTO_END_TIME_PRESETS,
-  AUTO_END_APPLY_CRITERIA_OPTIONS,
-  KAKAO_COUNSEL_AUTO_END_TIME_INFO
-} from '../const'
-import { DIALOG_WIDTH } from '@brand/config/sizeConfig'
-
-// 시간 선택 버튼 컴포넌트
-const TimePresetButton = ({ label, hour, minute, currentHour, currentMinute, onSelect }) => {
-  const isSelected = currentHour === hour && currentMinute === minute
-
-  return (
-    <Button
-      onClick={onSelect}
-      sx={{
-        backgroundColor: isSelected ? 'var(--mui-palette-primary-lightOpacity)' : 'transparent',
-        flex: 1,
-        whiteSpace: 'nowrap',
-        minWidth: 'fit-content',
-        px: 2
-      }}
-    >
-      {label}
-    </Button>
-  )
-}
+import TimePresetSelector from '@components/forms/TimePresetSelector'
+import { USE_OPTIONS, AUTO_END_APPLY_CRITERIA_OPTIONS, KAKAO_COUNSEL_AUTO_END_TIME_INFO } from '../const'
 
 /**
  * 카카오 상담톡 자동 종료 설정 다이얼로그
@@ -59,7 +31,7 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel }) => {
   const [applyCriteria, setApplyCriteria] = useState('availableTime')
   const [applyTimeHour, setApplyTimeHour] = useState('0hours')
   const [applyTimeMinute, setApplyTimeMinute] = useState('0minutes')
-
+  const [isSaveSuccessAlertOpen, setIsSaveSuccessAlertOpen] = useState(false)
   const isUsed = autoEndUse === 'used'
 
   const handleAutoEndUseChange = event => {
@@ -70,32 +42,26 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel }) => {
     setApplyCriteria(event.target.value)
   }
 
-  const handleApplyTimeHourChange = data => {
+  // 통합된 시간 변경 핸들러 - SelectTwc와 프리셋 모두 동일한 데이터 형태 사용
+  const handleTimeChange = data => {
     if (data?.applyTimeHour) {
       setApplyTimeHour(data.applyTimeHour)
     }
-  }
-
-  const handleApplyTimeMinuteChange = data => {
     if (data?.applyTimeMinute) {
       setApplyTimeMinute(data.applyTimeMinute)
     }
   }
 
-  const handlePresetSelect = (hour, minute) => {
-    setApplyTimeHour(hour)
-    setApplyTimeMinute(minute)
-  }
-
   const handleSave = () => {
     // TODO: 자동 종료 시간 저장 API 호출
     console.log('자동 종료 시간 저장:', channel)
-    onClose?.()
+    toastRefresh('카카오톡 상담톡 설정이 변경되었습니다. 새로고침 하시면 변경된 설정으로 사용 가능합니다.')
+    setIsSaveSuccessAlertOpen(true)
   }
 
   return (
     <Dialog
-      maxWidth='md' //900px
+      maxWidth='sm' //650px
       fullWidth
       open={isOpen}
       onClose={onClose}
@@ -121,62 +87,12 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel }) => {
           />
 
           {/* 자동 종료 시간 설정 section */}
-          <Grid container direction='row' spacing={2} sx={{ alignItems: 'flex-end' }}>
-            <Grid size='grow'>
-              <SelectTwc
-                listData={{
-                  id: 'applyTimeHour',
-                  label: '자동종료 시간 설정 (채팅 가능 시간 내)',
-                  data: AUTO_END_TIME_HOUR_OPTIONS
-                }}
-                fullWidth
-                value={applyTimeHour}
-                callbackData={handleApplyTimeHourChange}
-                isDisabled={!isUsed}
-                menuProps={{
-                  PaperProps: {
-                    sx: {
-                      maxHeight: '348px'
-                    }
-                  }
-                }}
-              />
-            </Grid>
-            <Grid size='grow'>
-              <SelectTwc
-                listData={{
-                  id: 'applyTimeMinute',
-                  data: AUTO_END_TIME_MINUTE_OPTIONS
-                }}
-                fullWidth
-                value={applyTimeMinute}
-                callbackData={handleApplyTimeMinuteChange}
-                isDisabled={!isUsed}
-              />
-            </Grid>
-            <Grid size='grow'>
-              <Box sx={{ height: '100%', display: 'flex', alignItems: 'flex-end' }}>
-                <ButtonGroup
-                  variant='outlined'
-                  color='primary'
-                  disabled={!isUsed}
-                  sx={{ width: '100%', height: 'fit-content' }}
-                >
-                  {AUTO_END_TIME_PRESETS.map(preset => (
-                    <TimePresetButton
-                      key={preset.label}
-                      label={preset.label}
-                      hour={preset.hour}
-                      minute={preset.minute}
-                      currentHour={applyTimeHour}
-                      currentMinute={applyTimeMinute}
-                      onSelect={() => handlePresetSelect(preset.hour, preset.minute)}
-                    />
-                  ))}
-                </ButtonGroup>
-              </Box>
-            </Grid>
-          </Grid>
+          <TimePresetSelector
+            applyTimeHour={applyTimeHour}
+            applyTimeMinute={applyTimeMinute}
+            isUsed={isUsed}
+            onTimeChange={handleTimeChange}
+          />
           <Grid size={12}>
             <InfoBox content={KAKAO_COUNSEL_AUTO_END_TIME_INFO} width='full' sx={{ marginTop: '24px' }} />
           </Grid>
@@ -190,6 +106,16 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel }) => {
           저장
         </Button>
       </DialogActions>
+      <AlertTwc
+        message='저장되었습니다.'
+        isOpen={isSaveSuccessAlertOpen}
+        useCancel={false}
+        setButton={{ name: '확인', color: 'primary' }}
+        callbackAlertEvent={() => {
+          setIsSaveSuccessAlertOpen(false)
+          onClose?.()
+        }}
+      />
     </Dialog>
   )
 }

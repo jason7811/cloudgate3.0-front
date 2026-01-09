@@ -34,10 +34,18 @@ export default function ChannelPage() {
 
   // 핸들러 함수들
   const handleLinkClick = channel => {
-    // 웹챗/챗봇, 메시지는 상세 버튼으로 처리되므로 여기서는 나머지 채널만 처리
-    if (channel.channelType !== 'webchat' && channel.channelType !== 'message') {
-      setOpenModal({ type: channel.channelType, channel })
+    // 웹챗/챗봇은 상세 버튼으로 처리
+    // 메시지는 연동 요청 중 상태일 때도 모달 열기
+    if (channel.channelType === 'webchat') {
+      return
     }
+    // 메시지 채널도 모달 열기
+    if (channel.channelType === 'message') {
+      setOpenModal({ type: channel.channelType, channel })
+      return
+    }
+    // 나머지 채널 처리
+    setOpenModal({ type: channel.channelType, channel })
   }
 
   const handleDetailClick = channel => {
@@ -157,6 +165,7 @@ export default function ChannelPage() {
           onClose={handleCloseModal}
           status={openModal.channel.status || 'none'}
           isLinked={openModal.channel.isLinked}
+          channel={openModal.channel}
         />
       )}
 

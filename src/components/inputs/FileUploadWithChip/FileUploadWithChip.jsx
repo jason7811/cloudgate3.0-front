@@ -1,6 +1,7 @@
-import { Box, Typography, Button, Chip, Tooltip } from '@mui/material'
-import { alpha } from '@mui/material/styles'
-import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
+import { Box, Typography } from '@mui/material'
+import FileUploadButton from './FileUploadButton'
+import FileUploadChip from './FileUploadChip'
+import FileUploadLabel from './FileUploadLabel'
 
 const FileUploadWithChip = ({
   label,
@@ -13,12 +14,21 @@ const FileUploadWithChip = ({
   useBytesToMB = false,
   useStorage = 'true',
   disabled = false,
-  noContentlabel = '업로드된 파일이 없습니다.'
+  noContentlabel = '업로드된 파일이 없습니다.',
+  // Button props
+  buttonLabel = '파일 업로드',
+  buttonSize = 'small',
+  buttonVariant = 'contained',
+  buttonColor = 'primary',
+  buttonSx = { px: '14px', py: '6px' },
+  // Chip props
+  chipColor = 'secondary',
+  chipVariant = 'tonal',
+  chipSx = {},
+  // Label props
+  labelVariant = 'InputLabel',
+  labelSx = {}
 }) => {
-  const bytesToMB = ({ bytes, fixed = 2 }) => {
-    return (bytes / (1024 * 1024)).toFixed(fixed)
-  }
-
   const handleDownloadFile = () => {
     if (!uploadedFile) return
 
@@ -37,51 +47,36 @@ const FileUploadWithChip = ({
   return (
     <Box>
       {useStorage === 'true' && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-          <Typography variant='InputLabel' color='text.primary'>
-            {label}
-          </Typography>
-          {useBytesToMB && (
-            <TextCountLabel
-              label=''
-              value={uploadedFile ? parseFloat(bytesToMB({ bytes: uploadedFile.size, fixed: 2 })) : 0}
-              limit={maxFileSizeMB}
-              unit='MB'
-              typoType='body2'
-              sx={{ mt: 0 }}
-            />
-          )}
-        </Box>
+        <FileUploadLabel
+          label={label}
+          uploadedFile={uploadedFile}
+          useBytesToMB={useBytesToMB}
+          maxFileSizeMB={maxFileSizeMB}
+          variant={labelVariant}
+          sx={labelSx}
+        />
       )}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-        <Button
-          variant='contained'
-          color='primary'
-          component='label'
-          size='small'
+        <FileUploadButton
+          fileInputRef={fileInputRef}
+          accept={accept}
+          onFileChange={onFileChange}
           disabled={disabled}
-          sx={{ px: '14px', py: '6px' }}
-        >
-          파일 업로드
-          <input ref={fileInputRef} type='file' hidden accept={accept} onChange={onFileChange} disabled={disabled} />
-        </Button>
+          label={buttonLabel}
+          size={buttonSize}
+          variant={buttonVariant}
+          color={buttonColor}
+          sx={buttonSx}
+        />
         {uploadedFile ? (
-          <Tooltip title={uploadedFile.name} arrow>
-            <Chip
-              label={`${uploadedFile.name}`}
-              onDelete={onRemoveFile}
-              onClick={handleDownloadFile}
-              color='secondary'
-              variant='tonal'
-              sx={{
-                maxWidth: '100%',
-                cursor: 'pointer',
-                '&.MuiChip-root:hover': {
-                  backgroundColor: theme => `${alpha(theme.palette.secondary.main, 0.4)} !important`
-                }
-              }}
-            />
-          </Tooltip>
+          <FileUploadChip
+            uploadedFile={uploadedFile}
+            onDelete={onRemoveFile}
+            onClick={handleDownloadFile}
+            color={chipColor}
+            variant={chipVariant}
+            sx={chipSx}
+          />
         ) : (
           <Typography variant='body2'>{noContentlabel}</Typography>
         )}

@@ -31,8 +31,14 @@ const channelDataByBrand = {
       icon: '/images/icon/message_icon.svg',
       title: '문자 메시지',
       isLinked: false,
-      status: 'pending', // 연동 요청 중
-      linkedDate: '2024-01-22'
+      status: 'rejected',
+      linkedDate: '2024-01-22',
+      // 연동 완료 상태 데이터
+      messageSenderNumbers: ['01012345678', '01087654321'],
+      messageOptOutNumber: 'yes',
+      messageOptOutNumbers: ['01011111111'],
+      messageCertificateFile: '/images/preview/longlongnamelonglongasdfasdfasdfasdfasdf.png',
+      messageBusinessFile: '/images/brand/himart.png'
     },
     {
       id: 3,
@@ -99,8 +105,7 @@ const channelDataByBrand = {
       channelType: 'message',
       icon: '/images/icon/message_icon.svg',
       title: '메시지',
-      isLinked: false,
-      status: 'pending' // 연동 요청 중
+      isLinked: false
     },
     {
       id: 5,

@@ -1,2 +1,5 @@
+export { default as FileUploadButton } from './FileUploadButton'
+export { default as FileUploadChip } from './FileUploadChip'
+export { default as FileUploadLabel } from './FileUploadLabel'
+export { default as FileUploadWithChip } from './FileUploadWithChip'
 export { default } from './FileUploadWithChip'
-

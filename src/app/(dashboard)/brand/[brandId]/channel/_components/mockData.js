@@ -7,7 +7,6 @@
  * 3. 카카오톡 상담톡: isLinked로 연동 전/연동 완료 관리
  * 4. 카카오톡 알림톡: status로 연동 전/연동 요청 중(pending)/반려(rejected)/연동 완료 관리
  * 5. 네이버톡톡: isLinked로 연동 전/연동 완료 관리
- * 6. 이메일: isLinked로 연동 전/연동 완료 관리
  *
  * 상태 값:
  * - 연동전: isLinked=false, status 없음 또는 'none'
@@ -48,8 +47,7 @@ const channelDataByBrand = {
       channelType: 'kakao_alarm',
       icon: '/images/icon/kakao_alarm_icon.svg',
       title: '카카오 알림톡',
-      isLinked: false,
-      status: 'rejected' // 반려
+      isLinked: true
     },
     {
       id: 5,
@@ -58,19 +56,6 @@ const channelDataByBrand = {
       title: '카카오 상담톡',
       isLinked: false,
       linkedDate: '2024-01-15'
-    },
-    {
-      id: 6,
-      channelType: 'email',
-      icon: '/images/icon/email_icon.svg',
-      title: '이메일',
-      isLinked: true,
-      linkedDate: '2024-02-01',
-      emails: [
-        { email: 'support@example.com', alias: '고객지원' },
-        { email: 'info@example.com' }, // 별칭 없음
-        { email: 'help@example.com', alias: '도움말' }
-      ] // 이메일 리스트 (별칭은 선택사항)
     }
   ],
   seoul: [
@@ -121,14 +106,6 @@ const channelDataByBrand = {
       title: '카카오 알림톡',
       isLinked: false,
       status: 'rejected' // 반려 상태
-    },
-    {
-      id: 6,
-      channelType: 'email',
-      icon: '/images/icon/email_icon.svg',
-      title: '이메일',
-      isLinked: false,
-      emails: [] // 연동 전에는 이메일 없음
     }
   ]
 }

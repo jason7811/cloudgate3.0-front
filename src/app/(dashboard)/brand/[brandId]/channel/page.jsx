@@ -13,7 +13,6 @@ import KakaoAlarmDialog from './_components/kakao-alarm/KakaoAlarmDialog'
 import KakaoCounselDialog from './_components/kakao-counsel/KakaoCounselDialog'
 import AutoTimeoutSettingDialog from './_components/kakao-counsel/AutoTimeoutSettingDialog'
 import NaverTalkDialog from './_components/naver-talk/NaverTalkDialog'
-import EmailDialog from './_components/email/EmailDialog'
 
 export default function ChannelPage() {
   const params = useParams()
@@ -42,12 +41,12 @@ export default function ChannelPage() {
   }
 
   const handleDetailClick = channel => {
-    // 웹챗/챗봇, 메시지, 이메일, 카카오 상담톡은 상세 버튼으로 모달 열기
+    // 웹챗/챗봇, 메시지, 카카오 상담톡, 카카오 알림톡은 상세 버튼으로 모달 열기
     if (
       channel.channelType === 'webchat' ||
       channel.channelType === 'message' ||
-      channel.channelType === 'email' ||
-      channel.channelType === 'kakao_counsel'
+      channel.channelType === 'kakao_counsel' ||
+      channel.channelType === 'kakao_alarm'
     ) {
       setOpenModal({ type: channel.channelType, channel })
     }
@@ -70,11 +69,6 @@ export default function ChannelPage() {
   const handleCloseAutoTimeoutDialog = () => {
     setIsAutoTimeoutDialogOpen(false)
     setAutoTimeoutChannel(null)
-  }
-
-  const handleNewEmailClick = channelId => {
-    console.log('신규 이메일 클릭', channelId)
-    // TODO: 신규 이메일 추가 로직
   }
 
   return (
@@ -101,13 +95,11 @@ export default function ChannelPage() {
                       channelType={channel.channelType}
                       status={channel.status || 'none'}
                       isEnabled={channel.isEnabled}
-                      emails={channel.emails || []}
                       hasNext={index < linkedChannels.length - 1}
                       onLinkClick={() => handleLinkClick(channel)}
                       onDetailClick={() => handleDetailClick(channel)}
                       onGuideClick={() => handleGuideClick(channel.id)}
                       onAutoCloseClick={() => handleAutoCloseClick(channel)}
-                      onNewEmailClick={() => handleNewEmailClick(channel.id)}
                     />
                   ))
                 ) : (
@@ -193,16 +185,6 @@ export default function ChannelPage() {
       {openModal.type === 'naver_talk' && openModal.channel && (
         <NaverTalkDialog
           isOpen={openModal.type === 'naver_talk'}
-          onClose={handleCloseModal}
-          status={openModal.channel.status || 'none'}
-          isLinked={openModal.channel.isLinked}
-        />
-      )}
-
-      {/* 이메일 모달 */}
-      {openModal.type === 'email' && openModal.channel && (
-        <EmailDialog
-          isOpen={openModal.type === 'email'}
           onClose={handleCloseModal}
           status={openModal.channel.status || 'none'}
           isLinked={openModal.channel.isLinked}

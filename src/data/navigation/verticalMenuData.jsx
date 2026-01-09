@@ -10,7 +10,9 @@ const verticalMenuData = () => {
     label: brand.name,
     href: `/brand/${brand.id}`,
     exactMatch: false,
-    activeUrl: `/brand/${brand.id}`
+    activeUrl: `/brand/${brand.id}`,
+    brandImage: brand.image,
+    brandName: brand.name
   }))
 
   return [

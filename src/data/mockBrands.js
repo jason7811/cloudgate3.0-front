@@ -5,7 +5,8 @@ const mockBrands = [
   {
     id: 'daegu',
     name: '대구 지점',
-    description: '대구 지점 페이지입니다.'
+    description: '대구 지점 페이지입니다.',
+    image: '/images/brand/himart.png'
   },
   {
     id: 'seoul',
@@ -35,7 +36,8 @@ const mockBrands = [
   {
     id: 'himart5',
     name: '롯데 하이마트 지점5',
-    description: '롯데 하이마트 지점5 페이지입니다.'
+    description: '롯데 하이마트 지점5 페이지입니다.',
+    image: '/images/brand/himart.png'
   },
   {
     id: 'himart6',
@@ -45,22 +47,20 @@ const mockBrands = [
   {
     id: 'himart7',
     name: '롯데 하이마트 지점7',
-    description: '롯데 하이마트 지점7 페이지입니다.'
+    description: '롯데 하이마트 지점7 페이지입니다.',
+    image: '/images/brand/himart.png'
   },
   {
     id: 'himart8',
     name: '롯데 하이마트 지점8',
-    description: '롯데 하이마트 지점8 페이지입니다.'
+    description: '롯데 하이마트 지점8 페이지입니다.',
+    image: '/images/brand/himart.png'
   },
   {
     id: 'himart9',
     name: '롯데 하이마트 지점9',
-    description: '롯데 하이마트 지점9 페이지입니다.'
-  },
-  {
-    id: 'himart10',
-    name: '롯데 하이마트 지점10',
-    description: '롯데 하이마트 지점10 페이지입니다.'
+    description: '롯데 하이마트 지점9 페이지입니다.',
+    image: '/images/brand/himart.png'
   }
 ]
 

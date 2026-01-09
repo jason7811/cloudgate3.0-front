@@ -9,7 +9,7 @@ const NoMaxWidthTooltip = styled(({ className, ...props }) => <Tooltip {...props
 })
 
 // ** 툴팁 컴포넌트
-const InfoTooltip = ({ content }) => {
+const InfoTooltip = ({ content, sx }) => {
   return (
     <>
       <NoMaxWidthTooltip
@@ -19,8 +19,9 @@ const InfoTooltip = ({ content }) => {
             {content}
           </Typography>
         }
+        sx={sx}
       >
-        <i className='tabler-info-circle text-[20px] text-[var(--mui-palette-text-primary)]' />
+        <i className='tabler-info-circle text-[20px] text-[var(--mui-palette-text-primary)] cursor-default' />
       </NoMaxWidthTooltip>
     </>
   )

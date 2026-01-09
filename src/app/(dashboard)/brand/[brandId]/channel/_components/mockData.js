@@ -47,7 +47,10 @@ const channelDataByBrand = {
       channelType: 'kakao_alarm',
       icon: '/images/icon/kakao_alarm_icon.svg',
       title: '카카오 알림톡',
-      isLinked: true
+      isLinked: true,
+      // 연동 완료 상태 데이터
+      kakaoAlarmChannelId: '@twc_cloudgate',
+      kakaoAlarmChannelPhoneNumber: '01012345678'
     },
     {
       id: 5,
@@ -104,8 +107,7 @@ const channelDataByBrand = {
       channelType: 'kakao_alarm',
       icon: '/images/icon/kakao_alarm_icon.svg',
       title: '카카오 알림톡',
-      isLinked: false,
-      status: 'rejected' // 반려 상태
+      isLinked: false
     }
   ]
 }

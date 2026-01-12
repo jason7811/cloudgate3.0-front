@@ -21,7 +21,7 @@ import AppReactDatepicker from '@/components/inputs/DatePicker/AppReactDatepicke
 /* Constants */
 import { CONTENT_WIDTH } from '@brand/config/sizeConfig'
 import { DROPZONE_CONFIG_IMAGE } from '@utils/dropzone/dropzoneConfigs'
-import { SURVEY_TITLE_MAX_LENGTH } from '@/app/(dashboard)/brand/[brandId]/survey/_components/shared/constants'
+import { SURVEY_TITLE_MAX_LENGTH } from '@/app/(dashboard)/brand/[brandId]/survey/_components/shared/const'
 
 /* Utils */
 import { useAlert } from '@/components/dialog/AlertTwc'

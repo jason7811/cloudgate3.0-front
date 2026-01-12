@@ -15,7 +15,7 @@ import { CheckboxTwc } from '@/components/forms/Checkbox'
 import {
   SURVEY_TYPE_OPTIONS,
   REPLY_REQUIRED_OPTIONS
-} from '@/app/(dashboard)/brand/[brandId]/survey/_components/shared/constants'
+} from '@/app/(dashboard)/brand/[brandId]/survey/_components/shared/const'
 
 const QuestionTypeSelector = ({ surveyType, replyRequired, onSurveyTypeChange, onReplyRequiredChange }) => {
   // 설문조사 유형 선택 핸들러

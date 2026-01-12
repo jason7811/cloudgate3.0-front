@@ -1,15 +1,23 @@
 import { useState } from 'react'
 import { useParams } from 'next/navigation'
-import { AI_FAQ_INFO_BOX_CONTENT } from '@/features/brand/ai-service/lib/constants'
-import InfoBox from '@brand/components/InfoBox'
+
+/* Mui Imports */
 import Grid from '@mui/material/Grid2'
-import { getAiFaqAssistantData } from '@features/brand/ai-service/lib/mockData'
+import { Button } from '@mui/material'
+
+/* Custom Components Imports */
+import InfoBox from '@brand/components/InfoBox'
 import { AssistantCard } from './AssistantCard'
 import { AddBoxButton } from '@brand/components'
 import { NoContentCard } from '@/components/cards/NoContentCard'
-import { Button } from '@mui/material'
 import AddAssistantDialog from './AddAssistantDialog'
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
+
+/* Mock Data Imports */
+import { getAiFaqAssistantData } from '@/app/(dashboard)/brand/[brandId]/ai-service/_components/lib/mockData'
+
+/* Constants Imports */
+import { AI_FAQ_INFO_BOX_CONTENT } from '@/app/(dashboard)/brand/[brandId]/ai-service/_components/faq-assistant-tab/shared/const'
 
 const AiFaq = () => {
   const params = useParams()

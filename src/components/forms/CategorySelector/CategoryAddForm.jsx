@@ -1,7 +1,7 @@
 import Grid from '@mui/material/Grid2'
 import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
-import { CATEGORY_TYPE_LABELS } from '@features/brand/ai-service/lib/constants'
+import { CATEGORY_TYPE_LABELS } from '../../../app/(dashboard)/brand/[brandId]/ai-service/edit/_components/const'
 
 /**
  * 분류 추가 폼 컴포넌트

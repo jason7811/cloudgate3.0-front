@@ -26,7 +26,7 @@ import {
   SURVEY_SETTING_TOOLTIP_CONTENTS as TOOLTIP_CONTENTS,
   SURVEY_SETTING_TALK_AUTO_SEND_TIME_CONTENTS as TALK_SEND_TIME_CONTENTS,
   SURVEY_SETTING_CALL_SEND_CHANNEL_CONTENTS as CALL_SEND_CHANNEL_CONTENTS
-} from '@/app/(dashboard)/brand/[brandId]/survey/_components/shared/constants'
+} from '@/app/(dashboard)/brand/[brandId]/survey/_components/shared/const'
 
 const SurveySetting = () => {
   const [surveyUse, setSurveyUse] = useState('unused') // 'used' = 사용, 'unused' = 사용 안 함

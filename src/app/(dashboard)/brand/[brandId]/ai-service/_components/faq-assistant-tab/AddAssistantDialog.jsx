@@ -12,7 +12,6 @@ import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import CustomTextField from '@core/components/mui/TextField'
 import { Controller, useForm } from 'react-hook-form'
 import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
-import { MAX_FILE_SIZE_MB } from '@/features/brand/brand-manager/lib/constants'
 
 const AddAssistantDialog = ({ isOpen, callbackClose }) => {
   const defaultValues = {
@@ -123,7 +122,6 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
             <Grid size={12}>
               <FileUploadWithChip
                 accept='.pdf,.jpg,.jpeg,.png'
-                maxFileSizeMB={MAX_FILE_SIZE_MB}
                 uploadedFile={uploadedFile}
                 fileInputRef={fileInputRef}
                 onFileChange={handleFileChange}

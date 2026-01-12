@@ -10,11 +10,10 @@ import Grid from '@mui/material/Grid2'
 import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 
 /* PageContents Imports */
-import AiFaq from '@app/(dashboard)/brand/[brandId]/ai-service/_components/AiFaq'
-import AiChatbot from '@app/(dashboard)/brand/[brandId]/ai-service/_components/AiChatbot'
+import { AiFaq, AiChatbot } from '@app/(dashboard)/brand/[brandId]/ai-service/_components'
 
 /* Constants Imports */
-import { AI_SERVICE_TAB_TITLE } from '@features/brand/ai-service/lib/constants'
+import { AI_SERVICE_TAB_TITLE } from '@/app/(dashboard)/brand/[brandId]/ai-service/_components/lib/const'
 
 export default function AiServicePage() {
   const searchParams = useSearchParams()

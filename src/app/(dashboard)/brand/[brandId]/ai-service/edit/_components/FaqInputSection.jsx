@@ -1,11 +1,11 @@
-import Grid from '@mui/material/Grid2'
 import { Controller } from 'react-hook-form'
+import Grid from '@mui/material/Grid2'
 import CustomTextField from '@core/components/mui/TextField'
 
 /**
  * FAQ 질문/답변 입력 필드 컴포넌트
  */
-const FaqFormFields = ({ control, errors, disabled = false, readOnly = false }) => {
+const FaqInputSection = ({ control, errors, readOnly = false }) => {
   return (
     <>
       {/* 질문 */}
@@ -73,4 +73,4 @@ const FaqFormFields = ({ control, errors, disabled = false, readOnly = false }) 
   )
 }
 
-export default FaqFormFields
+export default FaqInputSection

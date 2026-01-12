@@ -1,21 +1,31 @@
 'use client'
 
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useSearchParams, useParams } from 'next/navigation'
-import { useState, useEffect } from 'react'
-import Grid from '@mui/material/Grid2'
-import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
-import { AssistantFaqList } from './_components/AssistantFaqList'
-import { getAiFaqAssistantData } from '@features/brand/ai-service/lib/mockData'
-import { Button, Typography } from '@mui/material'
-import CustomTextField from '@core/components/mui/TextField'
 import { Controller, useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
+
+/* MUI Components */
+import Grid from '@mui/material/Grid2'
+import { Button, Typography, Box } from '@mui/material'
+
+/* Custom Components */
+import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
+import { getAiFaqAssistantData } from '@/app/(dashboard)/brand/[brandId]/ai-service/_components/lib/mockData'
 import { BrandCard, BrandCardContent } from '@brand/components'
 import InfoBox from '@/@brand/components/InfoBox'
-import { AI_FAQ_EDIT_LIST_INFO_BOX_CONTENT } from '@features/brand/ai-service/lib/constants'
+import CustomTable from '@/components/display/CustomTable/CustomTable'
+import CustomTextField from '@core/components/mui/TextField'
+import { getCategoryPath } from '@/utils/formatters/categoryFormatters'
+import FaqDialog from './_components/FaqDialog'
 
-// 어시스턴트명 검증 스키마
+/* Constants */
+import { AI_FAQ_EDIT_LIST_INFO_BOX_CONTENT } from '@/app/(dashboard)/brand/[brandId]/ai-service/_components/lib/const'
+
+/**
+ * 어시스턴트명 검증 스키마
+ */
 const assistantSchema = yup.object().shape({
   name: yup.string().required('어시스턴트명을 입력해주세요.').max(50, '어시스턴트명은 50자 이하여야 합니다.'),
   description: yup.string().max(200, '설명은 200자 이하여야 합니다.')
@@ -75,6 +85,158 @@ export default function EditAssistantPage() {
   const onSubmit = data => {
     console.log('저장', data)
     // TODO: API 호출로 저장
+  }
+
+  // * FAQ 테이블 로직 * //
+  const faqs = assistant?.faqs || []
+
+  // createdAt 기준 최신순 정렬
+  const sortedFaqs = useMemo(() => {
+    return [...faqs].sort((a, b) => {
+      const dateA = new Date(a.createdAt || a.updatedAt || 0)
+      const dateB = new Date(b.createdAt || b.updatedAt || 0)
+      return dateB - dateA // 최신순 (내림차순)
+    })
+  }, [faqs])
+
+  // FAQ 다이얼로그 상태 관리
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [selectedFaq, setSelectedFaq] = useState(null)
+
+  // isActive에 따라 핸들러를 활성화/비활성화하는 헬퍼 함수
+  const createHandler = (isActive, handler) => (isActive ? undefined : handler)
+
+  // 다이얼로그 열기 공통 핸들러
+  const handleOpenDialog = useCallback(faq => {
+    setSelectedFaq(faq)
+    setIsDialogOpen(true)
+  }, [])
+
+  // FAQ 추가 핸들러 (isActive일 때는 비활성화)
+  const handleAddClick = createHandler(isActive, () => handleOpenDialog(null))
+
+  // FAQ 조회 핸들러 (isActive와 무관하게 항상 작동)
+  const handleRowClick = handleOpenDialog
+
+  // FAQ 삭제 핸들러
+  const handleDeleteClick = createHandler(
+    isActive,
+    useCallback(() => {
+      // TODO: FAQ 삭제 로직
+      console.log('FAQ 삭제')
+    }, [])
+  )
+
+  // 다이얼로그 닫기 핸들러
+  const handleDialogClose = useCallback(() => {
+    setIsDialogOpen(false)
+    setSelectedFaq(null)
+  }, [])
+
+  // FAQ 저장 핸들러
+  const handleFaqSave = useCallback(
+    data => {
+      if (selectedFaq) {
+        // 수정
+        console.log('FAQ 수정', data)
+      } else {
+        // 등록
+        console.log('FAQ 등록', data)
+      }
+      handleDialogClose()
+    },
+    [selectedFaq, handleDialogClose]
+  )
+
+  // 테이블 헤더 정의
+  const headCells = [
+    {
+      id: 'category',
+      label: '카테고리',
+      align: 'center',
+      cellAlign: 'center',
+      width: '230px',
+      render: (value, row) => {
+        const categoryPath = getCategoryPath(row.category, row.subCategory, row.detailCategory)
+        return (
+          <Typography
+            variant='body2'
+            color='text.primary'
+            sx={{
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              wordBreak: 'break-word',
+              marginLeft: '6px'
+            }}
+          >
+            {categoryPath}
+          </Typography>
+        )
+      }
+    },
+    {
+      id: 'question',
+      label: '질문',
+      align: 'center',
+      cellAlign: 'left',
+      render: value => (
+        <Typography
+          variant='body2'
+          color='text.primary'
+          sx={{
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            wordBreak: 'break-word'
+          }}
+        >
+          {value}
+        </Typography>
+      )
+    },
+    {
+      id: 'adoptionCount',
+      label: '답변 채택 수',
+      align: 'center',
+      width: '120px',
+      render: value => (
+        <Typography variant='body2' color='text.primary'>
+          {value?.toLocaleString() || 0}
+        </Typography>
+      )
+    },
+    {
+      id: 'updatedAt',
+      label: '업데이트일',
+      align: 'center',
+      width: '130px',
+      render: value => (
+        <Typography variant='body2' color='text.primary'>
+          {value}
+        </Typography>
+      )
+    }
+  ]
+
+  // 타이틀 JSX (숫자 부분만 primary 색상)
+  const title = (
+    <>
+      등록된 FAQ(
+      <Box component='span' sx={{ color: 'primary.main' }}>
+        {sortedFaqs.length}
+      </Box>
+      )
+    </>
+  )
+
+  // 샘플 다운로드 핸들러
+  const handleSampleDownloadClick = () => {
+    console.log('샘플 다운로드')
   }
 
   if (isLoading) {
@@ -152,7 +314,27 @@ export default function EditAssistantPage() {
       {/* FAQ 리스트 */}
       <BrandCard>
         <Grid size={12}>
-          <AssistantFaqList faqs={assistant.faqs || []} isActive={isActive} />
+          <CustomTable
+            title={title}
+            data={sortedFaqs}
+            headCells={headCells}
+            emptyMessage='등록된 FAQ가 없습니다.'
+            useSampleDownload={true}
+            onSampleDownloadClick={handleSampleDownloadClick}
+            onAddClick={handleAddClick}
+            onDeleteClick={handleDeleteClick}
+            onRowClick={handleRowClick}
+            disabled={isActive}
+            isActionActive={isDialogOpen}
+          />
+          <FaqDialog
+            isOpen={isDialogOpen}
+            callbackClose={handleDialogClose}
+            faqData={selectedFaq}
+            onSave={handleFaqSave}
+            isReadOnly={isActive}
+            channel={selectedFaq}
+          />
         </Grid>
       </BrandCard>
     </Grid>

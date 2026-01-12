@@ -15,12 +15,3 @@ export const AssistantStatusStyles = {
     color: theme.palette.secondary.dark
   })
 }
-
-/**
- * 어시스턴트 상태 라벨
- */
-export const ASSISTANT_STATUS_LABELS = {
-  active: '사용 중',
-  syncing: '동기화 중',
-  inactive: '미사용'
-}

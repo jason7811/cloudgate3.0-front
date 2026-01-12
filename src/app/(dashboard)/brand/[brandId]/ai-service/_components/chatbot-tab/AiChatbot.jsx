@@ -10,7 +10,7 @@ import BaseTitleCard from '@brand/components/BaseTitleCard'
 import RadioBox from '@/components/forms/RadioBox/RadioBox'
 import { ScheduleItemForm, AddScheduleBtn, useScheduleForm } from '@/components/forms/ScheduleForm'
 import InfoBox from '@/@brand/components/InfoBox'
-import { AI_CHATBOT_INFO_BOX_CONTENT } from '@features/brand/ai-service/lib/constants'
+import { AI_CHATBOT_INFO_BOX_CONTENT } from '@/app/(dashboard)/brand/[brandId]/ai-service/_components/lib/const'
 
 const AiChatbot = () => {
   const [aiChatbotUse, setAiChatbotUse] = useState('all') // 'all' = 항시 사용, 'custom' = 사용 시간 설정

@@ -1,10 +1,17 @@
 'use client'
 
-import { Box, Typography } from '@mui/material'
 import { useParams } from 'next/navigation'
 import { useRouter } from 'next/navigation'
+
+/* Mui Imports */
+import { Box, Typography } from '@mui/material'
+
+/* Custom Components Imports */
 import { ItemCard } from '@/components/cards/ItemCard'
-import { ASSISTANT_STATUS_LABELS, AssistantStatusStyles } from '@features/brand/ai-service/lib/styles'
+
+/* Constants Imports */
+import { ASSISTANT_STATUS_LABELS } from '@/app/(dashboard)/brand/[brandId]/ai-service/_components/faq-assistant-tab/shared/const'
+import { AssistantStatusStyles } from '@/app/(dashboard)/brand/[brandId]/ai-service/_components/faq-assistant-tab/shared/styles'
 
 /**
  * 어시스턴트 카드 컴포넌트
@@ -72,11 +79,11 @@ export const AssistantCard = ({ assistant, onDelete }) => {
         showDivider: true,
         hasButtons: isSyncing
           ? {
-        // 동기화 중일 때는 보기 버튼만 표시
+              // 동기화 중일 때는 보기 버튼만 표시
               onView: () => {}
             }
           : {
-        // 일반 상태일 때는 수정/삭제 버튼 표시
+              // 일반 상태일 때는 수정/삭제 버튼 표시
               onEdit: handleEdit,
               onDelete: onDelete
             }

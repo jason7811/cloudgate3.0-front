@@ -8,7 +8,7 @@ import Box from '@mui/material/Box'
 
 import CustomTextField from '@core/components/mui/TextField'
 import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
-import { SUBJECTIVE_ANSWER_MAX_LENGTH } from '@/app/(dashboard)/brand/[brandId]/survey/_components/shared/constants'
+import { SUBJECTIVE_ANSWER_MAX_LENGTH } from '@/app/(dashboard)/brand/[brandId]/survey/_components/shared/const'
 
 const SubjectiveAnswer = ({ value, onChange }) => {
   // 현재 입력된 글자 수

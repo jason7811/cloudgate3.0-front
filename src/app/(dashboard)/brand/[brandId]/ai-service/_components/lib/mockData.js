@@ -560,6 +560,3 @@ const aiFaqAssistantDataByBrand = {
 export const getAiFaqAssistantData = brandId => {
   return aiFaqAssistantDataByBrand[brandId] || []
 }
-
-// 하위 호환성을 위한 export (deprecated)
-export const aiFaqAssistantData = aiFaqAssistantDataByBrand.daegu

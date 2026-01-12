@@ -29,7 +29,6 @@
       "@utils/*": ["./src/utils/*"],
       "@shared/*": ["./src/shared/*"],
       "@api/*": ["./src/api/*"],
-      "@features/*": ["./src/features/*"],
       "@store/*": ["./src/store/*"]
     }
   },

@@ -10,11 +10,11 @@ import Grid from '@mui/material/Grid2'
 import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 
 /* PageContents Imports */
-import BrandManager from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/BrandManager'
+import BaseSetting from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/BaseSetting'
 import CounselNotice from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/CounselNotice'
 
 /* Constants Imports */
-import { BRAND_MANAGER_TAB_TITLE } from '@features/brand/brand-manager/lib/constants'
+import { BRAND_MANAGER_TAB_TITLE } from '@/app/(dashboard)/brand/[brandId]/brand-manager/_components/shared'
 
 export default function BrandManagerPage() {
   const searchParams = useSearchParams()
@@ -26,11 +26,11 @@ export default function BrandManagerPage() {
   const renderTabContent = () => {
     switch (tab) {
       case 'default setting':
-        return <BrandManager />
+        return <BaseSetting />
       case 'counsel notification':
         return <CounselNotice />
       default:
-        return <BrandManager />
+        return <BaseSetting />
     }
   }
 

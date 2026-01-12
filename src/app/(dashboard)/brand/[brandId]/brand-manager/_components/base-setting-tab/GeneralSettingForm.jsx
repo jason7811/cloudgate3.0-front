@@ -1,7 +1,11 @@
 'use client'
 
-/* React Hook Form Imports */
-import { Controller } from 'react-hook-form'
+import { useState, useRef, useEffect } from 'react'
+import { useParams } from 'next/navigation'
+import { Controller, useForm } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup'
+import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
+import { useBrandName } from '@/components/navigation/TitleHeader/hooks/useBrandName'
 
 /* MUI Imports */
 import Grid from '@mui/material/Grid2'
@@ -15,20 +19,57 @@ import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
 import BaseSettingTitleCard from '@/@brand/components/BaseTitleCard'
 import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
 
-/* Hooks Imports */
-import { useGeneralSetting } from '@features/brand/brand-manager/hooks'
-
 const GeneralSettingForm = () => {
+  // useGeneralSetting 로직 통합
+  const params = useParams()
+  const brandId = params?.brandId
+  const brandName = useBrandName(brandId)
+  const [uploadedFile, setUploadedFile] = useState(null)
+  const fileInputRef = useRef(null)
+
   const {
-    brandName,
-    uploadedFile,
-    fileInputRef,
     control,
-    ticketId,
-    handleFileChange,
-    handleRemoveFile,
-    MAX_FILE_SIZE_MB
-  } = useGeneralSetting()
+    handleSubmit,
+    reset,
+    watch,
+    setValue,
+    formState: { errors, isDirty, isValid }
+  } = useForm({
+    defaultValues: {
+      contentName: '',
+      ticketId: '',
+      homepageUrl: '',
+      businessName: '',
+      businessRegistrationNumber: '',
+      storeIntroduction: ''
+    },
+    mode: 'onChange',
+    resolver: yupResolver(VALIDATION_SCHEMAS.baseSetting)
+  })
+
+  const ticketId = watch('ticketId')
+
+  // 브랜드명 자동 입력
+  useEffect(() => {
+    if (brandName) {
+      setValue('contentName', brandName)
+    }
+  }, [brandName, setValue])
+
+  const handleFileChange = event => {
+    const file = event.target.files?.[0]
+    if (file) {
+      setUploadedFile(file)
+    }
+  }
+
+  const handleRemoveFile = () => {
+    setUploadedFile(null)
+    // input 요소의 value를 리셋하여 같은 파일을 다시 선택할 수 있도록 함
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
+  }
 
   const handleSave = () => {
     console.log('저장')
@@ -150,7 +191,7 @@ const GeneralSettingForm = () => {
           <FileUploadWithChip
             label='사업자 등록증'
             accept='.pdf,.jpg,.jpeg,.png'
-            maxFileSizeMB={MAX_FILE_SIZE_MB}
+            maxFileSizeMB='2'
             uploadedFile={uploadedFile}
             fileInputRef={fileInputRef}
             onFileChange={handleFileChange}

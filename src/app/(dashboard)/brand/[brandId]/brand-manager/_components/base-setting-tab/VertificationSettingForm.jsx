@@ -11,7 +11,7 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
-import { VERIFICATION_SETTING_TOOLTIP_CONTENTS } from '@features/brand/brand-manager/lib/constants'
+import { VERIFICATION_SETTING_TOOLTIP_CONTENTS } from '@/app/(dashboard)/brand/[brandId]/brand-manager/_components/shared'
 
 const VertificationSettingForm = () => {
   const [isUsed, setIsUsed] = useState('unused')

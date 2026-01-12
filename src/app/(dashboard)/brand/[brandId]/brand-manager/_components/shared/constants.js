@@ -14,9 +14,6 @@ export const BRAND_MANAGER_TAB_TITLE = {
 
 /* 상담 공지사항 */
 
-// General Setting 사업자 등록증 최대 파일 크기 2MB
-export const MAX_FILE_SIZE_MB = 2
-
 // 스케줄 요일 설정
 export const SCHEDULE_ITEM = {
   id: 'week',

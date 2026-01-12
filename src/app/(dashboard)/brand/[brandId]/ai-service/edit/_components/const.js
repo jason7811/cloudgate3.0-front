@@ -29,4 +29,3 @@ export const DEFAULT_FORM_VALUES = {
   question: '',
   answer: ''
 }
-

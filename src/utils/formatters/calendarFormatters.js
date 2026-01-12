@@ -102,3 +102,4 @@ export const filterEventsByMonth = (events, currentMonth) => {
 export const sortDateKeys = groupedEvents => {
   return Object.keys(groupedEvents).sort()
 }
+

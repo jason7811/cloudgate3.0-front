@@ -177,6 +177,8 @@ const AddEventDialog = props => {
 
   const handleEndTimeChange = time => {
     setValues({ ...values, endTime: time })
+    // 종료 시간 선택 시 메뉴 자동 닫기
+    handleTimeMenuClose()
   }
 
   // 수정 모드인지 확인

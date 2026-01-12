@@ -8,22 +8,22 @@ import {
   GeneralSettingForm,
   ConsultingScheduleForm,
   WaitingGuideForm,
-  WorkCalendarForm,
+  WorkScheduleForm,
   VertificationSettingForm,
   DeleteBrandForm
 } from '@/app/(dashboard)/brand/[brandId]/brand-manager/_components/base-setting-tab'
 
-function BrandManager() {
+function BaseSetting() {
   return (
     <Grid container direction='column' spacing={6}>
       <GeneralSettingForm />
       <ConsultingScheduleForm />
       <WaitingGuideForm />
-      <WorkCalendarForm />
+      <WorkScheduleForm />
       <VertificationSettingForm />
       <DeleteBrandForm />
     </Grid>
   )
 }
 
-export default BrandManager
+export default BaseSetting

@@ -8,7 +8,7 @@ import { FormGroup, FormControlLabel, Switch, IconButton } from '@mui/material'
 /* Custom Components Imports */
 import { CheckboxTwc } from '@/components/forms/Checkbox'
 import DoubleSelect from '@/components/forms/CustomSelect/DoubleSelect'
-import { SCHEDULE_ITEM } from '@features/brand/brand-manager/lib'
+import { SCHEDULE_ITEM } from '@/app/(dashboard)/brand/[brandId]/brand-manager/_components/shared'
 import { generateTimeOptions } from '@/utils/formatters'
 
 const timeOptions = generateTimeOptions({ interval: 5 })

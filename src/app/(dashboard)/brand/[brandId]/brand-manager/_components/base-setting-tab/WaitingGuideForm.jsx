@@ -18,7 +18,7 @@ import BaseSettingTitleCard from '@/@brand/components/BaseTitleCard'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
 
 /* Constants Imports */
-import { WAITING_GUIDE_ENABLED_TOOLTIP_CONTENTS } from '@features/brand/brand-manager/lib/constants'
+import { WAITING_GUIDE_ENABLED_TOOLTIP_CONTENTS } from '@/app/(dashboard)/brand/[brandId]/brand-manager/_components/shared'
 
 const WaitingGuideForm = () => {
   const [waitingGuideEnabled, setWaitingGuideEnabled] = useState('disabled')

@@ -5,7 +5,7 @@ import { FileUploadButton, FileUploadChip } from '@/components/inputs/FileUpload
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
 import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
 
-const FileUploadInput = ({ label, tooltip, file, fileRef, onFileChange, onRemoveFile, disabled, isLinked }) => {
+const FileUploadInputSection = ({ label, tooltip, file, fileRef, onFileChange, onRemoveFile, disabled, isLinked }) => {
   return (
     <StyledRadioBox>
       <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
@@ -59,4 +59,4 @@ const FileUploadInput = ({ label, tooltip, file, fileRef, onFileChange, onRemove
   )
 }
 
-export default FileUploadInput
+export default FileUploadInputSection

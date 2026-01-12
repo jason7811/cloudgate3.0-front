@@ -4,29 +4,51 @@
  * 설문조사 질문 항목 컴포넌트
  * 질문 유형 선택, 질문 입력, 답변 입력, 액션 버튼을 포함하는 메인 컴포넌트
  */
-import { BrandCard, BrandCardContent } from '@/@brand/components'
+import { useState } from 'react'
+import { Controller, useForm } from 'react-hook-form'
+
+/* MUI Components */
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
-import { Controller } from 'react-hook-form'
-import QuestionTypeSelector from './question-items/QuestionTypeSelector'
-import OptionalAnswer from './question-items/OptionalAnswer'
-import SubjectiveAnswer from './question-items/SubjectiveAnswer'
-import { QuestionInputStyle, UpDownButton } from '../shared'
-import { useSurveyItems } from '@features/brand/survey/hooks'
+
+/* Custom Components */
+import { BrandCard, BrandCardContent } from '@brand/components'
+import UpDownButton from './UpDownButton'
+import { QuestionInputStyle } from './style'
 import CustomTextField from '@core/components/mui/TextField'
+import { QuestionTypeSelector, OptionalAnswer, SubjectiveAnswer } from './question-items'
 
 const SurveyQuestionItem = ({ surveyItemId, surveyItems, onSurveyItemsChange, onDeleteQuestion }) => {
-  const {
-    surveyType,
-    replyRequired,
-    answerItems,
-    control,
-    setSurveyType,
-    setReplyRequired,
-    setAnswerItems,
-    handleAddAnswer
-  } = useSurveyItems()
+  // 설문조사 유형 (single: 객관식 단일, multiple: 객관식 복수, subjective: 주관식)
+  const [surveyType, setSurveyType] = useState('single')
+  // 답변 필수 여부
+  const [replyRequired, setReplyRequired] = useState('')
+  // 객관식 답변 항목 목록
+  const [answerItems, setAnswerItems] = useState([{ id: 1, value: '', checked: false }])
+
+  // react-hook-form 컨트롤러
+  const { control } = useForm({
+    defaultValues: {
+      question: '',
+      subjectiveAnswer: ''
+    }
+  })
+
+  // 설문조사 유형 변경 핸들러
+  const handleSurveyTypeChange = newType => {
+    setSurveyType(newType)
+    // 유형 변경 시 답변 항목 초기화
+    setAnswerItems([{ id: 1, value: '', checked: false }])
+  }
+
+  // 객관식 답변 추가 핸들러
+  const handleAddAnswer = () => {
+    setAnswerItems(prev => {
+      const newId = Math.max(...prev.map(item => item.id), 0) + 1
+      return [...prev, { id: newId, value: '', checked: false }]
+    })
+  }
 
   // 객관식 유형 여부 (객관식일 때만 답변 추가 버튼 표시)
   const isOptionalType = surveyType === 'single' || surveyType === 'multiple'
@@ -59,7 +81,7 @@ const SurveyQuestionItem = ({ surveyItemId, surveyItems, onSurveyItemsChange, on
         <QuestionTypeSelector
           surveyType={surveyType}
           replyRequired={replyRequired}
-          onSurveyTypeChange={setSurveyType}
+          onSurveyTypeChange={handleSurveyTypeChange}
           onReplyRequiredChange={setReplyRequired}
         />
 

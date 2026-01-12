@@ -5,9 +5,10 @@
  * 주관식 답변을 입력하는 텍스트 영역 (최대 1000자)
  */
 import Box from '@mui/material/Box'
+
 import CustomTextField from '@core/components/mui/TextField'
 import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
-import { SUBJECTIVE_ANSWER_MAX_LENGTH } from '@features/brand/survey/lib/constants'
+import { SUBJECTIVE_ANSWER_MAX_LENGTH } from '@/app/(dashboard)/brand/[brandId]/survey/_components/shared/constants'
 
 const SubjectiveAnswer = ({ value, onChange }) => {
   // 현재 입력된 글자 수

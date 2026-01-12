@@ -1,4 +1,4 @@
-/* 설문조사 최상단 탭 제목 */
+//** 설문조사 최상단 탭 제목 **//
 
 // Config Imports
 import themeConfig from '@configs/themeConfig'
@@ -18,7 +18,7 @@ export const SURVEY_TAB_TITLE = {
   }
 }
 
-/* 설문조사 설정  */
+//** 설문조사 설정  **//
 
 // 설문조사 설정 툴팁 내용
 export const SURVEY_SETTING_TOOLTIP_CONTENTS = {
@@ -49,7 +49,7 @@ export const SURVEY_SETTING_CALL_SEND_CHANNEL_CONTENTS = {
   ALERT_TALK: '등록 완료된 알림톡 메시지의 수정이 필요한 경우 담당자에게 문의해주세요.'
 }
 
-/* 설문조사 진행 상태 */
+//** 설문조사 진행 상태 **//
 
 // 설문조사 진행 상태 칩 라벨
 export const SURVEY_PROGRESS_STATUS = {
@@ -67,7 +67,7 @@ export const SURVEY_ACTION_BUTTONS = {
   completed: '결과보기'
 }
 
-/* 설문조사 등록 */
+//** 설문조사 등록 **//
 
 // 설문조사 유형 Select 데이터
 export const SURVEY_TYPE_OPTIONS = {

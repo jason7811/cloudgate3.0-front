@@ -1,2 +1,2 @@
-export { default as FileUploadInput } from './FileUploadInput'
+export { default as FileUploadInputSection } from './FileUploadInputSection'
 export { default as PhoneNumberInputSection } from './PhoneNumberInputSection'

@@ -22,7 +22,7 @@ import Radio from '@mui/material/Radio'
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import CustomTextField from '@/@core/components/mui/TextField'
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
-import { FileUploadInput, PhoneNumberInputSection } from './view'
+import { FileUploadInputSection, PhoneNumberInputSection } from './view'
 // Utils Imports
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 
@@ -250,7 +250,7 @@ const MessageDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
               <span style={{ color: 'var(--mui-palette-error-main)' }}> *</span>
               <Grid container spacing={4} sx={{ mt: 0 }}>
                 <Grid size={6}>
-                  <FileUploadInput
+                  <FileUploadInputSection
                     label='통신서비스 이용 증명원'
                     tooltip={SERVICE_USAGE_CERTIFICATE_TOOLTIP}
                     file={certificateFile}
@@ -262,7 +262,7 @@ const MessageDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
                   />
                 </Grid>
                 <Grid size={6}>
-                  <FileUploadInput
+                  <FileUploadInputSection
                     label='사업자 등록증 또는 재직증명서'
                     tooltip={BUSINESS_CERTIFICATE_TOOLTIP}
                     file={businessFile}

@@ -4,11 +4,18 @@
  * 설문조사 유형 선택 컴포넌트
  * 설문조사 유형(객관식-단일/복수, 주관식) 선택 및 답변 필수 여부 체크박스
  */
-import { SelectTwc } from '@/components/forms/SelectTwc'
-import { CheckboxTwc } from '@/components/forms/Checkbox'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import { SURVEY_TYPE_OPTIONS, REPLY_REQUIRED_OPTIONS } from '@/features/brand/survey/lib/constants'
+
+/* Custom Components */
+import { SelectTwc } from '@/components/forms/SelectTwc'
+import { CheckboxTwc } from '@/components/forms/Checkbox'
+
+/* Constants */
+import {
+  SURVEY_TYPE_OPTIONS,
+  REPLY_REQUIRED_OPTIONS
+} from '@/app/(dashboard)/brand/[brandId]/survey/_components/shared/constants'
 
 const QuestionTypeSelector = ({ surveyType, replyRequired, onSurveyTypeChange, onReplyRequiredChange }) => {
   // 설문조사 유형 선택 핸들러

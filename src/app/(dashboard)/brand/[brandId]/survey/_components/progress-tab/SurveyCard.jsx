@@ -4,12 +4,9 @@ import Button from '@mui/material/Button'
 
 /* Custom Components Imports */
 import { ItemCard } from '@/components/cards/ItemCard'
-import { formatDate, getActualSurveyStatus } from '@features/brand/survey/lib'
-import { SurveyProgressChipStyles } from '@features/brand/survey/lib/styles'
-import { SurveyActionButtonStyles } from '@features/brand/survey/lib/styles'
+import { formatDate, getActualSurveyStatus, SURVEY_ACTION_BUTTONS, SURVEY_PROGRESS_STATUS } from '../shared'
 
-/* Constants Imports */
-import { SURVEY_ACTION_BUTTONS, SURVEY_PROGRESS_STATUS } from '@features/brand/survey/lib/constants'
+import { SurveyProgressChipStyles, SurveyActionButtonStyles } from './ButtonStyle'
 
 const handleViewClick = surveyId => {
   window.open(`/survey/preview/${surveyId}`, '_blank', 'scrollbars=yes width=800 resizable=yes')

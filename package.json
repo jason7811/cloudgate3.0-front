@@ -12,7 +12,10 @@
     "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx}\"",
     "format:check": "prettier --check \"src/**/*.{js,jsx,ts,tsx}\"",
     "build:icons": "tsx src/assets/iconify-icons/bundle-icons-css.mjs",
-    "postinstall": "npm run build:icons"
+    "postinstall": "npm run build:icons",
+    "build:dev": "cross-env NODE_ENV=development dotenv -e .env.development next build",
+    "build:stg": "cross-env NODE_ENV=staging dotenv -e .env.staging next build",
+    "build:prod": "cross-env NODE_ENV=production dotenv -e .env.production next build"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",
@@ -71,6 +74,8 @@
     "@iconify/utils": "2.2.1",
     "@tailwindcss/typography": "^0.5.19",
     "autoprefixer": "10.4.20",
+    "cross-env": "^10.1.0",
+    "dotenv-cli": "^11.0.0",
     "eslint": "8.57.1",
     "eslint-config-next": "15.1.2",
     "eslint-config-prettier": "9.1.0",

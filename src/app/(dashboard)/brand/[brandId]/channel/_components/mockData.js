@@ -31,8 +31,8 @@ const channelDataByBrand = {
       icon: '/images/icon/message_icon.svg',
       title: '문자 메시지',
       isLinked: false,
-      status: 'rejected',
       linkedDate: '2024-01-22',
+      status: 'pending',
       // 연동 완료 상태 데이터
       messageSenderNumbers: ['01012345678', '01087654321'],
       messageOptOutNumber: 'yes',

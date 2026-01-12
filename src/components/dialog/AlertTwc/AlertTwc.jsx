@@ -62,7 +62,7 @@ const AlertTwc = props => {
       <DialogActions>
         {/* 취소 버튼 (옵션) */}
         {useCancel && (
-          <Button name='cancel' variant='contained' color='secondary' onClick={buttonClickHandler}>
+          <Button name='cancel' variant='tonal' color='secondary' onClick={buttonClickHandler}>
             취소
           </Button>
         )}

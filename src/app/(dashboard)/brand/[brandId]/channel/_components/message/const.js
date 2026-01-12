@@ -15,3 +15,7 @@ export const BUSINESS_CERTIFICATE_TOOLTIP = '대표자 번호 : 사업자 등록
 export const SENDER_NUMBER_INPUT_INSTRUCTION =
   ' • 등록할 발신번호는 통신서비스 이용 증명원에 기재된 번호와 동일해야 합니다.'
 export const RECEIVER_NUMBER_INPUT_INSTRUCTION = '• 광고성 메시지 이용 시 "수신거부 번호"를 반드시 사용해야 합니다.'
+
+export const CONFIRM_LINK_DIALOG_MESSAGE = `입력 정보 확인 후 빠른 시일 이내로 신청 결과를
+문자 또는 이메일을 통해 안내해 드립니다.
+(약 2~3일 소요)`

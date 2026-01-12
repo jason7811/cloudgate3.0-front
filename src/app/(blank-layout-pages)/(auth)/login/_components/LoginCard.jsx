@@ -10,7 +10,7 @@ import Box from '@mui/material/Box'
 
 // Components
 import CustomTextField from '@core/components/mui/TextField'
-import { CheckboxTwc } from '@/components/Checkbox'
+import { CheckboxTwc } from '@/components/forms/Checkbox'
 import {
   AuthCard,
   AuthCardContent,
@@ -23,7 +23,7 @@ import {
 } from '@/app/(blank-layout-pages)/(auth)/_components/shared'
 
 import useLoginCard from './useLoginCard'
-import { AlertTwc } from '@/components/AlertTwc'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 
 export default function LoginCard() {
   const {
@@ -36,7 +36,9 @@ export default function LoginCard() {
     onSubmit,
     alertOpen,
     alertMessage,
-    closeAlert
+    closeAlert,
+    saveCheckId,
+    handleChangeCheckBox
   } = useLoginCard()
 
   return (
@@ -99,10 +101,13 @@ export default function LoginCard() {
               >
                 <CheckboxTwc
                   listData={{
-                    id: 'saveEmail',
+                    id: 'saveId',
                     label: '',
-                    data: [{ key: 'saveEmail', name: '아이디 저장' }]
+                    data: [{ key: 'saveId', name: '아이디 저장' }]
                   }}
+                  value={saveCheckId.isSave ? 'saveId' : ''}
+                  setKey='key'
+                  callbackData={data => handleChangeCheckBox(!!data.saveId)}
                 />
                 <Link href='/find-account'>
                   <Typography

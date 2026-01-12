@@ -23,7 +23,8 @@ const colorSchemes = (skin, layoutType = 'dashboard') => {
           lightOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.16)',
           mainOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.24)',
           darkOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.32)',
-          darkerOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.38)'
+          darkerOpacity: 'rgb(var(--mui-palette-primary-mainChannel) / 0.38)',
+          disabled: 'rgb(var(--mui-palette-primary-mainChannel) / 0.45)'
         },
         secondary: {
           main: '#808390',
@@ -121,8 +122,8 @@ const colorSchemes = (skin, layoutType = 'dashboard') => {
         text: {
           main: '#2f2b3d',
           white: '#FFFFFF',
-          primary: '#444050',
-          secondary: '#6D6B77',
+          primary: 'rgb(var(--mui-palette-text-mainChannel) / 0.9)',
+          secondary: 'rgb(var(--mui-palette-text-mainChannel) / 0.7)',
           disabled: '#ACAAB1',
           primaryChannel: 'var(--mui-mainColorChannels-light)',
           secondaryChannel: 'var(--mui-mainColorChannels-light)',

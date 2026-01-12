@@ -46,7 +46,7 @@ const COMMON_FIELDS = {
 
   phone: yup
     .string()
-    .required('전화번호를 입력해주세요.')
+    .required('필수 입력 항목입니다.')
     .matches(/^[0-9]+$/, '숫자만 입력하세요.'),
 
   // URL 형식 검증
@@ -63,6 +63,12 @@ const COMMON_FIELDS = {
       if (!value || value.trim() === '') return true // 빈 값은 통과 (선택적 필드)
       return /^\d{3}-\d{2}-\d{5}$/.test(value)
     }),
+
+  // 검색용 아이디 검증 (@로 시작)
+  searchId: yup
+    .string()
+    .required('검색용 아이디를 입력해주세요.')
+    .matches(/^@.+$/, '아이디 앞에 @를 필수로 입력해주세요.'),
 
   required: (message = '필수 입력 항목입니다.') => yup.string().required(message)
 }
@@ -118,6 +124,59 @@ export const VALIDATION_SCHEMAS = {
     ticketId: COMMON_FIELDS.contentName,
     homepageUrl: COMMON_FIELDS.url,
     businessRegistrationNumber: COMMON_FIELDS.businessRegistrationNumber
+  }),
+
+  // 카카오 상담톡 연동 폼
+  kakaoCounsel: yup.object().shape({
+    kakaoCounselChannelId: COMMON_FIELDS.searchId
+  }),
+
+  // 카카오 알림톡 연동 폼
+  kakaoAlarm: yup.object().shape({
+    kakaoAlarmChannelId: COMMON_FIELDS.searchId,
+    kakaoAlarmChannelPhoneNumber: COMMON_FIELDS.phone
+  }),
+
+  // 문자 메시지 연동 폼
+  message: yup.object().shape({
+    certificateFile: yup
+      .mixed()
+      .test('file-required', '통신서비스 이용 증명원을 첨부해주세요.', value => value !== null && value !== undefined),
+    businessFile: yup
+      .mixed()
+      .test(
+        'file-required',
+        '사업자 등록증 또는 재직증명서를 첨부해주세요.',
+        value => value !== null && value !== undefined
+      ),
+    senderNumbers: yup
+      .array()
+      .of(
+        yup.string().test('phone-format', '숫자만 입력해주세요.', value => {
+          if (!value || value.trim() === '') return true // 빈 값은 허용
+          return /^[0-9]+$/.test(value)
+        })
+      )
+      .max(3, '최대 3개까지 등록 가능합니다.'),
+    optOutNumber: yup.string().required('수신거부 번호 사용 여부를 선택해주세요.'),
+    optOutNumbers: yup
+      .array()
+      .of(
+        yup.string().test('phone-format', '숫자만 입력해주세요.', value => {
+          if (!value || value.trim() === '') return true // 빈 값은 허용
+          return /^[0-9]+$/.test(value)
+        })
+      )
+      .max(3, '최대 3개까지 등록 가능합니다.')
+      .when('optOutNumber', {
+        is: 'yes',
+        then: schema =>
+          schema.test('at-least-one', '최소 1개의 수신거부 번호가 필요합니다.', value => {
+            if (!value || !Array.isArray(value)) return false
+            return value.some(num => num && num.trim() !== '')
+          }),
+        otherwise: schema => schema
+      })
   })
 }
 

@@ -1,6 +1,7 @@
 import * as yup from 'yup'
 // Config Imports
 import themeConfig from '@configs/themeConfig'
+import { Typography } from '@mui/material'
 
 export const AI_SERVICE_TAB_TITLE = {
   'ai faq': {
@@ -18,8 +19,11 @@ export const AI_CHATBOT_INFO_BOX_CONTENT = `∙ 상담 시 AI 챗봇 사용에 �
 export const AI_FAQ_INFO_BOX_CONTENT = [
   '∙ 등록된 어시스턴트를 선택하여 사용하면 상담 시 문의에 대한 추천 FAQ를 선택하여 빠른 응대가 가능합니다.',
   '∙ 어시스턴트는 최대 2개까지 등록 가능하며, 이용 중인 어시스턴트는 FAQ 추가 등록 및 수정 또는 삭제가 불가합니다.',
-  '∙ 어시스턴트 변경 시 새로운 설정으로 반영되기까지 일정 시간이 소요될 수 있습니다.'
+  <Typography variant='body2' color='primary.main'>
+    ∙ 어시스턴트 변경 시 새로운 설정으로 반영되기까지 일정 시간이 소요될 수 있습니다.
+  </Typography>
 ]
+
 export const AI_FAQ_EDIT_LIST_INFO_BOX_CONTENT = `∙ FAQ 등록 시 고객 질문에 대한 추천 답변으로 설정할 수 있으며, 답변 채택 수는 추천 답변 중 가장 많이 선택한 답변 수입니다.
 ∙ 수정된 FAQ를 적용할 경우 어시스턴트를 사용으로 설정해 주어야 하며, 새로운 설정으로 반영까지 일정 시간이 소요될 수 있습니다.`
 

@@ -1,12 +1,17 @@
 'use client'
 
-import { useState } from 'react'
-import { filterSurveys, SURVEY_MOCK_DATA } from '../lib'
+import { useState, useMemo } from 'react'
+import { useParams } from 'next/navigation'
+import { filterSurveys, getSurveyMockData } from '../lib'
 
 /**
  * 설문조사 진행 상태 비즈니스 로직 훅
  */
 export const useSurveyProgress = () => {
+  const params = useParams()
+  const brandId = params?.brandId
+  const SURVEY_MOCK_DATA = useMemo(() => getSurveyMockData(brandId), [brandId])
+
   const [tabBoxValue, setTabBoxValue] = useState('all')
   const [page, setPage] = useState(1)
   const itemsPerPage = 4

@@ -7,8 +7,7 @@ import Grid from '@mui/material/Grid2'
 import Button from '@mui/material/Button'
 import DialogActions from '@mui/material/DialogActions'
 import Fade from '@mui/material/Fade'
-import CustomDialogTitle from '../../../BaseDialog/CustomDialogTitle'
-import { useAlert } from '@/components/AlertTwc'
+import CustomDialogTitle from '../../../dialog/BaseDialog/CustomDialogTitle'
 import CustomTextField from '@core/components/mui/TextField'
 import { Controller, useForm } from 'react-hook-form'
 import themeConfig from '@configs/themeConfig'
@@ -31,23 +30,24 @@ const AddNewBrandDialog = ({ isOpen, callbackClose }) => {
     resolver: yupResolver(VALIDATION_SCHEMAS.contentName)
   })
 
-  const { open, handleClose: originalHandleClose } = useAlert(null, {
-    isOpen,
-    callbackEvent: callbackClose
-  })
-
   // Dialog 닫을 때 폼 초기화
   const handleClose = useCallback(
     (event, reason) => {
       reset(defaultValues)
-      originalHandleClose(event, reason)
+      callbackClose?.()
     },
-    [reset, defaultValues, originalHandleClose]
+    [reset, defaultValues, callbackClose]
   )
 
   return (
     <>
-      <Dialog maxWidth='sm' fullWidth open={open} onClose={handleClose} disableEnforceFocus TransitionComponent={Fade}>
+      <Dialog
+        maxWidth='sm' // 650px
+        fullWidth
+        open={isOpen}
+        onClose={handleClose}
+        TransitionComponent={Fade}
+      >
         <CustomDialogTitle
           title={`${themeConfig.brandLabel} 생성`}
           subtitle={`상담을 진행할 ${themeConfig.brandLabel}를 생성합니다.`}
@@ -78,10 +78,10 @@ const AddNewBrandDialog = ({ isOpen, callbackClose }) => {
         </DialogContent>
 
         <DialogActions sx={{ justifyContent: 'center', pb: '44px' }}>
-          <Button variant='tonal' color='secondary' onClick={() => handleClose()}>
+          <Button type='button' variant='tonal' color='secondary' onClick={handleClose}>
             취소
           </Button>
-          <Button variant='contained' color='primary' onClick={() => handleClose()}>
+          <Button variant='contained' color='primary' onClick={handleClose}>
             생성
           </Button>
         </DialogActions>

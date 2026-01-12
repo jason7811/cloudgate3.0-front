@@ -1,7 +1,7 @@
 // Config Imports
 import themeConfig from '@configs/themeConfig'
 
-// 브랜드 TabBox 예제 데이터
+// 브랜드 TabBox 데이터
 const tabBoxData = [
   {
     value: 'brand manage',

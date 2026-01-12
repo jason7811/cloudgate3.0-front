@@ -7,23 +7,12 @@ import Grid from '@mui/material/Grid2'
 import Button from '@mui/material/Button'
 import DialogActions from '@mui/material/DialogActions'
 import Fade from '@mui/material/Fade'
-import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import CustomDialogTitle from '@/components/BaseDialog/CustomDialogTitle'
-import { useAlert } from '@/components/AlertTwc'
+import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import CustomTextField from '@core/components/mui/TextField'
 import { Controller, useForm } from 'react-hook-form'
-import { yupResolver } from '@hookform/resolvers/yup'
-import * as yup from 'yup'
-import FileUploadWithChip from '@/components/FileUploadWithChip'
-import { bytesToMB } from '@/features/brand/brand-manager/lib/utils'
+import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
 import { MAX_FILE_SIZE_MB } from '@/features/brand/brand-manager/lib/constants'
-import TextCountLabel from '@/components/TextCountLabel/TextCountLabel'
-
-// 어시스턴트명 검증 스키마 (50자 제한)
-const assistantNameSchema = yup.object().shape({
-  assistantName: yup.string().required('어시스턴트명을 입력해주세요.').max(50, '어시스턴트명은 50자 이하여야 합니다.')
-})
 
 const AddAssistantDialog = ({ isOpen, callbackClose }) => {
   const defaultValues = {
@@ -37,20 +26,10 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
     control,
     handleSubmit,
     reset,
-    watch,
     formState: { errors }
   } = useForm({
     defaultValues,
-    mode: 'onChange',
-    resolver: yupResolver(assistantNameSchema)
-  })
-
-  const assistantName = watch('assistantName')
-  const nameCount = (assistantName || '').length
-
-  const { open, handleClose: originalHandleClose } = useAlert(null, {
-    isOpen,
-    callbackEvent: callbackClose
+    mode: 'onChange'
   })
 
   // 파일 변경 핸들러
@@ -69,20 +48,6 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
     }
   }
 
-  // 파일 다운로드 핸들러
-  const handleDownloadFile = () => {
-    if (!uploadedFile) return
-
-    const url = URL.createObjectURL(uploadedFile)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = uploadedFile.name
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    URL.revokeObjectURL(url)
-  }
-
   // 샘플 다운로드 핸들러
   const handleSampleDownload = () => {
     // TODO: 샘플 파일 다운로드 로직 구현
@@ -97,9 +62,9 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
-      originalHandleClose(event, reason)
+      callbackClose?.()
     },
-    [reset, defaultValues, originalHandleClose]
+    [reset, defaultValues, callbackClose]
   )
 
   // 등록 핸들러
@@ -112,17 +77,11 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
   return (
     <>
       <Dialog
-        maxWidth={false}
-        open={open}
+        maxWidth='sm' // 650px
+        fullWidth
+        open={isOpen}
         onClose={handleClose}
-        disableEnforceFocus
         TransitionComponent={Fade}
-        PaperProps={{
-          sx: {
-            width: '650px',
-            maxWidth: '650px'
-          }
-        }}
       >
         <CustomDialogTitle title='어시스턴트 등록' />
 
@@ -163,15 +122,13 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
             {/* 파일 업로드 */}
             <Grid size={12}>
               <FileUploadWithChip
-                label='파일 업로드'
                 accept='.pdf,.jpg,.jpeg,.png'
                 maxFileSizeMB={MAX_FILE_SIZE_MB}
                 uploadedFile={uploadedFile}
                 fileInputRef={fileInputRef}
                 onFileChange={handleFileChange}
                 onRemoveFile={handleRemoveFile}
-                onDownloadFile={handleDownloadFile}
-                bytesToMB={bytesToMB}
+                useBytesToMB={false}
                 useStorage='false'
               />
             </Grid>

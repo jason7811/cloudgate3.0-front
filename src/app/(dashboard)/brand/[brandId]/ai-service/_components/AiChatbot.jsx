@@ -7,8 +7,8 @@ import { RadioGroup, Radio } from '@mui/material'
 
 /* Custom Components Imports */
 import BaseTitleCard from '@brand/components/BaseTitleCard'
-import RadioBox from '@components/RadioBox/RadioBox'
-import { ScheduleItemForm, AddScheduleBtn, useScheduleForm } from '@components/ScheduleForm'
+import RadioBox from '@/components/forms/RadioBox/RadioBox'
+import { ScheduleItemForm, AddScheduleBtn, useScheduleForm } from '@/components/forms/ScheduleForm'
 import InfoBox from '@/@brand/components/InfoBox'
 import { AI_CHATBOT_INFO_BOX_CONTENT } from '@features/brand/ai-service/lib/constants'
 

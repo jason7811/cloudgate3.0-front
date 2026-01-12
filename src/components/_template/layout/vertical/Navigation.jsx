@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react'
 
 // Next Imports
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 // MUI Imports
 import { styled, useColorScheme, useTheme } from '@mui/material/styles'
@@ -20,6 +21,11 @@ import { useSettings } from '@core/hooks/useSettings'
 
 // Style Imports
 import navigationCustomStyles from '@core/styles/vertical/navigationCustomStyles'
+import CustomTextField from '@/@core/components/mui/TextField'
+import CustomAutocomplete from '@core/components/mui/Autocomplete'
+
+// Data Imports
+import mockBrands from '@/data/mockBrands'
 
 const StyledBoxForShadow = styled('div')(({ theme }) => ({
   top: 60,
@@ -37,11 +43,27 @@ const StyledBoxForShadow = styled('div')(({ theme }) => ({
   }
 }))
 
+const StyledSelectWrapper = styled('div')({
+  '& .MuiSelect-icon': {
+    display: 'none'
+  },
+  '& .MuiSelect-iconOpen': {
+    display: 'none'
+  },
+  '& i[class*="tabler-chevron"]': {
+    display: 'none !important'
+  },
+  '& .MuiAutocomplete-endAdornment': {
+    display: 'none'
+  }
+})
+
 const Navigation = props => {
   // Props
   const { mode } = props
 
   // Hooks
+  const router = useRouter()
   const verticalNavOptions = useVerticalNav()
   const { updateSettings, settings } = useSettings()
   const { mode: muiMode, systemMode: muiSystemMode } = useColorScheme()
@@ -112,6 +134,42 @@ const Navigation = props => {
       </NavHeader>
       <StyledBoxForShadow ref={shadowRef} />
       <VerticalMenu scrollMenu={scrollMenu} />
+      <StyledSelectWrapper className='p-3'>
+        <CustomAutocomplete
+          options={mockBrands}
+          getOptionLabel={option => option.name || ''}
+          onChange={(event, newValue) => {
+            if (newValue && newValue.id) {
+              router.push(`/brand/${newValue.id}`)
+            }
+          }}
+          renderInput={params => <CustomTextField {...params} placeholder='지점명 검색' />}
+          disablePortal
+          slotProps={{
+            paper: {
+              sx: {
+                marginTop: '8px',
+                transform: 'translateY(-20px)',
+                '& .MuiList-root': {
+                  paddingTop: 0,
+                  paddingBottom: 0
+                }
+              }
+            },
+            popper: {
+              placement: 'top-start',
+              modifiers: [
+                {
+                  name: 'offset',
+                  options: {
+                    offset: [0, -12]
+                  }
+                }
+              ]
+            }
+          }}
+        />
+      </StyledSelectWrapper>
     </VerticalNav>
   )
 }

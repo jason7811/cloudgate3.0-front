@@ -21,12 +21,12 @@ import { Controller, useForm } from 'react-hook-form'
 
 // Store & Actions Imports
 import { useDispatch, useSelector } from 'react-redux'
-import { useAlert } from '@/components/AlertTwc'
+import { useAlert } from '@/components/dialog/AlertTwc'
 
 // Utils & Components
-import { AlertTwc } from '@/components/AlertTwc'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 import CustomTextField from '@/@core/components/mui/TextField'
-import CustomDialogTitle from '../../../BaseDialog/CustomDialogTitle'
+import CustomDialogTitle from '../../../dialog/BaseDialog/CustomDialogTitle'
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 
 const profileInfoSchema = VALIDATION_SCHEMAS.profile
@@ -169,12 +169,8 @@ const ProfileInfoDialog = ({ isOpen, callbackClose }) => {
   // 이메일 변경 관련 상태 (하나의 객체로 통합)
   const [emailState, setEmailState] = useState(initialEmailState)
 
-  // Alert 관련 훅
+  // Alert 관련 훅 (프로필 변경 완료 알림용)
   const { showAlert, alertOpen, setAlertOpen, alertMessage } = useAlert()
-  const { open, handleClose: originalHandleClose } = useAlert(null, {
-    isOpen,
-    callbackEvent: callbackClose
-  })
 
   // 폼 기본값 (메모이제이션)
   const defaultValues = useMemo(
@@ -215,10 +211,16 @@ const ProfileInfoDialog = ({ isOpen, callbackClose }) => {
   const handleClose = useCallback(
     (event, reason) => {
       resetDialogState()
-      originalHandleClose(event, reason)
+      callbackClose?.()
     },
-    [resetDialogState, originalHandleClose]
+    [resetDialogState, callbackClose]
   )
+
+  // 직접 닫기 함수 (버튼 클릭 등)
+  const handleDirectClose = useCallback(() => {
+    resetDialogState()
+    callbackClose?.()
+  }, [resetDialogState, callbackClose])
 
   // 이메일 변경 버튼 핸들러
   const handleEmailChange = useCallback(() => {
@@ -278,10 +280,15 @@ const ProfileInfoDialog = ({ isOpen, callbackClose }) => {
 
   return (
     <>
-      <Dialog maxWidth='sm' fullWidth open={open} onClose={handleClose} disableEnforceFocus TransitionComponent={Fade}>
+      <Dialog
+        maxWidth='sm' // 650px
+        fullWidth
+        open={isOpen}
+        onClose={handleClose}
+        TransitionComponent={Fade}
+      >
+        <CustomDialogTitle title='프로필 설정' subtitle='나의 프로필 설정이 가능합니다' />
         <form noValidate autoComplete='off' onSubmit={handleSubmit(onSubmit)}>
-          <CustomDialogTitle title='프로필 설정' subtitle='나의 프로필 설정이 가능합니다' />
-
           <DialogContent>
             <Box sx={{ px: '20px', display: 'flex', flexDirection: 'column', gap: 3 }}>
               {/* 이름 | 아이디 */}
@@ -378,7 +385,7 @@ const ProfileInfoDialog = ({ isOpen, callbackClose }) => {
           </DialogContent>
 
           <DialogActions sx={{ justifyContent: 'center', pb: '44px' }}>
-            <Button variant='tonal' color='secondary' onClick={handleClose}>
+            <Button type='button' variant='tonal' color='secondary' onClick={handleDirectClose}>
               취소
             </Button>
             <Button type='submit' variant='contained' color='primary' disabled={!isDirty || !isValid}>

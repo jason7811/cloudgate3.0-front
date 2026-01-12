@@ -1,17 +1,21 @@
 'use client'
 
+import { useParams } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { BrandCard, BrandCardContent } from '@brand/components'
 import CustomTextField from '@core/components/mui/TextField'
 import { Button } from '@mui/material'
-import { CustomTable } from '@components/CustomTable'
+import { CustomTable } from '@/components/display/CustomTable'
 import NoticeDialog from './shared/NoticeDialog'
-import AlertTwc from '@components/AlertTwc/AlertTwc'
+import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 import { useCounselNotice } from '@/features/brand/brand-manager/hooks'
 
 function CounselNotice() {
+  const params = useParams()
+  const brandId = params?.brandId
+
   const {
     isDialogOpen,
     selectedRow,
@@ -32,7 +36,7 @@ function CounselNotice() {
     handleSearch,
     handleResetSearch,
     handleRowClick
-  } = useCounselNotice()
+  } = useCounselNotice(brandId)
 
   // 헤더 정의 (checkbox 제외)
   const headCells = [
@@ -49,6 +53,7 @@ function CounselNotice() {
       label: '등록일',
       align: 'center',
       width: '180px',
+      sortable: true, // 정렬 가능
       render: value => {
         if (!value) return value
         const [date, time] = value.split(' ')
@@ -74,9 +79,6 @@ function CounselNotice() {
       render: value => (value ? '노출' : '비노출')
     }
   ]
-
-  // 정렬 가능한 컬럼 (: 등록일만)
-  const sortableColumns = ['registeredDate']
 
   return (
     <>
@@ -111,14 +113,15 @@ function CounselNotice() {
           title='공지사항 목록'
           data={filteredData}
           headCells={headCells}
-          sortableColumns={sortableColumns}
           onRowClick={handleRowClick}
           onSelectedChange={setSelectedIds}
           onAddClick={handleAddClick}
           onDeleteClick={handleDeleteClick}
-          emptyMessage='등록된 상담 공지 사항이 없습니다.'
-          noSearchResultMessage={'검색 결과가 없습니다.\n다른 키워드로 검색해보세요.'}
-          isNoSearchResult={hasSearched && filteredData.length === 0}
+          emptyMessage={
+            hasSearched && filteredData.length === 0
+              ? '검색 결과가 없습니다.\n다른 키워드로 검색해보세요.'
+              : '등록된 상담 공지 사항이 없습니다.'
+          }
           isActionActive={isDialogOpen}
         />
       </BrandCard>

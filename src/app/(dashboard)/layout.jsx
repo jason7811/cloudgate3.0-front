@@ -7,7 +7,6 @@ import VerticalLayout from '@layouts/VerticalLayout'
 import HorizontalLayout from '@layouts/HorizontalLayout'
 
 // Component Imports
-import Providers from '@/components/_template/Providers'
 import Navigation from '@/components/_template/layout/vertical/Navigation'
 import Header from '@/components/_template/layout/horizontal/Header'
 import Navbar from '@/components/_template/layout/vertical/Navbar'
@@ -17,17 +16,18 @@ import ScrollToTop from '@core/components/scroll-to-top'
 
 // Util Imports
 import { getMode, getSystemMode } from '@core/utils/serverHelpers'
+import { AuthInit } from '../_provider/container'
 
 const Layout = async props => {
   const { children } = props
 
   // Vars
-  const direction = 'ltr'
   const mode = await getMode()
   const systemMode = await getSystemMode()
 
   return (
-    <Providers direction={direction}>
+    <>
+      <AuthInit />
       <LayoutWrapper
         systemMode={systemMode}
         verticalLayout={
@@ -46,7 +46,7 @@ const Layout = async props => {
           <i className='tabler-arrow-up' />
         </Button>
       </ScrollToTop>
-    </Providers>
+    </>
   )
 }
 

@@ -7,61 +7,58 @@ import Grid from '@mui/material/Grid2'
 import Button from '@mui/material/Button'
 import DialogActions from '@mui/material/DialogActions'
 import Fade from '@mui/material/Fade'
-import CustomDialogTitle from '@/components/BaseDialog/CustomDialogTitle'
-import { useAlert } from '@/components/AlertTwc'
+import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import InfoBox from '@/@brand/components/InfoBox'
 import { FAQ_DIALOG_INFO_BOX_CONTENT } from '@features/brand/ai-service/lib/constants'
 import { useFaqForm, useCategoryManagement } from '@features/brand/ai-service/hooks'
 import { CategorySelect, CategoryAddForm, FaqFormFields } from './faq-dialog'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { getCategoryPath } from '@features/brand/ai-service/lib/utils'
+import { getCategoryNames } from '@features/brand/ai-service/lib/utils'
 
 const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly = false }) => {
   const isEdit = !!faqData
 
-  const { open, handleClose: originalHandleClose } = useAlert(null, {
-    isOpen,
-    callbackEvent: callbackClose
-  })
-
   // 폼 관리 훅
-  const { control, handleSubmit, setValue, errors, category, subCategory, detailCategory } = useFaqForm(faqData, open)
+  const { control, handleSubmit, setValue, errors, category, subCategory, detailCategory } = useFaqForm(faqData, isOpen)
 
   // 카테고리 관리 훅
   const categoryManagement = useCategoryManagement(category, subCategory, setValue)
+
+  // 카테고리 이름 배열 가져오기 (읽기 전용 모드용)
+  const [categoryName, subCategoryName, detailCategoryName] = getCategoryNames(category, subCategory, detailCategory)
 
   // Dialog 닫을 때 폼 초기화
   const handleClose = useCallback(
     (event, reason) => {
       categoryManagement.resetCategoryState()
-      originalHandleClose(event, reason)
+      callbackClose?.()
     },
-    [originalHandleClose, categoryManagement]
+    [callbackClose, categoryManagement]
   )
+
+  // 직접 닫기 함수 (버튼 클릭 등)
+  const handleDirectClose = useCallback(() => {
+    categoryManagement.resetCategoryState()
+    callbackClose?.()
+  }, [callbackClose, categoryManagement])
 
   // 등록/수정 핸들러
   const onSubmit = useCallback(
     data => {
       console.log('저장', data)
       onSave?.(data)
-      handleClose()
+      handleDirectClose()
     },
-    [onSave, handleClose]
+    [onSave, handleDirectClose]
   )
 
   return (
     <Dialog
-      maxWidth={false}
-      open={open}
+      maxWidth='sm' // 650px
+      fullWidth
+      open={isOpen}
       onClose={handleClose}
-      disableEnforceFocus
       TransitionComponent={Fade}
-      PaperProps={{
-        sx: {
-          width: '650px',
-          maxWidth: '650px'
-        }
-      }}
     >
       <CustomDialogTitle title={isEdit ? 'FAQ 수정' : 'FAQ 등록'} />
       <DialogContent sx={{ px: 11, pb: 6, textAlign: 'left' }}>
@@ -86,12 +83,27 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
               setCategoryType={categoryManagement.setCategoryType}
             />
           ) : (
-            <CustomTextField
-              required
-              value={getCategoryPath(category, subCategory, detailCategory)}
-              labelText='질문 유형'
-              inputProps={{ readOnly: true }}
-            />
+            <Grid
+              size={12}
+              container
+              spacing={2}
+              sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-end' }}
+            >
+              <Grid size={4}>
+                <CustomTextField required value={categoryName} labelText='대분류' inputProps={{ readOnly: true }} />
+              </Grid>
+              <Grid size={4}>
+                <CustomTextField required value={subCategoryName} labelText='중분류' inputProps={{ readOnly: true }} />
+              </Grid>
+              <Grid size={4}>
+                <CustomTextField
+                  required
+                  value={detailCategoryName}
+                  labelText='소분류'
+                  inputProps={{ readOnly: true }}
+                />
+              </Grid>
+            </Grid>
           )}
           {categoryManagement.categoryType && !isReadOnly && (
             <CategoryAddForm
@@ -109,10 +121,10 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
         </Grid>
       </DialogContent>
       <DialogActions sx={{ justifyContent: 'center', px: 11, pb: 6, textAlign: 'center' }}>
-        <Button variant='tonal' color='secondary' onClick={handleClose}>
+        <Button variant='tonal' color='secondary' onClick={handleDirectClose}>
           취소
         </Button>
-        <Button variant='contained' color='primary' onClick={isReadOnly ? handleClose : handleSubmit(onSubmit)}>
+        <Button variant='contained' color='primary' onClick={isReadOnly ? handleDirectClose : handleSubmit(onSubmit)}>
           {isReadOnly ? '확인' : isEdit ? '수정' : '등록'}
         </Button>
       </DialogActions>

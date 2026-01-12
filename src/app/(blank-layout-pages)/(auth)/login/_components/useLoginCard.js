@@ -13,7 +13,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 import { writeSavedId } from '@/utils/storage/authStorage'
 import { getErrorMessage } from '@/utils/errors/error-code'
-import { useAlert } from '@/components/AlertTwc/useAlert'
+import { useAlert } from '@/components/dialog/AlertTwc/useAlert'
 
 export const DEFAULT_VALUES = {
   id: '',
@@ -109,7 +109,7 @@ export default function useLoginCard() {
           if (otpType === 'EMAIL') {
             router.push('/otp/email?step=2')
           } else if (otpType === 'AUTHY') {
-            router.push('/otp/authy?step=2')
+            router.push('/otp/authy?step=1')
           }
           return
         }

@@ -1,11 +1,22 @@
 import Grid from '@mui/material/Grid2'
 import { Controller } from 'react-hook-form'
-import { SelectTwc } from '@/components/SelectTwc'
+import { SelectTwc } from '@/components/forms/SelectTwc'
 import {
   NEW_CATEGORY_VALUE,
   NEW_SUB_CATEGORY_VALUE,
   NEW_DETAIL_CATEGORY_VALUE
 } from '@features/brand/ai-service/lib/constants'
+
+const SelectLabelMode = {
+  aiFaq: {
+    label: '질문 유형',
+    placeholders: ['[대분류] 질문 유형', '[중분류] 질문 유형', '[소분류] 질문 유형']
+  },
+  kakaoCounsel: {
+    label: null,
+    placeholders: ['대분류', '중분류', '소분류']
+  }
+}
 
 /**
  * 카테고리 선택 컴포넌트
@@ -18,10 +29,16 @@ const CategorySelect = ({
   handleCategoryChange,
   setValue,
   setCategoryType,
-  disabled = false
+  disabled = false,
+  spacing = 1,
+  selectLabelMode = 'aiFaq',
+  selectLabel
 }) => {
+  const labelMode = SelectLabelMode[selectLabelMode] || SelectLabelMode.aiFaq
+  const finalLabel = selectLabel || labelMode.label
+
   return (
-    <Grid size={12} container spacing={1} sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-end' }}>
+    <Grid size={12} container spacing={spacing} sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-end' }}>
       {/* 대분류 */}
       <Grid size={4}>
         <Controller
@@ -32,9 +49,9 @@ const CategorySelect = ({
               required
               listData={{
                 id: 'category',
-                label: '질문 유형',
+                ...(finalLabel && { label: finalLabel }),
                 data: categoryOptionsData.category,
-                placeholder: '[대분류] 질문 유형'
+                placeholder: labelMode.placeholders[0]
               }}
               value={field.value ?? ''}
               callbackData={data => {
@@ -68,7 +85,7 @@ const CategorySelect = ({
               listData={{
                 id: 'subCategory',
                 data: categoryOptionsData.subCategory,
-                placeholder: '[중분류] 질문 유형'
+                placeholder: labelMode.placeholders[1]
               }}
               value={field.value ?? ''}
               callbackData={data => {
@@ -101,7 +118,7 @@ const CategorySelect = ({
               listData={{
                 id: 'detailCategory',
                 data: categoryOptionsData.detailCategory,
-                placeholder: '[소분류] 질문 유형'
+                placeholder: labelMode.placeholders[2]
               }}
               value={field.value ?? ''}
               callbackData={data => {

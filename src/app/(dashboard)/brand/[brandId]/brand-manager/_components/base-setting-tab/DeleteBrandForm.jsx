@@ -7,8 +7,8 @@ import Grid from '@mui/material/Grid2'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
-import AlertTwc from '@components/AlertTwc/AlertTwc'
-import { useBrandName } from '@components/TitleHeader/hooks/useBrandName'
+import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
+import { useBrandName } from '@components/navigation/TitleHeader/hooks/useBrandName'
 
 const DeleteBrandForm = () => {
   const params = useParams()

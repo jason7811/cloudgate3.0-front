@@ -96,7 +96,9 @@ const typography = fontFamily => ({
   AlertTitle: { fontSize: '1.125rem', fontWeight: 500, lineHeight: 1.33333 },
   TableHeader: { fontSize: '0.75rem', fontWeight: 500, lineHeight: 2 },
   BadgeLabel: { fontSize: '0.8125rem', fontWeight: 500, lineHeight: 1.53846 },
-  Toast: { fontSize: '0.9375rem', fontWeight: 400, lineHeight: 1.46667 }
+  Toast: { fontSize: '0.9375rem', fontWeight: 400, lineHeight: 1.46667 },
+  mini: { fontSize: '0.625rem', fontWeight: 400, lineHeight: 1.46667 },
+  mini500: { fontSize: '0.625rem', fontWeight: 600, lineHeight: 1.46667 }
 })
 
 export default typography

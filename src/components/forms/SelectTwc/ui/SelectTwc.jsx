@@ -1,0 +1,67 @@
+// ** MUI Imports
+import MenuItem from '@mui/material/MenuItem'
+
+// ** Custom Components
+import CustomTextField from '@/@core/components/mui/TextField'
+
+// ** Hooks
+import { useSelectTwc } from '../hooks/useSelectTwc'
+
+/**
+ * SelectTwc - 커스텀 셀렉트 박스 UI 컴포넌트
+ *
+ * @param {object} listData - 셀렉트 박스 데이터 (id, label, data 배열 포함)
+ * @param {string} value - 현재 선택된 값
+ * @param {boolean} useAll - "전체" 옵션 사용 여부
+ * @param {boolean} isDisabled - 셀렉트 박스 비활성화 여부
+ * @param {boolean} isInit - 초기화 여부
+ * @param {boolean} required - 필수 여부
+ * @param {function} callbackData - 선택된 값 변경 시 호출되는 콜백 함수
+ * @param {object} menuProps - MenuProps 설정 (PaperProps 등 포함)
+ */
+const SelectTwc = props => {
+  const { listData, value = '', useAll, isDisabled, isInit, required, callbackData, menuProps } = props
+
+  // ** Hooks
+  const { handleChange } = useSelectTwc(listData, value, isInit, required, callbackData)
+
+  return (
+    <CustomTextField
+      select
+      fullWidth
+      SelectProps={{
+        value,
+        onChange: handleChange,
+        displayEmpty: true,
+        MenuProps: {
+          disableAutoFocusItem: true, // 자동 포커스 비활성화
+          ...menuProps // 추가 MenuProps 병합
+        }
+      }}
+      name={listData.id} // 셀렉트 박스 이름
+      labelText={listData.label} // 셀렉트 박스 레이블 (labelText로 변경하여 required 표시 지원)
+      required={required} // 필수 여부
+      disabled={isDisabled} // 비활성화 여부
+    >
+      {/* Placeholder 옵션 */}
+      {listData.placeholder && (
+        <MenuItem value='' disabled>
+          {listData.placeholder}
+        </MenuItem>
+      )}
+
+      {/* "전체" 옵션 */}
+      {useAll && <MenuItem value='all'>전체</MenuItem>}
+
+      {/* 데이터 옵션 */}
+      {Array.isArray(listData.data) &&
+        listData.data.map((item, index) => (
+          <MenuItem key={index} value={item.id}>
+            {item.name}
+          </MenuItem>
+        ))}
+    </CustomTextField>
+  )
+}
+
+export default SelectTwc

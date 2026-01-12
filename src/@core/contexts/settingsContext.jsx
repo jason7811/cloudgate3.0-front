@@ -1,5 +1,5 @@
 'use client'
-import { createContext, useMemo, useState } from 'react'
+import { createContext, useMemo, useState, useEffect, useRef } from 'react'
 
 // Config Imports
 import themeConfig from '@configs/themeConfig'
@@ -30,16 +30,24 @@ export const SettingsProvider = props => {
     mode: props.mode || themeConfig.mode
   }
 
-  // Cookies
-  const [settingsCookie, updateSettingsCookie] = useObjectCookie(
-    themeConfig.settingsCookieName,
+  const serverSettingsCookie =
     JSON.stringify(props.settingsCookie) !== '{}' ? props.settingsCookie : updatedInitialSettings
-  )
 
-  // State
-  const [_settingsState, _updateSettingsState] = useState(
-    JSON.stringify(settingsCookie) !== '{}' ? settingsCookie : updatedInitialSettings
-  )
+  const [settingsCookie, updateSettingsCookie] = useObjectCookie(themeConfig.settingsCookieName, serverSettingsCookie)
+  const [_settingsState, _updateSettingsState] = useState(serverSettingsCookie)
+  const isInitialMount = useRef(true)
+
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false
+      if (
+        JSON.stringify(settingsCookie) !== '{}' &&
+        JSON.stringify(settingsCookie) !== JSON.stringify(serverSettingsCookie)
+      ) {
+        _updateSettingsState(settingsCookie)
+      }
+    }
+  }, [settingsCookie, serverSettingsCookie])
 
   const updateSettings = (settings, options) => {
     const { updateCookie = true } = options || {}
@@ -47,25 +55,12 @@ export const SettingsProvider = props => {
     _updateSettingsState(prev => {
       const newSettings = { ...prev, ...settings }
 
-      // Update cookie if needed
       if (updateCookie) updateSettingsCookie(newSettings)
 
       return newSettings
     })
   }
 
-  /**
-   * Updates the settings for page with the provided settings object.
-   * Updated settings won't be saved to cookie hence will be reverted once navigating away from the page.
-   *
-   * @param settings - The partial settings object containing the properties to update.
-   * @returns A function to reset the page settings.
-   *
-   * @example
-   * useEffect(() => {
-   *     return updatePageSettings({ theme: 'dark' });
-   * }, []);
-   */
   const updatePageSettings = settings => {
     updateSettings(settings, { updateCookie: false })
 

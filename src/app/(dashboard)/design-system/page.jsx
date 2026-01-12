@@ -26,11 +26,11 @@ import Autocomplete from '@core/components/mui/Autocomplete'
 import TabList from '@core/components/mui/TabList'
 
 // Custom Component Imports
-import { AlertTwc } from '@/components/AlertTwc'
-import { CheckboxTwc } from '@/components/Checkbox'
-import { SearchFilterBox } from '@/components/SearchFilterBox'
-import { SelectTwc } from '@/components/SelectTwc'
-import { TabBox } from '@/components/TabBox'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
+import { CheckboxTwc } from '@/components/forms/Checkbox'
+import { SearchFilterBox } from '@/components/forms/SearchFilterBox'
+import { SelectTwc } from '@/components/forms/SelectTwc'
+import { TabBox } from '@/components/navigation/TabBox'
 
 const INITIAL_SEARCH_DATA = {
   keyword: '',

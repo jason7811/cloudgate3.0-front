@@ -1,16 +1,21 @@
 import { useState } from 'react'
+import { useParams } from 'next/navigation'
 import { AI_FAQ_INFO_BOX_CONTENT } from '@/features/brand/ai-service/lib/constants'
 import InfoBox from '@brand/components/InfoBox'
 import Grid from '@mui/material/Grid2'
-import { aiFaqAssistantData } from '@features/brand/ai-service/lib/mockData'
+import { getAiFaqAssistantData } from '@features/brand/ai-service/lib/mockData'
 import { AssistantCard } from './AssistantCard'
 import { AddBoxButton } from '@brand/components'
-import { NoContentCard } from '@/components/NoContentCard'
+import { NoContentCard } from '@/components/cards/NoContentCard'
 import { Button } from '@mui/material'
 import AddAssistantDialog from './AddAssistantDialog'
-import AlertTwc from '@/components/AlertTwc/AlertTwc'
+import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 
 const AiFaq = () => {
+  const params = useParams()
+  const brandId = params?.brandId
+  const aiFaqAssistantData = getAiFaqAssistantData(brandId)
+
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
   const [successDialogOpen, setSuccessDialogOpen] = useState(false)
@@ -48,7 +53,7 @@ const AiFaq = () => {
       </Grid>
       <Grid size={12}>
         {hasData ? (
-          <Grid container direction='column' sx={{ gap: '8px' }}>
+          <Grid container direction='column' rowSpacing={4}>
             {aiFaqAssistantData.map(assistant => (
               <AssistantCard key={assistant.id} assistant={assistant} onDelete={() => handleDelete(assistant.id)} />
             ))}

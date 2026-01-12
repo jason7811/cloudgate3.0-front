@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useMemo } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 
 // MUI Imports
@@ -45,19 +45,26 @@ const CustomThemeProvider = props => {
     return isBlankLayout ? 'blank-layout-pages' : 'dashboard'
   }, [pathname])
 
-  // Vars
-  const isServer = typeof window === 'undefined'
-  let currentMode
+  // Initialize currentMode with server value to prevent hydration mismatch
+  // Use systemMode as initial value to match server-side rendering
+  const [currentMode, setCurrentMode] = useState(systemMode)
+  const [isMounted, setIsMounted] = useState(false)
 
-  if (isServer) {
-    currentMode = systemMode
-  } else {
+  // Mark as mounted after hydration
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
+
+  // Update mode after hydration to match client preferences
+  useEffect(() => {
+    if (!isMounted) return
+
     if (settings.mode === 'system') {
-      currentMode = isDark ? 'dark' : 'light'
+      setCurrentMode(isDark ? 'dark' : 'light')
     } else {
-      currentMode = settings.mode
+      setCurrentMode(settings.mode)
     }
-  }
+  }, [settings.mode, isDark, isMounted])
 
   // Merge the primary color scheme override with the core theme
   const theme = useMemo(() => {

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useEditorState } from '@tiptap/react'
-import { useNoticeEditor } from '@components/TextEditor'
+import { useNoticeEditor } from '@/components/inputs/TextEditor'
+import { useAlert } from '@/components/dialog/AlertTwc'
 import { CATEGORY_OPTIONS } from '../lib/constants'
 
 export const useNoticeDialog = ({ open, data, mode = 'edit' }) => {
@@ -12,8 +13,18 @@ export const useNoticeDialog = ({ open, data, mode = 'edit' }) => {
     isPinned: false,
     isExposed: true // 시스템 공지사항에 노출 기본값 on
   })
-  const [alertOpen, setAlertOpen] = useState(false)
-  const [confirmAlertOpen, setConfirmAlertOpen] = useState(false)
+
+  // 확인 알림 (저장 전 확인)
+  const confirmAlert = useAlert({
+    title: isCreateMode ? '등록 확인' : '수정 확인',
+    message: isCreateMode ? '공지사항을 등록하시겠습니까?' : '공지사항을 수정하시겠습니까?'
+  })
+
+  // 완료 알림 (저장 후 완료 메시지)
+  const successAlert = useAlert({
+    message: isCreateMode ? '상담 공지사항이 등록되었습니다.' : '상담 공지사항이 수정되었습니다.'
+  })
+
   const [linkPopoverOpen, setLinkPopoverOpen] = useState(false)
   const imageUploadRef = useRef(null)
   const linkButtonRef = useRef(null)
@@ -93,21 +104,22 @@ export const useNoticeDialog = ({ open, data, mode = 'edit' }) => {
 
   // 저장/닫기 핸들러
   const handleSave = () => {
-    // 확인 alert 먼저 표시
-    setConfirmAlertOpen(true)
+    // 확인 alert 먼저 표시 (초기화 시 설정한 메시지 사용)
+    confirmAlert.showAlert(confirmAlert.alertMessage)
   }
 
   const handleConfirmAlertClose = buttonName => {
-    setConfirmAlertOpen(false)
+    confirmAlert.closeAlert()
     if (buttonName === 'ok') {
       // 실제 저장 로직
       console.log('저장할 데이터:', formData)
-      setAlertOpen(true)
+      // 완료 알림 표시 (초기화 시 설정한 메시지 사용)
+      successAlert.showAlert(successAlert.alertMessage)
     }
   }
 
   const handleAlertClose = buttonName => {
-    setAlertOpen(false)
+    successAlert.closeAlert()
     if (buttonName === 'ok') {
       // onClose는 컴포넌트에서 처리
     }
@@ -132,8 +144,18 @@ export const useNoticeDialog = ({ open, data, mode = 'edit' }) => {
   return {
     isCreateMode,
     formData,
-    alertOpen,
-    confirmAlertOpen,
+    confirmAlert: {
+      alertOpen: confirmAlert.alertOpen,
+      alertMessage: confirmAlert.alertMessage,
+      closeAlert: confirmAlert.closeAlert,
+      showAlert: confirmAlert.showAlert
+    },
+    successAlert: {
+      alertOpen: successAlert.alertOpen,
+      alertMessage: successAlert.alertMessage,
+      closeAlert: successAlert.closeAlert,
+      showAlert: successAlert.showAlert
+    },
     linkPopoverOpen,
     setLinkPopoverOpen,
     imageUploadRef,

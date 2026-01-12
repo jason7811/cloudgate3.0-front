@@ -10,7 +10,7 @@ import IconButton from '@mui/material/IconButton'
 import NavToggle from './NavToggle'
 import ModeDropdown from '../shared/ModeDropdown'
 import UserDropdown from '../shared/UserDropdown'
-import HimartLogo from '@/components/Logo/HimartLogo'
+import HimartLogo from '@/components/utils/Logo/HimartLogo'
 
 // Util Imports
 import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'

@@ -1,3 +1,5 @@
+'use client'
+
 // React Imports
 import { useMemo } from 'react'
 

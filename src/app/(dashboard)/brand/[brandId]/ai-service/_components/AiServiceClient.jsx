@@ -1,0 +1,45 @@
+'use client'
+
+/* Next.js Imports */
+import { useSearchParams } from 'next/navigation'
+
+/* MUI Imports */
+import Grid from '@mui/material/Grid2'
+
+/* Custom Components Imports */
+import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
+
+/* PageContents Imports */
+import { AiFaq, AiChatbot } from '@app/(dashboard)/brand/[brandId]/ai-service/_components'
+
+/* Constants Imports */
+import { AI_SERVICE_TAB_TITLE } from '@/app/(dashboard)/brand/[brandId]/ai-service/_components/lib/const'
+
+export default function AiServiceClient() {
+  const searchParams = useSearchParams()
+  const tab = searchParams.get('tab') || 'ai faq' // 기본값: AI FAQ 어시스턴트
+
+  const currentConfig = AI_SERVICE_TAB_TITLE[tab] || AI_SERVICE_TAB_TITLE['ai faq']
+
+  // 탭에 따른 컴포넌트 렌더링
+  const renderTabContent = () => {
+    switch (tab) {
+      case 'ai faq':
+        return <AiFaq />
+      case 'ai chatbot':
+        return <AiChatbot />
+      default:
+        return <AiFaq />
+    }
+  }
+
+  return (
+    <Grid container rowSpacing={6}>
+      <Grid size={12}>
+        <TitleHeader title={currentConfig.title} subtitle={currentConfig.subtitle} />
+      </Grid>
+      <Grid size={12}>{renderTabContent()}</Grid>
+    </Grid>
+  )
+}
+

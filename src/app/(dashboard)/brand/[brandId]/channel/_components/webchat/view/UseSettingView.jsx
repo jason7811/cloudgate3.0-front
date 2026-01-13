@@ -1,3 +1,5 @@
+'use client'
+
 import ChannelRadioBox from '../../ChannelRadioBox'
 import { USE_OPTIONS } from '../../const'
 

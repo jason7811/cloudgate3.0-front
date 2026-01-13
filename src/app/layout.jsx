@@ -4,9 +4,6 @@ import InitColorSchemeScript from '@mui/material/InitColorSchemeScript'
 // Third-party Imports
 import 'react-perfect-scrollbar/dist/css/styles.css'
 
-// Util Imports
-import { getSystemMode, getMode, getSettingsFromCookie } from '@core/utils/serverHelpers'
-
 // Style Imports
 import '@/app/globals.css'
 
@@ -20,14 +17,14 @@ export const metadata = {
   description: 'HiMart'
 }
 
-const RootLayout = async props => {
+const RootLayout = props => {
   const { children } = props
 
-  // Vars
-  const systemMode = await getSystemMode()
+  // Vars - Static export에서는 기본값 사용
+  const systemMode = 'light'
   const direction = 'ltr'
-  const settingsCookie = await getSettingsFromCookie()
-  const mode = await getMode()
+  const settingsCookie = {}
+  const mode = 'light'
 
   return (
     <html id='__next' lang='en' dir={direction} suppressHydrationWarning>

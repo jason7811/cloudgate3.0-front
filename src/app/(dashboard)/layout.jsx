@@ -15,15 +15,14 @@ import HorizontalFooter from '@/components/_template/layout/horizontal/Footer'
 import ScrollToTop from '@core/components/scroll-to-top'
 
 // Util Imports
-import { getMode, getSystemMode } from '@core/utils/serverHelpers'
 import { AuthInit } from '../_provider/container'
 
-const Layout = async props => {
+const Layout = props => {
   const { children } = props
 
-  // Vars
-  const mode = await getMode()
-  const systemMode = await getSystemMode()
+  // Vars - Static export에서는 기본값 사용
+  const mode = 'light'
+  const systemMode = 'light'
 
   return (
     <>

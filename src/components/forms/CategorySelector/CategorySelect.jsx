@@ -1,3 +1,5 @@
+'use client'
+
 import { useState, useMemo, useCallback } from 'react'
 import Grid from '@mui/material/Grid2'
 import { Controller, useWatch } from 'react-hook-form'

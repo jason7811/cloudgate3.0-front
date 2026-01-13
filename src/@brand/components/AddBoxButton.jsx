@@ -1,3 +1,5 @@
+'use client'
+
 import { Box, Typography } from '@mui/material'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 

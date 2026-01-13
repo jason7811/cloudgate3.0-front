@@ -1,3 +1,5 @@
+'use client'
+
 // ** MUI Imports
 import MenuItem from '@mui/material/MenuItem'
 

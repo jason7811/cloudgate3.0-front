@@ -1,28 +1,71 @@
 'use client'
 
-import { useCallback } from 'react'
+import { useState, useCallback, useMemo, useEffect } from 'react'
+import { useForm } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup'
+
+/* MUI Components */
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import Grid from '@mui/material/Grid2'
 import Button from '@mui/material/Button'
 import DialogActions from '@mui/material/DialogActions'
 import Fade from '@mui/material/Fade'
+
+/* Custom Components */
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import InfoBox from '@/@brand/components/InfoBox'
-import { FAQ_DIALOG_INFO_BOX_CONTENT } from '@features/brand/ai-service/lib/constants'
-import { useFaqForm, useCategoryManagement } from '@features/brand/ai-service/hooks'
-import { CategorySelect, CategoryAddForm, FaqFormFields } from './faq-dialog'
+import { CategorySelect } from '@components/forms/CategorySelector'
+import FaqInputSection from './FaqInputSection'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { getCategoryNames } from '@features/brand/ai-service/lib/utils'
+import { getCategoryNames } from '@/utils/formatters/categoryFormatters'
+
+/* Constants */
+import { FAQ_DIALOG_INFO_BOX_CONTENT } from '@/app/(dashboard)/brand/[brandId]/ai-service/_components/lib/const'
+import { faqSchema, DEFAULT_FORM_VALUES } from './const'
 
 const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly = false }) => {
   const isEdit = !!faqData
 
-  // 폼 관리 훅
-  const { control, handleSubmit, setValue, errors, category, subCategory, detailCategory } = useFaqForm(faqData, isOpen)
+  // useFaqForm 로직 통합
+  const {
+    control,
+    handleSubmit,
+    reset,
+    watch,
+    setValue,
+    formState: { errors }
+  } = useForm({
+    defaultValues: DEFAULT_FORM_VALUES,
+    mode: 'onChange',
+    resolver: yupResolver(faqSchema)
+  })
 
-  // 카테고리 관리 훅
-  const categoryManagement = useCategoryManagement(category, subCategory, setValue)
+  const category = watch('category')
+  const subCategory = watch('subCategory')
+  const detailCategory = watch('detailCategory')
+
+  // 폼 초기화
+  const initializeForm = useCallback(
+    (data = null) => {
+      const initialValues = {
+        category: data?.category || '',
+        subCategory: data?.subCategory || '',
+        detailCategory: data?.detailCategory || '',
+        question: data?.question || '',
+        answer: data?.answer || ''
+      }
+      reset(initialValues)
+    },
+    [reset]
+  )
+
+  // 다이얼로그가 열릴 때 폼 초기화
+  useEffect(() => {
+    if (isOpen) {
+      initializeForm(faqData)
+    }
+  }, [isOpen, faqData, initializeForm])
 
   // 카테고리 이름 배열 가져오기 (읽기 전용 모드용)
   const [categoryName, subCategoryName, detailCategoryName] = getCategoryNames(category, subCategory, detailCategory)
@@ -30,17 +73,15 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
   // Dialog 닫을 때 폼 초기화
   const handleClose = useCallback(
     (event, reason) => {
-      categoryManagement.resetCategoryState()
       callbackClose?.()
     },
-    [callbackClose, categoryManagement]
+    [callbackClose]
   )
 
   // 직접 닫기 함수 (버튼 클릭 등)
   const handleDirectClose = useCallback(() => {
-    categoryManagement.resetCategoryState()
     callbackClose?.()
-  }, [callbackClose, categoryManagement])
+  }, [callbackClose])
 
   // 등록/수정 핸들러
   const onSubmit = useCallback(
@@ -73,15 +114,7 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
           )}
 
           {!isReadOnly ? (
-            <CategorySelect
-              control={control}
-              categoryOptionsData={categoryManagement.categoryOptionsData}
-              category={category}
-              subCategory={subCategory}
-              handleCategoryChange={categoryManagement.handleCategoryChange}
-              setValue={setValue}
-              setCategoryType={categoryManagement.setCategoryType}
-            />
+            <CategorySelect control={control} setValue={setValue} showAddForm={true} />
           ) : (
             <Grid
               size={12}
@@ -105,19 +138,8 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
               </Grid>
             </Grid>
           )}
-          {categoryManagement.categoryType && !isReadOnly && (
-            <CategoryAddForm
-              categoryType={categoryManagement.categoryType}
-              newCategoryInput={categoryManagement.newCategoryInput}
-              isDuplicateChecked={categoryManagement.isDuplicateChecked}
-              isDuplicateCheckRequired={categoryManagement.isDuplicateCheckRequired}
-              onInputChange={categoryManagement.handleInputChange}
-              onDuplicateCheck={categoryManagement.handleDuplicateCheck}
-              onAdd={categoryManagement.handleAddCategory}
-            />
-          )}
 
-          <FaqFormFields control={control} errors={errors} readOnly={isReadOnly} />
+          <FaqInputSection control={control} errors={errors} readOnly={isReadOnly} />
         </Grid>
       </DialogContent>
       <DialogActions sx={{ justifyContent: 'center', px: 11, pb: 6, textAlign: 'center' }}>

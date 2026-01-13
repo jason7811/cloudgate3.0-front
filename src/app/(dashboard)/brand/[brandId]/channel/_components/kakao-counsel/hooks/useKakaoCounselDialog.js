@@ -1,13 +1,12 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
-import { useCategoryManagement } from '@features/brand/ai-service/hooks'
 import {
-  NEW_CATEGORY_VALUE,
-  NEW_SUB_CATEGORY_VALUE,
-  NEW_DETAIL_CATEGORY_VALUE
-} from '@features/brand/ai-service/lib/constants'
+  categoryOptions,
+  subCategoryOptions,
+  detailCategoryOptions
+} from '@/app/(dashboard)/brand/[brandId]/ai-service/_components/lib/categoryMockData'
 
 /**
  * 카카오 상담톡 다이얼로그 비즈니스 로직 훅
@@ -43,23 +42,41 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose }) => {
   const kakaoCounselChannelId = watch('kakaoCounselChannelId')
   const kakaoCounselChannelPhoneNumber = watch('kakaoCounselChannelPhoneNumber')
 
-  // 카테고리 관리
-  const categoryManagement = useCategoryManagement(category, subCategory, setValue)
-
-  // 신규 추가 옵션을 제외한 카테고리 옵션 데이터
-  const filteredCategoryOptionsData = useMemo(() => {
-    const filterNewOptions = options =>
-      options.filter(opt => {
-        const id = typeof opt === 'object' ? opt.id : opt
-        return id !== NEW_CATEGORY_VALUE && id !== NEW_SUB_CATEGORY_VALUE && id !== NEW_DETAIL_CATEGORY_VALUE
-      })
+  // 카테고리 옵션 데이터 (신규 추가 기능 제외, 선택만 가능)
+  const categoryOptionsData = useMemo(() => {
+    const baseSubOptions = category ? subCategoryOptions[category] || [] : []
+    const baseDetailOptions = category && subCategory ? detailCategoryOptions[subCategory] || [] : []
 
     return {
-      category: filterNewOptions(categoryManagement.categoryOptionsData.category),
-      subCategory: filterNewOptions(categoryManagement.categoryOptionsData.subCategory),
-      detailCategory: filterNewOptions(categoryManagement.categoryOptionsData.detailCategory)
+      category: categoryOptions,
+      subCategory: category ? baseSubOptions : [],
+      detailCategory: category && subCategory ? baseDetailOptions : []
     }
-  }, [categoryManagement.categoryOptionsData])
+  }, [category, subCategory])
+
+  // 카테고리 변경 처리 (하위 카테고리 초기화만)
+  const handleCategoryChange = useCallback(
+    (type, value) => {
+      if (type === 'category' && value) {
+        // 대분류 변경 시 중분류, 소분류 초기화
+        setValue('subCategory', '', { shouldValidate: false })
+        setValue('detailCategory', '', { shouldValidate: false })
+      } else if (type === 'subCategory' && value) {
+        // 중분류 변경 시 소분류 초기화
+        setValue('detailCategory', '', { shouldValidate: false })
+      }
+    },
+    [setValue]
+  )
+
+  // categoryManagement 객체 (기존 코드와의 호환성을 위해)
+  const categoryManagement = {
+    categoryOptionsData,
+    handleCategoryChange
+  }
+
+  // filteredCategoryOptionsData는 categoryOptionsData와 동일 (신규 추가 옵션이 없으므로)
+  const filteredCategoryOptionsData = categoryOptionsData
 
   // 버튼 활성화 조건
   const isTokenSendEnabled =
@@ -74,10 +91,6 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose }) => {
     // TODO: 인증토큰 발송 API 호출
     console.log('인증토큰 발송:', { kakaoCounselChannelId, kakaoCounselChannelPhoneNumber })
     setIsTokenSent(true)
-  }
-
-  const handleCategoryChange = (type, value, newValue) => {
-    categoryManagement.handleCategoryChange(type, value, newValue)
   }
 
   const onSubmit = data => {

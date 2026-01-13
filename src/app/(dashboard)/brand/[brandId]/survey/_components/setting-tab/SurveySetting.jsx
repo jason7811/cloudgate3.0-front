@@ -1,6 +1,7 @@
 'use client'
 
-import { Controller } from 'react-hook-form'
+import { useState } from 'react'
+import { Controller, useForm } from 'react-hook-form'
 
 /* MUI Components */
 import Typography from '@mui/material/Typography'
@@ -17,28 +18,51 @@ import RadioBox from '@/components/forms/RadioBox/RadioBox'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
 import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
 
-/* Custom Hooks */
-import { useSurveySetting } from '@features/brand/survey/hooks'
-import { getByteLength } from '@features/brand/survey/lib/utils'
+/* Utils */
+import { getByteLength } from '@/app/(dashboard)/brand/[brandId]/survey/_components/shared/utils'
 
 /* Constants */
 import {
   SURVEY_SETTING_TOOLTIP_CONTENTS as TOOLTIP_CONTENTS,
   SURVEY_SETTING_TALK_AUTO_SEND_TIME_CONTENTS as TALK_SEND_TIME_CONTENTS,
   SURVEY_SETTING_CALL_SEND_CHANNEL_CONTENTS as CALL_SEND_CHANNEL_CONTENTS
-} from '@features/brand/survey/lib/constants'
+} from '@/app/(dashboard)/brand/[brandId]/survey/_components/shared/const'
 
 const SurveySetting = () => {
-  const {
-    surveyUse,
-    channelType,
-    talkAutoSendTime,
-    callSendChannel,
-    surveyMessage,
-    inputCount,
-    control,
-    handleStateChange
-  } = useSurveySetting()
+  const [surveyUse, setSurveyUse] = useState('unused') // 'used' = 사용, 'unused' = 사용 안 함
+  const [channelType, setChannelType] = useState('talk') // 'talk' = 톡, 'talkAndCall' = 톡&콜
+  const [talkAutoSendTime, setTalkAutoSendTime] = useState('counselorFinish')
+  const [callSendChannel, setCallSendChannel] = useState('SMS') // 'SMS' = SMS, 'alarmTalk' = 알림톡
+
+  const { control, watch } = useForm({
+    defaultValues: {
+      surveyMessage: ''
+    }
+  })
+
+  const surveyMessage = watch('surveyMessage')
+  const inputCount = getByteLength(surveyMessage)
+
+  // 상태 변경 핸들러 통합
+  const handleStateChange = (field, event) => {
+    const value = event.target.value
+    switch (field) {
+      case 'surveyUse':
+        setSurveyUse(value)
+        break
+      case 'channelType':
+        setChannelType(value)
+        break
+      case 'talkAutoSendTime':
+        setTalkAutoSendTime(value)
+        break
+      case 'callSendChannel':
+        setCallSendChannel(value)
+        break
+      default:
+        break
+    }
+  }
 
   return (
     <Grid container direction='column'>

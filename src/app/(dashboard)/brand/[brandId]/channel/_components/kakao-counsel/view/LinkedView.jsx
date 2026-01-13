@@ -4,7 +4,7 @@ import Button from '@mui/material/Button'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { Typography } from '@mui/material'
 import { KAKAO_COUNSEL_CONNECT_STATUS_COMMENT } from '../../const'
-import { getCategoryNames } from '@features/brand/ai-service/lib/utils'
+import { getCategoryNames } from '@/utils/formatters/categoryFormatters'
 
 /**
  * 연동 완료 상태 뷰 컴포넌트

@@ -10,11 +10,13 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { useDragAndDrop } from '@formkit/drag-and-drop/react'
 import { animations } from '@formkit/drag-and-drop'
 
+/* MUI Components */
 import Box from '@mui/material/Box'
 import InputAdornment from '@mui/material/InputAdornment'
 
+/* Custom Components */
 import CustomTextField from '@core/components/mui/TextField'
-import { AnswerOptionIcon, QuestionInputStyle, DragNDropIconBtn } from '../../shared'
+import { QuestionInputStyle, AnswerOptionIcon } from '../style'
 
 const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswerItemsChange }) => {
   // 내부 답변 항목 상태 (외부에서 관리하지 않는 경우)
@@ -122,7 +124,20 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
                 startAdornment: (
                   <InputAdornment position='start' sx={{ marginRight: '4px' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <DragNDropIconBtn />
+                      {/* DragNDropIconBtn */}
+                      <Box
+                        component='i'
+                        className='tabler-menu-2 drag-handle'
+                        sx={{
+                          color: 'var(--mui-palette-secondary-main) !important',
+                          cursor: 'grab',
+                          fontSize: '22px !important',
+                          width: '22px !important',
+                          height: '22px !important',
+                          display: 'inline-block',
+                          lineHeight: 1
+                        }}
+                      />
                       <AnswerOptionIcon filterType={filterType} isFocused={isFocused} />
                     </Box>
                   </InputAdornment>

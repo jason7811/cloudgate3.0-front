@@ -9,13 +9,13 @@ import Grid from '@mui/material/Grid2'
 /* Custom Components Imports */
 import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 
+/* Constants Imports */
+import { SURVEY_TAB_TITLE } from './_components/shared'
+
 /* PageContents Imports */
 import SurveySetting from '@app/(dashboard)/brand/[brandId]/survey/_components/setting-tab/SurveySetting'
 import SurveyRegister from '@app/(dashboard)/brand/[brandId]/survey/_components/register-tab/SurveyRegister'
 import SurveyProgress from '@app/(dashboard)/brand/[brandId]/survey/_components/progress-tab/SurveyProgress'
-
-/* Constants Imports */
-import { SURVEY_TAB_TITLE } from '@features/brand/survey/lib'
 
 export default function SurveyPage() {
   const searchParams = useSearchParams()

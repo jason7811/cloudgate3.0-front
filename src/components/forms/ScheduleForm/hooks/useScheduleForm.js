@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { SCHEDULE_ITEM } from '@features/brand/brand-manager/lib'
+import { SCHEDULE_ITEM } from '@/app/(dashboard)/brand/[brandId]/brand-manager/_components/shared'
 
 export const useScheduleForm = (initialSchedules = null) => {
   const defaultSchedule = [

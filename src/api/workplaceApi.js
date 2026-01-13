@@ -33,7 +33,7 @@ const api = {
     }
   },
   // 상담 분석 - 상담 분석 - 상담 통계
-  consultationAnalysis() {
+  consultationStats() {
     return {
       getIsUsingModuleChannel: data => authRequest.get(`/api/brand/isUsableModuleChannel`, { params: data }),
       getForm: data => authRequest.get(`/api/v1/form/statistics/on-premise/codes`, { params: data }),
@@ -44,6 +44,51 @@ const api = {
         authRequest.get(`/api/statistics/categoryIncomingStatistics`, { params: data }),
       getListFromScenarioIncoming: data => authRequest.get(`/api/statistics/scenarioIncoming`, { params: data }),
       getListFromCallIncoming: data => authRequest.get(`/api/v2/statistics/call-incoming`, { params: data })
+    }
+  },
+  // 상담 분석 - 상담 분석 - 메시지 분석
+  messageAnalysis() {
+    return {
+      getList: data => authRequest.get(`/api/v3/brands/${data.brandId}/message-statistics`, { params: data }),
+      getListExcel: data =>
+        authRequest.get(`/api/v3/brands/${data.brandId}/message-statistics/excel`, { params: data }),
+      getAgentsByBrand: data => authRequest.get(`/api/v3/brands/${data.brandId}/agents`, { params: data })
+    }
+  },
+  // 상담 분석 - 상담 분석 - 성과 분석
+  performanceAnalysis() {
+    return {
+      getAgentsByBrand: data => authRequest.get(`/api/v3/brands/${data.brandId}/agents`, { params: data }),
+      getListFromAgent: data => authRequest.get(`/api/indicator/daily/agent`, { params: data }),
+      getListFromChatRoom: data => authRequest.get(`/api/indicator/daily/chatroom`, { params: data }),
+      getList: data => authRequest.get(`/api/indicator/daily/chatroom/leadtime`, { params: data })
+    }
+  },
+  // 상담 분석 - 설문조사 분석 - 설문조사 통계
+  surveyStats() {
+    return {
+      getDetail: data => authRequest.get(`/api/survey/surveyStatistics`, { params: data }),
+      getDetailExcel: data => authRequest.get(`/api/v2/survey/${data.id}/excel`, { params: data }),
+      getExcelPassword: data =>
+        authRequest.get(`/api/v1/work-places/${data.workplaceId}/excel-password`, { params: data }),
+      getList: data => authRequest.get(`/api/survey/statistics/list`, { params: data })
+    }
+  },
+  // 상담 분석 - 리포트 분석 - 데이터 리포트
+  dataReport() {
+    return {
+      getDetail: data => authRequest.get(`/api/v1/data-reports/brand/${data.id}`, { params: data })
+    }
+  },
+  // 상담 분석 - 리포트 분석 - 상담 이슈 관리
+  consultationIssue() {
+    return {
+      getAgentsByBrand: data => authRequest.get(`/api/v3/brands/${data.brandId}/agents`, { params: data }),
+      getList: data => authRequest.get(`/api/v1/daily-issues`, { params: data }),
+      getListExcel: data => authRequest.get(`/api/v1/daily-issues/excel`, { params: data }),
+      deleteIssue: data => authRequest.delete(`/api/v1/daily-issues`, data),
+      createIssue: data => authRequest.post(`/api/v1/daily-issues`, data),
+      patchIssue: data => authRequest.patch(`/api/v1/daily-issues/${data.id}`, data)
     }
   }
 }

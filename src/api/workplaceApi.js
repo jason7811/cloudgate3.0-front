@@ -111,6 +111,24 @@ const api = {
       patchAssignBrands: data =>
         authRequest.patch(`/api/v1/service/work-places/${data.workplaceId}/brand-assignment`, data)
     }
+  },
+
+  // 회원 관리 - 역할 관리
+  roleManagement() {
+    return {
+      getWorkplaceRoles: data => authRequest.get(`/api/v1/work-places/${data.workplaceId}/roles`, { params: data }),
+      deleteRole: data => authRequest.delete(`/api/v1/roles/${data.id}`),
+      patchRole: data => authRequest.patch(`/api/v1/roles/${data.id}`, data)
+    }
+  },
+
+  // 회원 관리 - 상담사 근태 관리
+  agentManagement() {
+    return {
+      getWorkingStatusList: data => authRequest.get(`/api/v1/form/working-status`, { params: data }),
+      getAgents: data => authRequest.get(`/api/v2/agents`, { params: data }),
+      getWorkingHistories: data => authRequest.get(`/api/v1/working-histories`, { params: data })
+    }
   }
 }
 

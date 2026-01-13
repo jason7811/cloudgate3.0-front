@@ -129,6 +129,19 @@ const api = {
       getAgents: data => authRequest.get(`/api/v2/agents`, { params: data }),
       getWorkingHistories: data => authRequest.get(`/api/v1/working-histories`, { params: data })
     }
+  },
+
+  // 회원 관리 - 보안 관리
+  securityManagement() {
+    return {
+      getWorkplaceSecurityOption: data =>
+        authRequest.get(`/api/v1/work-places/${data.workplaceId}/work-places-security`, { params: data }),
+      patchWorkplaceSecurityOption: data => authRequest.patch(`/api/v1/work-places-infos/${data.workplaceId}`, data),
+      patchWorkplaceWhiteIpOption: data =>
+        authRequest.patch(`/api/v1/service/work-places/${data.workplaceId}/white-ip`, data),
+      getQRAccountList: data => authRequest.get(`/api/v1/work-places/${data.workplaceId}/accounts`, { params: data }),
+      patchQRReset: data => authRequest.patch(`/api/v1/accounts/${data.accountId}/otp-reset`, data)
+    }
   }
 }
 

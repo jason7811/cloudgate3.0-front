@@ -89,10 +89,14 @@ const MenuItem = (props, ref) => {
 
     if (href) {
       // Check if the current url matches any of the children urls
-      if (exactMatch ? pathname === href : activeUrl && pathname.includes(activeUrl)) {
-        setActive(true)
+      if (exactMatch === false) {
+        // If exactMatch is false, use activeUrl if provided, otherwise use href
+        const urlToMatch = activeUrl || href
+        setActive(pathname.includes(urlToMatch))
       } else {
-        setActive(false)
+        // If exactMatch is true or undefined, check for exact match or pathname starts with href
+        // This allows parent menus to be active when on child routes
+        setActive(pathname === href || pathname.startsWith(href + '/'))
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

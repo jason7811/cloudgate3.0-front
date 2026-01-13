@@ -116,6 +116,14 @@ const VerticalNav = props => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isCollapsedContext])
 
+  // When menu is toggled open on breakpoint, ensure it opens in expanded state
+  useEffect(() => {
+    if (isBreakpointReachedContext && isToggledContext && isCollapsedContext) {
+      updateVerticalNavState({ isCollapsed: false })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isToggledContext, isBreakpointReachedContext])
+
   // Handle Backdrop(Content Overlay) Click
   const handleBackdropClick = () => {
     // Close the verticalNav

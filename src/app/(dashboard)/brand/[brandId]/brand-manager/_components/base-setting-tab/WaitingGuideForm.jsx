@@ -14,7 +14,7 @@ import Radio from '@mui/material/Radio'
 import CustomTextField from '@core/components/mui/TextField'
 
 /* Custom Components Imports */
-import BaseSettingTitleCard from '@/@brand/components/BaseTitleCard'
+import BaseTitleCard from '@/@brand/components/BaseTitleCard'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
 
 /* Constants Imports */
@@ -32,7 +32,7 @@ const WaitingGuideForm = () => {
   }
 
   return (
-    <BaseSettingTitleCard
+    <BaseTitleCard
       title='상담 대기 안내 설정'
       subtitle={`채팅 상담 운영 시 상담 요청에 대기 인원이 있을 경우 상담 채널에 안내 메시지를 전송할 수 있습니다.\n사용으로 설정 시 상담 채널(웹챗/챗봇, 카카오톡 상담톡, 네이버톡톡, 이메일)에 안내 메시지가 자동으로 전송됩니다.`}
       onSave={handleSave}
@@ -63,7 +63,7 @@ const WaitingGuideForm = () => {
           disabled={waitingGuideEnabled === 'disabled'}
         />
       </Grid>
-    </BaseSettingTitleCard>
+    </BaseTitleCard>
   )
 }
 

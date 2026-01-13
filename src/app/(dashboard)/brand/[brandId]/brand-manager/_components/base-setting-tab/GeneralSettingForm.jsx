@@ -16,7 +16,7 @@ import CustomTextField from '@core/components/mui/TextField'
 
 /* Custom Components Imports */
 import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
-import BaseSettingTitleCard from '@/@brand/components/BaseTitleCard'
+import BaseTitleCard from '@/@brand/components/BaseTitleCard'
 import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
 
 const GeneralSettingForm = () => {
@@ -77,7 +77,7 @@ const GeneralSettingForm = () => {
 
   return (
     <Grid container direction='column'>
-      <BaseSettingTitleCard
+      <BaseTitleCard
         title='기본 설정'
         subtitle='지점의 기본 정보를 설정합니다.'
         onSave={handleSave}
@@ -220,7 +220,7 @@ const GeneralSettingForm = () => {
             )}
           />
         </Grid>
-      </BaseSettingTitleCard>
+      </BaseTitleCard>
     </Grid>
   )
 }

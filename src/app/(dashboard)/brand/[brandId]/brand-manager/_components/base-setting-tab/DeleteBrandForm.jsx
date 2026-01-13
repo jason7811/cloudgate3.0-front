@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useParams } from 'next/navigation'
-import BaseSettingTitleCard from '@/@brand/components/BaseTitleCard'
+import BaseTitleCard from '@/@brand/components/BaseTitleCard'
 import Grid from '@mui/material/Grid2'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
@@ -38,7 +38,7 @@ const DeleteBrandForm = () => {
 
   return (
     <>
-      <BaseSettingTitleCard
+      <BaseTitleCard
         title='지점 삭제'
         subtitle={`지점 삭제 시 해당 지점에게 할당된 상담사의 지점이 할당 해지되며, 모든 상담 채널 연동이 해지되어 복구가 불가능합니다.\n지점을 삭제할 때 해당 지점이 스마트 스토어와 연동되어 있다면, 스마트 스토어 센터에서 지점의 연동을 해지해야 합니다.`}
         onSave={handleDelete}
@@ -49,7 +49,7 @@ const DeleteBrandForm = () => {
             지점 삭제
           </Button>
         </Box>
-      </BaseSettingTitleCard>
+      </BaseTitleCard>
 
       {/* 삭제 확인 다이얼로그 */}
       <AlertTwc

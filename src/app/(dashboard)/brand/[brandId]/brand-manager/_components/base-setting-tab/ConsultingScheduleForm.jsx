@@ -17,7 +17,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import DoubleSelect from '@/components/forms/CustomSelect/DoubleSelect'
 import RadioBox from '@/components/forms/RadioBox/RadioBox'
 import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
-import BaseSettingTitleCard from '@/@brand/components/BaseTitleCard'
+import BaseTitleCard from '@/@brand/components/BaseTitleCard'
 import ScheduleForm from '@/components/forms/ScheduleForm'
 
 // 운영 시간 옵션 생성 (00:00 ~ 23:55, 5분 단위)
@@ -71,7 +71,7 @@ const ConsultingScheduleForm = () => {
   }
 
   return (
-    <BaseSettingTitleCard
+    <BaseTitleCard
       title='상담 운영 일정'
       subtitle='채팅 상담 운영 일정을 설정합니다. (웹챗/챗봇, 카카오톡 상담톡, 네이버톡톡, 이메일)'
       onSave={handleSave}
@@ -199,7 +199,7 @@ const ConsultingScheduleForm = () => {
           </Grid>
         )}
       </Grid>
-    </BaseSettingTitleCard>
+    </BaseTitleCard>
   )
 }
 

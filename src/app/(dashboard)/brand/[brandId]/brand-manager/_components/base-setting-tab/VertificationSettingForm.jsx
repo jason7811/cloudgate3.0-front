@@ -1,6 +1,6 @@
 'use client'
 
-import BaseSettingTitleCard from '@/@brand/components/BaseTitleCard'
+import BaseTitleCard from '@/@brand/components/BaseTitleCard'
 import { RadioGroup, Switch } from '@mui/material'
 import RadioBox from '@/components/forms/RadioBox/RadioBox'
 import { Radio } from '@mui/material'
@@ -24,7 +24,7 @@ const VertificationSettingForm = () => {
 
   return (
     <Grid container direction='column'>
-      <BaseSettingTitleCard
+      <BaseTitleCard
         title='고객 본인 인증 설정'
         subtitle='고객 본인 인증 상태 변경은 상담 중인 방에도 즉시 적용됩니다. SMS와 카카오톡 알림톡 채널이 연동되고 템플릿이 등록된 경우에만 고객 본인 인증을 사용할 수 있습니다.'
         onSave={handleSave}
@@ -123,7 +123,7 @@ const VertificationSettingForm = () => {
             </StyledRadioBox>
           </Grid>
         )}
-      </BaseSettingTitleCard>
+      </BaseTitleCard>
     </Grid>
   )
 }

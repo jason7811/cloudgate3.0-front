@@ -1,85 +1,48 @@
 'use client'
 
-import React from 'react'
-import dynamic from 'next/dynamic'
-import { Box } from '@mui/material'
+/* Next.js Imports */
+import { useSearchParams } from 'next/navigation'
 
-const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
+/* MUI Imports */
+import Grid from '@mui/material/Grid2'
 
-const ApexChart = () => {
-  const [state] = React.useState({
-    series: [76, 67],
-    options: {
-      chart: {
-        height: 390,
-        type: 'radialBar'
-      },
-      plotOptions: {
-        radialBar: {
-          offsetY: 0,
-          startAngle: 0,
-          endAngle: 270,
-          hollow: {
-            margin: 5,
-            size: '30%',
-            background: 'transparent',
-            image: undefined
-          },
-          dataLabels: {
-            name: {
-              show: false
-            },
-            value: {
-              show: true,
-              fontSize: '16px'
-            },
-            total: {
-              show: true,
-              label: '합계'
-            }
-          },
-          barLabels: {
-            enabled: true,
-            useSeriesColors: true,
-            offsetX: -8,
-            fontSize: '16px',
-            formatter: function (seriesName, opts) {
-              return seriesName + ':  ' + opts.w.globals.series[opts.seriesIndex]
-            }
-          }
-        }
-      },
-      colors: ['#1ab7ea', '#0084ff'],
-      labels: ['Vimeo', 'Messenger'],
-      responsive: [
-        {
-          breakpoint: 480,
-          options: {
-            legend: {
-              show: false
-            }
-          }
-        }
-      ]
-    }
-  })
+/* Custom Components Imports */
+import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 
-  return (
-    <div>
-      <div id='chart'>
-        <ReactApexChart options={state.options} series={state.series} type='radialBar' height={390} />
-      </div>
-      <div id='html-dist'></div>
-    </div>
-  )
-}
+/* Constants Imports */
+import { CHAT_COUNSEL_TAB_TITLE } from './shared/const'
+
+/* PageContents Imports */
+import CounselCategory from '@app/(dashboard)/brand/[brandId]/chat-counsel/_components/counsel-category-tab/CounselCategory'
+import CounselDistribution from '@app/(dashboard)/brand/[brandId]/chat-counsel/_components/counsel-distribution-tab/CounselDistribution'
+import AutoMessage from '@app/(dashboard)/brand/[brandId]/chat-counsel/_components/auto-message-tab/AutoMessage'
 
 export default function ChatCounselClient() {
+  const searchParams = useSearchParams()
+  const tab = searchParams.get('tab') || 'counsel category' // 기본값: 상담 분류
+
+  const currentConfig = CHAT_COUNSEL_TAB_TITLE[tab] || CHAT_COUNSEL_TAB_TITLE['counsel category']
+
+  // 탭에 따른 컴포넌트 렌더링
+  const renderTabContent = () => {
+    switch (tab) {
+      case 'counsel category':
+        return <CounselCategory />
+      case 'counsel distribution':
+        return <CounselDistribution />
+      case 'auto message':
+        return <AutoMessage />
+      default:
+        return <CounselCategory />
+    }
+  }
+
   return (
-    <Box>
-      <div>채팅 상담 관리 페이지</div>
-      <ApexChart />
-    </Box>
+    <Grid container rowSpacing={6}>
+      <Grid size={12}>
+        <TitleHeader title={currentConfig.title} subtitle={currentConfig.subtitle} />
+      </Grid>
+      <Grid size={12}>{renderTabContent()}</Grid>
+    </Grid>
   )
 }
-

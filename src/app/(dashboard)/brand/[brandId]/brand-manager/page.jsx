@@ -1,49 +1,14 @@
-'use client'
+import { getBrands } from '@/data/mockBrands'
+import BrandManagerClient from './_components/BrandManagerClient'
 
-/* Next.js Imports */
-import { useSearchParams } from 'next/navigation'
-
-/* MUI Imports */
-import Grid from '@mui/material/Grid2'
-
-/* Custom Components Imports */
-import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
-
-/* PageContents Imports */
-import BaseSetting from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/BaseSetting'
-import CounselNotice from '@app/(dashboard)/brand/[brandId]/brand-manager/_components/CounselNotice'
-
-/* Constants Imports */
-import { BRAND_MANAGER_TAB_TITLE } from '@/app/(dashboard)/brand/[brandId]/brand-manager/_components/shared'
+// Static export를 위한 generateStaticParams
+export async function generateStaticParams() {
+  const brands = await getBrands()
+  return brands.map(brand => ({
+    brandId: brand.id
+  }))
+}
 
 export default function BrandManagerPage() {
-  const searchParams = useSearchParams()
-  const tab = searchParams.get('tab') || 'default setting' // 기본값: 기본 설정
-
-  const currentConfig = BRAND_MANAGER_TAB_TITLE[tab] || BRAND_MANAGER_TAB_TITLE['default setting']
-
-  // 탭에 따른 컴포넌트 렌더링
-  const renderTabContent = () => {
-    switch (tab) {
-      case 'default setting':
-        return <BaseSetting />
-      case 'counsel notification':
-        return <CounselNotice />
-      default:
-        return <BaseSetting />
-    }
-  }
-
-  return (
-    <Grid container rowSpacing={6}>
-      <Grid size={12}>
-        <TitleHeader title={currentConfig.title} subtitle={currentConfig.subtitle} />
-      </Grid>
-      <Grid size={12}>
-        <Grid container rowSpacing={6}>
-          {renderTabContent()}
-        </Grid>
-      </Grid>
-    </Grid>
-  )
+  return <BrandManagerClient />
 }

@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useState } from 'react'
 import { useDropzone } from 'react-dropzone'
 import { DROPZONE_ERROR_MESSAGES } from './dropzoneConfigs'

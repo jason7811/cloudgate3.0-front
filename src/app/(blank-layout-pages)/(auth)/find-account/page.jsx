@@ -1,8 +1,7 @@
 // MUI Imports
 import Box from '@mui/material/Box'
 
-// Server Action Imports
-import { getServerMode } from '@core/utils/serverHelpers'
+// Component Imports
 import FindAccountCard from './_components/FindAccountCard'
 
 export const metadata = {
@@ -10,8 +9,9 @@ export const metadata = {
   description: 'Find your account'
 }
 
-const LoginPage = async () => {
-  const mode = await getServerMode()
+const FindAccountPage = () => {
+  // Static export에서는 기본값 사용
+  const mode = 'light'
 
   return (
     <Box className='content-center'>
@@ -20,4 +20,4 @@ const LoginPage = async () => {
   )
 }
 
-export default LoginPage
+export default FindAccountPage

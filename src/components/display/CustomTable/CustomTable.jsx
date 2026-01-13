@@ -1,3 +1,5 @@
+'use client'
+
 import { useState, useEffect, useMemo } from 'react'
 import Box from '@mui/material/Box'
 import Table from '@mui/material/Table'

@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useRef } from 'react'
 import { useEditor } from '@tiptap/react'
 import { editorExtensions } from './editorConfig'

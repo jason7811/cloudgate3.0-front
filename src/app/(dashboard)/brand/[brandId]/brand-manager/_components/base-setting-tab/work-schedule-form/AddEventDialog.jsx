@@ -1,3 +1,5 @@
+'use client'
+
 // React Imports
 import { useState, useEffect, forwardRef, useCallback, useMemo } from 'react'
 

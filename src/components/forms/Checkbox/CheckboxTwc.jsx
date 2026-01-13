@@ -1,3 +1,5 @@
+'use client'
+
 // ** MUI Imports
 import Checkbox from '@mui/material/Checkbox'
 import FormLabel from '@mui/material/FormLabel'

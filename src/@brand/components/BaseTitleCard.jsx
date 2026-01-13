@@ -1,3 +1,5 @@
+'use client'
+
 /* MUI Imports */
 import Typography from '@mui/material/Typography'
 import Grid from '@mui/material/Grid2'

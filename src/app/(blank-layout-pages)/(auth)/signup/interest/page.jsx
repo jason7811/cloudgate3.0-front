@@ -1,8 +1,7 @@
 // MUI Imports
 import Box from '@mui/material/Box'
 
-// Server Action Imports
-import { getServerMode } from '@core/utils/serverHelpers'
+// Component Imports
 import SignupInterestCard from './_components/SignupInterestCard'
 
 export const metadata = {
@@ -10,8 +9,9 @@ export const metadata = {
   description: 'Pick your interest'
 }
 
-const SignupInterestPage = async () => {
-  const mode = await getServerMode()
+const SignupInterestPage = () => {
+  // Static export에서는 기본값 사용
+  const mode = 'light'
 
   return (
     <Box className='content-center'>

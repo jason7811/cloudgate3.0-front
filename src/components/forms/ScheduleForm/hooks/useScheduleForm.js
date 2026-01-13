@@ -1,3 +1,5 @@
+'use client'
+
 import { useState, useMemo } from 'react'
 import { SCHEDULE_ITEM } from '@/app/(dashboard)/brand/[brandId]/brand-manager/_components/shared'
 

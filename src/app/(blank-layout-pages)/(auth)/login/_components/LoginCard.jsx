@@ -1,5 +1,6 @@
 'use client'
 
+import { Suspense } from 'react'
 import Link from 'next/link'
 
 import { Controller } from 'react-hook-form'
@@ -25,7 +26,7 @@ import {
 import useLoginCard from './useLoginCard'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
 
-export default function LoginCard() {
+function LoginCardContent() {
   const {
     control,
     setValue,
@@ -154,5 +155,13 @@ export default function LoginCard() {
         />
       )}
     </>
+  )
+}
+
+export default function LoginCard() {
+  return (
+    <Suspense fallback={<Box className='content-center'>Loading...</Box>}>
+      <LoginCardContent />
+    </Suspense>
   )
 }

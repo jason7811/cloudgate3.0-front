@@ -1,3 +1,5 @@
+'use client'
+
 import Grid from '@mui/material/Grid2'
 import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'

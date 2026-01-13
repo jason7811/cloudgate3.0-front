@@ -1,3 +1,5 @@
+'use client'
+
 import { useRef } from 'react'
 import classnames from 'classnames'
 import Box from '@mui/material/Box'

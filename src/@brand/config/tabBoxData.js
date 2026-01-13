@@ -23,12 +23,16 @@ const tabBoxData = [
     route: 'chat-counsel',
     children: [
       {
-        value: 'auto message',
-        label: '자동 메시지'
-      },
-      {
         value: 'counsel category',
         label: '상담 분류'
+      },
+      {
+        value: 'counsel distribution',
+        label: '상담 배분'
+      },
+      {
+        value: 'auto message',
+        label: '자동 메시지'
       }
     ]
   },

@@ -1,3 +1,5 @@
+'use client'
+
 // ** MUI Imports
 import Grid from '@mui/material/Grid2'
 import Card from '@mui/material/Card'

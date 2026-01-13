@@ -1,3 +1,5 @@
+'use client'
+
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'

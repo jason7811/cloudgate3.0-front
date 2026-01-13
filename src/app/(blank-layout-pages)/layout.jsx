@@ -4,14 +4,11 @@ import Box from '@mui/material/Box'
 // Component Imports
 import BlankLayout from '@layouts/BlankLayout'
 
-// Util Imports
-import { getSystemMode } from '@core/utils/serverHelpers'
-
-const Layout = async props => {
+const Layout = props => {
   const { children } = props
 
-  // Vars
-  const systemMode = await getSystemMode()
+  // Vars - Static export에서는 기본값 사용
+  const systemMode = 'light'
 
   return (
     <BlankLayout systemMode={systemMode}>

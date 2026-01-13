@@ -1,3 +1,5 @@
+'use client'
+
 import { useRef, useImperativeHandle, forwardRef } from 'react'
 
 const ImageUploadPopover = forwardRef(({ onInsert }, ref) => {

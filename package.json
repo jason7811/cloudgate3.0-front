@@ -13,9 +13,9 @@
     "format:check": "prettier --check \"src/**/*.{js,jsx,ts,tsx}\"",
     "build:icons": "tsx src/assets/iconify-icons/bundle-icons-css.mjs",
     "postinstall": "npm run build:icons",
-    "build:dev": "cross-env NODE_ENV=development dotenv -e .env.development next build",
-    "build:stg": "cross-env NODE_ENV=staging dotenv -e .env.staging next build",
-    "build:prod": "cross-env NODE_ENV=production dotenv -e .env.production next build"
+    "build:dev": "cp .env.development .env.production.local && cross-env NODE_ENV=production NEXT_PUBLIC_ENV=development next build && rm -f .env.production.local",
+    "build:stg": "cp .env.staging .env.production.local && cross-env NODE_ENV=production NEXT_PUBLIC_ENV=staging next build && rm -f .env.production.local",
+    "build:prod": "cross-env NODE_ENV=production NEXT_PUBLIC_ENV=production next build"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",

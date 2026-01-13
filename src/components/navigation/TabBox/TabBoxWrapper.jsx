@@ -44,13 +44,16 @@ const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
       }
     }
 
-    const segments = pathname.split('/')
-    const lastSegment = segments[segments.length - 1]
+    // pathname에서 세그먼트 추출
+    const segments = pathname.split('/').filter(segment => segment !== '')
 
-    // route로 parent 탭 찾기
-    const parentTab = tabData.find(tab => tab.route === lastSegment)
-    if (parentTab) {
-      return parentTab.value
+    // 마지막 세그먼트를 route로 확인
+    if (segments.length > 0) {
+      const lastSegment = segments[segments.length - 1]
+      const parentTab = tabData.find(tab => tab.route === lastSegment)
+      if (parentTab) {
+        return parentTab.value
+      }
     }
 
     // 기본값

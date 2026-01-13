@@ -90,6 +90,27 @@ const api = {
       createIssue: data => authRequest.post(`/api/v1/daily-issues`, data),
       patchIssue: data => authRequest.patch(`/api/v1/daily-issues/${data.id}`, data)
     }
+  },
+
+  // 회원 관리 - 계정 관리
+  accountManagement() {
+    return {
+      getForm: data => authRequest.get(`/api/v1/form/accounts-filter-info`, { params: data }),
+      getList: data => authRequest.get(`/api/v1/service/work-places/${data.workplaceId}/accounts`, { params: data }),
+      getBrandAndRoles: data =>
+        authRequest.get(`/api/v1/service/work-places/${data.workplaceId}/brand-and-roles`, { params: data }),
+      postInvitation: data => authRequest.post(`/api/v1/accounts/invitation`, data),
+      deleteInvitation: data => authRequest.delete(`/api/v1/accounts/${data.id}/invitation`),
+      postReInvitation: data => authRequest.post(`/api/v1/accounts/${data.id}/re-invitation`),
+      deleteAccount: data =>
+        authRequest.delete(`/api/v1/work-places/${data.workplaceId}/accounts`, {
+          params: data
+        }),
+      patchAccount: data => authRequest.patch(`/api/v1/service/accounts/${data.id}`, data),
+      validEmail: data => authRequest.get(`/api/v1/accounts/email/${data.email}`),
+      patchAssignBrands: data =>
+        authRequest.patch(`/api/v1/service/work-places/${data.workplaceId}/brand-assignment`, data)
+    }
   }
 }
 

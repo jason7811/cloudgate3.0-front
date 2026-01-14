@@ -80,7 +80,7 @@ const SurveySetting = () => {
             onChange={e => handleStateChange('surveyUse', e)}
             sx={{ pt: 4, display: 'block' }}
           >
-            <Grid container columnSpacing={'24px'}>
+            <Grid container spacing={'24px'}>
               <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
                 <RadioBox value='used' label='사용' control={<Radio />} />
               </Grid>

@@ -107,7 +107,32 @@ const api = {
       getCafe24OrderDetailByMemberId: data =>
         authRequest.get(`/api/brand/cafe24/orderInfo/detail/memberId`, { params: data.sendData }),
       getCafe24OrderDetailByOrderId: data =>
-        authRequest.get(`/api/brand/cafe24/orderInfo/detail/orderId`, { params: data.sendData })
+        authRequest.get(`/api/brand/cafe24/orderInfo/detail/orderId`, { params: data.sendData }),
+      getCommerceUserInfoByCellPhone: data =>
+        authRequest.get(`/api/external/commerce/userInfo/cellphone`, { params: data.sendData }),
+      getCommerceOrderInfoByCellPhone: data =>
+        authRequest.get(`/api/external/commerce/orderInfo/cellphone`, { params: data.sendData }),
+      getCommerceOrderInfoByMemberId: data =>
+        authRequest.get(`/api/external/commerce/orderInfo/memberId`, { params: data.sendData }),
+      getNaverCommerceOrderDetailByOrderId: data =>
+        authRequest.get(`/api/v1/naver-commerce/orders/${data.orderId}`, { params: data.sendData }),
+      getNaverCommerceOrderList: data => authRequest.get(`/api/v1/naver-commerce/orders`, { params: data.sendData }),
+      getMakeShopOrderInfoByOrderNum: data => authRequest.get(`/api/makeshop/orderInfo`, { params: data.sendData }),
+      getMakeShopOrderList: data => authRequest.get(`/api/makeshop/order`, { params: data.sendData }),
+      getMakeShopVersionCheck: data => authRequest.get(`/api/makeshop/order/version-check`, { params: data.sendData }),
+      getCustomerInfoFromExternalByPhoneNumberAndUserKey: data =>
+        authRequest.get(`/api/v2/brands/${data.brandId}/customer-external-api-info`, { params: data.sendData }),
+      getBrandInfoFromExternalByPhoneNumberAndUserKey: data =>
+        authRequest.get(`/api/v2/brands/${data.brandId}/brand-external-api`, { params: data.sendData }),
+      getFaqCategories: data =>
+        authRequest.get(`/api/v3/brands/${data.brandId}/faq-categories-leaf`, { params: data.sendData }),
+      getAIAssistanceList: data => authRequest.get(`/api/v1/ai/assistance-faqs`, { params: data.sendData }),
+      getOrderTicketChatRoomList: data =>
+        authRequest.get(`/api/apps/v1/service/tickets/orders/for-operation`, {
+          params: data.sendData
+        }),
+      patchOrderTicketMapping: data =>
+        authRequest.patch(`/api/apps/v1/tickets/orders/${data.ticketId}/mapping-ticket`, data.sendData)
     }
   }
 }

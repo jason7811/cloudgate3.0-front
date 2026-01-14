@@ -3,7 +3,7 @@
 import Grid from '@mui/material/Grid2'
 import Button from '@mui/material/Button'
 import CustomTextField from '@core/components/mui/TextField'
-import { CATEGORY_TYPE_LABELS } from '../../../app/(dashboard)/brand/[brandId]/ai-service/edit/_components/const'
+import { CATEGORY_TYPE_LABELS } from '../../../app/(dashboard)/brand/ai-service/edit/_components/const'
 
 /**
  * 분류 추가 폼 컴포넌트

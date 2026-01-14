@@ -4,7 +4,7 @@
 import { forwardRef, useContext, useEffect, useState } from 'react'
 
 // Next Imports
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -58,6 +58,7 @@ const MenuItem = (props, ref) => {
   // Hooks
   const tree = useFloatingTree()
   const pathname = usePathname()
+  const searchParams = useSearchParams()
   const { toggleVerticalNav, isToggled } = useVerticalNav()
   const { getItemProps } = useContext(HorizontalSubMenuContext)
   const { menuItemStyles, renderExpandedMenuItemIcon, textTruncate } = useHorizontalMenu()
@@ -91,19 +92,43 @@ const MenuItem = (props, ref) => {
     const href = rest.href || (component && typeof component !== 'string' && component.props.href)
 
     if (href) {
+      // Extract brandId from href if it contains query parameters
+      let hrefBrandId = null
+      const hrefParts = href.split('?')
+      const hrefPath = hrefParts[0]
+      
+      if (hrefParts.length > 1) {
+        const searchParamsFromHref = new URLSearchParams(hrefParts[1])
+        hrefBrandId = searchParamsFromHref.get('brandId')
+      }
+      
+      const currentBrandId = searchParams.get('brandId')
+
       // Check if the current url matches any of the children urls
       if (exactMatch === false) {
-        // If exactMatch is false, use activeUrl if provided, otherwise use href
-        const urlToMatch = activeUrl || href
-        setActive(pathname.includes(urlToMatch))
+        // If exactMatch is false, use activeUrl if provided, otherwise use href path
+        const urlToMatch = activeUrl || hrefPath
+        
+        // For brand menu items with brandId, check both pathname and brandId match
+        if (hrefBrandId) {
+          setActive(pathname.includes(urlToMatch) && currentBrandId === hrefBrandId)
+        } else {
+          setActive(pathname.includes(urlToMatch))
+        }
       } else {
         // If exactMatch is true or undefined, check for exact match or pathname starts with href
         // This allows parent menus to be active when on child routes
-        setActive(pathname === href || pathname.startsWith(href + '/'))
+        
+        // For brand menu items with brandId, check both pathname and brandId match
+        if (hrefBrandId) {
+          setActive((pathname === hrefPath || pathname.startsWith(hrefPath + '/')) && currentBrandId === hrefBrandId)
+        } else {
+          setActive(pathname === href || pathname.startsWith(href + '/'))
+        }
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname])
+  }, [pathname, searchParams])
 
   // Call the onActiveChange callback when the active state changes.
   useUpdateEffect(() => {

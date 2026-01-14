@@ -12,7 +12,7 @@ export const getPathLabels = (pathname, params, tabParam, getBrandPathLabels, br
   const labels = []
 
   // 브랜드 경로인 경우
-  if (segments[0] === 'brand' && params?.brandId && getBrandPathLabels) {
+  if (segments[0] === 'brand' && brandConfig && getBrandPathLabels) {
     return getBrandPathLabels(
       segments,
       params,

@@ -1,3 +1,6 @@
+// React Imports
+import { Suspense } from 'react'
+
 // MUI Imports
 import Button from '@mui/material/Button'
 
@@ -30,7 +33,15 @@ const Layout = props => {
       <LayoutWrapper
         systemMode={systemMode}
         verticalLayout={
-          <VerticalLayout navigation={<Navigation mode={mode} />} navbar={<Navbar />} footer={<VerticalFooter />}>
+          <VerticalLayout
+            navigation={
+              <Suspense fallback={<div />}>
+                <Navigation mode={mode} />
+              </Suspense>
+            }
+            navbar={<Navbar />}
+            footer={<VerticalFooter />}
+          >
             {children}
           </VerticalLayout>
         }

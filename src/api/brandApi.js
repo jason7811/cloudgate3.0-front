@@ -3,7 +3,7 @@ import { authRequest, noAuthRequest, authMultiPartRequest } from './baseApi'
 /**
  * 지점(브랜드) API 클라이언트
  *  */
-const brandApi = {
+const api = {
   // 지점관리 (브랜드관리) - 기본 설정, 상담 공지사항
   brandManagement() {
     return {
@@ -198,8 +198,8 @@ const brandApi = {
         authRequest.get(`/gateway/v2/ticket/statistics/brand/${data.brandId}/incoming/excel`, { params: data.sendData })
     }
   },
-  // AI FAQ 어시스턴트
-  faqAssistantApi() {
+  // 설문조사관리 - 설문조사등록, 설문조사설정, 설문조사 진행상태
+  surveyManageApi() {
     return {
       // 설문조사 설정 불러오기
       getSurveySettings: data => authRequest.get(`/api/surveys/${data.brandId}/settings`),
@@ -217,8 +217,8 @@ const brandApi = {
         authRequest.get(`/gateway/v2/ticket/statistics/brand/${data.brandId}/incoming/excel`, { params: data.sendData })
     }
   },
-  // 설문조사관리 - 설문조사등록, 설문조사설정, 설문조사 진행상태
-  surveyManageApi() {
+  // AI FAQ 어시스턴트
+  faqAssistantApi() {
     return {
       // AI FAQ 어시스턴트 - 설정값 저장
       saveAIFaqSettings: data =>
@@ -253,4 +253,4 @@ const brandApi = {
   }
 }
 
-export default brandApi
+export default api

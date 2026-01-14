@@ -159,63 +159,65 @@ function CounselNotice() {
   ]
 
   return (
-    <>
-      <BrandCard>
-        <BrandCardContent>
-          <CustomTextField
-            fullWidth
-            placeholder='검색어를 입력하세요.'
-            labelText='검색'
-            value={searchData.keyword || ''}
-            onChange={handleChangeKeyword}
-            onKeyDown={event => {
-              if (event.key === 'Enter') {
-                event.preventDefault()
-                handleSearch()
-              }
-            }}
-          />
+    <Grid container rowSpacing={6}>
+      <Grid size={12}>
+        <BrandCard>
+          <BrandCardContent>
+            <CustomTextField
+              fullWidth
+              placeholder='검색어를 입력하세요.'
+              labelText='검색'
+              value={searchData.keyword || ''}
+              onChange={handleChangeKeyword}
+              onKeyDown={event => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  handleSearch()
+                }
+              }}
+            />
 
-          <Grid sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
-            <Button variant='tonal' color='secondary' onClick={handleResetSearch}>
-              검색 초기화
-            </Button>
-            <Button variant='contained' color='primary' onClick={handleSearch}>
-              검색
-            </Button>
-          </Grid>
-        </BrandCardContent>
-      </BrandCard>
-      <BrandCard>
-        <CustomTable
-          title='공지사항 목록'
-          data={filteredData}
-          headCells={headCells}
-          onRowClick={handleRowClick}
-          onSelectedChange={setSelectedIds}
-          onAddClick={handleAddClick}
-          onDeleteClick={handleDeleteClick}
-          emptyMessage={
-            hasSearched && filteredData.length === 0
-              ? '검색 결과가 없습니다.\n다른 키워드로 검색해보세요.'
-              : '등록된 상담 공지 사항이 없습니다.'
-          }
-          isActionActive={isDialogOpen}
+            <Grid sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
+              <Button variant='tonal' color='secondary' onClick={handleResetSearch}>
+                검색 초기화
+              </Button>
+              <Button variant='contained' color='primary' onClick={handleSearch}>
+                검색
+              </Button>
+            </Grid>
+          </BrandCardContent>
+        </BrandCard>
+        <BrandCard>
+          <CustomTable
+            title='공지사항 목록'
+            data={filteredData}
+            headCells={headCells}
+            onRowClick={handleRowClick}
+            onSelectedChange={setSelectedIds}
+            onAddClick={handleAddClick}
+            onDeleteClick={handleDeleteClick}
+            emptyMessage={
+              hasSearched && filteredData.length === 0
+                ? '검색 결과가 없습니다.\n다른 키워드로 검색해보세요.'
+                : '등록된 상담 공지 사항이 없습니다.'
+            }
+            isActionActive={isDialogOpen}
+          />
+        </BrandCard>
+        <NoticeDialog open={isDialogOpen} onClose={handleDialogClose} data={selectedRow} mode={dialogMode} />
+        <AlertTwc
+          message='정말로 삭제하시겠습니까?'
+          isOpen={deleteAlertOpen}
+          useCancel={true}
+          callbackAlertEvent={handleDeleteConfirm}
         />
-      </BrandCard>
-      <NoticeDialog open={isDialogOpen} onClose={handleDialogClose} data={selectedRow} mode={dialogMode} />
-      <AlertTwc
-        message='정말로 삭제하시겠습니까?'
-        isOpen={deleteAlertOpen}
-        useCancel={true}
-        callbackAlertEvent={handleDeleteConfirm}
-      />
-      <AlertTwc
-        message='상담 공지사항이 삭제되었습니다.'
-        isOpen={deleteSuccessAlertOpen}
-        callbackAlertEvent={handleDeleteSuccessAlertClose}
-      />
-    </>
+        <AlertTwc
+          message='상담 공지사항이 삭제되었습니다.'
+          isOpen={deleteSuccessAlertOpen}
+          callbackAlertEvent={handleDeleteSuccessAlertClose}
+        />
+      </Grid>
+    </Grid>
   )
 }
 

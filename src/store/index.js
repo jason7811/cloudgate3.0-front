@@ -4,13 +4,15 @@ import { configureStore } from '@reduxjs/toolkit'
 // ** Reducers
 import userInfo from './userInfoSlice'
 import authState from './authStateSlice'
+import workplace from './workplaceSlice'
 import calendarReducer from './calendar'
 
 export const store = configureStore({
   reducer: {
     userInfo,
     authState,
-    calendarReducer
+    calendarReducer,
+    workplace
   },
   middleware: getDefaultMiddleware =>
     getDefaultMiddleware({

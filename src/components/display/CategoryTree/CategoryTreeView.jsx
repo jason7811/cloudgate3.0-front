@@ -93,13 +93,13 @@ function CategoryTreeView({
     if (!parentId) {
       return (categories?.length || 0) < maxRootCategories
     }
-    
+
     // 하위 카테고리인 경우
     // 뎁스 제한 체크
     if (level >= maxDepth) {
       return false
     }
-    
+
     // 부모 카테고리를 찾아서 하위 항목 개수 체크
     const findCategory = (cats, targetId) => {
       for (const cat of cats) {
@@ -113,10 +113,10 @@ function CategoryTreeView({
       }
       return null
     }
-    
+
     const parentCategory = findCategory(categories, parentId)
     if (!parentCategory) return false
-    
+
     const childrenCount = parentCategory.children?.length || 0
     return childrenCount < maxChildren
   }
@@ -126,7 +126,7 @@ function CategoryTreeView({
     const isOpen = isFolderOpen(category.id)
     const hasChildrenItems = hasChildren(category)
     const hasParentItem = hasParent(category)
-    
+
     // 뎁스 제한 체크
     const isDepthExceeded = level >= maxDepth
     const canAddChild = !isDepthExceeded && canAddCategory(category.id, level + 1)
@@ -192,8 +192,8 @@ function CategoryTreeView({
                     lineHeight: 1.53846154,
                     fontWeight: selectedCategory?.id === category.id ? 500 : 400,
                     color:
-                      selectedCategory?.id === category.id && category.name === '새 카테고리'
-                        ? 'var(--mui-palette-text-secondary) !important'
+                      category.name === '새 카테고리'
+                        ? 'var(--mui-palette-text-disabled) !important'
                         : 'var(--mui-palette-text-primary) !important',
                     display: 'block'
                   }}
@@ -224,7 +224,10 @@ function CategoryTreeView({
                   onDeleteCategory?.(category.id)
                 }}
               >
-                <i className='tabler-trash' style={{ fontSize: '20px' }} />
+                <i
+                  className={category.name === '새 카테고리' ? 'tabler-circle-x' : 'tabler-trash'}
+                  style={{ fontSize: '20px' }}
+                />
               </IconButton>
               <IconButton
                 size='small'

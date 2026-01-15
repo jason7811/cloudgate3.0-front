@@ -11,7 +11,7 @@ import CustomAutocomplete from '@/@core/components/mui/Autocomplete'
 import { SelectTwc } from '@/components/forms/SelectTwc'
 import CustomTable from '@/components/display/CustomTable/CustomTable'
 import { mockTicketData } from '../_components/mockData'
-import SearchFilterBox from '../_components/SearchFilterBox'
+import { SearchFilterBox } from '@/components/forms/SearchFilterBox'
 import { createTableColumns } from '../_components/tableColumns'
 import {
   branchList,
@@ -283,6 +283,7 @@ export default function MyTicketsPage() {
           initialSearchData={{}}
           callbackEvent={callbackEvent}
           onReset={handleReset}
+          width='100%'
         />
       </Grid>
 

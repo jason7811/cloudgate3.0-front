@@ -11,6 +11,7 @@ import CustomAutocomplete from '@/@core/components/mui/Autocomplete'
 import { SelectTwc } from '@/components/forms/SelectTwc'
 import { DatePresetSelector } from '@/components/forms/PresetSelector'
 import { CheckboxTwc } from '@/components/forms/Checkbox'
+import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 
 /**
  * TicketSearchForm - 티켓 검색 필터 박스 컴포넌트
@@ -21,7 +22,14 @@ import { CheckboxTwc } from '@/components/forms/Checkbox'
  * @param {function} callbackEvent - 필터 값 변경 시 호출되는 콜백 함수
  * @param {function} onReset - 검색 초기화 시 호출되는 콜백 함수
  */
-const SearchFilterBox = ({ searchList, onSearch, initialSearchData, callbackEvent, onReset }) => {
+const SearchFilterBox = ({
+  searchList,
+  onSearch,
+  initialSearchData,
+  callbackEvent,
+  onReset,
+  width = CONTENT_WIDTH
+}) => {
   const [searchData, setSearchData] = useState({})
   const [isExpanded, setIsExpanded] = useState(false)
   const [isInit, setIsInit] = useState(false)
@@ -400,7 +408,7 @@ const SearchFilterBox = ({ searchList, onSearch, initialSearchData, callbackEven
   }
 
   return (
-    <BaseCard width='100%'>
+    <BaseCard width={width}>
       <BaseCardContent>
         <Grid container spacing={4}>
           {/* 기본 필터 영역 */}

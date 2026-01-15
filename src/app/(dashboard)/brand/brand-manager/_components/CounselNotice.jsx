@@ -6,9 +6,8 @@ import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { BaseCard, BaseCardContent } from '@brand/components'
-import CustomTextField from '@core/components/mui/TextField'
-import { Button } from '@mui/material'
 import { CustomTable } from '@/components/display/CustomTable'
+import { SearchFilterBox } from '@/components/forms/SearchFilterBox'
 import NoticeDialog from './counsel-notice-tab/NoticeDialog'
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 import { getTableData } from '@/app/(dashboard)/brand/brand-manager/_components/shared/mockData'
@@ -28,9 +27,6 @@ function CounselNotice() {
   const [deleteSuccessAlertOpen, setDeleteSuccessAlertOpen] = useState(false)
 
   // 검색 관련 상태
-  const [searchData, setSearchData] = useState({
-    keyword: ''
-  })
   const [filteredData, setFilteredData] = useState(tableData)
   const [hasSearched, setHasSearched] = useState(false) // 검색 실행 여부
 
@@ -39,6 +35,21 @@ function CounselNotice() {
     setFilteredData(tableData)
     setHasSearched(false)
   }, [tableData])
+
+  // 검색 필터 리스트 정의
+  const searchList = useMemo(
+    () => [
+      {
+        id: 'keyword',
+        type: 'textField',
+        label: '검색',
+        placeholder: '검색어를 입력하세요.',
+        data: '검색어를 입력하세요.',
+        flexGrow: true
+      }
+    ],
+    []
+  )
 
   const handleDialogClose = () => {
     setIsDialogOpen(false)
@@ -72,40 +83,36 @@ function CounselNotice() {
     setDeleteSuccessAlertOpen(false)
   }
 
-  // 검색어 입력 핸들러
-  const handleChangeKeyword = useCallback(event => {
-    const { value } = event.target
-    setSearchData(prev => ({ ...prev, keyword: value }))
-  }, [])
-
   // 검색 실행 핸들러
-  const handleSearch = useCallback(() => {
-    // 검색 데이터를 기반으로 필터링
-    const keyword = searchData.keyword.trim().toLowerCase()
+  const handleSearch = useCallback(
+    filters => {
+      // 검색 데이터를 기반으로 필터링
+      const keyword = (filters.keyword || '').trim().toLowerCase()
 
-    if (!keyword) {
-      // 검색어가 없으면 전체 데이터 표시
-      setFilteredData(tableData)
-      setHasSearched(false)
-      return
-    }
+      if (!keyword) {
+        // 검색어가 없으면 전체 데이터 표시
+        setFilteredData(tableData)
+        setHasSearched(false)
+        return
+      }
 
-    // 검색 실행 표시
-    setHasSearched(true)
+      // 검색 실행 표시
+      setHasSearched(true)
 
-    // 제목에서만 검색
-    const filtered = tableData.filter(item => {
-      return item.title?.toLowerCase().includes(keyword)
-    })
+      // 제목에서만 검색
+      const filtered = tableData.filter(item => {
+        return item.title?.toLowerCase().includes(keyword)
+      })
 
-    setFilteredData(filtered)
+      setFilteredData(filtered)
 
-    // 실제 API 호출 여기서 처리
-  }, [searchData, tableData])
+      // 실제 API 호출 여기서 처리
+    },
+    [tableData]
+  )
 
   // 검색 초기화 핸들러
   const handleResetSearch = useCallback(() => {
-    setSearchData({ keyword: '' })
     setFilteredData(tableData)
     setHasSearched(false)
   }, [tableData])
@@ -161,32 +168,14 @@ function CounselNotice() {
   return (
     <Grid container rowSpacing={6}>
       <Grid size={12}>
-        <BaseCard>
-          <BaseCardContent>
-            <CustomTextField
-              fullWidth
-              placeholder='검색어를 입력하세요.'
-              labelText='검색'
-              value={searchData.keyword || ''}
-              onChange={handleChangeKeyword}
-              onKeyDown={event => {
-                if (event.key === 'Enter') {
-                  event.preventDefault()
-                  handleSearch()
-                }
-              }}
-            />
-
-            <Grid sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
-              <Button variant='tonal' color='secondary' onClick={handleResetSearch}>
-                검색 초기화
-              </Button>
-              <Button variant='contained' color='primary' onClick={handleSearch}>
-                검색
-              </Button>
-            </Grid>
-          </BaseCardContent>
-        </BaseCard>
+        <SearchFilterBox
+          searchList={searchList}
+          onSearch={handleSearch}
+          initialSearchData={{}}
+          onReset={handleResetSearch}
+        />
+      </Grid>
+      <Grid size={12}>
         <BaseCard>
           <CustomTable
             title='공지사항 목록'

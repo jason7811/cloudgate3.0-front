@@ -2,10 +2,7 @@
 
 import { Suspense } from 'react'
 import { usePathname, useSearchParams, useRouter } from 'next/navigation'
-import { Typography, IconButton } from '@mui/material'
 import Grid from '@mui/material/Grid2'
-import Chip from '@core/components/mui/Chip'
-import InfoTooltip from '@components/display/InfoTooltip/InfoTooltip'
 
 // 브랜드 관련 (선택적 import)
 import { useBrandName } from '@components/navigation/TitleHeader/hooks/useBrandName'
@@ -15,8 +12,24 @@ import { getPathLabels } from '@components/navigation/TitleHeader/utils/getPathL
 // 브랜드 탭 데이터는 동적으로 import
 import tabBoxData from '@brand/config/tabBoxData'
 
-// ** 화면 상단 오른쪽에 들어갈 현재 경로 헤더 컴포넌트 **
-const TitleHeaderContent = ({ title, subtitle, tooltipContent, additionalData }) => {
+// UI 컴포넌트
+import TitleSection from './ui/TitleSection'
+import BreadCrumbSection from './ui/BreadCrumbSection'
+
+/**
+ * TitleHeaderContent 컴포넌트
+ * 화면 상단에 표시되는 제목과 breadcrumb을 포함한 헤더 컴포넌트
+ */
+const TitleHeaderContent = ({
+  title,
+  subtitle,
+  tooltipContent,
+  additionalData,
+  onBackClick,
+  showBackButton = true,
+  showGuideChip = true,
+  guideChipLabel = '이용가이드'
+}) => {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -42,6 +55,11 @@ const TitleHeaderContent = ({ title, subtitle, tooltipContent, additionalData })
 
   // 뒤로가기 핸들러
   const handleBackClick = () => {
+    if (onBackClick) {
+      onBackClick()
+      return
+    }
+
     const segments = pathname.split('/').filter(Boolean)
     const assistantId = searchParams.get('assistantId')
 
@@ -59,76 +77,28 @@ const TitleHeaderContent = ({ title, subtitle, tooltipContent, additionalData })
   return (
     <Grid container spacing={2} alignItems='center'>
       {/* 왼쪽: title, icon, |, subtitle */}
-      <Grid size={6} container spacing={2} alignItems='center'>
-        <IconButton
-          onClick={handleBackClick}
-          sx={{
-            padding: 0,
-            minWidth: 'auto',
-            width: 'auto',
-            height: 'auto',
-            '&:hover': {
-              backgroundColor: 'transparent'
-            }
-          }}
-        >
-          <i
-            className='tabler-chevron-left text-[20px] text-[var(--mui-palette-text-primary)]'
-            style={{ cursor: 'pointer' }}
-          />
-        </IconButton>
-        <Grid size='auto'>
-          <Typography variant='h5'>{title}</Typography>
-        </Grid>
-        {tooltipContent && (
-          <Grid size='auto' sx={{ display: 'flex', alignItems: 'center' }}>
-            <InfoTooltip content={tooltipContent} />
-          </Grid>
-        )}
-        <Grid size='auto'>
-          <Typography variant='body2' color='text.secondary'>
-            |
-          </Typography>
-        </Grid>
-        {subtitle && (
-          <Grid size='auto'>
-            <Typography variant='body2' color='text.secondary'>
-              {subtitle}
-            </Typography>
-          </Grid>
-        )}
+      <Grid size={6}>
+        <TitleSection
+          title={title}
+          subtitle={subtitle}
+          tooltipContent={tooltipContent}
+          onBackClick={handleBackClick}
+          showBackButton={showBackButton}
+        />
       </Grid>
 
       {/* 오른쪽: 경로 breadcrumb + 이용가이드 chip */}
-      <Grid size={6} container spacing={2} alignItems='center' justifyContent='flex-end'>
-        {pathLabels.length > 0 && (
-          <Grid size='auto' container spacing={1} alignItems='center'>
-            {pathLabels.map((label, index) => (
-              <Grid key={index} size='auto' container spacing={1} alignItems='center'>
-                <Typography
-                  variant='body2'
-                  color={index === pathLabels.length - 1 ? 'primary.main' : 'text.secondary'}
-                  sx={{ fontWeight: index === pathLabels.length - 1 ? 600 : 400 }}
-                >
-                  {label}
-                </Typography>
-                {index < pathLabels.length - 1 && (
-                  <Typography variant='body2' color='text.secondary'>
-                    /
-                  </Typography>
-                )}
-              </Grid>
-            ))}
-          </Grid>
-        )}
-        <Grid size='auto'>
-          <Chip label='이용가이드' variant='outlined' />
-        </Grid>
+      <Grid size={6}>
+        <BreadCrumbSection pathLabels={pathLabels} showGuideChip={showGuideChip} guideChipLabel={guideChipLabel} />
       </Grid>
     </Grid>
   )
 }
 
+/**
+ * TitleHeader 컴포넌트
+ * Suspense로 감싼 TitleHeaderContent
+ */
 const TitleHeader = props => {
   return (
     <Suspense fallback={<div />}>
@@ -138,3 +108,7 @@ const TitleHeader = props => {
 }
 
 export default TitleHeader
+
+// 각 컴포넌트를 독립적으로 사용할 수 있도록 export
+export { default as TitleSection } from './ui/TitleSection'
+export { default as BreadCrumbSection } from './ui/BreadCrumbSection'

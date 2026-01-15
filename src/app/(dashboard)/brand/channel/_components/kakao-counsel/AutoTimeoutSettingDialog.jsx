@@ -20,7 +20,7 @@ import InfoBox from '@brand/components/InfoBox'
 
 // Local Imports
 import ChannelRadioBox from '../ChannelRadioBox'
-import TimePresetSelector from '@components/forms/TimePresetSelector'
+import { TimePresetSelector } from '@/components/forms/PresetSelector'
 import { USE_OPTIONS, AUTO_END_APPLY_CRITERIA_OPTIONS, KAKAO_COUNSEL_AUTO_END_TIME_INFO } from '../const'
 
 /**

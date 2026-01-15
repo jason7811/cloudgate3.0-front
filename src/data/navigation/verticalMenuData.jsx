@@ -30,8 +30,10 @@ const verticalMenuData = () => {
         },
         {
           label: '티켓',
-          href: '/consultation-desk/tickets/all-tickets',
-          icon: 'tabler-ticket'
+          href: '/consultation-desk/tickets/my-tickets',
+          icon: 'tabler-ticket',
+          exactMatch: false,
+          activeUrl: '/consultation-desk/tickets'
         },
         {
           label: '메시지',

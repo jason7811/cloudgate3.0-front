@@ -7,7 +7,7 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 
 /* Custom Components Imports */
-import { BrandCard, BrandCardContent } from '@brand/components'
+import { BaseCard, BaseCardContent } from '@brand/components'
 
 const BaseTitleCard = ({
   title,
@@ -20,8 +20,8 @@ const BaseTitleCard = ({
 }) => {
   return (
     <Grid container direction='column'>
-      <BrandCard>
-        <BrandCardContent>
+      <BaseCard>
+        <BaseCardContent>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <div>
               <Typography variant='h6'>{title}</Typography>
@@ -40,8 +40,8 @@ const BaseTitleCard = ({
               </Button>
             </Box>
           )}
-        </BrandCardContent>
-      </BrandCard>
+        </BaseCardContent>
+      </BaseCard>
     </Grid>
   )
 }

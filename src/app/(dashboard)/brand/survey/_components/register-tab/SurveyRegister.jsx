@@ -10,7 +10,7 @@ import Grid from '@mui/material/Grid2'
 import Button from '@mui/material/Button'
 
 /* Custom Components */
-import { BrandCard, BrandCardContent } from '@brand/components'
+import { BaseCard, BaseCardContent } from '@brand/components'
 import AddBoxButton from '@brand/components/AddBoxButton'
 import SurveyQuestionItem from './SurveyQuestionItem'
 import CustomTextField from '@core/components/mui/TextField'
@@ -121,8 +121,8 @@ const SurveyRegister = () => {
 
   return (
     <Grid container direction='column' sx={{ gap: '16px' }}>
-      <BrandCard>
-        <BrandCardContent>
+      <BaseCard>
+        <BaseCardContent>
           <Typography variant='h6'>
             설문조사 기간{' '}
             <Typography component='span' color='error.main'>
@@ -152,10 +152,10 @@ const SurveyRegister = () => {
               />
             </Box>
           </Box>
-        </BrandCardContent>
-      </BrandCard>
-      <BrandCard sx={{ height: '245px' }}>
-        <BrandCardContent sx={{ p: 0, height: '100%' }}>
+        </BaseCardContent>
+      </BaseCard>
+      <BaseCard sx={{ height: '245px' }}>
+        <BaseCardContent sx={{ p: 0, height: '100%' }}>
           <FileUploaderSingle
             files={files}
             onRemoveFile={handleRemoveFile}
@@ -164,10 +164,10 @@ const SurveyRegister = () => {
             getRootProps={getRootProps}
             getInputProps={getInputProps}
           />
-        </BrandCardContent>
-      </BrandCard>
-      <BrandCard>
-        <BrandCardContent>
+        </BaseCardContent>
+      </BaseCard>
+      <BaseCard>
+        <BaseCardContent>
           <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
             설문조사 제목{' '}
             <Typography component='span' color='error.main' sx={{ ml: 0.5 }}>
@@ -204,10 +204,10 @@ const SurveyRegister = () => {
               )
             }}
           />
-        </BrandCardContent>
-      </BrandCard>
-      <BrandCard>
-        <BrandCardContent>
+        </BaseCardContent>
+      </BaseCard>
+      <BaseCard>
+        <BaseCardContent>
           <Typography variant='h6'>설문조사 설명</Typography>
           <CustomTextField
             fullWidth
@@ -218,8 +218,8 @@ const SurveyRegister = () => {
               mt: '16px'
             }}
           />
-        </BrandCardContent>
-      </BrandCard>
+        </BaseCardContent>
+      </BaseCard>
 
       {/* 설문조사 질문 생성 영역 */}
       {surveyItems.map(item => (

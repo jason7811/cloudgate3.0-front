@@ -8,7 +8,7 @@ export const SURVEY_TAB_TITLE = {
     title: '설문조사 설정',
     subtitle: '상담한 고객님을 대상으로 설문조사 진행을 설정할 수 있습니다.'
   },
-  'create survey': {
+  'survey register': {
     title: '설문조사 등록',
     subtitle: `${themeConfig.brandLabel}별로 설문조사 등록을 할 수 있습니다.`
   },

@@ -12,7 +12,7 @@ import Button from '@mui/material/Button'
 
 /* Custom Components */
 import CustomTextField from '@core/components/mui/TextField'
-import { BrandCard, BrandCardContent } from '@brand/components'
+import { BaseCard, BaseCardContent } from '@brand/components'
 import { CONTENT_WIDTH } from '@brand/config/sizeConfig'
 import RadioBox from '@/components/forms/RadioBox/RadioBox'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
@@ -66,8 +66,8 @@ const SurveySetting = () => {
 
   return (
     <Grid container direction='column'>
-      <BrandCard>
-        <BrandCardContent>
+      <BaseCard>
+        <BaseCardContent>
           <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
             설문조사 사용
             <Grid size='auto' sx={{ display: 'flex', alignItems: 'center', ml: 1 }}>
@@ -89,15 +89,15 @@ const SurveySetting = () => {
               </Grid>
             </Grid>
           </RadioGroup>
-        </BrandCardContent>
-      </BrandCard>
+        </BaseCardContent>
+      </BaseCard>
 
       {/* 사용 선택 시 중간 메뉴 카드 */}
       {surveyUse === 'used' && (
         <>
           {/* 사용 채널 */}
-          <BrandCard sx={{ mt: 4 }}>
-            <BrandCardContent>
+          <BaseCard sx={{ mt: 4 }}>
+            <BaseCardContent>
               <Typography variant='h6'>사용 채널</Typography>
               <RadioGroup
                 name='channel-type-group'
@@ -114,12 +114,12 @@ const SurveySetting = () => {
                   </Grid>
                 </Grid>
               </RadioGroup>
-            </BrandCardContent>
-          </BrandCard>
+            </BaseCardContent>
+          </BaseCard>
 
           {/* 톡 상담 시 자동 전송 시점 선택 카드 */}
-          <BrandCard sx={{ mt: 4 }}>
-            <BrandCardContent>
+          <BaseCard sx={{ mt: 4 }}>
+            <BaseCardContent>
               <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
                 톡 상담 시 자동 전송 시점
                 <Grid size='auto' sx={{ display: 'flex', alignItems: 'center', ml: 1 }}>
@@ -167,13 +167,13 @@ const SurveySetting = () => {
                   </Grid>
                 </Grid>
               </RadioGroup>
-            </BrandCardContent>
-          </BrandCard>
+            </BaseCardContent>
+          </BaseCard>
 
           {/* 톡&콜 상담 시 콜 상담 발송 채널 설정 */}
           {channelType === 'talkAndCall' && (
-            <BrandCard sx={{ mt: 4 }}>
-              <BrandCardContent>
+            <BaseCard sx={{ mt: 4 }}>
+              <BaseCardContent>
                 <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
                   콜 상담 발송 채널
                   <Grid size='auto' sx={{ display: 'flex', alignItems: 'center', ml: 1 }}>
@@ -200,13 +200,13 @@ const SurveySetting = () => {
                     </Grid>
                   </Grid>
                 </RadioGroup>
-              </BrandCardContent>
-            </BrandCard>
+              </BaseCardContent>
+            </BaseCard>
           )}
 
           {/* 설문조사 안내 메시지 */}
-          <BrandCard sx={{ mt: 4 }}>
-            <BrandCardContent>
+          <BaseCard sx={{ mt: 4 }}>
+            <BaseCardContent>
               <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
                 설문조사 안내 메시지{' '}
                 <Typography component='span' color='error.main' ml={0.5}>
@@ -262,8 +262,8 @@ const SurveySetting = () => {
                   )
                 }}
               />
-            </BrandCardContent>
-          </BrandCard>
+            </BaseCardContent>
+          </BaseCard>
         </>
       )}
 

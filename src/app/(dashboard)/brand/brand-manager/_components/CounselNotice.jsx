@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import { BrandCard, BrandCardContent } from '@brand/components'
+import { BaseCard, BaseCardContent } from '@brand/components'
 import CustomTextField from '@core/components/mui/TextField'
 import { Button } from '@mui/material'
 import { CustomTable } from '@/components/display/CustomTable'
@@ -161,8 +161,8 @@ function CounselNotice() {
   return (
     <Grid container rowSpacing={6}>
       <Grid size={12}>
-        <BrandCard>
-          <BrandCardContent>
+        <BaseCard>
+          <BaseCardContent>
             <CustomTextField
               fullWidth
               placeholder='검색어를 입력하세요.'
@@ -185,9 +185,9 @@ function CounselNotice() {
                 검색
               </Button>
             </Grid>
-          </BrandCardContent>
-        </BrandCard>
-        <BrandCard>
+          </BaseCardContent>
+        </BaseCard>
+        <BaseCard>
           <CustomTable
             title='공지사항 목록'
             data={filteredData}
@@ -203,7 +203,7 @@ function CounselNotice() {
             }
             isActionActive={isDialogOpen}
           />
-        </BrandCard>
+        </BaseCard>
         <NoticeDialog open={isDialogOpen} onClose={handleDialogClose} data={selectedRow} mode={dialogMode} />
         <AlertTwc
           message='정말로 삭제하시겠습니까?'

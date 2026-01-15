@@ -13,7 +13,7 @@ import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
 
 /* Custom Components */
-import { BrandCard, BrandCardContent } from '@brand/components'
+import { BaseCard, BaseCardContent } from '@brand/components'
 import UpDownButton from './UpDownButton'
 import { QuestionInputStyle } from './style'
 import CustomTextField from '@core/components/mui/TextField'
@@ -75,8 +75,8 @@ const SurveyQuestionItem = ({ surveyItemId, surveyItems, onSurveyItemsChange, on
   }
 
   return (
-    <BrandCard>
-      <BrandCardContent>
+    <BaseCard>
+      <BaseCardContent>
         {/* 설문조사 유형 선택 */}
         <QuestionTypeSelector
           surveyType={surveyType}
@@ -144,8 +144,8 @@ const SurveyQuestionItem = ({ surveyItemId, surveyItems, onSurveyItemsChange, on
             />
           </Box>
         </Box>
-      </BrandCardContent>
-    </BrandCard>
+      </BaseCardContent>
+    </BaseCard>
   )
 }
 

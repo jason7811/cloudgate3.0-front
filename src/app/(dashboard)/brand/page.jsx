@@ -4,6 +4,7 @@ import { Suspense, useEffect } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import tabBoxData from '@brand/config/tabBoxData'
 
+// 보여지지 않는 페이지 (리다이렉트 처리)
 function BrandPageContent() {
   const searchParams = useSearchParams()
   const router = useRouter()

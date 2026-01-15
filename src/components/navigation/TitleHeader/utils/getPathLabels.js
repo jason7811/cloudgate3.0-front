@@ -33,6 +33,8 @@ export const getPathLabels = (pathname, params, tabParam, getBrandPathLabels, br
     chat: '채팅',
     ticket: '티켓',
     tickets: '티켓',
+    'my-tickets': '나에게 할당된 티켓',
+    'all-tickets': '전체 티켓',
     message: '메시지',
     messages: '메시지',
     'performance-analysis': '성과 분석',

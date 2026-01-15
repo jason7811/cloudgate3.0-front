@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Grid from '@mui/material/Grid2'
 
 import ChannelRadioBox from '../../ChannelRadioBox'
-import { TimePresetSelector } from '@components/forms/TimePresetSelector'
+import { TimePresetSelector } from '@/components/forms/PresetSelector'
 import { USE_OPTIONS, AUTO_END_APPLY_CRITERIA_OPTIONS } from '../../const'
 
 const AutoEndSettingView = () => {

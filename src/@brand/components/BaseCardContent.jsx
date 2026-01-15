@@ -3,9 +3,9 @@
 // MUI Imports
 import { CardContent } from '@mui/material'
 
-// ** 설문조사 카드 컨텐츠 (공통 스타일)
+// ** 기본 카드 컨텐츠 (공통 스타일, MUI 기본 CardContent 패딩(spacing(6) = 48px) 사용)
 // MUI 기본 CardContent 패딩(spacing(6) = 48px) 사용
-export const BrandCardContent = ({ children, sx, ...props }) => {
+export const BaseCardContent = ({ children, sx, ...props }) => {
   return (
     <CardContent
       sx={{
@@ -19,4 +19,4 @@ export const BrandCardContent = ({ children, sx, ...props }) => {
     </CardContent>
   )
 }
-export default BrandCardContent
+export default BaseCardContent

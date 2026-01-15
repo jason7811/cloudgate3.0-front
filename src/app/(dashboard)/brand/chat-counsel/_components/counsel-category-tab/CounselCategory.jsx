@@ -9,7 +9,7 @@ import Button from '@mui/material/Button'
 
 import BaseTitleCard from '@/@brand/components/BaseTitleCard'
 import RadioBox from '@/components/forms/RadioBox/RadioBox'
-import { BrandCard, BrandCardContent } from '@/@brand/components'
+import { BaseCard, BaseCardContent } from '@/@brand/components'
 import { CONTENT_WIDTH } from '@brand/config/sizeConfig'
 import { CategoryTreeView } from '@/components/display/CategoryTree'
 import CategoryInput from './CategoryInput'
@@ -234,8 +234,8 @@ function CounselCategory() {
         </Grid>
       </BaseTitleCard>
       {counselRegistration === 'used' && (
-        <BrandCard sx={{ height: '580px' }}>
-          <BrandCardContent
+        <BaseCard sx={{ height: '580px' }}>
+          <BaseCardContent
             sx={{
               p: 0,
               height: '100%',
@@ -296,8 +296,8 @@ function CounselCategory() {
                 onCategoriesUpdate={handleCategoryUpdate}
               />
             </Grid>
-          </BrandCardContent>
-        </BrandCard>
+          </BaseCardContent>
+        </BaseCard>
       )}
       <Box sx={{ display: 'flex', width: CONTENT_WIDTH, justifyContent: 'flex-end' }}>
         <Button variant='contained' color='primary' disabled={counselRegistration === 'unused'}>

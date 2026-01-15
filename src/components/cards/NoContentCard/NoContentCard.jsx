@@ -2,7 +2,7 @@ import Grid from '@mui/material/Grid2'
 import React from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import { BrandCard, BrandCardContent } from '@/@brand/components'
+import { BaseCard, BaseCardContent } from '@/@brand/components'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 
 /**
@@ -41,8 +41,8 @@ export const NoContentCard = ({
   }
 
   return (
-    <BrandCard sx={{ height: height, width: width, ...sx }}>
-      <BrandCardContent
+    <BaseCard sx={{ height: height, width: width, ...sx }}>
+      <BaseCardContent
         sx={{
           height: '100%',
           display: 'flex',
@@ -66,8 +66,8 @@ export const NoContentCard = ({
           </Typography>
           {children}
         </Grid>
-      </BrandCardContent>
-    </BrandCard>
+      </BaseCardContent>
+    </BaseCard>
   )
 }
 

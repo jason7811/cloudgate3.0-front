@@ -8,7 +8,7 @@ import Grid from '@mui/material/Grid2'
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
 
-import { BrandCard, BrandCardContent } from '@brand/components'
+import { BaseCard, BaseCardContent } from '@brand/components'
 import CalendarWrapper from '@/components/utils/Calendar/CalendarWrapper'
 import AddEventDialog from './work-schedule-form/AddEventDialog'
 import EventList from './work-schedule-form/EventList'
@@ -19,15 +19,15 @@ const WorkScheduleForm = () => {
   const calendarStore = useSelector(state => state.calendarReducer)
 
   return (
-    <BrandCard sx={{ height: '700px', display: 'flex', flexDirection: 'column' }}>
-      <BrandCardContent sx={{ paddingBottom: 4, borderBottom: '1px solid var(--border-color)' }}>
+    <BaseCard sx={{ height: '700px', display: 'flex', flexDirection: 'column' }}>
+      <BaseCardContent sx={{ paddingBottom: 4, borderBottom: '1px solid var(--border-color)' }}>
         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
           <Typography variant='h6'>휴무/근무일 관리</Typography>
           <Typography variant='body2'>
             휴무일은 초록색, 특별 근무일은 파란색으로 표시되며, 지난 일정은 삭제하거나 수정할 수 없습니다.
           </Typography>
         </Box>
-      </BrandCardContent>
+      </BaseCardContent>
       <Box sx={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <Grid container spacing={0} sx={{ flex: 1, minHeight: 0 }}>
           <Grid
@@ -53,7 +53,7 @@ const WorkScheduleForm = () => {
         addEventSidebarOpen={addEventSidebarOpen}
         handleAddEventSidebarToggle={() => setAddEventSidebarOpen(!addEventSidebarOpen)}
       />
-    </BrandCard>
+    </BaseCard>
   )
 }
 

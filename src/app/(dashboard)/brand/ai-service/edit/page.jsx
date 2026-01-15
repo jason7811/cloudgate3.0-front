@@ -9,7 +9,7 @@ import Grid from '@mui/material/Grid2'
 import { Button, Typography, Box } from '@mui/material'
 import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 import { getAiFaqAssistantData } from '../_components/lib/mockData'
-import { BrandCard, BrandCardContent } from '@brand/components'
+import { BaseCard, BaseCardContent } from '@brand/components'
 import InfoBox from '@/@brand/components/InfoBox'
 import CustomTable from '@/components/display/CustomTable/CustomTable'
 import CustomTextField from '@core/components/mui/TextField'
@@ -265,8 +265,8 @@ function AiServiceEditPageContent() {
       <InfoBox content={AI_FAQ_EDIT_LIST_INFO_BOX_CONTENT} />
       {/* 어시스턴트 정보 수정 폼 */}
       <Grid size={12}>
-        <BrandCard>
-          <BrandCardContent>
+        <BaseCard>
+          <BaseCardContent>
             {/* 어시스턴트명 */}
             <Grid container spacing={2} size={12}>
               <Grid size='grow'>
@@ -300,12 +300,12 @@ function AiServiceEditPageContent() {
                 </Button>
               </Grid>
             </Grid>
-          </BrandCardContent>
-        </BrandCard>
+          </BaseCardContent>
+        </BaseCard>
       </Grid>
 
       {/* FAQ 리스트 */}
-      <BrandCard>
+      <BaseCard>
         <Grid size={12}>
           <CustomTable
             title={title}
@@ -329,7 +329,7 @@ function AiServiceEditPageContent() {
             channel={selectedFaq}
           />
         </Grid>
-      </BrandCard>
+      </BaseCard>
     </Grid>
   )
 }

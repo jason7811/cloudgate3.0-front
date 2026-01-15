@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Controller, useForm } from 'react-hook-form'
 
 /* MUI Components */
@@ -33,6 +34,8 @@ import {
 import api from '@/api/brandApi'
 
 const SurveySetting = () => {
+  const searchParams = useSearchParams()
+  const brandId = searchParams.get('brandId')
   const [alertOpen, setAlertOpen] = useState(false)
   const [surveyUse, setSurveyUse] = useState('unused') // 'used' = 사용, 'unused' = 사용 안 함
   const [channelType, setChannelType] = useState('TALK') // 'TALK' = 톡, 'TALK_CALL' = 톡&콜
@@ -82,7 +85,7 @@ const SurveySetting = () => {
     api
       .surveyManageApi()
       .getSurveySettings({
-        brandId: 6736
+        brandId: brandId
       })
       .then(response => {
         const data = response.data
@@ -109,7 +112,7 @@ const SurveySetting = () => {
       .surveyManageApi()
       .saveSurveySettings({
         sendData: {
-          brandId: 6736,
+          brandId: brandId,
           customOption:
             '{"ALLOW_SURVEY_SETTINGS":true,"USE_SURVEY":true,"SURVEY_NUMBER_SEND_CHANNEL":"KAKAO_INSTANT_MESSAGE","USE_ALTERNATIVE_MESSAGE_ON_FAIL":false,"MESSAGE_TEMPLATE_ID":1888,"SURVEY_INCOMING_MSG":"고객님, 설문조사 참여를 부탁드립니다!","SURVEY_CHANNEL":"TALK_CALL","SEND_TIMING":"AGENT_END_COUNSELING"}'
         }

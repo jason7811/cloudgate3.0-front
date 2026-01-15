@@ -202,19 +202,14 @@ const api = {
   surveyManageApi() {
     return {
       // 설문조사 설정 불러오기
-      getSurveySettings: data => authRequest.get(`/api/surveys/${data.brandId}/settings`),
+      getSurveySettings: data =>
+        authRequest.get(`/api/v1/service/brands/${data.brandId}/survey-settings`, { params: data.sendData }),
 
       // 설문조사 설정 저장하기
-      saveSurveySettings: data => authRequest.post(`/api/surveys/${data.brandId}/settings`, { params: data.sendData }),
+      saveSurveySettings: data => authRequest.post(`/api/brand/customOption/survey/update`, data.sendData),
 
       // 설문조사 진행상태 리스트 불러오기
-      getSurveyProgressList: data => authRequest.get('/api/surveys/progress', { params: data.sendData }),
-
-      // 기존 통계(유지)
-      getList: data =>
-        authRequest.get(`/gateway/v2/ticket/statistics/brand/${data.brandId}/incoming`, { params: data.sendData }),
-      getListExcel: data =>
-        authRequest.get(`/gateway/v2/ticket/statistics/brand/${data.brandId}/incoming/excel`, { params: data.sendData })
+      getSurveyProgressList: data => authRequest.get(`/api/survey/fetchSurveyListPaging`, { params: data.sendData })
     }
   },
   // AI FAQ 어시스턴트

@@ -80,6 +80,7 @@ const SurveySetting = () => {
   const allowSurveySettings = useRef(false)
   const savedUseSurvey = useRef(false)
   const messageTemplateId = useRef(0)
+  const useAlternativeMessageOnFail = useRef(false)
 
   useEffect(() => {
     api
@@ -101,20 +102,30 @@ const SurveySetting = () => {
         savedUseSurvey.current = option.USE_SURVEY
         allowSurveySettings.current = option.ALLOW_SURVEY_SETTINGS
         messageTemplateId.current = option.MESSAGE_TEMPLATE_ID
+        useAlternativeMessageOnFail.current = option.USE_ALTERNATIVE_MESSAGE_ON_FAIL
         optionData.current.isLinkedSms = data.isLinkedSms
         optionData.current.hasActiveSurveys = data.hasActiveSurveys
         optionData.current.hasDuplicatedSurveys = data.hasDuplicatedSurveys
       })
   }, [])
 
+  // '{"ALLOW_SURVEY_SETTINGS":true,"USE_SURVEY":true,"SURVEY_NUMBER_SEND_CHANNEL":"KAKAO_INSTANT_MESSAGE","USE_ALTERNATIVE_MESSAGE_ON_FAIL":false,"MESSAGE_TEMPLATE_ID":1888,"SURVEY_INCOMING_MSG":"고객님, 설문조사 참여를 부탁드립니다!","SURVEY_CHANNEL":"TALK_CALL","SEND_TIMING":"AGENT_END_COUNSELING"}'
   const clickSaveButton = () => {
     api
       .surveyManageApi()
       .saveSurveySettings({
         sendData: {
           brandId: brandId,
-          customOption:
-            '{"ALLOW_SURVEY_SETTINGS":true,"USE_SURVEY":true,"SURVEY_NUMBER_SEND_CHANNEL":"KAKAO_INSTANT_MESSAGE","USE_ALTERNATIVE_MESSAGE_ON_FAIL":false,"MESSAGE_TEMPLATE_ID":1888,"SURVEY_INCOMING_MSG":"고객님, 설문조사 참여를 부탁드립니다!","SURVEY_CHANNEL":"TALK_CALL","SEND_TIMING":"AGENT_END_COUNSELING"}'
+          customOption: JSON.stringify({
+            ALLOW_SURVEY_SETTINGS: allowSurveySettings.current,
+            USE_SURVEY: surveyUse === 'used',
+            SURVEY_NUMBER_SEND_CHANNEL: callSendChannel,
+            USE_ALTERNATIVE_MESSAGE_ON_FAIL: useAlternativeMessageOnFail.current,
+            MESSAGE_TEMPLATE_ID: messageTemplateId.current,
+            SURVEY_INCOMING_MSG: surveyMessage,
+            SURVEY_CHANNEL: channelType,
+            SEND_TIMING: talkAutoSendTime
+          })
         }
       })
       .then(() => {

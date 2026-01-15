@@ -9,6 +9,8 @@ import ListItemButton from '@mui/material/ListItemButton'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
 
+import CustomChip from '@/app/(dashboard)/brand/chat-counsel/_components/shared/CustomChip'
+
 /**
  * 범용 카테고리 트리 뷰 컴포넌트
  * @param {Object} props
@@ -23,6 +25,8 @@ import ListItemText from '@mui/material/ListItemText'
  * @param {number} props.maxRootCategories - 최상위 카테고리 최대 개수 (기본값: 50)
  * @param {number} props.maxDepth - 하위 분류 최대 뎁스 (기본값: 10)
  * @param {number} props.maxChildren - 각 카테고리의 최대 하위 항목 개수 (기본값: 10)
+ * @param {Object} props.categoryCounselorMapping - 카테고리별 상담사 할당 매핑 { categoryId: [counselorIds] }
+ * @param {boolean} props.showActionButtons - 추가/삭제 버튼 표시 여부 (기본값: true)
  */
 function CategoryTreeView({
   categories = [],
@@ -35,7 +39,9 @@ function CategoryTreeView({
   headerAction,
   maxRootCategories = 50,
   maxDepth = 10,
-  maxChildren = 10
+  maxChildren = 10,
+  categoryCounselorMapping = {},
+  showActionButtons = true
 }) {
   const [openFolders, setOpenFolders] = useState(new Set())
   const [hoveredItem, setHoveredItem] = useState(null)
@@ -203,43 +209,61 @@ function CategoryTreeView({
               }
               sx={{ flex: 1 }}
             />
-            {/* 추가/삭제 버튼 - 항상 렌더링하되 opacity로 제어 */}
+            {/* 추가/삭제 버튼 또는 담당 상담사 수 칩 */}
             <Box
               sx={{
                 display: 'flex',
                 gap: 0.5,
                 ml: 1,
-                opacity: hoveredItem === category.id ? 1 : 0,
-                transition: 'opacity 0.2s',
-                pointerEvents: hoveredItem === category.id ? 'auto' : 'none',
                 width: '64px',
-                flexShrink: 0
+                flexShrink: 0,
+                justifyContent: 'flex-end',
+                alignItems: 'center'
               }}
             >
-              <IconButton
-                size='small'
-                sx={{ p: 0.5 }}
-                onClick={e => {
-                  e.stopPropagation()
-                  onDeleteCategory?.(category.id)
-                }}
-              >
-                <i
-                  className={category.name === '새 카테고리' ? 'tabler-circle-x' : 'tabler-trash'}
-                  style={{ fontSize: '20px' }}
-                />
-              </IconButton>
-              <IconButton
-                size='small'
-                sx={{ p: 0.5 }}
-                disabled={!canAddChild}
-                onClick={e => {
-                  e.stopPropagation()
-                  handleAddCategory(category.id)
-                }}
-              >
-                <i className='tabler-plus' style={{ fontSize: '20px' }} />
-              </IconButton>
+              {showActionButtons ? (
+                <>
+                  <IconButton
+                    size='small'
+                    sx={{
+                      p: 0.5,
+                      opacity: hoveredItem === category.id ? 1 : 0,
+                      transition: 'opacity 0.2s',
+                      pointerEvents: hoveredItem === category.id ? 'auto' : 'none'
+                    }}
+                    onClick={e => {
+                      e.stopPropagation()
+                      onDeleteCategory?.(category.id)
+                    }}
+                  >
+                    <i
+                      className={category.name === '새 카테고리' ? 'tabler-circle-x' : 'tabler-trash'}
+                      style={{ fontSize: '20px' }}
+                    />
+                  </IconButton>
+                  <IconButton
+                    size='small'
+                    sx={{
+                      p: 0.5,
+                      opacity: hoveredItem === category.id ? 1 : 0,
+                      transition: 'opacity 0.2s',
+                      pointerEvents: hoveredItem === category.id ? 'auto' : 'none'
+                    }}
+                    disabled={!canAddChild}
+                    onClick={e => {
+                      e.stopPropagation()
+                      handleAddCategory(category.id)
+                    }}
+                  >
+                    <i className='tabler-plus' style={{ fontSize: '20px' }} />
+                  </IconButton>
+                </>
+              ) : (
+                // 담당 상담사 수 칩 - 최하위 카테고리만 표시
+                !hasChildrenItems && (
+                  <CustomChip label={categoryCounselorMapping[category.id]?.length ?? 0} color='secondary.light' />
+                )
+              )}
             </Box>
           </ListItemButton>
         </ListItem>

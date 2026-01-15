@@ -13,6 +13,7 @@ import { BaseCard, BaseCardContent } from '@/@brand/components'
 import { CONTENT_WIDTH } from '@brand/config/sizeConfig'
 import { CategoryTreeView } from '@/components/display/CategoryTree'
 import CategoryInput from './CategoryInput'
+import { SAMPLE_CATEGORIES } from '../shared/mockData'
 
 function CounselCategory() {
   const [counselRegistration, setCounselRegistration] = useState('unused')
@@ -225,56 +226,10 @@ function CounselCategory() {
 
   // 초기 로드 시 샘플 데이터 설정 및 시작 메시지 자동 선택
   useEffect(() => {
-    // 샘플 카테고리 데이터
-    const sampleCategories = [
-      {
-        id: 'category-1',
-        name: '상품 문의',
-        type: 'parent',
-        parent: null,
-        description: '상품에 대한 문의사항',
-        children: [
-          {
-            id: 'category-1-1',
-            name: '상품 정보',
-            type: 'child',
-            parent: 'category-1',
-            description: '상품의 상세 정보에 대한 문의',
-            children: []
-          },
-          {
-            id: 'category-1-2',
-            name: '배송 문의',
-            type: 'child',
-            parent: 'category-1',
-            description: '배송 관련 문의사항',
-            children: []
-          }
-        ]
-      },
-      {
-        id: 'category-2',
-        name: '환불/교환',
-        type: 'parent',
-        parent: null,
-        description: '환불 및 교환 관련 문의',
-        children: [
-          {
-            id: 'category-2-1',
-            name: '환불 신청',
-            type: 'child',
-            parent: 'category-2',
-            description: '환불 신청 관련 문의',
-            children: []
-          }
-        ]
-      }
-    ]
-
     // categories가 없으면 샘플 데이터 설정
     if (categories === undefined) {
-      setCategories(sampleCategories)
-      setInitialCategories(JSON.parse(JSON.stringify(sampleCategories)))
+      setCategories(SAMPLE_CATEGORIES)
+      setInitialCategories(JSON.parse(JSON.stringify(SAMPLE_CATEGORIES)))
     }
 
     // 시작 메시지 자동 선택

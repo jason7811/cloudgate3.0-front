@@ -20,9 +20,10 @@ import { useSelectTwc } from '../hooks/useSelectTwc'
  * @param {boolean} required - 필수 여부
  * @param {function} callbackData - 선택된 값 변경 시 호출되는 콜백 함수
  * @param {object} menuProps - MenuProps 설정 (PaperProps 등 포함)
+ * @param {object} InputProps - InputProps 설정 (InputAdornment 등 포함)
  */
 const SelectTwc = props => {
-  const { listData, value = '', useAll, isDisabled, isInit, required, callbackData, menuProps } = props
+  const { listData, value = '', useAll, isDisabled, isInit, required, callbackData, menuProps, InputProps } = props
 
   // ** Hooks
   const { handleChange } = useSelectTwc(listData, value, isInit, required, callbackData)
@@ -44,6 +45,7 @@ const SelectTwc = props => {
       labelText={listData.label} // 셀렉트 박스 레이블 (labelText로 변경하여 required 표시 지원)
       required={required} // 필수 여부
       disabled={isDisabled} // 비활성화 여부
+      InputProps={InputProps} // InputProps 전달 (InputAdornment 등)
     >
       {/* Placeholder 옵션 */}
       {listData.placeholder && (

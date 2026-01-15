@@ -67,14 +67,14 @@ const SurveySetting = () => {
 
   useEffect(() => {
     api.surveyManageApi().getSurveySettings({
-      brandId: 6058
+      brandId: 6736
     })
   })
 
   const clickSaveButton = () => {
     api.surveyManageApi().saveSurveySettings({
       sendData: {
-        brandId: 6058,
+        brandId: 6736,
         customOption:
           '{"ALLOW_SURVEY_SETTINGS":true,"USE_SURVEY":true,"SURVEY_NUMBER_SEND_CHANNEL":"KAKAO_INSTANT_MESSAGE","USE_ALTERNATIVE_MESSAGE_ON_FAIL":false,"MESSAGE_TEMPLATE_ID":1888,"SURVEY_INCOMING_MSG":"고객님, 설문조사 참여를 부탁드립니다!","SURVEY_CHANNEL":"TALK_CALL","SEND_TIMING":"AGENT_END_COUNSELING"}'
       }

@@ -1,6 +1,5 @@
 // ** Axios
 import axios from 'axios'
-import { jwtDecode } from 'jwt-decode'
 import secureLocalStorage from 'react-secure-storage'
 
 // ** Constants
@@ -171,10 +170,21 @@ const setupAuthToken = instance => {
       return config
     }
 
-    const token = secureLocalStorage.getItem('token')
+    // 1. axios 인스턴스 기본 헤더에 저장된 원본 토큰 우선 사용
+    let token = config.headers.token
+
+    // 2. 기본 헤더에 없으면 secureLocalStorage에서 가져오기 (fallback)
+    if (!token) {
+      token = secureLocalStorage.getItem('token')
+    }
+
     if (token) {
+      // Authorization 헤더에 Bearer 토큰 형식으로 포함
+      config.headers.Authorization = `Bearer ${token}`
+      // 기존 token 헤더도 유지 (하위 호환성)
       config.headers.token = token
     } else {
+      delete config.headers.Authorization
       delete config.headers.token
     }
 

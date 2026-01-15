@@ -309,8 +309,11 @@ const handleErrorResponse = error => {
 /**
  * 공통 인터셉터 설정
  */
+// Vue2 프로젝트처럼 성공의 응답은 생성된 그대로 리턴하게 변경함 (그래야지 여러가지 응답 버전에 맞게 API 호출한 곳에서 각자 처리 가능)
 const setupResponseInterceptors = instance => {
-  instance.interceptors.response.use(handleSuccessResponse, handleErrorResponse)
+  instance.interceptors.response.use(config => {
+    return config
+  }, handleErrorResponse)
 }
 
 setupResponseInterceptors(noAuthRequest)

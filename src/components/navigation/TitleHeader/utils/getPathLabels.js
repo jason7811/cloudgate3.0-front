@@ -12,7 +12,7 @@ export const getPathLabels = (pathname, params, tabParam, getBrandPathLabels, br
   const labels = []
 
   // 브랜드 경로인 경우
-  if (segments[0] === 'brand' && params?.brandId && getBrandPathLabels) {
+  if (segments[0] === 'brand' && brandConfig && getBrandPathLabels) {
     return getBrandPathLabels(
       segments,
       params,
@@ -33,8 +33,12 @@ export const getPathLabels = (pathname, params, tabParam, getBrandPathLabels, br
     chat: '채팅',
     ticket: '티켓',
     tickets: '티켓',
-    message: '메시지',
+    'my-tickets': '나에게 할당된 티켓',
+    'all-tickets': '전체 티켓',
     messages: '메시지',
+    send: '메시지 발송',
+    templates: '메시지 템플릿',
+    history: '메시지 발송 내역',
     'performance-analysis': '성과 분석',
     'survey-analysis': '설문조사 분석',
     'report-analysis': '리포트 분석',

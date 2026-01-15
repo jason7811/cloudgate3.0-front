@@ -8,12 +8,12 @@ import {
   NEW_CATEGORY_VALUE,
   NEW_SUB_CATEGORY_VALUE,
   NEW_DETAIL_CATEGORY_VALUE
-} from '../../../app/(dashboard)/brand/[brandId]/ai-service/edit/_components/const'
+} from '../../../app/(dashboard)/brand/ai-service/edit/_components/const'
 import {
   categoryOptions,
   subCategoryOptions,
   detailCategoryOptions
-} from '@/app/(dashboard)/brand/[brandId]/ai-service/_components/lib/categoryMockData'
+} from '@/app/(dashboard)/brand/ai-service/_components/lib/categoryMockData'
 import CategoryAddForm from './CategoryAddForm'
 
 const SelectLabelMode = {

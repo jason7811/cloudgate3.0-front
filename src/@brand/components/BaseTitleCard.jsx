@@ -7,13 +7,21 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 
 /* Custom Components Imports */
-import { BrandCard, BrandCardContent } from '@brand/components'
+import { BaseCard, BaseCardContent } from '@brand/components'
 
-const BaseSettingTitleCard = ({ title, subtitle, onSave, children, showSaveButton = false, direction = 'column' }) => {
+const BaseTitleCard = ({
+  title,
+  subtitle,
+  onSave,
+  children,
+  showSaveButton = false,
+  direction = 'column',
+  disabled = false
+}) => {
   return (
     <Grid container direction='column'>
-      <BrandCard>
-        <BrandCardContent>
+      <BaseCard>
+        <BaseCardContent>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <div>
               <Typography variant='h6'>{title}</Typography>
@@ -27,15 +35,15 @@ const BaseSettingTitleCard = ({ title, subtitle, onSave, children, showSaveButto
           </Box>
           {showSaveButton && (
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 6 }}>
-              <Button variant='contained' color='primary' onClick={onSave}>
+              <Button variant='contained' color='primary' onClick={onSave} disabled={disabled}>
                 저장
               </Button>
             </Box>
           )}
-        </BrandCardContent>
-      </BrandCard>
+        </BaseCardContent>
+      </BaseCard>
     </Grid>
   )
 }
 
-export default BaseSettingTitleCard
+export default BaseTitleCard

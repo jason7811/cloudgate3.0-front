@@ -2,7 +2,7 @@
 
 // React Imports
 import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 
 // MUI Imports
 import Grid from '@mui/material/Grid2'
@@ -16,8 +16,8 @@ import tabBoxData from '@brand/config/tabBoxData'
 import { brandFindParentTab } from '@brand/utils/brandTabUtils'
 
 const BrandLayoutWrapper = ({ children }) => {
-  const params = useParams()
-  const brandId = params?.brandId
+  const searchParams = useSearchParams()
+  const brandId = searchParams.get('brandId')
   const [brand, setBrand] = useState(null)
   const [loading, setLoading] = useState(true)
 

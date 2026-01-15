@@ -22,15 +22,15 @@ export const getBrandPathLabels = (segments, params, brandName, tabParam, tabBox
   }
 
   // 나머지 경로 매핑
-  const routeSegment = segments[2] // /brand/[brandId]/[route]
+  const routeSegment = segments[1] // /brand/[route]
   if (routeSegment && tabBoxData) {
     const tabItem = tabBoxData.find(tab => tab.route === routeSegment)
     if (tabItem) {
       labels.push(tabItem.label)
 
       // 뎁스 4 처리: [route]/edit?tab=ai%20faq&assistantId=n 패턴
-      // segments[3]이 'edit'이고 tabParam이 있는 경우
-      const hasEditSegment = segments[3] === 'edit'
+      // segments[2]이 'edit'이고 tabParam이 있는 경우
+      const hasEditSegment = segments[2] === 'edit'
 
       if (hasEditSegment && tabParam && tabItem.children) {
         // tabParam으로 뎁스 3 children 찾기
@@ -57,8 +57,8 @@ export const getBrandPathLabels = (segments, params, brandName, tabParam, tabBox
         }
       }
       // 쿼리 파라미터가 없고 URL 세그먼트에 children 정보가 있는 경우
-      else if (!tabParam && tabItem.children && segments[3]) {
-        const childItem = tabItem.children.find(child => child.value === segments[3] || child.route === segments[3])
+      else if (!tabParam && tabItem.children && segments[2]) {
+        const childItem = tabItem.children.find(child => child.value === segments[2] || child.route === segments[2])
         if (childItem) {
           labels.push(childItem.label)
         }

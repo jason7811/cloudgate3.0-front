@@ -2,7 +2,8 @@ import Grid from '@mui/material/Grid2'
 import React from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import { BrandCard, BrandCardContent } from '@/@brand/components'
+import { BaseCard, BaseCardContent } from '@/@brand/components'
+import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 
 /**
  * NoContentCard - 빈 상태를 표시하는 공통 컴포넌트
@@ -14,7 +15,14 @@ import { BrandCard, BrandCardContent } from '@/@brand/components'
  * @param {string} height - 카드 높이 (기본값: '260px')
  * @param {object} sx - 추가 스타일
  */
-export const NoContentCard = ({ message, icon = 'tabler-mood-empty', height = '260px', children, sx }) => {
+export const NoContentCard = ({
+  message,
+  icon = 'tabler-mood-empty',
+  height = '260px',
+  width = CONTENT_WIDTH,
+  children,
+  sx
+}) => {
   const defaultMessage = '등록된 데이터가 없습니다.'
 
   // 메시지 렌더링 함수
@@ -33,8 +41,8 @@ export const NoContentCard = ({ message, icon = 'tabler-mood-empty', height = '2
   }
 
   return (
-    <BrandCard sx={{ height: height, ...sx }}>
-      <BrandCardContent
+    <BaseCard sx={{ height: height, width: width, ...sx }}>
+      <BaseCardContent
         sx={{
           height: '100%',
           display: 'flex',
@@ -58,8 +66,8 @@ export const NoContentCard = ({ message, icon = 'tabler-mood-empty', height = '2
           </Typography>
           {children}
         </Grid>
-      </BrandCardContent>
-    </BrandCard>
+      </BaseCardContent>
+    </BaseCard>
   )
 }
 

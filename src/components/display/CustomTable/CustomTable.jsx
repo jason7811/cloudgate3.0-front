@@ -275,7 +275,10 @@ export default function CustomTable({
 
     // 일반 항목들만 정렬 적용 (고정된 항목은 정렬 제외)
     if (orderBy && sortableColumns.includes(orderBy)) {
-      unpinnedItems.sort(getComparator(order, orderBy))
+      // headCell에서 sortKey가 있으면 그것을 사용, 없으면 orderBy 사용
+      const headCell = headCells.find(hc => hc.id === orderBy)
+      const actualSortKey = headCell?.sortKey || orderBy
+      unpinnedItems.sort(getComparator(order, actualSortKey))
     }
 
     // 고정된 항목들은 항상 포함하고, 일반 항목들만 페이지네이션 적용

@@ -1,5 +1,5 @@
 import { Box } from '@mui/material'
-import { BrandCard, BrandCardContent } from '@brand/components'
+import { BaseCard, BaseCardContent } from '@brand/components'
 import { StatusBadge } from './StatusBadge'
 import { ItemInfo } from './ItemInfo'
 import { ItemActions } from './ItemActions'
@@ -15,15 +15,15 @@ import { ItemActions } from './ItemActions'
  * }
  * @param {ReactNode} children - ItemActions 내부에 렌더링할 추가 액션 컴포넌트들 (optional)
  * @param {ReactNode} extraContent - info와 같은 선상에 배치할 추가 컨텐츠 (optional)
- * @param {object} cardSx - BrandCard에 적용할 추가 스타일
- * @param {object} contentSx - BrandCardContent에 적용할 추가 스타일
+ * @param {object} cardSx - BaseCard에 적용할 추가 스타일
+ * @param {object} contentSx - BaseCardContent에 적용할 추가 스타일
  */
 export const ItemCard = ({ statusBadge, info, actions = {}, children, extraContent, cardSx = {}, contentSx = {} }) => {
   const hasActions = actions.hasButtons || children
 
   return (
-    <BrandCard sx={{ mb: 2, ...cardSx }}>
-      <BrandCardContent sx={contentSx}>
+    <BaseCard sx={{ mb: 2, ...cardSx }}>
+      <BaseCardContent sx={contentSx}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
           {/* 상태 배지 */}
           {statusBadge && (
@@ -62,7 +62,7 @@ export const ItemCard = ({ statusBadge, info, actions = {}, children, extraConte
             <ItemActions showDivider={actions.showDivider} hasButtons={actions.hasButtons} sx={actions.sx} />
           )}
         </Box>
-      </BrandCardContent>
-    </BrandCard>
+      </BaseCardContent>
+    </BaseCard>
   )
 }

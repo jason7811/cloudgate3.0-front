@@ -3,12 +3,10 @@
 // React Imports
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { useSelector } from 'react-redux'
 
 // MUI Imports
 import Grid from '@mui/material/Grid2'
-
-// Data Imports
-import { getBrandById } from '@data/mockBrands'
 
 // Component Imports
 import TabBoxWrapper from '@components/navigation/TabBox/TabBoxWrapper'
@@ -21,26 +19,21 @@ const BrandLayoutWrapper = ({ children }) => {
   const [brand, setBrand] = useState(null)
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    const fetchBrand = async () => {
-      try {
-        const brandData = await getBrandById(brandId)
-        if (brandData) {
-          setBrand(brandData)
-        } else {
-          console.error(`브랜드를 찾을 수 없습니다: ${brandId}`)
-        }
-      } catch (error) {
-        console.error('브랜드 정보를 가져오는 중 오류 발생:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
+  const brandInfos = useSelector(state => state.workplaceSlice?.authority?.brandInfos ?? [])
 
-    if (brandId) {
-      fetchBrand()
+  useEffect(() => {
+    setLoading(true)
+    try {
+      const found = brandInfos.find(b => b.id === brandId)
+      if (found) setBrand(found)
+      else setBrand(null)
+    } catch (err) {
+      console.error('Error finding brand by id:', err)
+      setBrand(null)
+    } finally {
+      setLoading(false)
     }
-  }, [brandId])
+  }, [brandId, brandInfos])
 
   // 로딩 중 or 브랜드 데이터가 없는 경우
   if (loading || !brand) {

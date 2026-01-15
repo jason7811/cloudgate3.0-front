@@ -12,8 +12,7 @@ const emptyUser = {
   user_use: null,
   status: null,
   role: null,
-  create_date: null,
-  ai_list: []
+  create_date: null
 }
 
 export const userInfoSlice = createSlice({

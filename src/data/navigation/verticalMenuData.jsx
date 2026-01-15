@@ -1,12 +1,15 @@
 // Data Imports
-import mockBrands from '@data/mockBrands'
+// NOTE: `mockBrands` has been deprecated and removed from imports.
+// `verticalMenuData` accepts `brands` as an argument (fallback to empty array)
 
 // Config Imports
 import themeConfig from '@configs/themeConfig'
 
-const verticalMenuData = () => {
-  // 브랜드 메뉴 아이템 동적 생성
-  const brandMenuItems = mockBrands.map(brand => ({
+// (previously contained an unused async workplaceInfo helper and related imports)
+
+const verticalMenuData = (brands = []) => {
+  // 브랜드 메뉴 아이템 동적 생성 (brands 인자를 통해 외부에서 공급 가능)
+  const brandMenuItems = (brands || []).map(brand => ({
     label: brand.name,
     href: `/brand?brandId=${brand.id}`,
     exactMatch: false,

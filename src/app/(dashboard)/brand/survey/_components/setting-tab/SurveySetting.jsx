@@ -17,6 +17,7 @@ import { CONTENT_WIDTH } from '@brand/config/sizeConfig'
 import RadioBox from '@/components/forms/RadioBox/RadioBox'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
 import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 
 /* Utils */
 import { getByteLength } from '@/app/(dashboard)/brand/survey/_components/shared/utils'
@@ -27,9 +28,12 @@ import {
   SURVEY_SETTING_TALK_AUTO_SEND_TIME_CONTENTS as TALK_SEND_TIME_CONTENTS,
   SURVEY_SETTING_CALL_SEND_CHANNEL_CONTENTS as CALL_SEND_CHANNEL_CONTENTS
 } from '@/app/(dashboard)/brand/survey/_components/shared/const'
+
+/* Api */
 import api from '@/api/brandApi'
 
 const SurveySetting = () => {
+  const [alertOpen, setAlertOpen] = useState(false)
   const [surveyUse, setSurveyUse] = useState('unused') // 'used' = 사용, 'unused' = 사용 안 함
   const [channelType, setChannelType] = useState('talk') // 'talk' = 톡, 'talkAndCall' = 톡&콜
   const [talkAutoSendTime, setTalkAutoSendTime] = useState('counselorFinish')
@@ -87,13 +91,28 @@ const SurveySetting = () => {
             '{"ALLOW_SURVEY_SETTINGS":true,"USE_SURVEY":true,"SURVEY_NUMBER_SEND_CHANNEL":"KAKAO_INSTANT_MESSAGE","USE_ALTERNATIVE_MESSAGE_ON_FAIL":false,"MESSAGE_TEMPLATE_ID":1888,"SURVEY_INCOMING_MSG":"고객님, 설문조사 참여를 부탁드립니다!","SURVEY_CHANNEL":"TALK_CALL","SEND_TIMING":"AGENT_END_COUNSELING"}'
         }
       })
-      .then(response => {
-        console.log('response', response)
+      .then(() => {
+        setAlertOpen(true)
       })
+  }
+
+  const alertMessage = {
+    title: '',
+    message: '저장되었습니다.'
   }
 
   return (
     <Grid container direction='column'>
+      <AlertTwc
+        title={alertMessage.title}
+        message={alertMessage.message}
+        isOpen={alertOpen}
+        useCancel={true}
+        setButton={{ name: '확인', color: 'primary' }}
+        callbackAlertEvent={() => {
+          setAlertOpen(false)
+        }}
+      />
       <BaseCard>
         <BaseCardContent>
           <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>

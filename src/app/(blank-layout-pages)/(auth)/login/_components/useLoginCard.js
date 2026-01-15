@@ -79,6 +79,8 @@ export default function useLoginCard() {
       const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : '/dashboard'
 
       router.replace(redirectURL)
+
+      // menus?
     } catch (loginError) {
       // 에러 응답 구조 파싱 (구형/신규 모두 지원)
       const responseData = loginError?.response?.data || loginError || {}
@@ -247,6 +249,8 @@ export default function useLoginCard() {
       }
       showAlert(alertData)
     }
+
+    // menus?
   }
 
   const handleChangeCheckBox = checked => {

@@ -2,7 +2,7 @@ import { useRadioGroup } from '@mui/material/RadioGroup'
 import Typography from '@mui/material/Typography'
 import StyledRadioBox from './styled/styledRadioBox'
 
-export default function MyFormControlLabel(props) {
+export default function RadioBox(props) {
   const radioGroup = useRadioGroup()
 
   let checked = false

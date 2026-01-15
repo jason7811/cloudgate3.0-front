@@ -140,7 +140,7 @@ const Navigation = props => {
           getOptionLabel={option => option.name || ''}
           onChange={(event, newValue) => {
             if (newValue && newValue.id) {
-              router.push(`/brand/${newValue.id}`)
+              router.push(`/brand?brandId=${newValue.id}`)
             }
           }}
           renderInput={params => <CustomTextField {...params} placeholder='지점명 검색' />}

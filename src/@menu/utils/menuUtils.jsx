@@ -29,13 +29,26 @@ export const confirmUrlInChildren = (children, url) => {
     const { component, href, exactMatch, activeUrl, children: subChildren } = children.props
 
     if (component && component.props.href) {
-      return exactMatch === true || exactMatch === undefined
-        ? component.props.href === url
-        : activeUrl && url.includes(activeUrl)
+      const componentHref = component.props.href
+      if (exactMatch === false) {
+        // If exactMatch is false, use activeUrl if provided, otherwise use href
+        const urlToMatch = activeUrl || componentHref
+        return url.includes(urlToMatch)
+      } else {
+        // If exactMatch is true or undefined, check for exact match or url starts with href
+        return componentHref === url || url.startsWith(componentHref + '/')
+      }
     }
 
     if (href) {
-      return exactMatch === true || exactMatch === undefined ? href === url : activeUrl && url.includes(activeUrl)
+      if (exactMatch === false) {
+        // If exactMatch is false, use activeUrl if provided, otherwise use href
+        const urlToMatch = activeUrl || href
+        return url.includes(urlToMatch)
+      } else {
+        // If exactMatch is true or undefined, check for exact match or url starts with href
+        return href === url || url.startsWith(href + '/')
+      }
     }
 
     if (subChildren) {

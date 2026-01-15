@@ -2,7 +2,7 @@ import {
   categoryOptions,
   subCategoryOptions,
   detailCategoryOptions
-} from '@/app/(dashboard)/brand/[brandId]/ai-service/_components/lib/categoryMockData'
+} from '@/app/(dashboard)/brand/ai-service/_components/lib/categoryMockData'
 
 /**
  * 카테고리 ID로 이름 찾기

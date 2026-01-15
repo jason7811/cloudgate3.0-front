@@ -4,7 +4,7 @@
 import { Children, cloneElement, createContext, forwardRef, useEffect, useRef, useState } from 'react'
 
 // Next Imports
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 
 // Third-party Imports
 import classnames from 'classnames'
@@ -110,6 +110,7 @@ const SubMenu = (props, ref) => {
 
   // Hooks
   const pathname = usePathname()
+  const searchParams = useSearchParams()
   const tree = useFloatingTree()
   const nodeId = useFloatingNodeId()
   const parentId = useFloatingParentNodeId()
@@ -259,16 +260,72 @@ const SubMenu = (props, ref) => {
     }
   }, [tree, open, nodeId, parentId])
 
+  // Helper function to check if children contain active URL with brandId support
+  const checkActiveChildren = (children, pathname, searchParams) => {
+    if (!children) return false
+
+    const currentBrandId = searchParams.get('brandId')
+
+    if (Array.isArray(children)) {
+      return children.some(child => checkActiveChildren(child, pathname, searchParams))
+    }
+
+    if (typeof children === 'object' && children.props) {
+      const { href, exactMatch, activeUrl, children: subChildren } = children.props
+
+      if (href) {
+        // Extract brandId from href if it contains query parameters
+        let hrefBrandId = null
+        const hrefParts = href.split('?')
+        const hrefPath = hrefParts[0]
+
+        if (hrefParts.length > 1) {
+          const searchParamsFromHref = new URLSearchParams(hrefParts[1])
+          hrefBrandId = searchParamsFromHref.get('brandId')
+        }
+
+        if (exactMatch === false) {
+          const urlToMatch = activeUrl || hrefPath
+          if (hrefBrandId) {
+            if (pathname.includes(urlToMatch) && currentBrandId === hrefBrandId) {
+              return true
+            }
+          } else {
+            if (pathname.includes(urlToMatch)) {
+              return true
+            }
+          }
+        } else {
+          if (hrefBrandId) {
+            if ((pathname === hrefPath || pathname.startsWith(hrefPath + '/')) && currentBrandId === hrefBrandId) {
+              return true
+            }
+          } else {
+            if (pathname === href || pathname.startsWith(href + '/')) {
+              return true
+            }
+          }
+        }
+      }
+
+      if (subChildren) {
+        return checkActiveChildren(subChildren, pathname, searchParams)
+      }
+    }
+
+    return false
+  }
+
   // Change active state when the url changes
   useEffect(() => {
     // Check if the current url matches any of the children urls
-    if (confirmUrlInChildren(children, pathname)) {
+    if (checkActiveChildren(children, pathname, searchParams)) {
       setActive(true)
     } else {
       setActive(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname])
+  }, [pathname, searchParams])
 
   // User event handler for open state change
   useEffect(() => {

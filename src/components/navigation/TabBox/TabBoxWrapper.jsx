@@ -2,7 +2,7 @@
 
 // React Imports
 import { useState, useEffect } from 'react'
-import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
 // Component Imports
 import { TabBox } from '@/components/navigation/TabBox'
@@ -19,11 +19,10 @@ import { TabBox } from '@/components/navigation/TabBox'
  * @param {Function} props.findParentTab - 부모 탭을 찾는 함수 (선택사항)
  */
 const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
-  const params = useParams()
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const paramValue = params?.[paramKey]
+  const paramValue = searchParams.get(paramKey)
 
   // 쿼리 파라미터에서 탭 값 추출 (문자열로 변환하여 dependency array에 사용)
   const tabParam = searchParams.get('tab')
@@ -84,12 +83,16 @@ const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
       const parentTabForChild = tabData.find(tab => tab.children?.some(child => child.value === data))
       if (parentTabForChild?.route) {
         // 쿼리 파라미터로 children의 value 전달
-        const queryParam = `?tab=${encodeURIComponent(data)}`
-        router.push(`${basePath}/${paramValue}/${parentTabForChild.route}${queryParam}`)
+        const queryParams = new URLSearchParams()
+        if (paramValue) queryParams.set(paramKey, paramValue)
+        queryParams.set('tab', data)
+        router.push(`${basePath}/${parentTabForChild.route}?${queryParams.toString()}`)
       }
     } else if (parentTab?.route) {
       // parent인 경우 route로 라우팅
-      router.push(`${basePath}/${paramValue}/${parentTab.route}`)
+      const queryParams = new URLSearchParams()
+      if (paramValue) queryParams.set(paramKey, paramValue)
+      router.push(`${basePath}/${parentTab.route}?${queryParams.toString()}`)
     }
   }
 

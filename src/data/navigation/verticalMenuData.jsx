@@ -8,11 +8,9 @@ const verticalMenuData = () => {
   // 브랜드 메뉴 아이템 동적 생성
   const brandMenuItems = mockBrands.map(brand => ({
     label: brand.name,
-    href: `/brand/${brand.id}`,
+    href: `/brand?brandId=${brand.id}`,
     exactMatch: false,
-    activeUrl: `/brand/${brand.id}`,
-    brandImage: brand.image,
-    brandName: brand.name
+    activeUrl: `/brand`
   }))
 
   return [
@@ -32,8 +30,10 @@ const verticalMenuData = () => {
         },
         {
           label: '티켓',
-          href: '/consultation-desk/tickets/all-tickets',
-          icon: 'tabler-ticket'
+          href: '/consultation-desk/tickets/my-tickets',
+          icon: 'tabler-ticket',
+          exactMatch: false,
+          activeUrl: '/consultation-desk/tickets'
         },
         {
           label: '메시지',
@@ -56,11 +56,11 @@ const verticalMenuData = () => {
               children: [
                 {
                   label: '티켓 대시보드',
-                  href: '/consultation-analysis/ticket-analysis/dashboard'
+                  href: '/workplace/consultation-analysis/ticket-analysis/dashboard'
                 },
                 {
                   label: '티켓 통계',
-                  href: '/consultation-analysis/ticket-analysis/statistics'
+                  href: '/workplace/consultation-analysis/ticket-analysis/statistics'
                 }
               ]
             },
@@ -70,25 +70,25 @@ const verticalMenuData = () => {
               children: [
                 {
                   label: '상담 현황',
-                  href: '/consultation-analysis/consultation-analysis/status'
+                  href: '/workplace/consultation-analysis/consultation-analysis/status'
                 },
                 {
                   label: '상담 통계',
-                  href: '/consultation-analysis/consultation-analysis/statistics'
+                  href: '/workplace/consultation-analysis/consultation-analysis/statistics'
                 },
                 {
                   label: '상담 내역',
-                  href: '/consultation-analysis/consultation-analysis/history'
+                  href: '/workplace/consultation-analysis/consultation-analysis/history'
                 },
                 {
                   label: '상담사 지연 현황',
-                  href: '/consultation-analysis/consultation-analysis/delay-status'
+                  href: '/workplace/consultation-analysis/consultation-analysis/delay-status'
                 }
               ]
             },
             {
               label: '메시지 발송 통계',
-              href: '/consultation-analysis/message-analysis/statistics',
+              href: '/workplace/consultation-analysis/message-analysis/statistics',
               icon: 'tabler-circle'
             },
             {
@@ -97,17 +97,17 @@ const verticalMenuData = () => {
               children: [
                 {
                   label: '상담 평가 지표',
-                  href: '/consultation-analysis/performance-analysis/evaluation-metrics'
+                  href: '/workplace/consultation-analysis/performance-analysis/evaluation-metrics'
                 },
                 {
                   label: '상담 품질 지표',
-                  href: '/consultation-analysis/performance-analysis/quality-metrics'
+                  href: '/workplace/consultation-analysis/performance-analysis/quality-metrics'
                 }
               ]
             },
             {
               label: '설문조사 통계',
-              href: '/consultation-analysis/survey-analysis/statistics',
+              href: '/workplace/consultation-analysis/survey-analysis/statistics',
               icon: 'tabler-circle'
             },
             {
@@ -116,11 +116,11 @@ const verticalMenuData = () => {
               children: [
                 {
                   label: '데이터 리포트',
-                  href: '/consultation-analysis/report-analysis/data-report'
+                  href: '/workplace/consultation-analysis/report-analysis/data-report'
                 },
                 {
                   label: '상담 이슈 관리',
-                  href: '/consultation-analysis/report-analysis/issue-management'
+                  href: '/workplace/consultation-analysis/report-analysis/issue-management'
                 }
               ]
             }
@@ -132,19 +132,19 @@ const verticalMenuData = () => {
           children: [
             {
               label: '계정 관리',
-              href: '/member-management/accounts',
+              href: '/workplace/member-management/accounts',
               icon: 'tabler-circle'
             },
             {
               label: '역할 관리',
-              href: '/member-management/roles',
+              href: '/workplace/member-management/roles',
               icon: 'tabler-circle'
             }
           ]
         },
         {
           label: '보안 관리',
-          href: '/security',
+          href: '/workplace/security',
           icon: 'tabler-lock'
         }
       ]

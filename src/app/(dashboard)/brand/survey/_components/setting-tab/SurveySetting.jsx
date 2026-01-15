@@ -75,7 +75,7 @@ const SurveySetting = () => {
         const result = response.data
         setSurveyUse(result.surveyCustomOption.USE_SURVEY ? 'used' : 'unused')
       })
-  })
+  }, [])
 
   const clickSaveButton = () => {
     api

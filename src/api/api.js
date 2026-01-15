@@ -11,7 +11,8 @@ const api = {
       forceLogin: data => noAuthRequest.post('/api/v2/external/forceLogout', data),
       refresh: () => noAuthRequest.post('/auth/v2/refresh'),
       signupOwner: data => noAuthRequest.post('/api/v1/work-places/join', data),
-      signupInvite: data => noAuthRequest.patch(`/api/v1/accounts/${data.accountId}/invitation`, data)
+      signupInvite: data => noAuthRequest.patch(`/api/v1/accounts/${data.accountId}/invitation`, data),
+      menus: () => authRequest.get('/api/v1/my/menus')
     }
   }
 }

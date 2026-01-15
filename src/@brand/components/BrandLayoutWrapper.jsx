@@ -24,7 +24,7 @@ const BrandLayoutWrapper = ({ children }) => {
   useEffect(() => {
     setLoading(true)
     try {
-      const found = brandInfos.find(b => b.id === brandId)
+      const found = brandInfos.find(b => b.id === Number(brandId))
       if (found) setBrand(found)
       else setBrand(null)
     } catch (err) {

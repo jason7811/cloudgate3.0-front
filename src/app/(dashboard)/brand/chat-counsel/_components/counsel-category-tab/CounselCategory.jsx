@@ -72,11 +72,6 @@ function CounselCategory() {
 
   // 카테고리 추가 함수
   const handleAddCategory = (parentId = null) => {
-    // 최상위 카테고리 20개 제한 체크
-    if (parentId === null && (categories?.length || 0) >= 20) {
-      return
-    }
-
     const newId = `category-${Date.now()}`
     const newCategory = {
       id: newId,
@@ -271,7 +266,6 @@ function CounselCategory() {
                     <IconButton
                       size='small'
                       sx={{ p: '5px' }}
-                      disabled={(categories?.length || 0) >= 20}
                       onClick={e => {
                         e.stopPropagation()
                         handleAddCategory(null)

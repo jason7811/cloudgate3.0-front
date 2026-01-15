@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, cloneElement, isValidElement } from 'react'
 
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -20,7 +20,9 @@ import ListItemText from '@mui/material/ListItemText'
  * @param {string} props.headerTitle - 헤더 제목 (기본값: "시작 메시지")
  * @param {Function} props.onHeaderClick - 헤더 클릭 핸들러 () => void
  * @param {ReactNode} props.headerAction - 헤더 액션 버튼 (예: + 버튼)
- * @param {number} props.maxRootCategories - 최상위 카테고리 최대 개수 (기본값: Infinity)
+ * @param {number} props.maxRootCategories - 최상위 카테고리 최대 개수 (기본값: 50)
+ * @param {number} props.maxDepth - 하위 분류 최대 뎁스 (기본값: 10)
+ * @param {number} props.maxChildren - 각 카테고리의 최대 하위 항목 개수 (기본값: 10)
  */
 function CategoryTreeView({
   categories = [],
@@ -31,7 +33,9 @@ function CategoryTreeView({
   headerTitle = '시작 메시지',
   onHeaderClick,
   headerAction,
-  maxRootCategories = Infinity
+  maxRootCategories = 50,
+  maxDepth = 10,
+  maxChildren = 10
 }) {
   const [openFolders, setOpenFolders] = useState(new Set())
   const [hoveredItem, setHoveredItem] = useState(null)
@@ -83,11 +87,49 @@ function CategoryTreeView({
   const hasChildren = category => category.children && category.children.length > 0
   const hasParent = category => category.parent !== null && category.parent !== undefined
 
+  // 카테고리 추가 가능 여부 확인
+  const canAddCategory = (parentId, level) => {
+    // 최상위 카테고리인 경우
+    if (!parentId) {
+      return (categories?.length || 0) < maxRootCategories
+    }
+    
+    // 하위 카테고리인 경우
+    // 뎁스 제한 체크
+    if (level >= maxDepth) {
+      return false
+    }
+    
+    // 부모 카테고리를 찾아서 하위 항목 개수 체크
+    const findCategory = (cats, targetId) => {
+      for (const cat of cats) {
+        if (cat.id === targetId) {
+          return cat
+        }
+        if (cat.children && cat.children.length > 0) {
+          const found = findCategory(cat.children, targetId)
+          if (found) return found
+        }
+      }
+      return null
+    }
+    
+    const parentCategory = findCategory(categories, parentId)
+    if (!parentCategory) return false
+    
+    const childrenCount = parentCategory.children?.length || 0
+    return childrenCount < maxChildren
+  }
+
   // 재귀적으로 카테고리를 렌더링하는 컴포넌트
   const CategoryItem = ({ category, level = 0 }) => {
     const isOpen = isFolderOpen(category.id)
     const hasChildrenItems = hasChildren(category)
     const hasParentItem = hasParent(category)
+    
+    // 뎁스 제한 체크
+    const isDepthExceeded = level >= maxDepth
+    const canAddChild = !isDepthExceeded && canAddCategory(category.id, level + 1)
 
     return (
       <Box>
@@ -187,6 +229,7 @@ function CategoryTreeView({
               <IconButton
                 size='small'
                 sx={{ p: 0.5 }}
+                disabled={!canAddChild}
                 onClick={e => {
                   e.stopPropagation()
                   handleAddCategory(category.id)
@@ -198,7 +241,7 @@ function CategoryTreeView({
           </ListItemButton>
         </ListItem>
         {/* 하위 카테고리 재귀 렌더링 */}
-        {hasChildrenItems && isOpen && (
+        {hasChildrenItems && isOpen && !isDepthExceeded && (
           <Box>
             {category.children.map(child => (
               <CategoryItem key={child.id} category={child} level={level + 1} />
@@ -239,7 +282,11 @@ function CategoryTreeView({
           <Typography variant='body1Medium' fontWeight={600}>
             {headerTitle}
           </Typography>
-          <Box onClick={e => e.stopPropagation()}>{headerAction}</Box>
+          <Box onClick={e => e.stopPropagation()}>
+            {headerAction && isValidElement(headerAction)
+              ? cloneElement(headerAction, { disabled: !canAddCategory(null, 0) })
+              : headerAction}
+          </Box>
         </Box>
       )}
       {/* 카테고리 리스트 */}

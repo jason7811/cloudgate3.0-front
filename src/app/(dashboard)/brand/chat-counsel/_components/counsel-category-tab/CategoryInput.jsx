@@ -123,8 +123,6 @@ const CategoryInput = ({
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 0.5,
-                overflow: 'hidden',
                 minWidth: 0,
                 flex: 1
               }}
@@ -133,46 +131,27 @@ const CategoryInput = ({
                 const breadcrumb = getCategoryBreadcrumb(selectedCategory.id, categories)
                 if (!breadcrumb || breadcrumb.length === 0) return null
 
-                // 뎁스가 낮은(앞쪽) 항목부터 우선 표시하고, 뒤쪽이 잘리면 ... 처리
-                // 각 항목의 이름은 자르지 않고, 항목 자체를 생략
-                const maxVisibleItems = 4 // 최대 표시할 항목 수 (현재 항목 제외)
-                const shouldTruncate = breadcrumb.length > maxVisibleItems + 1
+                // breadcrumb을 문자열로 합치기
+                const lastCategoryName = breadcrumb[breadcrumb.length - 1]?.name || ''
+                const beforeLastText =
+                  breadcrumb.length > 1
+                    ? breadcrumb
+                        .slice(0, -1)
+                        .map(cat => cat.name)
+                        .join(' / ') + ' / '
+                    : ''
 
                 return (
-                  <>
-                    {/* 앞쪽 항목들 표시 (뎁스가 낮은 항목 우선) */}
-                    {breadcrumb
-                      .slice(0, shouldTruncate ? maxVisibleItems : -1)
-                      .map((cat, index) => (
-                        <Box key={cat.id} sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
-                          <Typography variant='subtitle2' color='text.secondary' sx={{ whiteSpace: 'nowrap' }}>
-                            {cat.name}
-                          </Typography>
-                          <Typography variant='subtitle2' color='text.secondary' sx={{ mx: 0.5, flexShrink: 0 }}>
-                            {'/'}
-                          </Typography>
-                        </Box>
-                      ))}
-                    {/* 뒤쪽 항목이 생략되는 경우 ... 표시 */}
-                    {shouldTruncate && (
-                      <>
-                        <Typography variant='subtitle2' color='text.secondary' sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
-                          ...
-                        </Typography>
-                        <Typography variant='subtitle2' color='text.secondary' sx={{ mx: 0.5, flexShrink: 0 }}>
-                          {'/'}
-                        </Typography>
-                      </>
-                    )}
-                    {/* 마지막 항목 (현재 선택된 카테고리) */}
-                    {breadcrumb.length > 0 && (
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
-                        <Typography variant='subtitle2' color='primary.main' sx={{ whiteSpace: 'nowrap' }}>
-                          {breadcrumb[breadcrumb.length - 1].name}
-                        </Typography>
-                      </Box>
-                    )}
-                  </>
+                  <Typography
+                    variant='subtitle2'
+                    color='text.secondary'
+                    sx={{ wordBreak: 'break-all', overflowWrap: 'anywhere' }}
+                  >
+                    {beforeLastText}
+                    <Box component='span' sx={{ color: 'primary.main' }}>
+                      {lastCategoryName}
+                    </Box>
+                  </Typography>
                 )
               })()}
             </Box>

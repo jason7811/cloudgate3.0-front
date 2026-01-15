@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 
 /* MUI Components */
@@ -27,6 +27,7 @@ import {
   SURVEY_SETTING_TALK_AUTO_SEND_TIME_CONTENTS as TALK_SEND_TIME_CONTENTS,
   SURVEY_SETTING_CALL_SEND_CHANNEL_CONTENTS as CALL_SEND_CHANNEL_CONTENTS
 } from '@/app/(dashboard)/brand/survey/_components/shared/const'
+import api from '@/api/brandApi'
 
 const SurveySetting = () => {
   const [surveyUse, setSurveyUse] = useState('unused') // 'used' = 사용, 'unused' = 사용 안 함
@@ -62,6 +63,22 @@ const SurveySetting = () => {
       default:
         break
     }
+  }
+
+  useEffect(() => {
+    api.surveyManageApi().getSurveySettings({
+      brandId: 6058
+    })
+  })
+
+  const clickSaveButton = () => {
+    api.surveyManageApi().saveSurveySettings({
+      sendData: {
+        brandId: 6058,
+        customOption:
+          '{"ALLOW_SURVEY_SETTINGS":true,"USE_SURVEY":true,"SURVEY_NUMBER_SEND_CHANNEL":"KAKAO_INSTANT_MESSAGE","USE_ALTERNATIVE_MESSAGE_ON_FAIL":false,"MESSAGE_TEMPLATE_ID":1888,"SURVEY_INCOMING_MSG":"고객님, 설문조사 참여를 부탁드립니다!","SURVEY_CHANNEL":"TALK_CALL","SEND_TIMING":"AGENT_END_COUNSELING"}'
+      }
+    })
   }
 
   return (
@@ -269,7 +286,7 @@ const SurveySetting = () => {
 
       {/* 저장 버튼 */}
       <Grid sx={{ mt: '16px', width: CONTENT_WIDTH, display: 'flex', justifyContent: 'flex-end' }}>
-        <Button variant='contained' color='primary'>
+        <Button variant='contained' color='primary' onClick={clickSaveButton}>
           저장
         </Button>
       </Grid>

@@ -30,7 +30,7 @@ import {
   SURVEY_SETTING_CALL_SEND_CHANNEL_CONTENTS as CALL_SEND_CHANNEL_CONTENTS
 } from '@/app/(dashboard)/brand/survey/_components/shared/const'
 
-/* Api */
+/* API */
 import api from '@/api/brandApi'
 
 const SurveySetting = () => {

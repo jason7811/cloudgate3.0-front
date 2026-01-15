@@ -24,6 +24,10 @@ function CounselCategory() {
   // 카테고리 데이터 state
   const [categories, setCategories] = useState()
 
+  // 초기 데이터 저장 (변경사항 추적용)
+  const [initialCategories, setInitialCategories] = useState()
+  const [initialStartMessage, setInitialStartMessage] = useState('')
+
   // 카테고리 찾기 헬퍼 함수 (재귀)
   const findCategoryById = (categoriesList, id) => {
     for (const category of categoriesList) {
@@ -36,6 +40,41 @@ function CounselCategory() {
       }
     }
     return null
+  }
+
+  // "새 카테고리"가 있는지 확인하는 함수 (재귀)
+  const hasNewCategory = categoriesList => {
+    if (!categoriesList || categoriesList.length === 0) return false
+    for (const category of categoriesList) {
+      if (category.name === '새 카테고리') {
+        return true
+      }
+      if (category.children && category.children.length > 0) {
+        if (hasNewCategory(category.children)) {
+          return true
+        }
+      }
+    }
+    return false
+  }
+
+  // 데이터 변경사항이 있는지 확인하는 함수
+  const hasChanges = () => {
+    // 초기 데이터가 없으면 변경사항 없음
+    if (!initialCategories || !categories) {
+      return false
+    }
+
+    // 카테고리 데이터 변경 확인
+    const currentData = JSON.stringify(categories)
+    const initialData = JSON.stringify(initialCategories)
+    const categoriesChanged = currentData !== initialData
+
+    // 카테고리가 존재하는 경우 시작 메시지 변경도 확인
+    const hasCategories = categories && categories.length > 0
+    const startMessageChanged = hasCategories && startMessage !== initialStartMessage
+
+    return categoriesChanged || startMessageChanged
   }
 
   // 카테고리 업데이트 핸들러
@@ -184,8 +223,61 @@ function CounselCategory() {
     }
   }
 
-  // 초기 로드 시 시작 메시지 자동 선택
+  // 초기 로드 시 샘플 데이터 설정 및 시작 메시지 자동 선택
   useEffect(() => {
+    // 샘플 카테고리 데이터
+    const sampleCategories = [
+      {
+        id: 'category-1',
+        name: '상품 문의',
+        type: 'parent',
+        parent: null,
+        description: '상품에 대한 문의사항',
+        children: [
+          {
+            id: 'category-1-1',
+            name: '상품 정보',
+            type: 'child',
+            parent: 'category-1',
+            description: '상품의 상세 정보에 대한 문의',
+            children: []
+          },
+          {
+            id: 'category-1-2',
+            name: '배송 문의',
+            type: 'child',
+            parent: 'category-1',
+            description: '배송 관련 문의사항',
+            children: []
+          }
+        ]
+      },
+      {
+        id: 'category-2',
+        name: '환불/교환',
+        type: 'parent',
+        parent: null,
+        description: '환불 및 교환 관련 문의',
+        children: [
+          {
+            id: 'category-2-1',
+            name: '환불 신청',
+            type: 'child',
+            parent: 'category-2',
+            description: '환불 신청 관련 문의',
+            children: []
+          }
+        ]
+      }
+    ]
+
+    // categories가 없으면 샘플 데이터 설정
+    if (categories === undefined) {
+      setCategories(sampleCategories)
+      setInitialCategories(JSON.parse(JSON.stringify(sampleCategories)))
+    }
+
+    // 시작 메시지 자동 선택
     if (!selectedCategory) {
       const startMessageCategory = {
         id: 'start-message',
@@ -196,6 +288,15 @@ function CounselCategory() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // 초기 마운트 시에만 실행
+
+  // 초기 데이터 저장 (categories가 처음 설정될 때)
+  useEffect(() => {
+    if (initialCategories === undefined && categories !== undefined) {
+      setInitialCategories(JSON.parse(JSON.stringify(categories || [])))
+      setInitialStartMessage(startMessage)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [categories])
 
   return (
     <Grid container direction='column' spacing={6}>
@@ -294,7 +395,11 @@ function CounselCategory() {
         </BaseCard>
       )}
       <Box sx={{ display: 'flex', width: CONTENT_WIDTH, justifyContent: 'flex-end' }}>
-        <Button variant='contained' color='primary' disabled={counselRegistration === 'unused'}>
+        <Button
+          variant='contained'
+          color='primary'
+          disabled={counselRegistration === 'unused' || !hasChanges() || hasNewCategory(categories || [])}
+        >
           저장
         </Button>
       </Box>

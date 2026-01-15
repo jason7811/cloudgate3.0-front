@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { getBrandById } from '@data/mockBrands'
+import { useSelector } from 'react-redux'
 
 /**
  * 브랜드 이름을 가져오는 커스텀 훅
@@ -10,22 +10,25 @@ import { getBrandById } from '@data/mockBrands'
  */
 export const useBrandName = brandId => {
   const [brandName, setBrandName] = useState(null)
+  const brandInfos = useSelector(state => state.workplaceSlice?.authority?.brandInfos ?? [])
 
   useEffect(() => {
-    const fetchBrandName = async () => {
-      if (brandId) {
-        try {
-          const brand = await getBrandById(brandId)
-          if (brand) {
-            setBrandName(brand.name)
-          }
-        } catch {
-          setBrandName(null)
-        }
-      }
+    if (!brandId) {
+      setBrandName(null)
+      return
     }
-    fetchBrandName()
-  }, [brandId])
+
+    console.log('useBrandName: brandId ->', brandId)
+
+    try {
+      const found = brandInfos.find(b => b.id === brandId)
+      console.log('useBrandName: found brand ->', found)
+      setBrandName(found ? found.name : null)
+    } catch (err) {
+      console.error('useBrandName error:', err)
+      setBrandName(null)
+    }
+  }, [brandId, brandInfos])
 
   return brandName
 }

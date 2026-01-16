@@ -30,6 +30,7 @@ const SurveyQuestionItem = ({ surveyItemId, surveyItems, onSurveyItemsChange, on
       id: null,
       questionTitle: '',
       mandatory: false,
+      surveyTemplateType: 'RADIO',
       questionForm: []
     }
   ])

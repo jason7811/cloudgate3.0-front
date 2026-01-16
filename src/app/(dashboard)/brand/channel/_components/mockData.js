@@ -63,7 +63,7 @@ const channelDataByBrand = {
       channelType: 'kakao_counsel',
       icon: '/images/icon/kakao_counsel_icon.svg',
       title: '카카오 상담톡',
-      isLinked: false,
+      isLinked: true,
       linkedDate: '2024-01-15'
     }
   ],
@@ -73,7 +73,8 @@ const channelDataByBrand = {
       channelType: 'kakao_counsel',
       icon: '/images/icon/kakao_counsel_icon.svg',
       title: '카카오 상담톡',
-      isLinked: true,
+      isLinked: false,
+      status: 'pending',
       linkedDate: '2024-01-10',
       // 연동 완료 상태 데이터
       kakaoCounselChannelId: '@twc_cloudgate',

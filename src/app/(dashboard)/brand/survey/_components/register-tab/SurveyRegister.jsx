@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Controller, useForm } from 'react-hook-form'
 
 /* MUI Components */
@@ -27,11 +28,19 @@ import { SURVEY_TITLE_MAX_LENGTH } from '@/app/(dashboard)/brand/survey/_compone
 import { useAlert } from '@/components/dialog/AlertTwc'
 import { useDropzoneFile } from '@/utils/dropzone'
 
+/* API */
+import api from '@/api/brandApi'
+
 const SurveyRegister = () => {
   const [surveyItems, setSurveyItems] = useState([{ id: 1 }])
   const { showAlert } = useAlert()
   const [startDate, setStartDate] = useState(null)
   const [endDate, setEndDate] = useState(null)
+  const [surveyContent, setSurveyContent] = useState('')
+  const [surveyImage, setSurveyImage] = useState(null)
+
+  const searchParams = useSearchParams()
+  const brandId = searchParams.get('brandId')
 
   const { control, watch } = useForm({
     defaultValues: {
@@ -46,6 +55,28 @@ const SurveyRegister = () => {
     config: DROPZONE_CONFIG_IMAGE,
     showAlert
   })
+
+  useEffect(() => {
+    if (files && files.length === 1) {
+      const formData = new FormData()
+      formData.append('file', files[0])
+      formData.append('loginId', 'login_id')
+      api
+        .surveyManageApi()
+        .fileUpload({
+          brandId: brandId,
+          sendData: formData
+        })
+        .then(res => {
+          const result = res.data
+          if (result.code !== 0) throw result.message
+          setSurveyImage(result.data.imageUrl)
+        })
+        .catch(error => {
+          // alert open
+        })
+    }
+  }, [files])
 
   // 오늘 날짜 (시간 제거)
   const today = new Date()
@@ -117,6 +148,27 @@ const SurveyRegister = () => {
       }
       setEndDate(date)
     }
+  }
+
+  const changeSurveyContent = (event, value) => {
+    setSurveyContent(event.target.value)
+  }
+
+  const clickSaveButton = () => {
+    api.surveyManageApi().createSurvey({
+      brandId: brandId,
+      sendData: {
+        endDate: endDate,
+        startDate: startDate,
+        surveyContent: surveyContent,
+        surveyId: null, // 생성 시 고정
+        surveyImage: surveyImage,
+        surveyName: surveyTitle,
+        surveyStatus: 'WAITING', // 생성 시 고정
+        surveyTemplates: [],
+        type: 'CREATE'
+      }
+    })
   }
 
   return (
@@ -217,6 +269,8 @@ const SurveyRegister = () => {
             sx={{
               mt: '16px'
             }}
+            value={surveyContent}
+            onChange={changeSurveyContent}
           />
         </BaseCardContent>
       </BaseCard>
@@ -243,7 +297,7 @@ const SurveyRegister = () => {
         </Button>
         <Box sx={{ display: 'flex', gap: 2 }}>
           <Button variant='tonal'>미리보기</Button>
-          <Button variant='contained' color='primary'>
+          <Button variant='contained' color='primary' onClick={clickSaveButton}>
             저장
           </Button>
           <Button variant='tonal' color='secondary'>

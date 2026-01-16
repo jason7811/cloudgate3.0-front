@@ -209,7 +209,13 @@ const api = {
       saveSurveySettings: data => authRequest.post(`/api/brand/customOption/survey/update`, data.sendData),
 
       // 설문조사 진행상태 리스트 불러오기
-      getSurveyProgressList: data => authRequest.get(`/api/survey/fetchSurveyListPaging`, { params: data.sendData })
+      getSurveyProgressList: data => authRequest.get(`/api/survey/fetchSurveyListPaging`, { params: data.sendData }),
+
+      // 설문조사 등록
+      createSurvey: data => authRequest.post(`/api/survey/create/${data.brandId}`, data.sendData),
+
+      // 설문조사 등록 시 파일 업로드
+      fileUpload: data => authMultiPartRequest.post(`/api/external/fileUpload`, data.sendData)
     }
   },
   // AI FAQ 어시스턴트

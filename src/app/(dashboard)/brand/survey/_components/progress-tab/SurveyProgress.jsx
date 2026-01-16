@@ -1,33 +1,76 @@
 'use client'
 
-import { useState, useMemo } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useState, useEffect } from 'react'
+import { useSearchParams, useRouter } from 'next/navigation'
 
 /* MUI Imports */
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Pagination from '@mui/material/Pagination'
+import Button from '@mui/material/Button'
 
 /* Custom Components Imports */
 import { SurveyCard } from '@app/(dashboard)/brand/survey/_components/progress-tab/SurveyCard'
 import { NoContentCard } from '@components/cards/NoContentCard'
 import { TabBox } from '@components/navigation/TabBox'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 
 /* Utils Imports */
-import { filterSurveys, getSurveyMockData } from '../shared'
+import { filterSurveys } from '../shared'
 
 /* Constants Imports */
 import { CONTENT_WIDTH } from '@brand/config/sizeConfig'
 
+/* API */
+import api from '@/api/brandApi'
+
 const SurveyProgress = () => {
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
-  const SURVEY_MOCK_DATA = useMemo(() => getSurveyMockData(brandId), [brandId])
+  const [useSurvey, setUseSurvey] = useState(false)
+  const router = useRouter()
 
+  useEffect(() => {
+    api
+      .surveyManageApi()
+      .getSurveySettings({
+        brandId: brandId
+      })
+      .then(response => {
+        const data = response.data
+        const option = data.surveyCustomOption
+        setUseSurvey(option.USE_SURVEY)
+      })
+  }, [])
+
+  const [surveyProgressList, setSurveyProgressList] = useState([])
   const [tabBoxValue, setTabBoxValue] = useState('all')
   const [page, setPage] = useState(1)
   const itemsPerPage = 4
+
+  const [alertOpen, setAlertOpen] = useState(false)
+  const [alertMessage, setAlertMessage] = useState({ title: '', message: '', process: '' })
+
+  useEffect(() => {
+    api
+      .surveyManageApi()
+      .getSurveyProgressList({
+        sendData: {
+          brandId: brandId,
+          page: page,
+          size: itemsPerPage
+        }
+      })
+      .then(result => {
+        if (result.data.code !== 0) throw result.data.message
+        setSurveyProgressList(result.data.data)
+      })
+      .catch(error => {
+        setAlertMessage({ title: '', message: error, process: 'error' })
+        setAlertOpen(true)
+      })
+  }, [])
 
   // 탭 변경 핸들러
   const handleTabBoxCallback = event => {
@@ -37,7 +80,7 @@ const SurveyProgress = () => {
 
   // 각 탭별 설문조사 개수 계산
   const getSurveyCount = filterType => {
-    return filterSurveys(SURVEY_MOCK_DATA, filterType).length
+    return filterSurveys(surveyProgressList, filterType).length
   }
 
   // TabBox 데이터 (각 탭별 개수 포함)
@@ -50,7 +93,7 @@ const SurveyProgress = () => {
   ]
 
   // 탭별 필터링된 설문조사 목록
-  const filteredSurveys = filterSurveys(SURVEY_MOCK_DATA, tabBoxValue)
+  const filteredSurveys = filterSurveys(surveyProgressList, tabBoxValue)
 
   // 페이지네이션 계산
   const totalPages = Math.ceil(filteredSurveys.length / itemsPerPage)
@@ -65,6 +108,14 @@ const SurveyProgress = () => {
 
   return (
     <Grid container direction='column' sx={{ gap: '20px' }}>
+      <AlertTwc
+        title={alertMessage.title}
+        message={alertMessage.message}
+        isOpen={alertOpen}
+        callbackAlertEvent={() => {
+          setAlertOpen(false)
+        }}
+      />
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: CONTENT_WIDTH }}>
         <Box sx={{ flex: 1 }}>
           <TabBox tabList={tabBoxData} callbackEvent={handleTabBoxCallback} activeTab={tabBoxValue} />
@@ -75,34 +126,49 @@ const SurveyProgress = () => {
           </Typography>
         </Box>
       </Box>
-      {filteredSurveys.length === 0 ? (
-        <NoContentCard
-          message={`등록된 설문조사가 없습니다.
+      {useSurvey ? (
+        filteredSurveys.length === 0 ? (
+          <NoContentCard
+            message={`등록된 설문조사가 없습니다.
         설문조사 등록에서 설문을 추가해 주세요.`}
-        />
+          />
+        ) : (
+          <>
+            <Grid container direction='column' rowSpacing={4}>
+              {paginatedSurveys.map(survey => (
+                <SurveyCard key={survey.id} survey={survey} />
+              ))}
+            </Grid>
+            {totalPages > 1 && (
+              <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2, width: CONTENT_WIDTH }}>
+                <Pagination
+                  count={totalPages}
+                  page={page}
+                  onChange={handlePageChange}
+                  variant='tonal'
+                  shape='rounded'
+                  size='small'
+                  color='primary'
+                  showFirstButton
+                  showLastButton
+                />
+              </Box>
+            )}
+          </>
+        )
       ) : (
-        <>
-          <Grid container direction='column' rowSpacing={4}>
-            {paginatedSurveys.map(survey => (
-              <SurveyCard key={survey.id} survey={survey} />
-            ))}
-          </Grid>
-          {totalPages > 1 && (
-            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2, width: CONTENT_WIDTH }}>
-              <Pagination
-                count={totalPages}
-                page={page}
-                onChange={handlePageChange}
-                variant='tonal'
-                shape='rounded'
-                size='small'
-                color='primary'
-                showFirstButton
-                showLastButton
-              />
-            </Box>
-          )}
-        </>
+        <NoContentCard message={'설문조사 사용 설정이 필요합니다.'} icon='tabler-link'>
+          <Button
+            variant='outlined'
+            color='primary'
+            size='small'
+            onClick={() => {
+              router.push(`/brand/survey/?brandId=${brandId}&tab=survey+setting`)
+            }}
+          >
+            설정 페이지로 이동
+          </Button>
+        </NoContentCard>
       )}
     </Grid>
   )

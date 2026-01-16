@@ -1,7 +1,4 @@
-import { get } from 'react-hook-form'
 import { authRequest, noAuthRequest, authMultiPartRequest } from './baseApi'
-import { parseParameter } from 'next/dist/shared/lib/router/utils/route-regex'
-import { data } from 'autoprefixer'
 
 /**
  * API 클라이언트

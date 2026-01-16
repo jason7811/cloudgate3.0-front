@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Controller, useForm } from 'react-hook-form'
 
 /* MUI Components */
@@ -17,6 +18,7 @@ import { CONTENT_WIDTH } from '@brand/config/sizeConfig'
 import RadioBox from '@/components/forms/RadioBox/RadioBox'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
 import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 
 /* Utils */
 import { getByteLength } from '@/app/(dashboard)/brand/survey/_components/shared/utils'
@@ -28,13 +30,19 @@ import {
   SURVEY_SETTING_CALL_SEND_CHANNEL_CONTENTS as CALL_SEND_CHANNEL_CONTENTS
 } from '@/app/(dashboard)/brand/survey/_components/shared/const'
 
-const SurveySetting = () => {
-  const [surveyUse, setSurveyUse] = useState('unused') // 'used' = 사용, 'unused' = 사용 안 함
-  const [channelType, setChannelType] = useState('talk') // 'talk' = 톡, 'talkAndCall' = 톡&콜
-  const [talkAutoSendTime, setTalkAutoSendTime] = useState('counselorFinish')
-  const [callSendChannel, setCallSendChannel] = useState('SMS') // 'SMS' = SMS, 'alarmTalk' = 알림톡
+/* API */
+import api from '@/api/brandApi'
 
-  const { control, watch } = useForm({
+const SurveySetting = () => {
+  const searchParams = useSearchParams()
+  const brandId = searchParams.get('brandId')
+  const [alertOpen, setAlertOpen] = useState(false)
+  const [surveyUse, setSurveyUse] = useState('unused') // 'used' = 사용, 'unused' = 사용 안 함
+  const [channelType, setChannelType] = useState('TALK') // 'TALK' = 톡, 'TALK_CALL' = 톡&콜
+  const [talkAutoSendTime, setTalkAutoSendTime] = useState('AGENT_END_COUNSELING')
+  const [callSendChannel, setCallSendChannel] = useState('SMS') // 'SMS' = SMS, 'KAKAO_INSTANT_MESSAGE' = 알림톡
+
+  const { control, watch, setValue } = useForm({
     defaultValues: {
       surveyMessage: ''
     }
@@ -64,8 +72,84 @@ const SurveySetting = () => {
     }
   }
 
+  const optionData = useRef({
+    isLinkedSms: false,
+    hasActiveSurveys: false,
+    hasDuplicatedSurveys: false
+  })
+  const allowSurveySettings = useRef(false)
+  const savedUseSurvey = useRef(false)
+  const messageTemplateId = useRef(0)
+  const useAlternativeMessageOnFail = useRef(false)
+
+  useEffect(() => {
+    api
+      .surveyManageApi()
+      .getSurveySettings({
+        brandId: brandId
+      })
+      .then(response => {
+        const data = response.data
+        const option = data.surveyCustomOption
+        setSurveyUse(option.USE_SURVEY ? 'used' : 'unused')
+        setCallSendChannel(option.SURVEY_NUMBER_SEND_CHANNEL)
+        setChannelType(option.SURVEY_CHANNEL ? option.SURVEY_CHANNEL : 'TALK')
+        setTalkAutoSendTime(option.SEND_TIMING)
+        setValue(
+          'surveyMessage',
+          option.SURVEY_INCOMING_MSG ? option.SURVEY_INCOMING_MSG : '고객님, 설문조사 참여를 부탁드립니다.'
+        )
+        savedUseSurvey.current = option.USE_SURVEY
+        allowSurveySettings.current = option.ALLOW_SURVEY_SETTINGS
+        messageTemplateId.current = option.MESSAGE_TEMPLATE_ID
+        useAlternativeMessageOnFail.current = option.USE_ALTERNATIVE_MESSAGE_ON_FAIL
+        optionData.current.isLinkedSms = data.isLinkedSms
+        optionData.current.hasActiveSurveys = data.hasActiveSurveys
+        optionData.current.hasDuplicatedSurveys = data.hasDuplicatedSurveys
+      })
+  }, [])
+
+  // '{"ALLOW_SURVEY_SETTINGS":true,"USE_SURVEY":true,"SURVEY_NUMBER_SEND_CHANNEL":"KAKAO_INSTANT_MESSAGE","USE_ALTERNATIVE_MESSAGE_ON_FAIL":false,"MESSAGE_TEMPLATE_ID":1888,"SURVEY_INCOMING_MSG":"고객님, 설문조사 참여를 부탁드립니다!","SURVEY_CHANNEL":"TALK_CALL","SEND_TIMING":"AGENT_END_COUNSELING"}'
+  const clickSaveButton = () => {
+    api
+      .surveyManageApi()
+      .saveSurveySettings({
+        sendData: {
+          brandId: brandId,
+          customOption: JSON.stringify({
+            ALLOW_SURVEY_SETTINGS: allowSurveySettings.current,
+            USE_SURVEY: surveyUse === 'used',
+            SURVEY_NUMBER_SEND_CHANNEL: callSendChannel,
+            USE_ALTERNATIVE_MESSAGE_ON_FAIL: useAlternativeMessageOnFail.current,
+            MESSAGE_TEMPLATE_ID: messageTemplateId.current,
+            SURVEY_INCOMING_MSG: surveyMessage,
+            SURVEY_CHANNEL: channelType,
+            SEND_TIMING: talkAutoSendTime
+          })
+        }
+      })
+      .then(() => {
+        setAlertOpen(true)
+      })
+  }
+
+  const alertMessage = {
+    title: '',
+    message: '저장되었습니다.'
+  }
+
   return (
     <Grid container direction='column'>
+      <AlertTwc
+        title={alertMessage.title}
+        message={alertMessage.message}
+        isOpen={alertOpen}
+        useCancel={true}
+        setButton={{ name: '확인', color: 'primary' }}
+        callbackAlertEvent={() => {
+          setAlertOpen(false)
+        }}
+      />
       <BaseCard>
         <BaseCardContent>
           <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
@@ -80,7 +164,7 @@ const SurveySetting = () => {
             onChange={e => handleStateChange('surveyUse', e)}
             sx={{ pt: 4, display: 'block' }}
           >
-            <Grid container columnSpacing={'24px'}>
+            <Grid container spacing={'24px'}>
               <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
                 <RadioBox value='used' label='사용' control={<Radio />} />
               </Grid>
@@ -107,10 +191,10 @@ const SurveySetting = () => {
               >
                 <Grid container columnSpacing={'24px'}>
                   <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <RadioBox value='talk' label='톡' control={<Radio />} />
+                    <RadioBox value='TALK' label='톡' control={<Radio />} />
                   </Grid>
                   <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <RadioBox value='talkAndCall' label='톡 & 콜' control={<Radio />} />
+                    <RadioBox value='TALK_CALL' label='톡 & 콜' control={<Radio />} />
                   </Grid>
                 </Grid>
               </RadioGroup>
@@ -135,7 +219,7 @@ const SurveySetting = () => {
                 <Grid container spacing={'20px'}>
                   <Grid size={6} sx={{ display: 'flex', flexDirection: 'column' }}>
                     <RadioBox
-                      value='counselorFinish'
+                      value='AGENT_END_COUNSELING'
                       label='상담사가 상담 종료 시'
                       control={<Radio />}
                       caption={TALK_SEND_TIME_CONTENTS.COUNSELOR_FINISH}
@@ -143,7 +227,7 @@ const SurveySetting = () => {
                   </Grid>
                   <Grid size={6} sx={{ display: 'flex', flexDirection: 'column' }}>
                     <RadioBox
-                      value='customerFinish'
+                      value='CUSTOMER_END_COUNSELING'
                       label='고객이 상담 종료 시'
                       control={<Radio />}
                       caption={TALK_SEND_TIME_CONTENTS.CUSTOMER_FINISH}
@@ -151,7 +235,7 @@ const SurveySetting = () => {
                   </Grid>
                   <Grid size={6} sx={{ display: 'flex', flexDirection: 'column' }}>
                     <RadioBox
-                      value='afterGreeting'
+                      value='AFTER_GREETING_MESSAGE'
                       label='상담 인사말 이후'
                       control={<Radio />}
                       caption={TALK_SEND_TIME_CONTENTS.AFTER_GREETING}
@@ -159,7 +243,7 @@ const SurveySetting = () => {
                   </Grid>
                   <Grid size={6} sx={{ display: 'flex', flexDirection: 'column' }}>
                     <RadioBox
-                      value='afterWaitingMessage'
+                      value='AFTER_WAITING_MESSAGE'
                       label='상담 대기 메시지 이후'
                       control={<Radio />}
                       caption={TALK_SEND_TIME_CONTENTS.AFTER_WAITING_MESSAGE}
@@ -171,7 +255,7 @@ const SurveySetting = () => {
           </BaseCard>
 
           {/* 톡&콜 상담 시 콜 상담 발송 채널 설정 */}
-          {channelType === 'talkAndCall' && (
+          {channelType === 'TALK_CALL' && (
             <BaseCard sx={{ mt: 4 }}>
               <BaseCardContent>
                 <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
@@ -192,7 +276,7 @@ const SurveySetting = () => {
                     </Grid>
                     <Grid size={6} sx={{ display: 'flex', flexDirection: 'column' }}>
                       <RadioBox
-                        value='alarmTalk'
+                        value='KAKAO_INSTANT_MESSAGE'
                         label='알림톡'
                         control={<Radio />}
                         caption={CALL_SEND_CHANNEL_CONTENTS.ALERT_TALK}
@@ -231,7 +315,7 @@ const SurveySetting = () => {
                   }
 
                   // SMS 선택 시 44바이트 초과 여부에 따라 label과 limit 결정
-                  const isSMSMode = channelType === 'talkAndCall' && callSendChannel === 'SMS'
+                  const isSMSMode = channelType === 'TALK_CALL' && callSendChannel === 'SMS'
                   const shouldUseLMS = isSMSMode && inputCount > 44
                   const messageLabel = shouldUseLMS ? 'LMS' : isSMSMode ? 'SMS' : 'LMS'
                   const messageLimit = shouldUseLMS ? 200 : isSMSMode ? 44 : 200
@@ -269,7 +353,7 @@ const SurveySetting = () => {
 
       {/* 저장 버튼 */}
       <Grid sx={{ mt: '16px', width: CONTENT_WIDTH, display: 'flex', justifyContent: 'flex-end' }}>
-        <Button variant='contained' color='primary'>
+        <Button variant='contained' color='primary' onClick={clickSaveButton}>
           저장
         </Button>
       </Grid>

@@ -27,6 +27,7 @@ import { SURVEY_TITLE_MAX_LENGTH } from '@/app/(dashboard)/brand/survey/_compone
 /* Utils */
 import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'
 import { useDropzoneFile } from '@/utils/dropzone'
+import { format } from 'date-fns'
 
 /* API */
 import api from '@/api/brandApi'
@@ -138,7 +139,7 @@ const SurveyRegister = () => {
           return
         }
       }
-      setStartDate(date)
+      setStartDate(format(date, 'yyyy-MM-dd'))
     } else {
       // 시작일이 설정되어 있고, 종료일이 시작일보다 작은 경우
       if (startDate) {
@@ -150,7 +151,7 @@ const SurveyRegister = () => {
           return
         }
       }
-      setEndDate(date)
+      setEndDate(format(date, 'yyyy-MM-dd'))
     }
   }
 
@@ -169,7 +170,7 @@ const SurveyRegister = () => {
         surveyImage: surveyImage,
         surveyName: surveyTitle,
         surveyStatus: 'WAITING', // 생성 시 고정
-        surveyTemplates: [],
+        surveyTemplates: surveyItems,
         type: 'CREATE'
       }
     })

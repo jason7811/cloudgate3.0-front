@@ -7,14 +7,13 @@ import Button from '@mui/material/Button'
 import RadioGroup from '@mui/material/RadioGroup'
 import { Radio } from '@mui/material'
 import InputAdornment from '@mui/material/InputAdornment'
-import IconButton from '@mui/material/IconButton'
+import Tooltip from '@mui/material/Tooltip'
 import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
 import { SelectTwc } from '@/components/forms/SelectTwc'
 import { CategoryTreeView } from '@/components/display/CategoryTree'
 import { SAMPLE_CATEGORIES, COUNSELOR_LIST, CATEGORY_COUNSELOR_MAPPING } from '../shared/mockData'
 import CounselorInput from './CounselorInput'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
-
 // 배분 방식 선택 목록
 const DISTRIBUTION_METHOD_LIST = [
   { id: 'counselor picks', name: '상담사 Pick' },
@@ -208,7 +207,32 @@ function CounselDistribution() {
                         InputProps={{
                           startAdornment: (
                             <InputAdornment position='start'>
-                              <i className='tabler-info-circle' />
+                              <Tooltip
+                                title={
+                                  <img
+                                    src={
+                                      selectedCounselor === 'counselor picks'
+                                        ? '/images/tooltip/img_distribution_01.png'
+                                        : '/images/tooltip/img_distribution_02.png'
+                                    }
+                                    width={400}
+                                    alt=''
+                                  />
+                                }
+                                placement='bottom'
+                                componentsProps={{
+                                  tooltip: {
+                                    sx: {
+                                      backgroundColor: 'transparent',
+                                      padding: '10px',
+                                      boxShadow: 'none',
+                                      maxWidth: 'none'
+                                    }
+                                  }
+                                }}
+                              >
+                                <i className='tabler-info-circle' style={{ fontSize: '20px', cursor: 'pointer' }} />
+                              </Tooltip>
                             </InputAdornment>
                           )
                         }}
@@ -252,8 +276,7 @@ function CounselDistribution() {
                         listData={{
                           id: 'autoMethod',
                           label: '',
-                          data: AUTO_DISTRIBUTION_METHODS,
-                          placeholder: '상담 순차별'
+                          data: AUTO_DISTRIBUTION_METHODS
                         }}
                         value={selectedAutoMethod}
                         callbackData={data => setSelectedAutoMethod(data.autoMethod || '')}
@@ -261,7 +284,32 @@ function CounselDistribution() {
                         InputProps={{
                           startAdornment: (
                             <InputAdornment position='start'>
-                              <i className='tabler-info-circle' />
+                              <Tooltip
+                                title={
+                                  <img
+                                    src={
+                                      selectedAutoMethod === 'sequential'
+                                        ? '/images/tooltip/img_distribution_03.png'
+                                        : '/images/tooltip/img_distribution_04.png'
+                                    }
+                                    width={400}
+                                    alt=''
+                                  />
+                                }
+                                placement='bottom'
+                                componentsProps={{
+                                  tooltip: {
+                                    sx: {
+                                      backgroundColor: 'transparent',
+                                      padding: 0,
+                                      boxShadow: 'none',
+                                      maxWidth: 'none'
+                                    }
+                                  }
+                                }}
+                              >
+                                <i className='tabler-info-circle' style={{ fontSize: '20px', cursor: 'pointer' }} />
+                              </Tooltip>
                             </InputAdornment>
                           )
                         }}
@@ -274,7 +322,8 @@ function CounselDistribution() {
           </BaseCardContent>
         </BaseCard>
       </Grid>
-      {selectedCounselor === 'category based' && (
+      {((distributionType === 'manual' && selectedCounselor === 'category based') ||
+        (distributionType === 'auto' && selectedAutoMethod === 'category based auto')) && (
         <BaseCard sx={{ height: '580px' }}>
           <BaseCardContent
             sx={{
@@ -300,26 +349,13 @@ function CounselDistribution() {
                   onCategorySelect={handleCategorySelect}
                   onAddCategory={handleAddCategory}
                   onDeleteCategory={handleDeleteCategory}
-                  headerTitle='시작 메시지'
-                  onHeaderClick={() => {
-                    handleCategorySelect({
-                      id: 'start-message',
-                      name: '시작 메시지',
-                      startMessage: startMessage
-                    })
-                  }}
+                  headerTitle='분류별 상담사 배분'
                   headerAction={
-                    <IconButton
-                      size='small'
-                      sx={{ p: '5px' }}
-                      onClick={e => {
-                        e.stopPropagation()
-                        handleAddCategory(null)
-                      }}
-                    >
-                      <i className='tabler-plus' style={{ fontSize: '20px' }} />
-                    </IconButton>
+                    <Typography variant='InputLabel' color='text.subtitle'>
+                      채팅 상담 분류별 상담사 분배를 제공
+                    </Typography>
                   }
+                  headerHeight={62}
                   categoryCounselorMapping={CATEGORY_COUNSELOR_MAPPING}
                   showActionButtons={false}
                 />

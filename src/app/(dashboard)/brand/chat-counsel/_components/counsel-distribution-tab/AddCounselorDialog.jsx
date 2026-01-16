@@ -79,7 +79,7 @@ const CounselorPanel = ({
     : counselors
 
   return (
-    <Box sx={{ padding: '24px', display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <Box sx={{ padding: '24px', display: 'flex', flexDirection: 'column', height: '100%', paddingTop: '0px' }}>
       <Grid
         size={12}
         gap={2}
@@ -196,8 +196,8 @@ const AddCounselorDialog = ({ isOpen, callbackClose, selectedCategory, assignedC
   }, [isOpen])
 
   return (
-    <Dialog maxWidth='lg' fullWidth open={isOpen} onClose={handleClose} TransitionComponent={Fade}>
-      <CustomDialogTitle title='상담사 추가' />
+    <Dialog maxWidth='md' fullWidth open={isOpen} onClose={handleClose} TransitionComponent={Fade}>
+      <CustomDialogTitle title='담당 상담사 추가' subtitle='추가할 상담사를 선택하세요.' />
       <DialogContent sx={{ p: 0, height: '600px' }}>
         <Grid container sx={{ height: '100%', px: 4 }}>
           {/* 왼쪽: 전체 상담사 리스트 */}
@@ -234,7 +234,7 @@ const AddCounselorDialog = ({ isOpen, callbackClose, selectedCategory, assignedC
           취소
         </Button>
         <Button variant='contained' color='primary' onClick={handleSave}>
-          저장
+          확인
         </Button>
       </DialogActions>
     </Dialog>

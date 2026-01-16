@@ -22,6 +22,7 @@ import CustomChip from '@/app/(dashboard)/brand/chat-counsel/_components/shared/
  * @param {string} props.headerTitle - 헤더 제목 (기본값: "시작 메시지")
  * @param {Function} props.onHeaderClick - 헤더 클릭 핸들러 () => void
  * @param {ReactNode} props.headerAction - 헤더 액션 버튼 (예: + 버튼)
+ * @param {number|string} props.headerHeight - 헤더 높이 (px 단위, 기본값: auto)
  * @param {number} props.maxRootCategories - 최상위 카테고리 최대 개수 (기본값: 50)
  * @param {number} props.maxDepth - 하위 분류 최대 뎁스 (기본값: 10)
  * @param {number} props.maxChildren - 각 카테고리의 최대 하위 항목 개수 (기본값: 10)
@@ -37,6 +38,7 @@ function CategoryTreeView({
   headerTitle = '시작 메시지',
   onHeaderClick,
   headerAction,
+  headerHeight,
   maxRootCategories = 50,
   maxDepth = 10,
   maxChildren = 10,
@@ -289,7 +291,7 @@ function CategoryTreeView({
       }}
     >
       {/* 헤더 */}
-      {onHeaderClick && (
+      {(onHeaderClick || headerTitle || headerAction) && (
         <Box
           onClick={onHeaderClick}
           sx={{
@@ -299,16 +301,24 @@ function CategoryTreeView({
             p: 4,
             paddingLeft: '24px',
             flexShrink: 0,
-            cursor: 'pointer',
+            cursor: onHeaderClick ? 'pointer' : 'default',
             borderBottom: '1px solid var(--mui-palette-divider)',
-            '&:hover': {
-              backgroundColor: 'var(--mui-palette-action-hover)'
-            }
+            ...(headerHeight && {
+              height: typeof headerHeight === 'number' ? `${headerHeight}px` : headerHeight,
+              minHeight: typeof headerHeight === 'number' ? `${headerHeight}px` : headerHeight
+            }),
+            ...(onHeaderClick && {
+              '&:hover': {
+                backgroundColor: 'var(--mui-palette-action-hover)'
+              }
+            })
           }}
         >
-          <Typography variant='body1Medium' fontWeight={600}>
-            {headerTitle}
-          </Typography>
+          {headerTitle && (
+            <Typography variant='body1Medium' color='text.primary' fontWeight={600}>
+              {headerTitle}
+            </Typography>
+          )}
           <Box onClick={e => e.stopPropagation()}>
             {headerAction && isValidElement(headerAction)
               ? cloneElement(headerAction, { disabled: !canAddCategory(null, 0) })

@@ -25,7 +25,7 @@ import { DROPZONE_CONFIG_IMAGE } from '@utils/dropzone/dropzoneConfigs'
 import { SURVEY_TITLE_MAX_LENGTH } from '@/app/(dashboard)/brand/survey/_components/shared/const'
 
 /* Utils */
-import { useAlert } from '@/components/dialog/AlertTwc'
+import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'
 import { useDropzoneFile } from '@/utils/dropzone'
 
 /* API */
@@ -38,6 +38,9 @@ const SurveyRegister = () => {
   const [endDate, setEndDate] = useState(null)
   const [surveyContent, setSurveyContent] = useState('')
   const [surveyImage, setSurveyImage] = useState(null)
+
+  const [alertOpen, setAlertOpen] = useState(false)
+  const [alertMessage, setAlertMessage] = useState({ title: '', message: '' })
 
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
@@ -73,7 +76,8 @@ const SurveyRegister = () => {
           setSurveyImage(result.data.imageUrl)
         })
         .catch(error => {
-          // alert open
+          setAlertMessage({ title: '', message: error })
+          setAlertOpen(true)
         })
     }
   }, [files])
@@ -173,6 +177,16 @@ const SurveyRegister = () => {
 
   return (
     <Grid container direction='column' sx={{ gap: '16px' }}>
+      <AlertTwc
+        title={alertMessage.title}
+        message={alertMessage.message}
+        isOpen={alertOpen}
+        useCancel={true}
+        setButton={{ name: '확인', color: 'primary' }}
+        callbackAlertEvent={() => {
+          setAlertOpen(false)
+        }}
+      />
       <BaseCard>
         <BaseCardContent>
           <Typography variant='h6'>

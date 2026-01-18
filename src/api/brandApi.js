@@ -204,16 +204,20 @@ const api = {
       // 설문조사 설정 불러오기
       getSurveySettings: data =>
         authRequest.get(`/api/v1/service/brands/${data.brandId}/survey-settings`, { params: data.sendData }),
-
       // 설문조사 설정 저장하기
       saveSurveySettings: data => authRequest.post(`/api/brand/customOption/survey/update`, data.sendData),
-
       // 설문조사 진행상태 리스트 불러오기
       getSurveyProgressList: data => authRequest.get(`/api/survey/fetchSurveyListPaging`, { params: data.sendData }),
-
+      // 설문조사 설문진행 상태인지 체크
+      getCheckReserved: data => authRequest.get(`[get] /api/survey/checkReserved`, data.sendData),
+      // 상태 업데이트
+      postUpdateSurveyState: data => authRequest.post(`/api/survey/updateSurveyState`, data.sendData),
+      // 설문조사 상세 조회
+      getFetchSurvey: data => authRequest.get(`/api/survey/fetch`, { params: data.sendData }),
       // 설문조사 등록
-      createSurvey: data => authRequest.post(`/api/survey/create/${data.brandId}`, data.sendData),
-
+      postCreateSurvey: data => authRequest.post(`/api/survey/create/${data.brandId}`, data.sendData),
+      // 설문조사 수정
+      postUpdateSurvey: data => authRequest.post(`/api/survey/update/${data.brandId}`, data.sendData),
       // 설문조사 등록 시 파일 업로드
       fileUpload: data => authMultiPartRequest.post(`/api/external/fileUpload`, data.sendData)
     }

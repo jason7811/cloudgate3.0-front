@@ -92,8 +92,8 @@ const SurveySetting = () => {
         const data = response.data
         const option = data.surveyCustomOption
         setSurveyUse(option.USE_SURVEY ? 'used' : 'unused')
-        setCallSendChannel(option.SURVEY_NUMBER_SEND_CHANNEL)
-        setChannelType(option.SURVEY_CHANNEL ? option.SURVEY_CHANNEL : 'TALK')
+        // setCallSendChannel(option.SURVEY_NUMBER_SEND_CHANNEL)
+        setChannelType('TALK')
         setTalkAutoSendTime(option.SEND_TIMING)
         setValue(
           'surveyMessage',
@@ -193,9 +193,9 @@ const SurveySetting = () => {
                   <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
                     <RadioBox value='TALK' label='톡' control={<Radio />} />
                   </Grid>
-                  <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
+                  {/* <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
                     <RadioBox value='TALK_CALL' label='톡 & 콜' control={<Radio />} />
-                  </Grid>
+                  </Grid> */}
                 </Grid>
               </RadioGroup>
             </BaseCardContent>
@@ -255,7 +255,7 @@ const SurveySetting = () => {
           </BaseCard>
 
           {/* 톡&콜 상담 시 콜 상담 발송 채널 설정 */}
-          {channelType === 'TALK_CALL' && (
+          {/* {channelType === 'TALK_CALL' && (
             <BaseCard sx={{ mt: 4 }}>
               <BaseCardContent>
                 <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
@@ -286,7 +286,7 @@ const SurveySetting = () => {
                 </RadioGroup>
               </BaseCardContent>
             </BaseCard>
-          )}
+          )} */}
 
           {/* 설문조사 안내 메시지 */}
           <BaseCard sx={{ mt: 4 }}>

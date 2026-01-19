@@ -34,7 +34,6 @@ import api from '@/api/brandApi'
 
 const SurveyRegister = () => {
   const [surveyItems, setSurveyItems] = useState([{ id: 1 }])
-  const surveyItemsRequestRef = useRef([{ id: 1 }])
   const { showAlert } = useAlert()
   const [startDate, setStartDate] = useState(null)
   const [endDate, setEndDate] = useState(null)
@@ -167,10 +166,6 @@ const SurveyRegister = () => {
       return [...prev]
     })
   }
-
-  useEffect(() => {
-    surveyItemsRequestRef.current = surveyItems
-  }, [surveyItems])
 
   const clickSaveButton = () => {
     api.surveyManageApi().postCreateSurvey({

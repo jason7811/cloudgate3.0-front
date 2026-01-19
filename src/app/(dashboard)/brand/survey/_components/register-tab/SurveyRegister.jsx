@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useSearchParams, useRouter } from 'next/navigation'
 import { Controller, useForm } from 'react-hook-form'
 
 /* MUI Components */
@@ -43,6 +43,7 @@ const SurveyRegister = () => {
   const [alertOpen, setAlertOpen] = useState(false)
   const [alertMessage, setAlertMessage] = useState({ title: '', message: '' })
 
+  const router = useRouter()
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
 
@@ -175,6 +176,17 @@ const SurveyRegister = () => {
       callback: () => {
         setValue('surveyTitle', `[복사본] ${surveyTitle ? surveyTitle : '제목 없는 설문조사'}`.slice(0, 50))
         setAlertOpen(false)
+      }
+    })
+    setAlertOpen(true)
+  }
+
+  const clickCancelButton = () => {
+    setAlertMessage({
+      title: '',
+      message: '설문조사 등록에서 나가시겠습니까?\n마지막 저장 후 수정된 내용은 저장되지 않습니다.',
+      callback: () => {
+        router.back()
       }
     })
     setAlertOpen(true)
@@ -355,13 +367,13 @@ const SurveyRegister = () => {
           사본 만들기
         </Button>
         <Box sx={{ display: 'flex', gap: 2 }}>
-          <Button variant='tonal'>미리보기</Button>
+          <Button variant='tonal' color='secondary' onClick={clickCancelButton}>
+            취소
+          </Button>
           <Button variant='contained' color='primary' onClick={clickSaveButton}>
             저장
           </Button>
-          <Button variant='tonal' color='secondary'>
-            취소
-          </Button>
+          <Button variant='tonal'>미리보기</Button>
         </Box>
       </Box>
     </Grid>

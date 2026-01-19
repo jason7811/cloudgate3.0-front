@@ -1,22 +1,28 @@
-import React from 'react'
+'use client'
+
+import { useState, useEffect, Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
+
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import { SURVEY_MOCK_DATA } from '@/app/(dashboard)/brand/survey/_components/shared/mockData'
+
 import SurveyPreviewClient from './_components/SurveyPreviewClient'
+import api from '@/api/brandApi'
 
-// Static export를 위한 generateStaticParams
-export function generateStaticParams() {
-  return SURVEY_MOCK_DATA.map(survey => ({
-    surveyId: survey.id.toString()
-  }))
-}
+function SurveyPreviewContent() {
+  const searchParams = useSearchParams()
+  const surveyId = searchParams.get('surveyId')
 
-async function SurveyPreviewPage({ params }) {
-  const { surveyId } = await params
-  const surveyIdNum = parseInt(surveyId)
-  
   // 설문조사 데이터 찾기
-  const survey = SURVEY_MOCK_DATA.find(s => s.id === surveyIdNum)
+  const [survey, setSurvey] = useState(null)
+
+  useEffect(() => {
+    api.surveyManageApi().getFetchSurvey({
+      sendData: {
+        surveyId: surveyId
+      }
+    })
+  }, [])
 
   if (!survey) {
     return (
@@ -29,4 +35,10 @@ async function SurveyPreviewPage({ params }) {
   return <SurveyPreviewClient survey={survey} />
 }
 
-export default SurveyPreviewPage
+export default function SurveyPreviewPage() {
+  return (
+    <Suspense fallback={<Box className='content-center'>Loading...</Box>}>
+      <SurveyPreviewContent />
+    </Suspense>
+  )
+}

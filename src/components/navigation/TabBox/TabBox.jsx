@@ -65,7 +65,7 @@ const TabList = styled(MuiTabList)(({ theme }) => ({
  * 5. 드롭다운 메뉴의 가로 크기는 260px로 고정됩니다
  */
 const TabBox = props => {
-  const { tabList, callbackEvent, activeTab: externalActiveTab } = props
+  const { tabList, callbackEvent, activeTab: externalActiveTab, sx } = props
 
   // 현재 활성화된 탭의 value (children의 value일 수도 있음)
   // externalActiveTab이 제공되면 외부에서 제어, 그렇지 않으면 내부 상태 사용
@@ -157,7 +157,7 @@ const TabBox = props => {
 
   return (
     <TabContext value={tabContextValue}>
-      <Grid container spacing={6}>
+      <Grid container spacing={6} sx={sx}>
         <Grid size={{ xs: 12 }}>
           <TabList variant='scrollable' scrollButtons='auto' onChange={handleChangeTab}>
             {tabList.map((item, index) => {

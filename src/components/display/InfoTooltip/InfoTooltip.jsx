@@ -10,14 +10,20 @@ const NoMaxWidthTooltip = styled(({ className, ...props }) => <Tooltip {...props
 
 // ** 툴팁 컴포넌트
 const InfoTooltip = ({ content, iconSize = '20px', sx }) => {
+  const isString = typeof content === 'string'
+
   return (
     <>
       <NoMaxWidthTooltip
         arrow
         title={
-          <Typography variant='Tooltip' color='text.white' sx={{ whiteSpace: 'pre-line' }}>
-            {content}
-          </Typography>
+          isString ? (
+            <Typography variant='Tooltip' color='text.white' sx={{ whiteSpace: 'pre-line' }}>
+              {content}
+            </Typography>
+          ) : (
+            content
+          )
         }
         sx={sx}
       >

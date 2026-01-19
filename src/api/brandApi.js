@@ -220,6 +220,7 @@ const api = {
       postUpdateSurvey: data => authRequest.post(`/api/survey/update/${data.brandId}`, data.sendData),
       // 설문조사 등록 시 파일 업로드
       fileUpload: data => authMultiPartRequest.post(`/api/external/fileUpload`, data.sendData),
+      // 브랜드의 설문조사 관련 옵션 조회 (설문조사 설정 불러오기 아닌 다른 거 사용하는 이유: vue 프로젝트 코드 동일하게 하고자)
       getSurveyOptionByBrand: data =>
         authRequest.get(`/api/external/survey/fetchBrandSurveyOption`, { params: data.sendData })
     }

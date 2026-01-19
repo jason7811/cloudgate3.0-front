@@ -37,6 +37,7 @@ const SurveySetting = () => {
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
   const [alertOpen, setAlertOpen] = useState(false)
+  const [alertMessage, setAlertMessage] = useState({ title: '', message: '' })
   const [surveyUse, setSurveyUse] = useState('unused') // 'used' = 사용, 'unused' = 사용 안 함
   const [channelType, setChannelType] = useState('TALK') // 'TALK' = 톡, 'TALK_CALL' = 톡&콜
   const [talkAutoSendTime, setTalkAutoSendTime] = useState('AGENT_END_COUNSELING')
@@ -111,31 +112,58 @@ const SurveySetting = () => {
 
   // '{"ALLOW_SURVEY_SETTINGS":true,"USE_SURVEY":true,"SURVEY_NUMBER_SEND_CHANNEL":"KAKAO_INSTANT_MESSAGE","USE_ALTERNATIVE_MESSAGE_ON_FAIL":false,"MESSAGE_TEMPLATE_ID":1888,"SURVEY_INCOMING_MSG":"고객님, 설문조사 참여를 부탁드립니다!","SURVEY_CHANNEL":"TALK_CALL","SEND_TIMING":"AGENT_END_COUNSELING"}'
   const clickSaveButton = () => {
-    api
-      .surveyManageApi()
-      .saveSurveySettings({
-        sendData: {
-          brandId: brandId,
-          customOption: JSON.stringify({
-            ALLOW_SURVEY_SETTINGS: allowSurveySettings.current,
-            USE_SURVEY: surveyUse === 'used',
-            SURVEY_NUMBER_SEND_CHANNEL: callSendChannel,
-            USE_ALTERNATIVE_MESSAGE_ON_FAIL: useAlternativeMessageOnFail.current,
-            MESSAGE_TEMPLATE_ID: messageTemplateId.current,
-            SURVEY_INCOMING_MSG: surveyMessage,
-            SURVEY_CHANNEL: channelType,
-            SEND_TIMING: talkAutoSendTime
-          })
+    if (optionData.current.hasActiveSurveys && surveyUse === 'unused') {
+      setAlertMessage({
+        title: '설문조사 설정',
+        message: '진행 중인 설문조사도 중단됩니다.\n계속하시겠습니까?',
+        callback: () => {
+          api
+            .surveyManageApi()
+            .saveSurveySettings({
+              sendData: {
+                brandId: brandId,
+                customOption: JSON.stringify({
+                  ALLOW_SURVEY_SETTINGS: allowSurveySettings.current,
+                  USE_SURVEY: surveyUse === 'used',
+                  SURVEY_NUMBER_SEND_CHANNEL: callSendChannel,
+                  USE_ALTERNATIVE_MESSAGE_ON_FAIL: useAlternativeMessageOnFail.current,
+                  MESSAGE_TEMPLATE_ID: messageTemplateId.current,
+                  SURVEY_INCOMING_MSG: surveyMessage,
+                  SURVEY_CHANNEL: channelType,
+                  SEND_TIMING: talkAutoSendTime
+                })
+              }
+            })
+            .then(() => {
+              setAlertMessage({ title: '', message: '저장되었습니다.' })
+              setAlertOpen(true)
+            })
         }
       })
-      .then(() => {
-        setAlertOpen(true)
-      })
-  }
-
-  const alertMessage = {
-    title: '',
-    message: '저장되었습니다.'
+      setAlertOpen(true)
+    } else {
+      api
+        .surveyManageApi()
+        .saveSurveySettings({
+          sendData: {
+            brandId: brandId,
+            customOption: JSON.stringify({
+              ALLOW_SURVEY_SETTINGS: allowSurveySettings.current,
+              USE_SURVEY: surveyUse === 'used',
+              SURVEY_NUMBER_SEND_CHANNEL: callSendChannel,
+              USE_ALTERNATIVE_MESSAGE_ON_FAIL: useAlternativeMessageOnFail.current,
+              MESSAGE_TEMPLATE_ID: messageTemplateId.current,
+              SURVEY_INCOMING_MSG: surveyMessage,
+              SURVEY_CHANNEL: channelType,
+              SEND_TIMING: talkAutoSendTime
+            })
+          }
+        })
+        .then(() => {
+          setAlertMessage({ title: '', message: '저장되었습니다.' })
+          setAlertOpen(true)
+        })
+    }
   }
 
   return (
@@ -146,8 +174,12 @@ const SurveySetting = () => {
         isOpen={alertOpen}
         useCancel={true}
         setButton={{ name: '확인', color: 'primary' }}
-        callbackAlertEvent={() => {
-          setAlertOpen(false)
+        callbackAlertEvent={event => {
+          if (event !== 'cancel' && alertMessage.callback) {
+            alertMessage.callback()
+          } else {
+            setAlertOpen(false)
+          }
         }}
       />
       <BaseCard>

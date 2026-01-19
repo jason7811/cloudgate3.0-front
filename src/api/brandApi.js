@@ -209,7 +209,7 @@ const api = {
       // 설문조사 진행상태 리스트 불러오기
       getSurveyProgressList: data => authRequest.get(`/api/survey/fetchSurveyListPaging`, { params: data.sendData }),
       // 설문조사 설문진행 상태인지 체크
-      getCheckReserved: data => authRequest.get(`[get] /api/survey/checkReserved`, data.sendData),
+      getCheckReserved: data => authRequest.get(`/api/survey/checkReserved`, { params: data.sendData }),
       // 상태 업데이트
       postUpdateSurveyState: data => authRequest.post(`/api/survey/updateSurveyState`, data.sendData),
       // 설문조사 상세 조회
@@ -219,7 +219,9 @@ const api = {
       // 설문조사 수정
       postUpdateSurvey: data => authRequest.post(`/api/survey/update/${data.brandId}`, data.sendData),
       // 설문조사 등록 시 파일 업로드
-      fileUpload: data => authMultiPartRequest.post(`/api/external/fileUpload`, data.sendData)
+      fileUpload: data => authMultiPartRequest.post(`/api/external/fileUpload`, data.sendData),
+      getSurveyOptionByBrand: data =>
+        authRequest.get(`/api/external/survey/fetchBrandSurveyOption`, { params: data.sendData })
     }
   },
   // AI FAQ 어시스턴트

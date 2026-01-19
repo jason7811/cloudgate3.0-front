@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 
 /* MUI Imports */
 import Box from '@mui/material/Box'
@@ -42,35 +43,74 @@ const ActionButton = ({ buttonType, sx, surveyId, onClick }) => {
 const SurveyActionButtons = ({ surveyType, surveyId }) => {
   const isScheduled = surveyType === 'scheduled'
 
+  const searchParams = useSearchParams()
+  const brandId = searchParams.get('brandId')
   const [alertOpen, setAlertOpen] = useState(false)
   const [alertMessage, setAlertMessage] = useState({ title: '', message: '', process: '' })
 
   const clickWaitingButton = () => {
-    setAlertMessage({
-      title: '',
-      message: '설문조사를 진행하시겠습니까?\n진행 이후 내용 수정은 불가합니다.',
-      callback: () => {
-        setAlertOpen(false)
+    api
+      .surveyManageApi()
+      .getSurveyOptionByBrand({
+        sendData: {
+          type: 'CLOUD_GATE',
+          brandId: brandId
+        }
+      })
+      .then(result => {
+        const option = JSON.parse(result.data.data.surveyData)
         api
           .surveyManageApi()
-          .postUpdateSurveyState({
+          .getCheckReserved({
             sendData: {
-              surveyId: surveyId,
-              surveyStatus: 'RESERVED'
+              surveyId: surveyId
             }
           })
           .then(result => {
-            if (result.data.code !== 0) throw result.data.message
-            setAlertMessage({ title: '', message: '설문조사가 진행됩니다.' })
+            const data = result.data
+            if (data.code !== 0) {
+              if (data.code === -16014) {
+                if (option.SEND_TIMING !== 'AGENT_END_COUNSELING') {
+                  setAlertMessage({
+                    title: '',
+                    message:
+                      '동일한 기간에 진행 중인 설문조사가 있습니다.<br>설문조사 설정에서 톡 상담 시 자동전송 시점을<br/><strong>"상담사 상담 종료 시"</strong>로 변경하고 다시 시도해주세요.'
+                  })
+                  setAlertOpen(true)
+                  return
+                }
+              }
+            } else {
+              if (result.data.code !== 0) throw result.data.message
+            }
+
+            setAlertMessage({
+              title: '',
+              message: '설문조사를 진행하시겠습니까?\n진행 이후 내용 수정은 불가합니다.',
+              callback: () => {
+                setAlertOpen(false)
+                api
+                  .surveyManageApi()
+                  .postUpdateSurveyState({
+                    sendData: {
+                      surveyId: surveyId,
+                      surveyStatus: 'RESERVED'
+                    }
+                  })
+                  .then(result => {
+                    if (result.data.code !== 0) throw result.data.message
+                    setAlertMessage({ title: '', message: '설문조사가 진행됩니다.' })
+                    setAlertOpen(true)
+                  })
+                  .catch(error => {
+                    setAlertMessage({ title: '', message: error, process: 'error' })
+                    setAlertOpen(true)
+                  })
+              }
+            })
             setAlertOpen(true)
           })
-          .catch(error => {
-            setAlertMessage({ title: '', message: error, process: 'error' })
-            setAlertOpen(true)
-          })
-      }
-    })
-    setAlertOpen(true)
+      })
   }
 
   const clickInProgressButton = () => {

@@ -161,6 +161,7 @@ const SurveyQuestionItem = ({
                     helperText={
                       saveFieldError && (!question || !question.length) ? '설문조사 질문 내용을 입력해 주세요.' : ''
                     }
+                    maxLength={50}
                   />
                   <Divider sx={QuestionInputStyle.divider} />
                 </>

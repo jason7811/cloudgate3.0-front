@@ -118,6 +118,18 @@ const SurveySetting = () => {
       return
     }
 
+    const regex = /(\u00a9|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/g
+    const removeEmojis = surveyMessage.replace(regex, '')
+    if (removeEmojis.length !== surveyMessage.length) {
+      setAlertMessage({
+        title: '',
+        message: '통신사 정책에 따라 Emoji (🙂, 😄, 🎉, 👍, ...)\n형태는 발송이 불가능합니다.',
+        useCancel: false
+      })
+      setAlertOpen(true)
+      return
+    }
+
     if (optionData.current.hasActiveSurveys && surveyUse === 'unused') {
       setAlertMessage({
         title: '설문조사 설정',
@@ -178,7 +190,7 @@ const SurveySetting = () => {
         title={alertMessage.title}
         message={alertMessage.message}
         isOpen={alertOpen}
-        useCancel={true}
+        useCancel={alertMessage.useCancel !== undefined ? alertMessage.useCancel : true}
         setButton={{ name: '확인', color: 'primary' }}
         callbackAlertEvent={event => {
           if (event !== 'cancel' && alertMessage.callback) {

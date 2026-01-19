@@ -19,7 +19,13 @@ import { QuestionInputStyle } from './style'
 import CustomTextField from '@core/components/mui/TextField'
 import { QuestionTypeSelector, OptionalAnswer, SubjectiveAnswer } from './question-items'
 
-const SurveyQuestionItem = ({ surveyItemId, surveyItems, onSurveyItemsChange, onDeleteQuestion }) => {
+const SurveyQuestionItem = ({
+  surveyItemId,
+  surveyItems,
+  onSurveyItemsChange,
+  onDeleteQuestion,
+  updateSurveyItemById
+}) => {
   // 설문조사 유형 (single: 객관식 단일, multiple: 객관식 복수, subjective: 주관식)
   const [surveyType, setSurveyType] = useState('single')
   // 답변 필수 여부
@@ -81,6 +87,10 @@ const SurveyQuestionItem = ({ surveyItemId, surveyItems, onSurveyItemsChange, on
 
   useEffect(() => {
     requestRef.current = { ...requestRef.current, mandatory: replyRequired === 'replyRequired' }
+
+    requestAnimationFrame(() => {
+      updateSurveyItemById(surveyItemId, requestRef.current)
+    })
   }, [replyRequired])
 
   useEffect(() => {
@@ -88,6 +98,10 @@ const SurveyQuestionItem = ({ surveyItemId, surveyItems, onSurveyItemsChange, on
       ...requestRef.current,
       templateType: surveyType === 'single' ? 'RADIO' : surveyType === 'multiple' ? 'CHECKBOX' : 'TEXT'
     }
+
+    requestAnimationFrame(() => {
+      updateSurveyItemById(surveyItemId, requestRef.current)
+    })
   }, [surveyType])
 
   useEffect(() => {
@@ -95,6 +109,10 @@ const SurveyQuestionItem = ({ surveyItemId, surveyItems, onSurveyItemsChange, on
       ...requestRef.current,
       title: question
     }
+
+    requestAnimationFrame(() => {
+      updateSurveyItemById(surveyItemId, requestRef.current)
+    })
   }, [question])
 
   useEffect(() => {
@@ -102,6 +120,10 @@ const SurveyQuestionItem = ({ surveyItemId, surveyItems, onSurveyItemsChange, on
       ...requestRef.current,
       buttons: answerItems
     }
+
+    requestAnimationFrame(() => {
+      updateSurveyItemById(surveyItemId, requestRef.current)
+    })
   }, [answerItems])
 
   return (

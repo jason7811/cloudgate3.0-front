@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Controller, useForm } from 'react-hook-form'
 
@@ -34,6 +34,7 @@ import api from '@/api/brandApi'
 
 const SurveyRegister = () => {
   const [surveyItems, setSurveyItems] = useState([{ id: 1 }])
+  const surveyItemsRequestRef = useRef([{ id: 1 }])
   const { showAlert } = useAlert()
   const [startDate, setStartDate] = useState(null)
   const [endDate, setEndDate] = useState(null)
@@ -158,6 +159,18 @@ const SurveyRegister = () => {
   const changeSurveyContent = (event, value) => {
     setSurveyContent(event.target.value)
   }
+
+  const updateSurveyItemById = (id, data) => {
+    setSurveyItems(prev => {
+      const findIndex = prev.findIndex(v => v.id === id)
+      prev[findIndex] = { ...prev[findIndex], ...data }
+      return [...prev]
+    })
+  }
+
+  useEffect(() => {
+    surveyItemsRequestRef.current = surveyItems
+  }, [surveyItems])
 
   const clickSaveButton = () => {
     api.surveyManageApi().postCreateSurvey({
@@ -298,6 +311,7 @@ const SurveyRegister = () => {
           surveyItems={surveyItems}
           onSurveyItemsChange={setSurveyItems}
           onDeleteQuestion={handleDeleteQuestion}
+          updateSurveyItemById={updateSurveyItemById}
         />
       ))}
 

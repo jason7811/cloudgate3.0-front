@@ -79,9 +79,9 @@ const SurveyActionButtons = ({ surveyType, surveyId }) => {
                   setAlertOpen(true)
                   return
                 }
+              } else {
+                throw result.data.message
               }
-            } else {
-              if (result.data.code !== 0) throw result.data.message
             }
 
             setAlertMessage({

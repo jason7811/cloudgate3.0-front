@@ -42,17 +42,7 @@ function getComparator(order, orderBy) {
 
 // * 테이블 툴바 컴포넌트
 function EnhancedTableToolbar(props) {
-  const {
-    numSelected,
-    title,
-    rowsPerPage,
-    onRowsPerPageChange,
-    onAddClick,
-    onDeleteClick,
-    useSampleDownload,
-    onSampleDownloadClick
-  } = props
-
+  const { selected, title, rowsPerPage, onRowsPerPageChange, buttonList, onButtonEvent } = props
   return (
     <Toolbar
       disableGutters
@@ -61,9 +51,57 @@ function EnhancedTableToolbar(props) {
       <Typography variant='h5' id='tableTitle' component='div'>
         {title}
       </Typography>
-
+      {/* 버튼 */}
       <Box sx={{ display: 'flex', gap: '10px', marginLeft: 'auto', alignItems: 'center' }}>
-        <IconButton onClick={onDeleteClick} disabled={numSelected === 0 || !onDeleteClick} title='삭제'>
+        {buttonList &&
+          buttonList.map(button => {
+            const iconClass =
+              button.icon ||
+              (button.id === 'deleteRow' ? 'tabler-trash' : button.id === 'addRow' ? 'tabler-plus' : null)
+            if (iconClass && button.name) {
+              return (
+                <Button
+                  key={button.id}
+                  variant='outlined'
+                  color='secondary'
+                  size='small'
+                  startIcon={<i className={iconClass} />}
+                  onClick={event => onButtonEvent?.(event, { id: button.id, selected: selected })}
+                  disabled={button.useSelNum ? selected.length === 0 : false}
+                >
+                  {button.name}
+                </Button>
+              )
+            } else {
+              if (iconClass) {
+                return (
+                  <IconButton
+                    key={button.id}
+                    onClick={event => onButtonEvent?.(event, { id: button.id, selected: selected })}
+                    disabled={button.id === 'deleteRow' ? selected.length === 0 : false}
+                  >
+                    <i className={iconClass} />
+                  </IconButton>
+                )
+              }
+              if (button.name) {
+                return (
+                  <Button
+                    key={button.id}
+                    variant='outlined'
+                    color='secondary'
+                    size='small'
+                    onClick={event => onButtonEvent?.(event, { id: button.id, selected: selected })}
+                    disabled={button.useSelNum ? selected.length === 0 : false}
+                  >
+                    {button.name}
+                  </Button>
+                )
+              }
+            }
+            return null
+          })}
+        {/* <IconButton onClick={onDeleteClick} disabled={numSelected === 0 || !onDeleteClick} title='삭제'>
           <i className='tabler-trash' />
         </IconButton>
         <IconButton onClick={onAddClick} disabled={!onAddClick} title='추가'>
@@ -73,7 +111,7 @@ function EnhancedTableToolbar(props) {
           <Button variant='tonal' color='success' onClick={onSampleDownloadClick}>
             액셀 다운로드
           </Button>
-        )}
+        )} */}
         <FormControl size='small' sx={{ minWidth: 80 }}>
           <Select value={rowsPerPage} onChange={onRowsPerPageChange} displayEmpty sx={{ height: '36px' }}>
             <MenuItem value={15}>15</MenuItem>
@@ -192,9 +230,11 @@ export default function CustomTable({
   data = [],
   headCells = [],
   onRowClick,
+  buttonList,
+  onButtonEvent,
   onSelectedChange,
-  onAddClick,
-  onDeleteClick,
+  // onAddClick,
+  // onDeleteClick,
   emptyMessage = '등록된 데이터가 없습니다.',
   useSampleDownload = false,
   onSampleDownloadClick,
@@ -245,6 +285,7 @@ export default function CustomTable({
     } else if (selectedIndex > 0) {
       newSelected = newSelected.concat(selected.slice(0, selectedIndex), selected.slice(selectedIndex + 1))
     }
+    console.log('선택된 항목:', newSelected)
     setSelected(newSelected)
     onSelectedChange?.(newSelected)
   }
@@ -303,12 +344,15 @@ export default function CustomTable({
   return (
     <Box sx={{ width: '100%' }}>
       <EnhancedTableToolbar
+        selected={selected}
         numSelected={selected.length}
         title={title}
         rowsPerPage={rowsPerPage}
         onRowsPerPageChange={handleChangeRowsPerPage}
-        onAddClick={onAddClick}
-        onDeleteClick={onDeleteClick}
+        buttonList={buttonList}
+        onButtonEvent={onButtonEvent}
+        // onAddClick={onAddClick}
+        // onDeleteClick={onDeleteClick}
         useSampleDownload={useSampleDownload}
         onSampleDownloadClick={onSampleDownloadClick}
       />

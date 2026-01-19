@@ -46,7 +46,7 @@ const SurveyRegister = () => {
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
 
-  const { control, watch } = useForm({
+  const { control, watch, setValue } = useForm({
     defaultValues: {
       surveyTitle: ''
     }
@@ -165,6 +165,10 @@ const SurveyRegister = () => {
       prev[findIndex] = { ...prev[findIndex], ...data }
       return [...prev]
     })
+  }
+
+  const clickCopyButton = () => {
+    setValue('surveyTitle', `[복사본] ${surveyTitle}`.slice(0, 50))
   }
 
   const clickSaveButton = () => {
@@ -337,7 +341,7 @@ const SurveyRegister = () => {
 
       {/* 저장 버튼 */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: CONTENT_WIDTH }}>
-        <Button variant='outlined' color='primary'>
+        <Button variant='outlined' color='primary' onClick={clickCopyButton}>
           <i className='tabler-files text-[20px]' style={{ marginRight: '8px' }} />
           사본 만들기
         </Button>

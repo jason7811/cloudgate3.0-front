@@ -168,7 +168,16 @@ const SurveyRegister = () => {
   }
 
   const clickCopyButton = () => {
-    setValue('surveyTitle', `[복사본] ${surveyTitle ? surveyTitle : '제목 없는 설문조사'}`.slice(0, 50))
+    setAlertMessage({
+      title: '',
+      message:
+        '작성 중인 설문조사가 저장되지 않았습니다.\n저장하지 않으시면 작성 중인 내용이 사라집니다.\n이 설문조사의 사본을 만드시겠습니까?',
+      callback: () => {
+        setValue('surveyTitle', `[복사본] ${surveyTitle ? surveyTitle : '제목 없는 설문조사'}`.slice(0, 50))
+        setAlertOpen(false)
+      }
+    })
+    setAlertOpen(true)
   }
 
   const clickSaveButton = () => {
@@ -214,8 +223,8 @@ const SurveyRegister = () => {
         isOpen={alertOpen}
         useCancel={true}
         setButton={{ name: '확인', color: 'primary' }}
-        callbackAlertEvent={() => {
-          if (alertMessage.callback) {
+        callbackAlertEvent={event => {
+          if (event !== 'cancel' && alertMessage.callback) {
             alertMessage.callback()
           } else {
             setAlertOpen(false)

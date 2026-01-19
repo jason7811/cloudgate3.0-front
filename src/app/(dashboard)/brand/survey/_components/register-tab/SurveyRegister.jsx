@@ -336,13 +336,13 @@ const SurveyRegister = () => {
       <AddBoxButton onClick={handleAddSurveyItem} children='설문 항목 추가' />
 
       {/* 저장 버튼 */}
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', width: CONTENT_WIDTH }}>
-        {/* <Button variant='outlined' color='primary'>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: CONTENT_WIDTH }}>
+        <Button variant='outlined' color='primary'>
           <i className='tabler-files text-[20px]' style={{ marginRight: '8px' }} />
           사본 만들기
-        </Button> */}
+        </Button>
         <Box sx={{ display: 'flex', gap: 2 }}>
-          {/* <Button variant='tonal'>미리보기</Button> */}
+          <Button variant='tonal'>미리보기</Button>
           <Button variant='contained' color='primary' onClick={clickSaveButton}>
             저장
           </Button>

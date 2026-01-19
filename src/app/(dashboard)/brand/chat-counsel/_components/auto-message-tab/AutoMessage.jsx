@@ -505,8 +505,8 @@ function AutoMessage() {
       )}
       {activeTab === 'kakao message' && (
         <Grid container direction='column' spacing={6} sx={{ width: CONTENT_WIDTH }}>
-          <CounselStatusView ref={counselStatusViewRef} />
-          <InfoBox
+          {linkStatus !== KAKAO_COUNSEL_LINK_STATUS.NEEDS_LINK && (
+          <><CounselStatusView ref={counselStatusViewRef} /><InfoBox
             title={KAKAO_MESSAGE_CONFIG.infoBoxContent[0].title}
             content={KAKAO_MESSAGE_CONFIG.infoBoxContent[0].content}
             icon='tabler-info-circle'
@@ -520,7 +520,8 @@ function AutoMessage() {
             >
               신청하기
             </Button>
-          </Box>
+          </Box></>)}
+          
         </Grid>
       )}
       {/* 확인 다이얼로그 */}

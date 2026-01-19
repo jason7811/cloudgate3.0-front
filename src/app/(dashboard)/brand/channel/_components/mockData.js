@@ -17,7 +17,7 @@
 
 // !TODO: 실제 서버에서 내려주는 데이터로 변경 필요 
 const channelDataByBrand = {
-  daegu: [
+  6737: [
     {
       id: 1,
       channelType: 'webchat', // 웹챗/챗봇
@@ -69,7 +69,7 @@ const channelDataByBrand = {
       linkedDate: '2024-01-15'
     }
   ],
-  seoul: [
+  6736: [
     {
       id: 1,
       channelType: 'kakao_counsel',

@@ -92,7 +92,11 @@ const channelDataByBrand = {
       channelType: 'naver_talk',
       icon: '/images/icon/naver_talk_icon.svg',
       title: '네이버 톡톡',
-      isLinked: false
+      isLinked: true,
+      linkedDate: '2024-01-20',
+      naverTalkAccountId: 'wtwcm3',
+      naverTalkApiKey: '1234567890',
+      naverTalkWebhookUrl: 'https://staging.thecloudgate.io/api/external/naverTalk/webhook'
     },
     {
       id: 3,

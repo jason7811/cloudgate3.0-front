@@ -54,7 +54,8 @@ function ChannelPageContent() {
       channel.channelType === 'webchat' ||
       channel.channelType === 'message' ||
       channel.channelType === 'kakao_counsel' ||
-      channel.channelType === 'kakao_alarm'
+      channel.channelType === 'kakao_alarm' ||
+      channel.channelType === 'naver_talk'
     ) {
       setOpenModal({ type: channel.channelType, channel })
     }

@@ -15,14 +15,14 @@ import Fade from '@mui/material/Fade'
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import InputAdornment from '@mui/material/InputAdornment'
-import IconButton from '@mui/material/IconButton'
+import Tooltip from '@mui/material/Tooltip'
 
 // Custom Components Imports
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import CustomTextField from '@/@core/components/mui/TextField'
 import InfoBox from '@/@brand/components/InfoBox'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
-import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
+import { toastGuide } from '@/utils/toast'
 
 // Constants Imports
 import {
@@ -41,6 +41,10 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   const [confirmUnlinkDialogOpen, setConfirmUnlinkDialogOpen] = useState(false)
   const [successUnlinkDialogOpen, setSuccessUnlinkDialogOpen] = useState(false)
 
+  // 연동 요청 다이얼로그 상태
+  const [confirmLinkDialogOpen, setConfirmLinkDialogOpen] = useState(false)
+  const [successLinkDialogOpen, setSuccessLinkDialogOpen] = useState(false)
+
   // 연동 완료 상태이거나 반려 상태일 때는 channel에서 초기값 가져오기
   const getInitialAccountId = () => {
     if (isLinked && channel?.naverTalkAccountId) return channel.naverTalkAccountId
@@ -57,7 +61,7 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   const getInitialWebhookUrl = () => {
     if (isLinked && channel?.naverTalkWebhookUrl) return channel.naverTalkWebhookUrl
     if (status === 'rejected' && channel?.naverTalkWebhookUrl) return channel.naverTalkWebhookUrl
-    return 'https://staging.thecloudgate.io/api/external/naverTalk/webhook'
+    return 
   }
 
   // react-hook-form 설정
@@ -95,6 +99,13 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   // Webhook URL은 연동 전에는 비활성화
   const isWebhookDisabled = !isLinked
 
+  // required 필드 값 확인
+  const naverTalkAccountId = watch('naverTalkAccountId')
+  const naverTalkApiKey = watch('naverTalkApiKey')
+  
+  // 연동 버튼 비활성화 조건: required 필드가 비어있거나 연동 완료 상태
+  const isLinkButtonDisabled = isLinked || !naverTalkAccountId?.trim() || !naverTalkApiKey?.trim()
+
   // 연동 상태 텍스트
   const getStatusText = () => {
     if (isLinked) return '연동 완료'
@@ -127,6 +138,26 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   const handleSuccessUnlinkDialogClose = () => {
     setSuccessUnlinkDialogOpen(false)
     onClose()
+     toastGuide({
+      title: '네이버톡톡',
+      content: `채널 연동이 해지되었습니다.\n해당 채널의 상담은 종료됩니다.`,
+    })
+  }
+
+  // 연동 요청 확인 다이얼로그 핸들러
+  const handleConfirmLinkDialogClose = buttonName => {
+    setConfirmLinkDialogOpen(false)
+    if (buttonName === 'ok') {
+      // 실제 연동 요청 로직 수행
+      console.log('연동 요청')
+      setSuccessLinkDialogOpen(true)
+    }
+  }
+
+  const handleSuccessLinkDialogClose = () => {
+    setSuccessLinkDialogOpen(false)
+    onClose()
+   
   }
 
   // 제출 핸들러
@@ -136,10 +167,8 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
       onClose()
       return
     }
-    // 연동 전 상태에서는 연동 요청
-    console.log('연동 요청:', data)
-    // TODO: 실제 연동 요청 API 호출
-    onClose()
+    // 연동 전 상태에서는 연동 요청 확인 다이얼로그 표시
+    setConfirmLinkDialogOpen(true)
   }
 
   const handleCheckDuplicate = () => {
@@ -169,7 +198,12 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
                     helperText={errors.naverTalkAccountId?.message || ''}
                     action={
                       !isLinked ? (
-                        <Button variant='outlined' color='secondary' onClick={handleCheckDuplicate}>
+                        <Button
+                          variant='outlined'
+                          color='secondary'
+                          onClick={handleCheckDuplicate}
+                          disabled={!field.value || field.value.trim() === ''}
+                        >
                           중복 체크
                         </Button>
                       ) : undefined
@@ -178,7 +212,38 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
                       readOnly: isInputDisabled,
                       startAdornment: (
                         <InputAdornment position='start'>
-                          <InfoTooltip content='톡톡 계정 ID' />
+                         <Tooltip
+                          arrow
+                            title={
+                              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+                                <img
+                                  src={'/images/tooltip/navertalk_id_tooltip.png'}
+                                  width={200}
+                                  alt=''
+                                />
+                                <Typography
+                                  variant='Tooltip'
+                                  sx={{ color: theme => theme.palette?.SnackbarContent?.color, textAlign: 'center' }}
+                                >
+                                  톡톡 파트너 센터 &gt; 톡톡 계정 관리 &gt;
+                                  <br />페이지 좌측 상단 ID 입력
+                                </Typography>
+                              </Box>
+                            }
+                            placement='bottom'
+                            componentsProps={{
+                              tooltip: {
+                                sx: {
+                                  backgroundColor: theme => theme.palette?.SnackbarContent?.bg,
+                                  padding: '10px 12px',
+                                  boxShadow: 'none',
+                                  maxWidth: 'none'
+                                }
+                              }
+                            }}
+                          >
+                            <i className='tabler-info-circle' style={{ fontSize: '20px', cursor: 'pointer' }} />
+                          </Tooltip>
                         </InputAdornment>
                       )
                     }}
@@ -198,12 +263,47 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
                     fullWidth
                     required
                     labelText='보내기 API 키'
-                    placeholder='보내기 API 키를 입력하세요.'
+                    placeholder='보내기 API 인증키를 입력해주세요.'
                     value={field.value || ''}
                     error={Boolean(errors.naverTalkApiKey)}
                     helperText={errors.naverTalkApiKey?.message || ''}
                     InputProps={{
-                      readOnly: isInputDisabled
+                      readOnly: isInputDisabled,
+                       startAdornment: (
+                        <InputAdornment position='start'>
+                         <Tooltip
+                             arrow
+                            title={
+                              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+                                <img
+                                  src={'/images/tooltip/navertalk_send_tooltip.png'}
+                                  width={350}
+                                  alt=''
+                                />
+                                <Typography
+                                  variant='Tooltip'
+                                  sx={{ color: theme => theme.palette?.SnackbarContent?.color, textAlign: 'center' }}
+                                >
+                                 파트너 센터 개발자 도구 - 챗봇 API 설정 메뉴 참고
+                                </Typography>
+                              </Box>
+                            }
+                            placement='bottom'
+                            componentsProps={{
+                              tooltip: {
+                                sx: {
+                                  backgroundColor: theme => theme.palette?.SnackbarContent?.bg,
+                                  padding: '10px 12px',
+                                  boxShadow: 'none',
+                                  maxWidth: 'none'
+                                }
+                              }
+                            }}
+                          >
+                            <i className='tabler-info-circle' style={{ fontSize: '20px', cursor: 'pointer' }} />
+                          </Tooltip>
+                        </InputAdornment>
+                      )
                     }}
                   />
                 )}
@@ -219,18 +319,49 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
                   <CustomTextField
                     {...field}
                     fullWidth
+                    disabled={isWebhookDisabled}
                     labelText='Webhook URL'
-                    placeholder='Webhook URL'
+                    placeholder='톡톡 계정 ID 중복 체크 시 자동 생성'
                     value={field.value || ''}
                     error={Boolean(errors.naverTalkWebhookUrl)}
                     helperText={errors.naverTalkWebhookUrl?.message || ''}
+                    action={
+                        isLinked ? <Button variant='outlined' color='secondary' onClick={handleCopyUrl}>URL 복사</Button> : undefined
+                    }
                     InputProps={{
-                      readOnly: isWebhookDisabled,
-                      endAdornment: !isWebhookDisabled && (
-                        <InputAdornment position='end'>
-                          <Button variant='text' size='small' onClick={handleCopyUrl}>
-                            URL 복사
-                          </Button>
+                       startAdornment: (
+                        <InputAdornment position='start'>
+                         <Tooltip
+                             arrow
+                            title={
+                              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+                                <img
+                                  src={'/images/tooltip/navertalk_webhook_tooltip.png'}
+                                  width={350}
+                                  alt=''
+                                />
+                                <Typography
+                                  variant='Tooltip'
+                                  sx={{ color: theme => theme.palette?.SnackbarContent?.color, textAlign: 'center' }}
+                                >
+                                  파트너 센터 개발자 도구 - 챗봇 API 설정 메뉴 참고
+                                </Typography>
+                              </Box>
+                            }
+                            placement='bottom'
+                            componentsProps={{
+                              tooltip: {
+                                sx: {
+                                  backgroundColor: theme => theme.palette?.SnackbarContent?.bg,
+                                  padding: '10px 12px',
+                                  boxShadow: 'none',
+                                  maxWidth: 'none'
+                                }
+                              }
+                            }}
+                          >
+                            <i className='tabler-info-circle' style={{ fontSize: '20px', cursor: 'pointer' }} />
+                          </Tooltip>
                         </InputAdornment>
                       )
                     }}
@@ -238,7 +369,7 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
                 )}
               />
               {!isWebhookDisabled && (
-                <Typography variant='InputLabel' color='text.secondary' sx={{ mt: 1 }}>
+                <Typography variant='HelperText' color='text.secondary' sx={{ mt: 1 }}>
                   {NAVER_TALK_WEBHOOK_URL_INSTRUCTION}
                 </Typography>
               )}
@@ -267,7 +398,7 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
                 )}
               </Box>
               {isLinked && (
-                <Typography variant='InputLabel' color='error' sx={{ mt: 1 }}>
+                <Typography variant='HelperText' color='error' sx={{ mt: 1, whiteSpace: 'pre-line' }}>
                   {NAVER_TALK_UNLINK_WARNING}
                 </Typography>
               )}
@@ -275,7 +406,7 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
 
             {/* 정보 박스 */}
             <Grid size={12}>
-              <InfoBox content={NAVER_TALK_DIALOG_INFO} width='full' />
+              <InfoBox title={NAVER_TALK_DIALOG_INFO.title} content={NAVER_TALK_DIALOG_INFO.content} width='full' icon='tabler-info-circle' />
             </Grid>
           </Grid>
         </DialogContent>
@@ -283,7 +414,7 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
           <Button variant='tonal' color='secondary' onClick={onClose}>
             취소
           </Button>
-          <Button variant='contained' color='primary' onClick={handleSubmit(onSubmit)}>
+          <Button variant='contained' color='primary' onClick={handleSubmit(onSubmit)} disabled={isLinkButtonDisabled}>
             확인
           </Button>
         </DialogActions>
@@ -291,22 +422,37 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
 
       {/* 연동 해지 확인 다이얼로그 */}
       <AlertTwc
-        title='연동 해지'
-        message='네이버톡톡 연동을 해지하시겠습니까?'
+        title='네이버톡톡 연동을 해지하시겠습니까?'
+        message={`톡톡 파트너 센터에서 챗봇 API\n이용 약관 철회를 하셔야 합니다.`}
         isOpen={confirmUnlinkDialogOpen}
         useCancel={true}
-        setButton={{ name: '확인', color: 'primary' }}
         callbackAlertEvent={handleConfirmUnlinkDialogClose}
       />
 
       {/* 연동 해지 성공 다이얼로그 */}
       <AlertTwc
-        title='연동 해지 완료'
         message='네이버톡톡 연동이 해지되었습니다.'
         isOpen={successUnlinkDialogOpen}
         useCancel={false}
-        setButton={{ name: '확인', color: 'primary' }}
         callbackAlertEvent={handleSuccessUnlinkDialogClose}
+      />
+
+      {/* 연동 요청 확인 다이얼로그 */}
+      <AlertTwc
+        title='네이버톡톡을 연동합니다.'
+        message={`Webhook URL을 네이버톡톡 \n파트너 센터에꼭 등록해 주세요.`}
+        isOpen={confirmLinkDialogOpen}
+        useCancel={true}
+        setButton={{ name: '연동', color: 'primary' }}
+        callbackAlertEvent={handleConfirmLinkDialogClose}
+      />
+
+      {/* 연동 요청 성공 다이얼로그 */}
+      <AlertTwc
+        message='네이버톡톡이 연동되었습니다.'
+        isOpen={successLinkDialogOpen}
+        useCancel={false}
+        callbackAlertEvent={handleSuccessLinkDialogClose}
       />
     </>
   )

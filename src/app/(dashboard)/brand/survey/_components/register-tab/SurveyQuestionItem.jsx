@@ -126,7 +126,11 @@ const SurveyQuestionItem = ({
   useEffect(() => {
     requestRef.current = {
       ...requestRef.current,
-      buttons: answerItems
+      buttons: answerItems.map(v => {
+        return {
+          value: v.value
+        }
+      })
     }
 
     requestAnimationFrame(() => {

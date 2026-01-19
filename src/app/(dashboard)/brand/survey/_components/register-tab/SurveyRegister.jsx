@@ -199,9 +199,7 @@ const SurveyRegister = () => {
       !startDate ||
       !endDate ||
       !surveyTitle ||
-      !surveyItems.title ||
-      !surveyItems.title.length ||
-      surveyItems.buttons.filter(i => !!i.value)
+      surveyItems.filter(v => !v.title || v.buttons.filter(v => !v.value).length).length
     ) {
       setSaveFieldError(true)
       return
@@ -221,10 +219,15 @@ const SurveyRegister = () => {
               startDate: startDate,
               surveyContent: surveyContent,
               surveyId: null, // 생성 시 고정
-              surveyImage: surveyImage,
+              surveyImage: surveyImage ? surveyImage : '', // null 보내면 서버에러 발생
               surveyName: surveyTitle,
               surveyStatus: 'WAITING', // 생성 시 고정
-              surveyTemplates: surveyItems,
+              surveyTemplates: surveyItems.map(({ id, ...rest }) => {
+                return {
+                  ...rest,
+                  templateId: null
+                }
+              }),
               type: 'CREATE'
             }
           })

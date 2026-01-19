@@ -53,10 +53,10 @@ const SurveyActionButtons = ({ surveyType, surveyId }) => {
 
 // ** 설문조사 카드 메인 컴포넌트
 export const SurveyCard = ({ survey, onEdit, onDelete }) => {
-  // 업데이트일은 임시로 시작일로 설정 (실제 데이터에 맞게 수정 필요)
-  const updateDate = survey.startDate
+  // 업데이트일은 임시로 시작일로 설정 (실제 데이터에 맞게 수정 필요) -> 수정일자로 변경
+  const updateDate = survey.modifyDate
 
-  // 기간에 따라 실제 상태 계산
+  // 기간에 따라 실제 상태 계산 -> 상태로 리턴 하게 고침
   const actualStatus = getActualSurveyStatus(survey)
 
   // 상태 배지 설정
@@ -68,7 +68,7 @@ export const SurveyCard = ({ survey, onEdit, onDelete }) => {
 
   // 정보 영역 설정
   const info = {
-    title: survey.title,
+    title: survey.surveyName,
     metaItems: [
       {
         label: '기간',
@@ -101,7 +101,7 @@ export const SurveyCard = ({ survey, onEdit, onDelete }) => {
         marginRight: '12px'
       }}
     >
-      <SurveyActionButtons surveyType={actualStatus} surveyId={survey.id} />
+      <SurveyActionButtons surveyType={actualStatus} surveyId={survey.surveyId} />
     </Box>
   )
 

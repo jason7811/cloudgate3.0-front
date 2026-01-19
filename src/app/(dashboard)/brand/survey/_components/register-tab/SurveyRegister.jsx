@@ -168,20 +168,38 @@ const SurveyRegister = () => {
   }
 
   const clickSaveButton = () => {
-    api.surveyManageApi().postCreateSurvey({
-      brandId: brandId,
-      sendData: {
-        endDate: endDate,
-        startDate: startDate,
-        surveyContent: surveyContent,
-        surveyId: null, // 생성 시 고정
-        surveyImage: surveyImage,
-        surveyName: surveyTitle,
-        surveyStatus: 'WAITING', // 생성 시 고정
-        surveyTemplates: surveyItems,
-        type: 'CREATE'
+    setAlertMessage({
+      title: '',
+      message: '저장하시겠습니까?\n저장 후 설문진행 버튼을 클릭해야만 응답 수집이 가능합니다.',
+      callback: () => {
+        setAlertOpen(false)
+        api
+          .surveyManageApi()
+          .postCreateSurvey({
+            brandId: brandId,
+            sendData: {
+              endDate: endDate,
+              startDate: startDate,
+              surveyContent: surveyContent,
+              surveyId: null, // 생성 시 고정
+              surveyImage: surveyImage,
+              surveyName: surveyTitle,
+              surveyStatus: 'WAITING', // 생성 시 고정
+              surveyTemplates: surveyItems,
+              type: 'CREATE'
+            }
+          })
+          .then(res => {
+            const result = res.data
+            if (result.code !== 0) throw result.message
+          })
+          .catch(error => {
+            setAlertMessage({ title: '', message: error })
+            setAlertOpen(true)
+          })
       }
     })
+    setAlertOpen(true)
   }
 
   return (
@@ -193,7 +211,11 @@ const SurveyRegister = () => {
         useCancel={true}
         setButton={{ name: '확인', color: 'primary' }}
         callbackAlertEvent={() => {
-          setAlertOpen(false)
+          if (alertMessage.callback) {
+            alertMessage.callback()
+          } else {
+            setAlertOpen(false)
+          }
         }}
       />
       <BaseCard>

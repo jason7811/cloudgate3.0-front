@@ -63,6 +63,8 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
   // 답변 내용 변경 핸들러
   const handleAnswerChange = (id, value) => {
     const updateAnswerItems = answerItems.map(item => (item.id === id ? { ...item, value } : item))
+    // 한글 입력 중 깨짐 방지를 위해 answersList도 직접 업데이트
+    setAnswersList(prevList => prevList.map(item => (item.id === id ? { ...item, value } : item)))
     setAnswerItems(updateAnswerItems)
   }
 
@@ -94,12 +96,10 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
     // 이전 값과 비교해서 실제로 변경되었을 때만 업데이트
     const prevItems = prevAnswerItemsRef.current
     const prevIds = prevItems.map(item => item.id).join(',')
-    const prevValues = prevItems.map(item => `${item.id}:${item.value}`).join('|||')
     const currentIds = answerItems.map(item => item.id).join(',')
-    const currentValues = answerItems.map(item => `${item.id}:${item.value}`).join('|||')
 
     // answerItems가 실제로 변경되었을 때만 answersList 동기화
-    if (prevIds !== currentIds || prevValues !== currentValues) {
+    if (prevIds !== currentIds) {
       setAnswersList(answerItems)
       prevAnswerItemsRef.current = answerItems
     }

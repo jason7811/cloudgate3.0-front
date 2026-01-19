@@ -168,7 +168,7 @@ const SurveyRegister = () => {
   }
 
   const clickCopyButton = () => {
-    setValue('surveyTitle', `[복사본] ${surveyTitle}`.slice(0, 50))
+    setValue('surveyTitle', `[복사본] ${surveyTitle ? surveyTitle : '제목 없는 설문조사'}`.slice(0, 50))
   }
 
   const clickSaveButton = () => {

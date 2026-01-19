@@ -1,14 +1,18 @@
 'use client'
 
+import { useState } from 'react'
+
 /* MUI Imports */
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 
 /* Custom Components Imports */
 import { ItemCard } from '@/components/cards/ItemCard'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 import { formatDate, getActualSurveyStatus, SURVEY_ACTION_BUTTONS, SURVEY_PROGRESS_STATUS } from '../shared'
 
 import { SurveyProgressChipStyles, SurveyActionButtonStyles } from './ButtonStyle'
+import api from '@/api/brandApi'
 
 const handleViewClick = surveyId => {
   window.open(`/survey/preview/${surveyId}`, '_blank', 'scrollbars=yes width=800 resizable=yes')
@@ -17,7 +21,7 @@ const handleViewClick = surveyId => {
 /**
  * 공통 액션 버튼 컴포넌트
  */
-const ActionButton = ({ buttonType, sx, surveyId }) => {
+const ActionButton = ({ buttonType, sx, surveyId, onClick }) => {
   return (
     <Button
       variant='outlined'
@@ -26,7 +30,7 @@ const ActionButton = ({ buttonType, sx, surveyId }) => {
         ...(SurveyActionButtonStyles[buttonType]?.(theme) || SurveyActionButtonStyles.view(theme)),
         ...(typeof sx === 'function' ? sx(theme) : sx)
       })}
-      onClick={buttonType === 'view' ? () => handleViewClick(surveyId) : undefined}
+      onClick={buttonType === 'view' ? () => handleViewClick(surveyId) : onClick ? onClick : null}
     >
       {SURVEY_ACTION_BUTTONS[buttonType] || SURVEY_ACTION_BUTTONS.view}
     </Button>
@@ -38,14 +42,84 @@ const ActionButton = ({ buttonType, sx, surveyId }) => {
 const SurveyActionButtons = ({ surveyType, surveyId }) => {
   const isScheduled = surveyType === 'scheduled'
 
+  const [alertOpen, setAlertOpen] = useState(false)
+  const [alertMessage, setAlertMessage] = useState({ title: '', message: '', process: '' })
+
+  const clickWaitingButton = () => {
+    setAlertMessage({
+      title: '',
+      message: '설문조사를 진행하시겠습니까?\n진행 이후 내용 수정은 불가합니다.',
+      callback: () => {
+        setAlertOpen(false)
+        api
+          .surveyManageApi()
+          .postUpdateSurveyState({
+            sendData: {
+              surveyId: surveyId,
+              surveyStatus: 'RESERVED'
+            }
+          })
+          .then(result => {
+            if (result.data.code !== 0) throw result.data.message
+            setAlertMessage({ title: '', message: '설문조사가 진행됩니다.' })
+            setAlertOpen(true)
+          })
+          .catch(error => {
+            setAlertMessage({ title: '', message: error, process: 'error' })
+            setAlertOpen(true)
+          })
+      }
+    })
+    setAlertOpen(true)
+  }
+
+  const clickInProgressButton = () => {
+    setAlertMessage({
+      title: '',
+      message: '설문조사를 종료하시겠습니까?',
+      callback: () => {
+        setAlertOpen(false)
+        api
+          .surveyManageApi()
+          .postUpdateSurveyState({
+            sendData: {
+              surveyId: surveyId,
+              surveyStatus: 'COMPLETED'
+            }
+          })
+          .then(result => {
+            if (result.data.code !== 0) throw result.data.message
+            setAlertMessage({ title: '', message: '설문조사가 종료되었습니다.' })
+            setAlertOpen(true)
+          })
+          .catch(error => {
+            setAlertMessage({ title: '', message: error, process: 'error' })
+            setAlertOpen(true)
+          })
+      }
+    })
+    setAlertOpen(true)
+  }
+
   return (
     <>
+      <AlertTwc
+        title={alertMessage.title}
+        message={alertMessage.message}
+        isOpen={alertOpen}
+        callbackAlertEvent={() => {
+          if (alertMessage.callback) {
+            alertMessage.callback()
+          } else {
+            setAlertOpen(false)
+          }
+        }}
+      />
       {/* 설문보기 버튼 (공통) */}
       <ActionButton buttonType='view' sx={{ marginTop: isScheduled ? 0 : '3px' }} surveyId={surveyId} />
-
       {/* 상태별 액션 버튼 */}
-      {surveyType === 'in-progress' && <ActionButton buttonType='in-progress' />}
-      {surveyType === 'waiting' && <ActionButton buttonType='waiting' />}
+      {surveyType === 'in-progress' && <ActionButton buttonType='in-progress' onClick={clickInProgressButton} />}
+      {surveyType === 'waiting' && <ActionButton buttonType='waiting' onClick={clickWaitingButton} />}
       {surveyType === 'completed' && <ActionButton buttonType='completed' />}
     </>
   )

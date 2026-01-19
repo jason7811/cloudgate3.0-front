@@ -20,7 +20,7 @@ import { QuestionInputStyle, AnswerOptionIcon } from '../style'
 
 const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswerItemsChange }) => {
   // 내부 답변 항목 상태 (외부에서 관리하지 않는 경우)
-  const [internalAnswerItems, setInternalAnswerItems] = useState([{ id: 1, value: '', checked: false }])
+  const [internalAnswerItems, setInternalAnswerItems] = useState([{ id: 1, value: '' }])
   // 현재 포커스된 답변 항목 ID
   const [focusedInputId, setFocusedInputId] = useState(null)
 
@@ -57,7 +57,7 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
   // 답변 항목 포커스 해제 핸들러
   const handleBlur = () => {
     setFocusedInputId(null)
-    setAnswerItems(answerItems.map(item => ({ ...item, checked: false })))
+    setAnswerItems(answerItems.map(item => ({ ...item })))
   }
 
   // 답변 내용 변경 핸들러

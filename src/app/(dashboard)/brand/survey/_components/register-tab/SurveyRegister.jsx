@@ -160,7 +160,7 @@ const SurveyRegister = () => {
   }
 
   const clickSaveButton = () => {
-    api.surveyManageApi().createSurvey({
+    api.surveyManageApi().postCreateSurvey({
       brandId: brandId,
       sendData: {
         endDate: endDate,

@@ -45,23 +45,10 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   const [confirmLinkDialogOpen, setConfirmLinkDialogOpen] = useState(false)
   const [successLinkDialogOpen, setSuccessLinkDialogOpen] = useState(false)
 
-  // 연동 완료 상태이거나 반려 상태일 때는 channel에서 초기값 가져오기
-  const getInitialAccountId = () => {
-    if (isLinked && channel?.naverTalkAccountId) return channel.naverTalkAccountId
-    if (status === 'rejected' && channel?.naverTalkAccountId) return channel.naverTalkAccountId
-    return ''
-  }
-
-  const getInitialApiKey = () => {
-    if (isLinked && channel?.naverTalkApiKey) return channel.naverTalkApiKey
-    if (status === 'rejected' && channel?.naverTalkApiKey) return channel.naverTalkApiKey
-    return ''
-  }
-
-  const getInitialWebhookUrl = () => {
-    if (isLinked && channel?.naverTalkWebhookUrl) return channel.naverTalkWebhookUrl
-    if (status === 'rejected' && channel?.naverTalkWebhookUrl) return channel.naverTalkWebhookUrl
-    return 
+  // 초기값 가져오기 함수 통합
+  const getInitialValue = fieldName => {
+    const shouldUseChannelValue = isLinked || status === 'rejected'
+    return shouldUseChannelValue && channel?.[fieldName] ? channel[fieldName] : ''
   }
 
   // react-hook-form 설정
@@ -85,19 +72,13 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   useEffect(() => {
     if (isOpen) {
       reset({
-        naverTalkAccountId: getInitialAccountId(),
-        naverTalkApiKey: getInitialApiKey(),
-        naverTalkWebhookUrl: getInitialWebhookUrl()
+        naverTalkAccountId: getInitialValue('naverTalkAccountId'),
+        naverTalkApiKey: getInitialValue('naverTalkApiKey'),
+        naverTalkWebhookUrl: getInitialValue('naverTalkWebhookUrl')
       })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, channel, isLinked, status, reset])
-
-  // 입력 가능 여부: 연동 완료 상태가 아니면 입력 가능
-  const isInputDisabled = isLinked
-
-  // Webhook URL은 연동 전에는 비활성화
-  const isWebhookDisabled = !isLinked
 
   // required 필드 값 확인
   const naverTalkAccountId = watch('naverTalkAccountId')
@@ -117,47 +98,39 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
     const webhookUrl = watch('naverTalkWebhookUrl')
     if (webhookUrl) {
       navigator.clipboard.writeText(webhookUrl)
-      // TODO: 복사 성공 토스트 메시지 표시
+    }
+  }
+
+  // 다이얼로그 핸들러 통합
+  const handleDialogClose = (dialogType, buttonName) => {
+    if (dialogType === 'confirmUnlink') {
+      setConfirmUnlinkDialogOpen(false)
+      if (buttonName === 'ok') {
+        console.log('연동 해지')
+        setSuccessUnlinkDialogOpen(true)
+      }
+    } else if (dialogType === 'successUnlink') {
+      setSuccessUnlinkDialogOpen(false)
+      onClose()
+      toastGuide({
+        title: '네이버톡톡',
+        content: `채널 연동이 해지되었습니다.\n해당 채널의 상담은 종료됩니다.`,
+      })
+    } else if (dialogType === 'confirmLink') {
+      setConfirmLinkDialogOpen(false)
+      if (buttonName === 'ok') {
+        console.log('연동 요청')
+        setSuccessLinkDialogOpen(true)
+      }
+    } else if (dialogType === 'successLink') {
+      setSuccessLinkDialogOpen(false)
+      onClose()
     }
   }
 
   // 연동 해지 핸들러
   const handleUnlink = () => {
     setConfirmUnlinkDialogOpen(true)
-  }
-
-  const handleConfirmUnlinkDialogClose = buttonName => {
-    setConfirmUnlinkDialogOpen(false)
-    if (buttonName === 'ok') {
-      // 실제 연동 해지 로직 수행
-      console.log('연동 해지')
-      setSuccessUnlinkDialogOpen(true)
-    }
-  }
-
-  const handleSuccessUnlinkDialogClose = () => {
-    setSuccessUnlinkDialogOpen(false)
-    onClose()
-     toastGuide({
-      title: '네이버톡톡',
-      content: `채널 연동이 해지되었습니다.\n해당 채널의 상담은 종료됩니다.`,
-    })
-  }
-
-  // 연동 요청 확인 다이얼로그 핸들러
-  const handleConfirmLinkDialogClose = buttonName => {
-    setConfirmLinkDialogOpen(false)
-    if (buttonName === 'ok') {
-      // 실제 연동 요청 로직 수행
-      console.log('연동 요청')
-      setSuccessLinkDialogOpen(true)
-    }
-  }
-
-  const handleSuccessLinkDialogClose = () => {
-    setSuccessLinkDialogOpen(false)
-    onClose()
-   
   }
 
   // 제출 핸들러
@@ -209,7 +182,7 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
                       ) : undefined
                     }
                     InputProps={{
-                      readOnly: isInputDisabled,
+                      readOnly: isLinked,
                       startAdornment: (
                         <InputAdornment position='start'>
                          <Tooltip
@@ -268,7 +241,7 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
                     error={Boolean(errors.naverTalkApiKey)}
                     helperText={errors.naverTalkApiKey?.message || ''}
                     InputProps={{
-                      readOnly: isInputDisabled,
+                      readOnly: isLinked,
                        startAdornment: (
                         <InputAdornment position='start'>
                          <Tooltip
@@ -319,7 +292,7 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
                   <CustomTextField
                     {...field}
                     fullWidth
-                    disabled={isWebhookDisabled}
+                    disabled={!isLinked}
                     labelText='Webhook URL'
                     placeholder='톡톡 계정 ID 중복 체크 시 자동 생성'
                     value={field.value || ''}
@@ -368,7 +341,7 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
                   />
                 )}
               />
-              {!isWebhookDisabled && (
+              {isLinked && (
                 <Typography variant='HelperText' color='text.secondary' sx={{ mt: 1 }}>
                   {NAVER_TALK_WEBHOOK_URL_INSTRUCTION}
                 </Typography>
@@ -426,7 +399,7 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
         message={`톡톡 파트너 센터에서 챗봇 API\n이용 약관 철회를 하셔야 합니다.`}
         isOpen={confirmUnlinkDialogOpen}
         useCancel={true}
-        callbackAlertEvent={handleConfirmUnlinkDialogClose}
+        callbackAlertEvent={buttonName => handleDialogClose('confirmUnlink', buttonName)}
       />
 
       {/* 연동 해지 성공 다이얼로그 */}
@@ -434,7 +407,7 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
         message='네이버톡톡 연동이 해지되었습니다.'
         isOpen={successUnlinkDialogOpen}
         useCancel={false}
-        callbackAlertEvent={handleSuccessUnlinkDialogClose}
+        callbackAlertEvent={() => handleDialogClose('successUnlink')}
       />
 
       {/* 연동 요청 확인 다이얼로그 */}
@@ -444,7 +417,7 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
         isOpen={confirmLinkDialogOpen}
         useCancel={true}
         setButton={{ name: '연동', color: 'primary' }}
-        callbackAlertEvent={handleConfirmLinkDialogClose}
+        callbackAlertEvent={buttonName => handleDialogClose('confirmLink', buttonName)}
       />
 
       {/* 연동 요청 성공 다이얼로그 */}
@@ -452,7 +425,7 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
         message='네이버톡톡이 연동되었습니다.'
         isOpen={successLinkDialogOpen}
         useCancel={false}
-        callbackAlertEvent={handleSuccessLinkDialogClose}
+        callbackAlertEvent={() => handleDialogClose('successLink')}
       />
     </>
   )

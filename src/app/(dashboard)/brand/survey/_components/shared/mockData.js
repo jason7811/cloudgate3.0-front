@@ -986,4 +986,4 @@ export const getSurveyMockData = brandId => {
 }
 
 // 하위 호환성을 위한 export (deprecated)
-export const SURVEY_MOCK_DATA = SURVEY_MOCK_DATA_BY_BRAND.daegu
+export const SURVEY_MOCK_DATA = SURVEY_MOCK_DATA_BY_BRAND[6736]

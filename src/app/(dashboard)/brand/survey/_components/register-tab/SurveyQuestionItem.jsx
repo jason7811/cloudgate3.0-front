@@ -24,7 +24,8 @@ const SurveyQuestionItem = ({
   surveyItems,
   onSurveyItemsChange,
   onDeleteQuestion,
-  updateSurveyItemById
+  updateSurveyItemById,
+  saveFieldError
 }) => {
   // 설문조사 유형 (single: 객관식 단일, multiple: 객관식 복수, subjective: 주관식)
   const [surveyType, setSurveyType] = useState('single')
@@ -68,7 +69,14 @@ const SurveyQuestionItem = ({
   const renderAnswerComponent = () => {
     // 객관식 (단일/복수)
     if (surveyType === 'single' || surveyType === 'multiple') {
-      return <OptionalAnswer filterType={surveyType} answerItems={answerItems} onAnswerItemsChange={setAnswerItems} />
+      return (
+        <OptionalAnswer
+          filterType={surveyType}
+          answerItems={answerItems}
+          onAnswerItemsChange={setAnswerItems}
+          saveFieldError={saveFieldError}
+        />
+      )
     }
 
     // 주관식
@@ -149,6 +157,10 @@ const SurveyQuestionItem = ({
                     {...field}
                     sx={QuestionInputStyle.questionTextField}
                     placeholder='설문조사 질문 내용을 입력하세요.'
+                    error={saveFieldError && (!question || !question.length)}
+                    helperText={
+                      saveFieldError && (!question || !question.length) ? '설문조사 질문 내용을 입력해 주세요.' : ''
+                    }
                   />
                   <Divider sx={QuestionInputStyle.divider} />
                 </>

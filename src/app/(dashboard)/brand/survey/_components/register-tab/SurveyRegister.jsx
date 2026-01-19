@@ -43,6 +43,8 @@ const SurveyRegister = () => {
   const [alertOpen, setAlertOpen] = useState(false)
   const [alertMessage, setAlertMessage] = useState({ title: '', message: '' })
 
+  const [saveFieldError, setSaveFieldError] = useState(false)
+
   const router = useRouter()
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
@@ -193,6 +195,18 @@ const SurveyRegister = () => {
   }
 
   const clickSaveButton = () => {
+    if (
+      !startDate ||
+      !endDate ||
+      !surveyTitle ||
+      !surveyItems.title ||
+      !surveyItems.title.length ||
+      surveyItems.buttons.filter(i => !!i.value)
+    ) {
+      setSaveFieldError(true)
+      return
+    }
+
     setAlertMessage({
       title: '',
       message: '저장하시겠습니까?\n저장 후 설문진행 버튼을 클릭해야만 응답 수집이 가능합니다.',
@@ -259,7 +273,14 @@ const SurveyRegister = () => {
                 placeholderText='시작일을 선택해주세요.'
                 dateFormat='yyyy-MM-dd'
                 minDate={today}
-                customInput={<CustomTextField label='시작일' fullWidth />}
+                customInput={
+                  <CustomTextField
+                    label='시작일'
+                    fullWidth
+                    helperText={saveFieldError && !startDate ? '시작일을 선택해주세요.' : ''}
+                    error={saveFieldError && !startDate}
+                  />
+                }
               />
             </Box>
             <Typography sx={{ marginTop: '28px', flexShrink: 0 }}>~</Typography>
@@ -270,7 +291,14 @@ const SurveyRegister = () => {
                 placeholderText='종료일을 선택해주세요.'
                 dateFormat='yyyy-MM-dd'
                 minDate={startDate || today}
-                customInput={<CustomTextField label='종료일' fullWidth />}
+                customInput={
+                  <CustomTextField
+                    label='종료일'
+                    fullWidth
+                    helperText={saveFieldError && !endDate ? '종료일을 선택해주세요.' : ''}
+                    error={saveFieldError && !endDate}
+                  />
+                }
               />
             </Box>
           </Box>
@@ -322,6 +350,8 @@ const SurveyRegister = () => {
                     }
                   }}
                   placeholder='진행할 설문조사 제목을 입력하세요.'
+                  helperText={saveFieldError && !surveyTitle.trim() ? '설문조사 제목을 입력해주세요.' : ''}
+                  error={saveFieldError && !surveyTitle.trim()}
                 />
               )
             }}
@@ -354,6 +384,7 @@ const SurveyRegister = () => {
           onSurveyItemsChange={setSurveyItems}
           onDeleteQuestion={handleDeleteQuestion}
           updateSurveyItemById={updateSurveyItemById}
+          saveFieldError={saveFieldError}
         />
       ))}
 

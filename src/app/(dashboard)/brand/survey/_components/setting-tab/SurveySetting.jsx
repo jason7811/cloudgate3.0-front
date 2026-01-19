@@ -50,7 +50,7 @@ const SurveySetting = () => {
   })
 
   const surveyMessage = watch('surveyMessage')
-  const inputCount = getByteLength(surveyMessage)
+  // const inputCount = getByteLength(surveyMessage)
 
   // 상태 변경 핸들러 통합
   const handleStateChange = (field, event) => {
@@ -338,19 +338,22 @@ const SurveySetting = () => {
                 render={({ field }) => {
                   const handleChange = e => {
                     const newValue = e.target.value
-                    const byteLength = getByteLength(newValue)
+                    // const byteLength = getByteLength(newValue)
 
-                    // 바이트 길이가 200을 초과하지 않으면 업데이트
-                    if (byteLength <= 200) {
-                      field.onChange(e)
-                    }
+                    // // 바이트 길이가 200을 초과하지 않으면 업데이트
+                    // if (byteLength <= 200) {
+                    //   field.onChange(e)
+                    // }
+
+                    if (e.target.value.length > 1000) return
+                    field.onChange(e)
                   }
-
                   // SMS 선택 시 44바이트 초과 여부에 따라 label과 limit 결정
-                  const isSMSMode = channelType === 'TALK_CALL' && callSendChannel === 'SMS'
-                  const shouldUseLMS = isSMSMode && inputCount > 44
-                  const messageLabel = shouldUseLMS ? 'LMS' : isSMSMode ? 'SMS' : 'LMS'
-                  const messageLimit = shouldUseLMS ? 200 : isSMSMode ? 44 : 200
+                  // const isSMSMode = channelType === 'TALK_CALL' && callSendChannel === 'SMS'
+                  // const shouldUseLMS = isSMSMode && inputCount > 44
+                  // const messageLabel = shouldUseLMS ? 'LMS' : isSMSMode ? 'SMS' : 'LMS'
+                  // const messageLimit = shouldUseLMS ? 200 : isSMSMode ? 44 : 200
+                  const messageLimit = 1000
 
                   return (
                     <>
@@ -359,6 +362,7 @@ const SurveySetting = () => {
                         onChange={handleChange}
                         fullWidth
                         multiline
+                        maxLength={messageLimit}
                         placeholder='설문조사 안내 메시지를 입력하세요.'
                         required
                         value={field.value || ''}
@@ -373,7 +377,7 @@ const SurveySetting = () => {
                           }
                         }}
                       />
-                      <TextCountLabel label={messageLabel} value={inputCount} limit={messageLimit} unit='byte' />
+                      <TextCountLabel value={surveyMessage.length} limit={messageLimit} />
                     </>
                   )
                 }}

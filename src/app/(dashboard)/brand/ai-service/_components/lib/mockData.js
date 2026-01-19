@@ -2,7 +2,7 @@
  * AI FAQ 어시스턴트 Mock 데이터 (브랜드별)
  */
 const aiFaqAssistantDataByBrand = {
-  daegu: [
+  6737: [
     {
       id: 1,
       name: '어시스턴트1',
@@ -529,7 +529,7 @@ const aiFaqAssistantDataByBrand = {
       ]
     }
   ],
-  seoul: [
+  6736: [
     {
       id: 1,
       name: '서울 어시스턴트1',

@@ -126,9 +126,40 @@ const SurveyActionButtons = ({ surveyType, surveyId }) => {
 }
 
 // ** 설문조사 카드 메인 컴포넌트
-export const SurveyCard = ({ survey, onEdit, onDelete }) => {
+export const SurveyCard = ({ survey, onEdit }) => {
   // 업데이트일은 임시로 시작일로 설정 (실제 데이터에 맞게 수정 필요) -> 수정일자로 변경
   const updateDate = survey.modifyDate
+
+  const [alertOpen, setAlertOpen] = useState(false)
+  const [alertMessage, setAlertMessage] = useState({ title: '', message: '', process: '' })
+
+  const onDelete = () => {
+    setAlertMessage({
+      title: '',
+      message: '작성 중인 설문조사가 삭제됩니다.\n설문조사를 삭제하시겠습니까?',
+      callback: () => {
+        setAlertOpen(false)
+        api
+          .surveyManageApi()
+          .postUpdateSurveyState({
+            sendData: {
+              surveyId: survey.surveyId,
+              surveyStatus: 'DELETED'
+            }
+          })
+          .then(result => {
+            if (result.data.code !== 0) throw result.data.message
+            setAlertMessage({ title: '', message: '설문조사가 삭제되었습니다.' })
+            setAlertOpen(true)
+          })
+          .catch(error => {
+            setAlertMessage({ title: '', message: error, process: 'error' })
+            setAlertOpen(true)
+          })
+      }
+    })
+    setAlertOpen(true)
+  }
 
   // 기간에 따라 실제 상태 계산 -> 상태로 리턴 하게 고침
   const actualStatus = getActualSurveyStatus(survey)
@@ -180,18 +211,32 @@ export const SurveyCard = ({ survey, onEdit, onDelete }) => {
   )
 
   return (
-    <ItemCard
-      statusBadge={statusBadge}
-      info={info}
-      extraContent={extraContent}
-      actions={{
-        showDivider: true,
-        hasButtons: {
-          disabled: isEditDeleteDisabled,
-          onEdit: onEdit || (() => {}),
-          onDelete: onDelete || (() => {})
-        }
-      }}
-    />
+    <>
+      <AlertTwc
+        title={alertMessage.title}
+        message={alertMessage.message}
+        isOpen={alertOpen}
+        callbackAlertEvent={() => {
+          if (alertMessage.callback) {
+            alertMessage.callback()
+          } else {
+            setAlertOpen(false)
+          }
+        }}
+      />
+      <ItemCard
+        statusBadge={statusBadge}
+        info={info}
+        extraContent={extraContent}
+        actions={{
+          showDivider: true,
+          hasButtons: {
+            disabled: isEditDeleteDisabled,
+            onEdit: onEdit || (() => {}),
+            onDelete: onDelete || (() => {})
+          }
+        }}
+      />
+    </>
   )
 }

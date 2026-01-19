@@ -42,6 +42,7 @@ const SurveySetting = () => {
   const [channelType, setChannelType] = useState('TALK') // 'TALK' = 톡, 'TALK_CALL' = 톡&콜
   const [talkAutoSendTime, setTalkAutoSendTime] = useState('AGENT_END_COUNSELING')
   const [callSendChannel, setCallSendChannel] = useState('SMS') // 'SMS' = SMS, 'KAKAO_INSTANT_MESSAGE' = 알림톡
+  const [saveFieldError, setSaveFieldError] = useState(false)
 
   const { control, watch, setValue } = useForm({
     defaultValues: {
@@ -112,6 +113,11 @@ const SurveySetting = () => {
 
   // '{"ALLOW_SURVEY_SETTINGS":true,"USE_SURVEY":true,"SURVEY_NUMBER_SEND_CHANNEL":"KAKAO_INSTANT_MESSAGE","USE_ALTERNATIVE_MESSAGE_ON_FAIL":false,"MESSAGE_TEMPLATE_ID":1888,"SURVEY_INCOMING_MSG":"고객님, 설문조사 참여를 부탁드립니다!","SURVEY_CHANNEL":"TALK_CALL","SEND_TIMING":"AGENT_END_COUNSELING"}'
   const clickSaveButton = () => {
+    if (!surveyMessage || !surveyMessage.length) {
+      setSaveFieldError(true)
+      return
+    }
+
     if (optionData.current.hasActiveSurveys && surveyUse === 'unused') {
       setAlertMessage({
         title: '설문조사 설정',
@@ -364,6 +370,10 @@ const SurveySetting = () => {
                         multiline
                         maxLength={messageLimit}
                         placeholder='설문조사 안내 메시지를 입력하세요.'
+                        error={saveFieldError && (!surveyMessage || !surveyMessage.length)}
+                        helperText={
+                          saveFieldError && (!surveyMessage || !surveyMessage.length) ? '필수 입력 항목입니다.' : ''
+                        }
                         required
                         value={field.value || ''}
                         sx={{

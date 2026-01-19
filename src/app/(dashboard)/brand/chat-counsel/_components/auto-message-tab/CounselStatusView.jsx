@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, forwardRef, useImperativeHandle } from 'react'
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -10,63 +10,32 @@ import { BaseCard } from '@/@brand/components'
 import CustomTextField from '@/@core/components/mui/TextField'
 import ProgressNavBox from '@/components/display/ProgressBox/ProgressNavBox'
 import { SelectTwc } from '@/components/forms/SelectTwc'
+import { KAKAO_MESSAGE_CONFIG } from '../shared/const'
 
-const NAV_ITEMS = [
-  {
-    icon: 'tabler-message',
-    text: '상담 시작 [ST]',
-    value: 'start',
-    textCount: 50,
-    maxCount: 200
-  },
-  {
-    icon: 'tabler-message',
-    text: '상담 불가 [S1]',
-    value: 'unavailable',
-    textCount: 50,
-    maxCount: 200
-  },
-  {
-    icon: 'tabler-message',
-    text: '상담 부재 [S2]',
-    value: 'absent',
-    textCount: 50,
-    maxCount: 200
-  },
-  {
-    icon: 'tabler-message',
-    text: '무응답 종료 [S3]',
-    value: 'no-response',
-    textCount: 50,
-    maxCount: 200
-  },
-  {
-    icon: 'tabler-message',
-    text: '상담 대기 [S4]',
-    value: 'waiting',
-    textCount: 50,
-    maxCount: 200
-  },
-  {
-    icon: 'tabler-message',
-    text: '상담 종료 [ED]',
-    value: 'end',
-    textCount: 50,
-    maxCount: 200
-  },
-  {
-    icon: 'tabler-message',
-    text: '응답 실패 [ER]',
-    value: 'response-error',
-    textCount: 50,
-    maxCount: 200
-  }
-]
+// URL 입력 필드 스타일 래퍼 컴포넌트
+const UrlInputStyle = ({ children }) => {
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 2 }}>
+      <Box sx={{ width: '140px', flexShrink: 0 }} />
+      <Box sx={{ flex: 1 }} />
+      <Box sx={{ flex: 1 }}>{children}</Box>
+      <Box sx={{ width: '38px', flexShrink: 0 }} />
+    </Box>
+  )
+}
 
-const CounselStatusView = () => {
+const CounselStatusView = forwardRef((props, ref) => {
   const [selectedNav, setSelectedNav] = useState(0)
-  const [messages, setMessages] = useState({})
+  const [messages, setMessages] = useState({
+      start: KAKAO_MESSAGE_CONFIG.defaultStartMessage
+    })
   const [buttons, setButtons] = useState({})
+
+  // 부모 컴포넌트에서 데이터 접근을 위한 ref 노출
+  useImperativeHandle(ref, () => ({
+    getMessages: () => messages,
+    getButtons: () => buttons
+  }))
 
   const handleNavClick = index => {
     setSelectedNav(index)
@@ -116,14 +85,17 @@ const CounselStatusView = () => {
 
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <Button
-          variant='tonal'
-          color='primary'
-          onClick={() => handleAddButton(navValue)}
-          disabled={currentButtons.length >= 5}
-        >
-          버튼 추가
-        </Button>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-start' }}>
+          <Button
+            variant='tonal'
+            color='primary'
+            size='small'
+            onClick={() => handleAddButton(navValue)}
+            disabled={currentButtons.length >= 5}
+          >
+            버튼 추가
+          </Button>
+        </Box>
         {currentButtons.map(button => (
           <Box key={button.id} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 2 }}>
@@ -152,18 +124,35 @@ const CounselStatusView = () => {
                   fullWidth
                   labelText='버튼명'
                   value={button.buttonText}
-                  onChange={e => handleButtonChange(navValue, button.id, 'buttonText', e.target.value)}
-                  placeholder='버튼 텍스트를 입력하세요.'
+                  onChange={e => {
+                    const value = e.target.value
+                    if (value.length <= 14) {
+                      handleButtonChange(navValue, button.id, 'buttonText', value)
+                    }
+                  }}
+                  placeholder='14자 이하'
+                  maxLength={14}
                 />
               </Box>
-              {(button.buttonType === 'web-link' || button.buttonType === 'app-link') && (
+              {button.buttonType === 'web-link' && (
                 <Box sx={{ flex: 1 }}>
                   <CustomTextField
                     fullWidth
                     labelText='버튼 링크'
                     value={button.webMobileUrl || ''}
                     onChange={e => handleButtonChange(navValue, button.id, 'webMobileUrl', e.target.value)}
-                    placeholder='http://'
+                    placeholder='Mobile - http://'
+                  />
+                </Box>
+              )}
+              {button.buttonType === 'app-link' && (
+                <Box sx={{ flex: 1 }}>
+                  <CustomTextField
+                    fullWidth
+                    labelText='버튼 링크'
+                    value={button.webMobileUrl || ''}
+                    onChange={e => handleButtonChange(navValue, button.id, 'webMobileUrl', e.target.value)}
+                    placeholder='Android - http://'
                   />
                 </Box>
               )}
@@ -174,97 +163,55 @@ const CounselStatusView = () => {
             {button.buttonType === 'web-link' && (
               <>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: -1 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 2 }}>
-                    <Box sx={{ width: '140px', flexShrink: 0 }} />
-                    <Box sx={{ flex: 1 }} />
-                    <Box sx={{ flex: 1 }}>
-                      <CustomTextField
-                        fullWidth
-                        value={button.mobileUrl || ''}
-                        onChange={e => handleButtonChange(navValue, button.id, 'mobileUrl', e.target.value)}
-                        placeholder='Mobile - http://'
-                      />
-                    </Box>
-                    <Box sx={{ width: '38px', flexShrink: 0 }} />
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 2 }}>
-                    <Box sx={{ width: '140px', flexShrink: 0 }} />
-                    <Box sx={{ flex: 1 }} />
-                    <Box sx={{ flex: 1 }}>
-                      <CustomTextField
-                        fullWidth
-                        value={button.pcUrl || ''}
-                        onChange={e => handleButtonChange(navValue, button.id, 'pcUrl', e.target.value)}
-                        placeholder='PC - http://'
-                      />
-                    </Box>
-                    <Box sx={{ width: '38px', flexShrink: 0 }} />
-                  </Box>
+                  <UrlInputStyle>
+                    <CustomTextField
+                      fullWidth
+                      value={button.pcUrl || ''}
+                      onChange={e => handleButtonChange(navValue, button.id, 'pcUrl', e.target.value)}
+                      placeholder='PC - http://'
+                    />
+                  </UrlInputStyle>
+                  <UrlInputStyle>
+                    <Typography variant='InputLabel' color='text.subtitle' sx={{ mt: -1 }}>
+                      URL 앞에 http:// 또는 https://를 필수 입력
+                    </Typography>
+                  </UrlInputStyle>
                 </Box>
-                <Typography variant='InputLabel' color='text.subtitle' sx={{ mt: -1 }}>
-                  URL 앞에 http:// 또는 https://를 필수 입력
-                </Typography>
               </>
             )}
             {button.buttonType === 'app-link' && (
               <>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: -1 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 2 }}>
-                    <Box sx={{ width: '140px', flexShrink: 0 }} />
-                    <Box sx={{ flex: 1 }} />
-                    <Box sx={{ flex: 1 }}>
-                      <CustomTextField
-                        fullWidth
-                        value={button.androidUrl || ''}
-                        onChange={e => handleButtonChange(navValue, button.id, 'androidUrl', e.target.value)}
-                        placeholder='Android - http://'
-                      />
-                    </Box>
-                    <Box sx={{ width: '38px', flexShrink: 0 }} />
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 2 }}>
-                    <Box sx={{ width: '140px', flexShrink: 0 }} />
-                    <Box sx={{ flex: 1 }} />
-                    <Box sx={{ flex: 1 }}>
-                      <CustomTextField
-                        fullWidth
-                        value={button.iosUrl || ''}
-                        onChange={e => handleButtonChange(navValue, button.id, 'iosUrl', e.target.value)}
-                        placeholder='iOS - http://'
-                      />
-                    </Box>
-                    <Box sx={{ width: '38px', flexShrink: 0 }} />
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 2 }}>
-                    <Box sx={{ width: '140px', flexShrink: 0 }} />
-                    <Box sx={{ flex: 1 }} />
-                    <Box sx={{ flex: 1 }}>
-                      <CustomTextField
-                        fullWidth
-                        value={button.mobileUrl || ''}
-                        onChange={e => handleButtonChange(navValue, button.id, 'mobileUrl', e.target.value)}
-                        placeholder='Mobile - http://'
-                      />
-                    </Box>
-                    <Box sx={{ width: '38px', flexShrink: 0 }} />
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 2 }}>
-                    <Box sx={{ width: '140px', flexShrink: 0 }} />
-                    <Box sx={{ flex: 1 }} />
-                    <Box sx={{ flex: 1 }}>
-                      <CustomTextField
-                        fullWidth
-                        value={button.pcUrl || ''}
-                        onChange={e => handleButtonChange(navValue, button.id, 'pcUrl', e.target.value)}
-                        placeholder='PC - http://'
-                      />
-                    </Box>
-                    <Box sx={{ width: '38px', flexShrink: 0 }} />
-                  </Box>
+                  <UrlInputStyle>
+                    <CustomTextField
+                      fullWidth
+                      value={button.iosUrl || ''}
+                      onChange={e => handleButtonChange(navValue, button.id, 'iosUrl', e.target.value)}
+                      placeholder='iOS - http://'
+                    />
+                  </UrlInputStyle>
+                  <UrlInputStyle>
+                    <CustomTextField
+                      fullWidth
+                      value={button.mobileUrl || ''}
+                      onChange={e => handleButtonChange(navValue, button.id, 'mobileUrl', e.target.value)}
+                      placeholder='Mobile - http://'
+                    />
+                  </UrlInputStyle>
+                  <UrlInputStyle>
+                    <CustomTextField
+                      fullWidth
+                      value={button.pcUrl || ''}
+                      onChange={e => handleButtonChange(navValue, button.id, 'pcUrl', e.target.value)}
+                      placeholder='PC - http://'
+                    />
+                  </UrlInputStyle>
+                  <UrlInputStyle>
+                    <Typography variant='InputLabel' color='text.subtitle' sx={{ mt: -1 }}>
+                      Android, iOS, 모바일 중 2가지 이상 필수
+                    </Typography>
+                  </UrlInputStyle>
                 </Box>
-                <Typography variant='InputLabel' color='text.subtitle' sx={{ mt: -1 }}>
-                  Android, iOS, 모바일 중 2가지 이상 필수
-                </Typography>
               </>
             )}
           </Box>
@@ -275,7 +222,7 @@ const CounselStatusView = () => {
 
   // 선택된 항목에 따른 오른쪽 섹션 내용 렌더링
   const renderRightContent = () => {
-    const selectedItem = NAV_ITEMS[selectedNav]
+    const selectedItem = KAKAO_MESSAGE_CONFIG.statusMenuList[selectedNav]
     const selectedValue = selectedItem?.value
     const currentMessage = messages[selectedValue] || ''
 
@@ -336,9 +283,10 @@ const CounselStatusView = () => {
         {/* 왼쪽 섹션: ProgressNavBox */}
         <Grid size='auto' borderRight={1} borderColor='divider'>
           <ProgressNavBox
-            items={NAV_ITEMS.map((item, index) => ({
+            items={KAKAO_MESSAGE_CONFIG.statusMenuList.map((item, index) => ({
               ...item,
-              onClick: () => handleNavClick(index)
+              onClick: () => handleNavClick(index),
+              textCount: (messages[item.value] || '').length
             }))}
             selectedIndex={selectedNav}
           />
@@ -351,6 +299,8 @@ const CounselStatusView = () => {
       </Grid>
     </BaseCard>
   )
-}
+})
+
+CounselStatusView.displayName = 'CounselStatusView'
 
 export default CounselStatusView

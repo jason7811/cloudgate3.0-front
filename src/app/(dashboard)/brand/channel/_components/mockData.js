@@ -14,6 +14,8 @@
  * - 연동전(반려): isLinked=false, status='rejected'
  * - 연동완료: isLinked=true
  */
+
+// !TODO: 실제 서버에서 내려주는 데이터로 변경 필요 
 const channelDataByBrand = {
   daegu: [
     {

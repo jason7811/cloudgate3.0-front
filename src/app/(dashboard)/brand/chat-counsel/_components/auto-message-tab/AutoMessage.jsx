@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useRef } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useTheme } from '@mui/material/styles'
 import TabBox from '@/components/navigation/TabBox/TabBox'
@@ -10,11 +10,14 @@ import { BaseCard, BaseCardContent } from '@/@brand/components'
 import CustomTextField from '@/@core/components/mui/TextField'
 import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
-import { CHAT_MESSAGE_CONFIG, KAKAO_MESSAGE_CONFIG } from '../shared/const'
+import { CHAT_MESSAGE_CONFIG, KAKAO_MESSAGE_CONFIG, KAKAO_COUNSEL_LINK_STATUS } from '../shared/const'
 import { getChannelData } from '@/app/(dashboard)/brand/channel/_components/mockData'
 import InputAdornment from '@mui/material/InputAdornment'
 import CounselStatusView from './CounselStatusView'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
+import InfoBox from '@/@brand/components/InfoBox'
+import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
+import { useAlert } from '@/components/dialog/AlertTwc/useAlert'
 
 const AUTO_MESSAGE_TAB_LIST = [
   {
@@ -90,9 +93,13 @@ function AutoMessage() {
   const [activeTab, setActiveTab] = useState('chat message')
   const [messageValues, setMessageValues] = useState({})
   const [kakaoMessageName, setKakaoMessageName] = useState('')
+  const counselStatusViewRef = useRef(null)
+  const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert()
+  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
 
   // ============================================
   // 카카오톡 상담톡 연동 상태 확인
+  // !TODO: 실제 서버에서 내려주는 카카오톡 상담톡 연동 상태값 받아온 뒤, 승인 상태에 따른 버튼 표시 처리 필요
   // ============================================
   const channelData = getChannelData(brandId)
   const kakaoCounselChannel = channelData.find(channel => channel.channelType === 'kakao_counsel')
@@ -101,12 +108,24 @@ function AutoMessage() {
   const isKakaoCounselLinked = kakaoCounselChannel?.isLinked || false // true, false
   const channelStatus = kakaoCounselChannel?.status // 'pending', 'rejected'
 
-  // UI 표시 조건
-  // - 연동 완료 (isLinked: true) → 정보 표시, 승인 완료
-  // - 승인 요청 중 (isLinked: false, status: 'pending') → 정보 표시, 승인 요청 중
-  // - 반려 (isLinked: false, status: 'rejected') → 정보 표시, 반려
-  // - 연동 필요 (isLinked: false, status 없음) → 연동 필요 UI 표시
-  const needsLink = !isKakaoCounselLinked && !channelStatus
+  // 연동 상태 체크
+  // 1. 연동 완료: isLinked === true
+  // 2. 승인 요청 중: isLinked === false && status === 'pending'
+  // 3. 반려: isLinked === false && status === 'rejected'
+  // 4. 연동 필요: isLinked === false && status 없음
+  const linkStatus = useMemo(() => {
+    if (isKakaoCounselLinked) {
+      return KAKAO_COUNSEL_LINK_STATUS.LINKED // 연동 완료
+    }
+    //* 검수 요청이라는 상태가 별도로 존재하는데, 이 상태를 어떤 식으로 받아와야 할지 모르겠어서 우선 pending으로 처리했습니다...
+    if (channelStatus === 'pending') {
+      return KAKAO_COUNSEL_LINK_STATUS.PENDING // 승인 요청 중
+    }
+    if (channelStatus === 'rejected') {
+      return KAKAO_COUNSEL_LINK_STATUS.REJECTED // 반려
+    }
+    return KAKAO_COUNSEL_LINK_STATUS.NEEDS_LINK // 연동 필요
+  }, [isKakaoCounselLinked, channelStatus])
 
   // 카카오톡 상담톡 자동 메시지 데이터
   const senderProfile =
@@ -133,19 +152,36 @@ function AutoMessage() {
     : formatDate(new Date().toISOString())
 
   // 승인 상태 결정
-  // - 연동 완료 (isLinked: true) → 'approved'
-  // - 그 외 → status 값 사용 ('pending', 'rejected')
-  const approvalStatus = isKakaoCounselLinked ? 'approved' : channelStatus || 'pending'
+  // 연동 상태에 따라 승인 상태 결정
+  // - 연동 완료 → 'approved'
+  // - 승인 요청 중 → 'pending'
+  // - 반려 → 'rejected'
+  // - 연동 필요 → 'pending' (기본값)
+  // 상태값: 'pending' (승인 요청 전), 'reviewing' (검수 요청), 'approved' (승인 완료), 'rejected' (반려)
+  const approvalStatus = useMemo(() => {
+    if (linkStatus === KAKAO_COUNSEL_LINK_STATUS.LINKED) {
+      return 'approved' // 연동 완료
+    }
+    if (linkStatus === KAKAO_COUNSEL_LINK_STATUS.REJECTED) {
+      return 'rejected' // 반려
+    }
+    if (linkStatus === KAKAO_COUNSEL_LINK_STATUS.PENDING) {
+      return 'pending' // 승인 요청 중
+    }
+    return 'pending' // 연동 필요 (기본값)
+  }, [linkStatus])
 
   // 승인 상태 텍스트 및 색상
   const getApprovalStatusText = () => {
     switch (approvalStatus) {
       case 'pending':
         return '승인 요청 전'
-      case 'rejected':
-        return '반려'
+      case 'reviewing':
+        return '검수 요청'
       case 'approved':
         return '승인 완료'
+      case 'rejected':
+        return '반려'
       default:
         return '승인 요청 전'
     }
@@ -157,6 +193,8 @@ function AutoMessage() {
         return theme.palette.error.main
       case 'approved':
         return theme.palette.success.main
+      case 'reviewing':
+        return theme.palette.warning?.main || theme.palette.text.primary
       default:
         return theme.palette.text.primary
     }
@@ -193,6 +231,110 @@ function AutoMessage() {
     console.log('저장:', messageValues)
   }
 
+  // 카카오톡 상담톡 자동 메시지 검증 함수 (에러가 있으면 에러 팝업 띄우고 false 반환, 통과하면 true 반환)
+  const validateKakaoMessage = () => {
+    if (!counselStatusViewRef.current) {
+      showAlert(KAKAO_MESSAGE_CONFIG.alertMessage.VENDOR_NOT_ENTERED)
+      return false
+    }
+
+    const messages = counselStatusViewRef.current.getMessages()
+    const buttons = counselStatusViewRef.current.getButtons()
+    const startMessage = messages.start || ''
+
+    // 버튼이 추가되었는지 확인
+    const hasButtons = Object.keys(buttons).some(navValue => {
+      const buttonList = buttons[navValue] || []
+      return buttonList.length > 0
+    })
+
+    // 1. 위탁사명 미입력 체크 (#{위탁사명} 포함 여부)
+    if (!startMessage.includes('#{위탁사명}')) {
+      showAlert(KAKAO_MESSAGE_CONFIG.alertMessage.VENDOR_NOT_ENTERED)
+      return false
+    }
+
+    // 2. 위탁사 저장 안내 체크
+    if (!startMessage.includes('위탁사 저장') && !startMessage.includes('저장')) {
+      showAlert(KAKAO_MESSAGE_CONFIG.alertMessage.VENDOR_NOT_ENTERED)
+      return false
+    }
+
+    // 3. 종료 방법 안내 체크 (!종료 또는 !end 포함 여부)
+    if (!startMessage.includes('!종료') && !startMessage.includes('!end')) {
+      showAlert(KAKAO_MESSAGE_CONFIG.alertMessage.VENDOR_NOT_ENTERED)
+      return false
+    }
+
+    // 4. 버튼이 추가되었는데 입력 정보가 미입력인 경우 체크
+    if (hasButtons) {
+      const hasIncompleteButtons = Object.keys(buttons).some(navValue => {
+        const buttonList = buttons[navValue] || []
+        return buttonList.some(button => {
+          // 버튼 타입이 선택되지 않았거나, 버튼명이 입력되지 않은 경우
+          if (!button.buttonType || !button.buttonText) return true
+
+          // 웹 링크나 앱 링크인 경우 링크 URL이 필요한지 체크
+          if (button.buttonType === 'web-link' || button.buttonType === 'app-link') {
+            if (!button.webMobileUrl) return true
+          }
+
+          // 웹 링크인 경우 PC URL 체크
+          if (button.buttonType === 'web-link') {
+            if (!button.pcUrl) return true
+          }
+
+          // 앱 링크인 경우 Android, iOS, Mobile 중 2개 이상 필요
+          if (button.buttonType === 'app-link') {
+            const urlCount = [button.androidUrl, button.iosUrl, button.mobileUrl].filter(Boolean).length
+            if (urlCount < 2) return true
+          }
+
+          return false
+        })
+      })
+
+      if (hasIncompleteButtons) {
+        showAlert(KAKAO_MESSAGE_CONFIG.alertMessage.BUTTON_NOT_ENTERED)
+        return false
+      }
+    }
+
+    // 모든 검증 통과
+    return true
+  }
+
+  // 신청하기 버튼 클릭 핸들러
+  const handleKakaoApply = () => {
+    // 먼저 검증 수행
+    if (validateKakaoMessage()) {
+      // 검증 통과 시 확인 다이얼로그 표시
+      setConfirmDialogOpen(true)
+    }
+    // 검증 실패 시 validateKakaoMessage에서 이미 에러 팝업을 띄웠으므로 여기서는 아무것도 하지 않음
+  }
+
+  // 확인 다이얼로그에서 신청하기 클릭 시
+  const handleConfirmApply = () => {
+    setConfirmDialogOpen(false)
+    // 실제 신청 로직 실행
+    console.log('신청하기 실행')
+    // TODO: 실제 API 호출 등 신청 로직 구현
+
+    // 버튼이 추가된 경우 정상 팝업 표시
+    if (counselStatusViewRef.current) {
+      const buttons = counselStatusViewRef.current.getButtons()
+      const hasButtons = Object.keys(buttons).some(navValue => {
+        const buttonList = buttons[navValue] || []
+        return buttonList.length > 0
+      })
+
+      if (hasButtons) {
+        showAlert(KAKAO_MESSAGE_CONFIG.alertMessage.BUTTON_NOT_ENTERED)
+      }
+    }
+  }
+
   // 탭에 따른 컨텐츠 렌더링
   const renderTabContent = () => {
     switch (activeTab) {
@@ -220,8 +362,8 @@ function AutoMessage() {
           </Grid>
         )
       case 'kakao message':
-        // 연동이 필요한 경우 (isLinked: false, status 없음)
-        if (needsLink) {
+        // 연동이 필요한 경우
+        if (linkStatus === KAKAO_COUNSEL_LINK_STATUS.NEEDS_LINK) {
           return (
             <Box
               sx={{
@@ -286,7 +428,7 @@ function AutoMessage() {
                       readOnly: true,
                       startAdornment: (
                         <InputAdornment position='start'>
-                          <InfoTooltip content={KAKAO_MESSAGE_CONFIG.status} />
+                          <InfoTooltip content={KAKAO_MESSAGE_CONFIG.statusInfo} />
                         </InputAdornment>
                       )
                     }}
@@ -323,7 +465,7 @@ function AutoMessage() {
             </Grid>
             {approvalStatus === 'approved' && (
               <Grid size={12} sx={{ display: 'flex', justifyContent: 'flex-start' }}>
-                <Button variant='outlined' color='primary' onClick={handleSave} disabled={isSaveDisabled}>
+                <Button variant='outlined' color='primary' size='small' onClick={handleSave} disabled={isSaveDisabled}>
                   시스템 메시지 삭제
                 </Button>
               </Grid>
@@ -335,6 +477,7 @@ function AutoMessage() {
     }
   }
 
+  // * 최종 랜더링 컨텐츠
   return (
     <Grid container direction='column' spacing={6}>
       <Grid size={12}>
@@ -361,9 +504,50 @@ function AutoMessage() {
         </Grid>
       )}
       {activeTab === 'kakao message' && (
-        <Grid sx={{ width: CONTENT_WIDTH }}>
-          <CounselStatusView />
+        <Grid container direction='column' spacing={6} sx={{ width: CONTENT_WIDTH }}>
+          <CounselStatusView ref={counselStatusViewRef} />
+          <InfoBox
+            title={KAKAO_MESSAGE_CONFIG.infoBoxContent[0].title}
+            content={KAKAO_MESSAGE_CONFIG.infoBoxContent[0].content}
+            icon='tabler-info-circle'
+          />
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <Button
+              variant='contained'
+              color='primary'
+              onClick={handleKakaoApply}
+              disabled={!kakaoMessageName || kakaoMessageName.trim() === ''}
+            >
+              신청하기
+            </Button>
+          </Box>
         </Grid>
+      )}
+      {/* 확인 다이얼로그 */}
+      <AlertTwc
+        title={KAKAO_MESSAGE_CONFIG.alertMessage.SUCCESS_REQUEST.title}
+        message={KAKAO_MESSAGE_CONFIG.alertMessage.SUCCESS_REQUEST.message}
+        isOpen={confirmDialogOpen}
+        useCancel={true}
+        setButton={{ name: '신청하기', color: 'primary' }}
+        callbackAlertEvent={buttonName => {
+          if (buttonName === 'ok') {
+            handleConfirmApply()
+          } else {
+            setConfirmDialogOpen(false)
+          }
+        }}
+      />
+      {/* 알림 다이얼로그 */}
+      {alertOpen && (
+        <AlertTwc
+          title={alertMessage.title}
+          message={alertMessage.message}
+          isOpen={alertOpen}
+          useCancel={false}
+          setButton={{ name: '확인', color: 'primary' }}
+          callbackAlertEvent={closeAlert}
+        />
       )}
     </Grid>
   )

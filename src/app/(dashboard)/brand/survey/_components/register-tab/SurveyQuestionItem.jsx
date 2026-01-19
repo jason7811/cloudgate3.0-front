@@ -25,15 +25,7 @@ const SurveyQuestionItem = ({ surveyItemId, surveyItems, onSurveyItemsChange, on
   // 답변 필수 여부
   const [replyRequired, setReplyRequired] = useState('')
   // 객관식 답변 항목 목록
-  const [answerItems, setAnswerItems] = useState([
-    {
-      id: null,
-      questionTitle: '',
-      mandatory: false,
-      surveyTemplateType: 'RADIO',
-      questionForm: []
-    }
-  ])
+  const [answerItems, setAnswerItems] = useState([{ id: 1, value: '', checked: false }])
 
   // react-hook-form 컨트롤러
   const { control } = useForm({
@@ -47,30 +39,14 @@ const SurveyQuestionItem = ({ surveyItemId, surveyItems, onSurveyItemsChange, on
   const handleSurveyTypeChange = newType => {
     setSurveyType(newType)
     // 유형 변경 시 답변 항목 초기화
-    setAnswerItems([
-      {
-        id: null,
-        questionTitle: '',
-        mandatory: false,
-        surveyTemplateType: newType === 'single' ? 'RADIO' : newType === 'multiple' ? 'CHECKBOX' : 'TEXT',
-        questionForm: []
-      }
-    ])
+    setAnswerItems([{ id: 1, value: '', checked: false }])
   }
 
   // 객관식 답변 추가 핸들러
   const handleAddAnswer = () => {
     setAnswerItems(prev => {
-      return [
-        ...prev,
-        {
-          id: null,
-          questionTitle: '',
-          mandatory: false,
-          surveyTemplateType: surveyType === 'single' ? 'RADIO' : surveyType === 'multiple' ? 'CHECKBOX' : 'TEXT',
-          questionForm: []
-        }
-      ]
+      const newId = Math.max(...prev.map(item => item.id), 0) + 1
+      return [...prev, { id: newId, value: '', checked: false }]
     })
   }
 

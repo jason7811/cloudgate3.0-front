@@ -37,7 +37,6 @@ function CounselCategory() {
   // 카테고리 찾기 헬퍼 함수 (재귀)
   const findCategoryById = (categoriesList, id) => {
     for (const category of categoriesList) {
-      if (category.id === id) {
       if (category.data.uuid === id) {
         return { category, parentList: categoriesList }
       }

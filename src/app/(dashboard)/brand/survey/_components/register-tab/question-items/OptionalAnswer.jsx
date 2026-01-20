@@ -18,9 +18,9 @@ import InputAdornment from '@mui/material/InputAdornment'
 import CustomTextField from '@core/components/mui/TextField'
 import { QuestionInputStyle, AnswerOptionIcon } from '../style'
 
-const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswerItemsChange }) => {
+const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswerItemsChange, saveFieldError }) => {
   // 내부 답변 항목 상태 (외부에서 관리하지 않는 경우)
-  const [internalAnswerItems, setInternalAnswerItems] = useState([{ id: 1, value: '', checked: false }])
+  const [internalAnswerItems, setInternalAnswerItems] = useState([{ id: 1, value: '' }])
   // 현재 포커스된 답변 항목 ID
   const [focusedInputId, setFocusedInputId] = useState(null)
 
@@ -57,12 +57,14 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
   // 답변 항목 포커스 해제 핸들러
   const handleBlur = () => {
     setFocusedInputId(null)
-    setAnswerItems(answerItems.map(item => ({ ...item, checked: false })))
+    setAnswerItems(answerItems.map(item => ({ ...item })))
   }
 
   // 답변 내용 변경 핸들러
   const handleAnswerChange = (id, value) => {
     const updateAnswerItems = answerItems.map(item => (item.id === id ? { ...item, value } : item))
+    // 한글 입력 중 깨짐 방지를 위해 answersList도 직접 업데이트
+    setAnswersList(prevList => prevList.map(item => (item.id === id ? { ...item, value } : item)))
     setAnswerItems(updateAnswerItems)
   }
 
@@ -94,12 +96,10 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
     // 이전 값과 비교해서 실제로 변경되었을 때만 업데이트
     const prevItems = prevAnswerItemsRef.current
     const prevIds = prevItems.map(item => item.id).join(',')
-    const prevValues = prevItems.map(item => `${item.id}:${item.value}`).join('|||')
     const currentIds = answerItems.map(item => item.id).join(',')
-    const currentValues = answerItems.map(item => `${item.id}:${item.value}`).join('|||')
 
     // answerItems가 실제로 변경되었을 때만 answersList 동기화
-    if (prevIds !== currentIds || prevValues !== currentValues) {
+    if (prevIds !== currentIds) {
       setAnswersList(answerItems)
       prevAnswerItemsRef.current = answerItems
     }
@@ -115,6 +115,10 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
             <CustomTextField
               value={item.value}
               placeholder='답변을 입력하세요.'
+              error={saveFieldError && (!item.value || !item.value.length)}
+              helperText={
+                saveFieldError && (!item.value || !item.value.length) ? '설문조사 질문 답변을 입력해 주세요.' : ''
+              }
               onChange={e => handleAnswerChange(item.id, e.target.value)}
               onFocus={() => handleFocus(item.id)}
               onBlur={handleBlur}

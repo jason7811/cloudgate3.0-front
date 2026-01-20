@@ -37,10 +37,12 @@ const SurveySetting = () => {
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
   const [alertOpen, setAlertOpen] = useState(false)
+  const [alertMessage, setAlertMessage] = useState({ title: '', message: '' })
   const [surveyUse, setSurveyUse] = useState('unused') // 'used' = 사용, 'unused' = 사용 안 함
   const [channelType, setChannelType] = useState('TALK') // 'TALK' = 톡, 'TALK_CALL' = 톡&콜
   const [talkAutoSendTime, setTalkAutoSendTime] = useState('AGENT_END_COUNSELING')
   const [callSendChannel, setCallSendChannel] = useState('SMS') // 'SMS' = SMS, 'KAKAO_INSTANT_MESSAGE' = 알림톡
+  const [saveFieldError, setSaveFieldError] = useState(false)
 
   const { control, watch, setValue } = useForm({
     defaultValues: {
@@ -49,7 +51,7 @@ const SurveySetting = () => {
   })
 
   const surveyMessage = watch('surveyMessage')
-  const inputCount = getByteLength(surveyMessage)
+  // const inputCount = getByteLength(surveyMessage)
 
   // 상태 변경 핸들러 통합
   const handleStateChange = (field, event) => {
@@ -92,8 +94,8 @@ const SurveySetting = () => {
         const data = response.data
         const option = data.surveyCustomOption
         setSurveyUse(option.USE_SURVEY ? 'used' : 'unused')
-        setCallSendChannel(option.SURVEY_NUMBER_SEND_CHANNEL)
-        setChannelType(option.SURVEY_CHANNEL ? option.SURVEY_CHANNEL : 'TALK')
+        // setCallSendChannel(option.SURVEY_NUMBER_SEND_CHANNEL)
+        setChannelType('TALK')
         setTalkAutoSendTime(option.SEND_TIMING)
         setValue(
           'surveyMessage',
@@ -111,31 +113,75 @@ const SurveySetting = () => {
 
   // '{"ALLOW_SURVEY_SETTINGS":true,"USE_SURVEY":true,"SURVEY_NUMBER_SEND_CHANNEL":"KAKAO_INSTANT_MESSAGE","USE_ALTERNATIVE_MESSAGE_ON_FAIL":false,"MESSAGE_TEMPLATE_ID":1888,"SURVEY_INCOMING_MSG":"고객님, 설문조사 참여를 부탁드립니다!","SURVEY_CHANNEL":"TALK_CALL","SEND_TIMING":"AGENT_END_COUNSELING"}'
   const clickSaveButton = () => {
-    api
-      .surveyManageApi()
-      .saveSurveySettings({
-        sendData: {
-          brandId: brandId,
-          customOption: JSON.stringify({
-            ALLOW_SURVEY_SETTINGS: allowSurveySettings.current,
-            USE_SURVEY: surveyUse === 'used',
-            SURVEY_NUMBER_SEND_CHANNEL: callSendChannel,
-            USE_ALTERNATIVE_MESSAGE_ON_FAIL: useAlternativeMessageOnFail.current,
-            MESSAGE_TEMPLATE_ID: messageTemplateId.current,
-            SURVEY_INCOMING_MSG: surveyMessage,
-            SURVEY_CHANNEL: channelType,
-            SEND_TIMING: talkAutoSendTime
-          })
+    if (!surveyMessage || !surveyMessage.length) {
+      setSaveFieldError(true)
+      return
+    }
+
+    const regex = /(\u00a9|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/g
+    const removeEmojis = surveyMessage.replace(regex, '')
+    if (removeEmojis.length !== surveyMessage.length) {
+      setAlertMessage({
+        title: '',
+        message: '통신사 정책에 따라 Emoji (🙂, 😄, 🎉, 👍, ...)\n형태는 발송이 불가능합니다.',
+        useCancel: false
+      })
+      setAlertOpen(true)
+      return
+    }
+
+    if (optionData.current.hasActiveSurveys && surveyUse === 'unused') {
+      setAlertMessage({
+        title: '설문조사 설정',
+        message: '진행 중인 설문조사도 중단됩니다.\n계속하시겠습니까?',
+        callback: () => {
+          api
+            .surveyManageApi()
+            .saveSurveySettings({
+              sendData: {
+                brandId: brandId,
+                customOption: JSON.stringify({
+                  ALLOW_SURVEY_SETTINGS: allowSurveySettings.current,
+                  USE_SURVEY: surveyUse === 'used',
+                  SURVEY_NUMBER_SEND_CHANNEL: callSendChannel,
+                  USE_ALTERNATIVE_MESSAGE_ON_FAIL: useAlternativeMessageOnFail.current,
+                  MESSAGE_TEMPLATE_ID: messageTemplateId.current,
+                  SURVEY_INCOMING_MSG: surveyMessage,
+                  SURVEY_CHANNEL: channelType,
+                  SEND_TIMING: talkAutoSendTime
+                })
+              }
+            })
+            .then(() => {
+              setAlertMessage({ title: '', message: '저장되었습니다.' })
+              setAlertOpen(true)
+            })
         }
       })
-      .then(() => {
-        setAlertOpen(true)
-      })
-  }
-
-  const alertMessage = {
-    title: '',
-    message: '저장되었습니다.'
+      setAlertOpen(true)
+    } else {
+      api
+        .surveyManageApi()
+        .saveSurveySettings({
+          sendData: {
+            brandId: brandId,
+            customOption: JSON.stringify({
+              ALLOW_SURVEY_SETTINGS: allowSurveySettings.current,
+              USE_SURVEY: surveyUse === 'used',
+              SURVEY_NUMBER_SEND_CHANNEL: callSendChannel,
+              USE_ALTERNATIVE_MESSAGE_ON_FAIL: useAlternativeMessageOnFail.current,
+              MESSAGE_TEMPLATE_ID: messageTemplateId.current,
+              SURVEY_INCOMING_MSG: surveyMessage,
+              SURVEY_CHANNEL: channelType,
+              SEND_TIMING: talkAutoSendTime
+            })
+          }
+        })
+        .then(() => {
+          setAlertMessage({ title: '', message: '저장되었습니다.' })
+          setAlertOpen(true)
+        })
+    }
   }
 
   return (
@@ -144,10 +190,14 @@ const SurveySetting = () => {
         title={alertMessage.title}
         message={alertMessage.message}
         isOpen={alertOpen}
-        useCancel={true}
+        useCancel={alertMessage.useCancel !== undefined ? alertMessage.useCancel : true}
         setButton={{ name: '확인', color: 'primary' }}
-        callbackAlertEvent={() => {
-          setAlertOpen(false)
+        callbackAlertEvent={event => {
+          if (event !== 'cancel' && alertMessage.callback) {
+            alertMessage.callback()
+          } else {
+            setAlertOpen(false)
+          }
         }}
       />
       <BaseCard>
@@ -193,9 +243,9 @@ const SurveySetting = () => {
                   <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
                     <RadioBox value='TALK' label='톡' control={<Radio />} />
                   </Grid>
-                  <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
+                  {/* <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
                     <RadioBox value='TALK_CALL' label='톡 & 콜' control={<Radio />} />
-                  </Grid>
+                  </Grid> */}
                 </Grid>
               </RadioGroup>
             </BaseCardContent>
@@ -255,7 +305,7 @@ const SurveySetting = () => {
           </BaseCard>
 
           {/* 톡&콜 상담 시 콜 상담 발송 채널 설정 */}
-          {channelType === 'TALK_CALL' && (
+          {/* {channelType === 'TALK_CALL' && (
             <BaseCard sx={{ mt: 4 }}>
               <BaseCardContent>
                 <Typography variant='h6' sx={{ display: 'flex', alignItems: 'center' }}>
@@ -286,7 +336,7 @@ const SurveySetting = () => {
                 </RadioGroup>
               </BaseCardContent>
             </BaseCard>
-          )}
+          )} */}
 
           {/* 설문조사 안내 메시지 */}
           <BaseCard sx={{ mt: 4 }}>
@@ -306,19 +356,22 @@ const SurveySetting = () => {
                 render={({ field }) => {
                   const handleChange = e => {
                     const newValue = e.target.value
-                    const byteLength = getByteLength(newValue)
+                    // const byteLength = getByteLength(newValue)
 
-                    // 바이트 길이가 200을 초과하지 않으면 업데이트
-                    if (byteLength <= 200) {
-                      field.onChange(e)
-                    }
+                    // // 바이트 길이가 200을 초과하지 않으면 업데이트
+                    // if (byteLength <= 200) {
+                    //   field.onChange(e)
+                    // }
+
+                    if (e.target.value.length > 1000) return
+                    field.onChange(e)
                   }
-
                   // SMS 선택 시 44바이트 초과 여부에 따라 label과 limit 결정
-                  const isSMSMode = channelType === 'TALK_CALL' && callSendChannel === 'SMS'
-                  const shouldUseLMS = isSMSMode && inputCount > 44
-                  const messageLabel = shouldUseLMS ? 'LMS' : isSMSMode ? 'SMS' : 'LMS'
-                  const messageLimit = shouldUseLMS ? 200 : isSMSMode ? 44 : 200
+                  // const isSMSMode = channelType === 'TALK_CALL' && callSendChannel === 'SMS'
+                  // const shouldUseLMS = isSMSMode && inputCount > 44
+                  // const messageLabel = shouldUseLMS ? 'LMS' : isSMSMode ? 'SMS' : 'LMS'
+                  // const messageLimit = shouldUseLMS ? 200 : isSMSMode ? 44 : 200
+                  const messageLimit = 1000
 
                   return (
                     <>
@@ -327,7 +380,12 @@ const SurveySetting = () => {
                         onChange={handleChange}
                         fullWidth
                         multiline
+                        maxLength={messageLimit}
                         placeholder='설문조사 안내 메시지를 입력하세요.'
+                        error={saveFieldError && (!surveyMessage || !surveyMessage.length)}
+                        helperText={
+                          saveFieldError && (!surveyMessage || !surveyMessage.length) ? '필수 입력 항목입니다.' : ''
+                        }
                         required
                         value={field.value || ''}
                         sx={{
@@ -341,7 +399,7 @@ const SurveySetting = () => {
                           }
                         }}
                       />
-                      <TextCountLabel label={messageLabel} value={inputCount} limit={messageLimit} unit='byte' />
+                      <TextCountLabel value={surveyMessage.length} limit={messageLimit} />
                     </>
                   )
                 }}

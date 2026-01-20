@@ -136,7 +136,7 @@ const SurveyProgress = () => {
           <>
             <Grid container direction='column' rowSpacing={4}>
               {paginatedSurveys.map(survey => (
-                <SurveyCard key={survey.id} survey={survey} />
+                <SurveyCard key={survey.surveyId} survey={survey} />
               ))}
             </Grid>
             {totalPages > 1 && (

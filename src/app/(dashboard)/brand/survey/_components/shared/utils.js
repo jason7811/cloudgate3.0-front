@@ -38,16 +38,15 @@ export const getActualSurveyStatus = survey => {
   const endDate = new Date(survey.endDate)
 
   // waiting 상태는 별도로 관리되는 상태이므로 그대로 유지
-  if (survey.surveyType === 'waiting') {
+  if (survey.surveyStatus === 'WAITING') {
     return 'waiting'
   }
 
-  // 기간에 따라 상태 계산
-  if (now < startDate) {
+  if (survey.surveyStatus === 'RESERVED') {
     return 'scheduled' // 예정
-  } else if (now >= startDate && now <= endDate) {
+  } else if (survey.surveyStatus === 'ACTIVE') {
     return 'in-progress' // 진행
-  } else {
+  } else if (survey.surveyStatus === 'COMPLETED') {
     return 'completed' // 완료
   }
 }

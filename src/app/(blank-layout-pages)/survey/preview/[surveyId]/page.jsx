@@ -14,7 +14,7 @@ export function generateStaticParams() {
 async function SurveyPreviewPage({ params }) {
   const { surveyId } = await params
   const surveyIdNum = parseInt(surveyId)
-  
+
   // 설문조사 데이터 찾기
   const survey = SURVEY_MOCK_DATA.find(s => s.id === surveyIdNum)
 

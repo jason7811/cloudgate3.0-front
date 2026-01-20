@@ -19,6 +19,7 @@ export const AssistantCard = ({ assistant, brandCustomOptionMap, onDelete }) => 
   const { id, name, description, faqCount } = assistant
   const { customOption, customOptionId, customOptionJson, defaultOption, definitionName } = brandCustomOptionMap
   // const isSyncing = status === 'syncing'
+  // TODO: 라이터 전환한 화면에서 데이터를 공유받기위해 redux 활용필요
   const isSyncing = customOptionJson.useAssistanceId && id === customOptionJson.uploadAssistanceId ? true : false
   const status =
     customOptionJson.useAssistanceId && id === customOptionJson.useAssistanceId
@@ -27,6 +28,7 @@ export const AssistantCard = ({ assistant, brandCustomOptionMap, onDelete }) => 
         ? 'syncing'
         : 'inactive'
   const searchParams = useSearchParams()
+
   const router = useRouter()
   const brandId = searchParams.get('brandId')
   const useAssistanceId = customOptionJson.useAssistanceId

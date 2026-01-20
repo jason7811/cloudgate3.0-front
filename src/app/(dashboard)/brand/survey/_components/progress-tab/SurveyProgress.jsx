@@ -64,13 +64,14 @@ const SurveyProgress = () => {
       })
       .then(result => {
         if (result.data.code !== 0) throw result.data.message
-        setSurveyProgressList(result.data.data)
+        setSurveyProgressList([...result.data.data])
+        setTotalPages(result.data.totalPages)
       })
       .catch(error => {
         setAlertMessage({ title: '', message: error, process: 'error' })
         setAlertOpen(true)
       })
-  }, [])
+  }, [page])
 
   // 탭 변경 핸들러
   const handleTabBoxCallback = event => {
@@ -96,10 +97,8 @@ const SurveyProgress = () => {
   const filteredSurveys = filterSurveys(surveyProgressList, tabBoxValue)
 
   // 페이지네이션 계산
-  const totalPages = Math.ceil(filteredSurveys.length / itemsPerPage)
-  const startIndex = (page - 1) * itemsPerPage
-  const endIndex = startIndex + itemsPerPage
-  const paginatedSurveys = filteredSurveys.slice(startIndex, endIndex)
+  const [totalPages, setTotalPages] = useState(0)
+  const paginatedSurveys = filteredSurveys
 
   // 페이지 변경 핸들러
   const handlePageChange = (event, value) => {

@@ -76,7 +76,6 @@ const SurveyProgress = () => {
   // 탭 변경 핸들러
   const handleTabBoxCallback = event => {
     setTabBoxValue(event.data)
-    setPage(1) // 탭 변경 시 첫 페이지로 리셋
   }
 
   // 각 탭별 설문조사 개수 계산

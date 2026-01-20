@@ -54,7 +54,7 @@ function CategoryTreeView({
     const collectIds = cats => {
       cats.forEach(cat => {
         if (cat.children && cat.children.length > 0) {
-          folderIds.push(cat.data.uuid)
+          folderIds.push(cat.data.uuid || cat.data.id)
           collectIds(cat.children)
         }
       })
@@ -111,7 +111,7 @@ function CategoryTreeView({
     // 부모 카테고리를 찾아서 하위 항목 개수 체크
     const findCategory = (cats, targetId) => {
       for (const cat of cats) {
-        if (cat.data.uuid === targetId) {
+        if (cat.data.uuid === targetId || cat.data.id === targetId) {
           return cat
         }
         if (cat.children && cat.children.length > 0) {
@@ -131,26 +131,30 @@ function CategoryTreeView({
 
   // 재귀적으로 카테고리를 렌더링하는 컴포넌트
   const CategoryItem = ({ category, level = 0 }) => {
-    const isOpen = isFolderOpen(category.data.uuid)
+    const isOpen = isFolderOpen(category.data.uuid || category.data.id)
     const hasChildrenItems = hasChildren(category)
     const hasParentItem = hasParent(category)
 
     // 뎁스 제한 체크
     const isDepthExceeded = level >= maxDepth
-    const canAddChild = !isDepthExceeded && canAddCategory(category.data.uuid, level + 1)
+    const canAddChild = !isDepthExceeded && canAddCategory(category.data.uuid || category.data.id, level + 1)
+
+    const isSelected = selectedCategory?.data.uuid
+      ? selectedCategory?.data.uuid === category.data.uuid
+      : selectedCategory?.data.id === category.data.id
 
     return (
       <Box>
         <ListItem disablePadding>
           <ListItemButton
-            selected={selectedCategory?.data.uuid === category.data.uuid}
-            onMouseEnter={() => setHoveredItem(category.data.uuid)}
+            selected={isSelected}
+            onMouseEnter={() => setHoveredItem(category.data.uuid || category.data.id)}
             onMouseLeave={() => setHoveredItem(null)}
             onClick={() => {
               onCategorySelect?.({ data: category.data, children: [] })
               // children이 있는 경우 폴더 토글도 함께 실행
               if (hasChildrenItems) {
-                toggleFolder(category.data.uuid)
+                toggleFolder(category.data.uuid || category.data.id)
               }
             }}
             sx={{
@@ -170,7 +174,7 @@ function CategoryTreeView({
               onClick={e => {
                 if (hasChildrenItems) {
                   e.stopPropagation()
-                  toggleFolder(category.data.uuid)
+                  toggleFolder(category.data.uuid || category.data.id)
                 }
               }}
             >
@@ -198,7 +202,7 @@ function CategoryTreeView({
                   sx={{
                     fontSize: '0.8125rem',
                     lineHeight: 1.53846154,
-                    fontWeight: selectedCategory?.data.uuid === category.data.uuid ? 500 : 400,
+                    fontWeight: isSelected ? 500 : 400,
                     color:
                       category.data.name === '새 카테고리'
                         ? 'var(--mui-palette-text-disabled) !important'
@@ -229,13 +233,14 @@ function CategoryTreeView({
                     size='small'
                     sx={{
                       p: 0.5,
-                      opacity: hoveredItem === category.data.uuid ? 1 : 0,
+                      opacity: hoveredItem === category.data.uuid || hoveredItem === category.data.id ? 1 : 0,
                       transition: 'opacity 0.2s',
-                      pointerEvents: hoveredItem === category.data.uuid ? 'auto' : 'none'
+                      pointerEvents:
+                        hoveredItem === category.data.uuid || hoveredItem === category.data.id ? 'auto' : 'none'
                     }}
                     onClick={e => {
                       e.stopPropagation()
-                      onDeleteCategory?.(category.data.uuid)
+                      onDeleteCategory?.(category.data.uuid || category.data.id)
                     }}
                   >
                     <i
@@ -247,14 +252,15 @@ function CategoryTreeView({
                     size='small'
                     sx={{
                       p: 0.5,
-                      opacity: hoveredItem === category.data.uuid ? 1 : 0,
+                      opacity: hoveredItem === category.data.uuid || hoveredItem === category.data.id ? 1 : 0,
                       transition: 'opacity 0.2s',
-                      pointerEvents: hoveredItem === category.data.uuid ? 'auto' : 'none'
+                      pointerEvents:
+                        hoveredItem === category.data.uuid || hoveredItem === category.data.id ? 'auto' : 'none'
                     }}
                     disabled={!canAddChild}
                     onClick={e => {
                       e.stopPropagation()
-                      handleAddCategory(category.data.uuid)
+                      handleAddCategory(category.data.uuid || category.data.id)
                     }}
                   >
                     <i className='tabler-plus' style={{ fontSize: '20px' }} />
@@ -264,7 +270,11 @@ function CategoryTreeView({
                 // 담당 상담사 수 칩 - 최하위 카테고리만 표시
                 !hasChildrenItems && (
                   <CustomChip
-                    label={categoryCounselorMapping[category.data.uuid]?.length ?? 0}
+                    label={
+                      (categoryCounselorMapping[category.data.uuid]?.length ||
+                        categoryCounselorMapping[category.data.id]?.length) ??
+                      0
+                    }
                     color='secondary.light'
                   />
                 )
@@ -276,7 +286,7 @@ function CategoryTreeView({
         {hasChildrenItems && isOpen && !isDepthExceeded && (
           <Box>
             {category.children.map(child => (
-              <CategoryItem key={child.data.uuid} category={child} level={level + 1} />
+              <CategoryItem key={child.data.uuid || child.data.id} category={child} level={level + 1} />
             ))}
           </Box>
         )}
@@ -356,7 +366,7 @@ function CategoryTreeView({
         ) : (
           <List sx={{ p: 0 }}>
             {categories.map(category => (
-              <CategoryItem key={category.data.uuid} category={category} level={0} />
+              <CategoryItem key={category.data.uuid || category.data.id} category={category} level={0} />
             ))}
           </List>
         )}

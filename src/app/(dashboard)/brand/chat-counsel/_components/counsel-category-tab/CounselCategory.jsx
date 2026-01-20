@@ -25,7 +25,7 @@ function CounselCategory() {
   const [startMessage, setStartMessage] = useState('') // 시작 메시지
 
   // 카테고리 데이터 state
-  const [categories, setCategories] = useState()
+  const [categories, setCategories] = useState([])
 
   // 초기 데이터 저장 (변경사항 추적용)
   const [initialCategories, setInitialCategories] = useState()
@@ -37,7 +37,7 @@ function CounselCategory() {
   // 카테고리 찾기 헬퍼 함수 (재귀)
   const findCategoryById = (categoriesList, id) => {
     for (const category of categoriesList) {
-      if (category.data.uuid === id) {
+      if (category.data.uuid === id || category.data.id === id) {
         return { category, parentList: categoriesList }
       }
       if (category.children && category.children.length > 0) {
@@ -89,7 +89,7 @@ function CounselCategory() {
       const cats = prevCategories || []
       const updateCategory = (catsList, targetId) => {
         return catsList.map(cat => {
-          if (cat.data.uuid === targetId) {
+          if (cat.data.uuid === targetId || cat.data.id === targetId) {
             return {
               ...cat,
               ...updates
@@ -107,7 +107,7 @@ function CounselCategory() {
       return updateCategory(cats, categoryId)
     })
     // selectedCategory도 업데이트
-    if (selectedCategory?.data.uuid === categoryId) {
+    if (selectedCategory?.data.uuid === categoryId || selectedCategory?.data.id === categoryId) {
       setSelectedCategory(prev => ({
         ...prev,
         ...updates
@@ -134,7 +134,7 @@ function CounselCategory() {
         const cats = prevCategories || []
         const updateCategory = (catsList, targetId) => {
           return catsList.map(cat => {
-            if (cat.data.uuid === targetId) {
+            if (cat.data.uuid === targetId || cat.data.id === targetId) {
               const updated = {
                 ...cat,
                 children: [...(cat.children || []), newCategory]
@@ -187,7 +187,7 @@ function CounselCategory() {
       const cats = prevCategories || []
       const deleteCategory = (catsList, targetId) => {
         return catsList
-          .filter(cat => cat.data.uuid !== targetId)
+          .filter(cat => cat.data.uuid !== targetId && cat.data.id !== targetId)
           .map(cat => {
             if (cat.children && cat.children.length > 0) {
               return {
@@ -202,7 +202,7 @@ function CounselCategory() {
     })
 
     // 삭제된 카테고리가 선택되어 있으면 시작 메시지로 자동 선택
-    if (selectedCategory?.data.uuid === categoryId) {
+    if (selectedCategory?.data.uuid === categoryId || selectedCategory?.data.id === categoryId) {
       const startMessageCategory = {
         uuid: 'start-message',
         name: '시작 메시지',
@@ -240,13 +240,9 @@ function CounselCategory() {
       .then(res => {
         const result = res.data
         setCounselRegistration(result.useCounselingCategory ? 'used' : 'unused')
+        setCategories(result.categories)
+        setInitialCategories(JSON.parse(JSON.stringify(result.categories)))
       })
-
-    // categories가 없으면 샘플 데이터 설정
-    if (categories === undefined) {
-      setCategories(SAMPLE_CATEGORIES)
-      setInitialCategories(JSON.parse(JSON.stringify(SAMPLE_CATEGORIES)))
-    }
 
     // 시작 메시지 자동 선택
     if (!selectedCategory) {

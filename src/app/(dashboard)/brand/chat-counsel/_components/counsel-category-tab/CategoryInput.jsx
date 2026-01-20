@@ -21,7 +21,7 @@ const CategoryInput = ({
   const getCategoryBreadcrumb = (categoryId, categoriesList) => {
     const findPath = (id, cats, path = []) => {
       for (const cat of cats) {
-        if (cat.data.uuid === id) {
+        if (cat.data.uuid === id || cat.data.id === id) {
           return [...path, cat]
         }
         if (cat.children && cat.children.length > 0) {
@@ -40,13 +40,19 @@ const CategoryInput = ({
       // 인풋이 비어있으면 "새 카테고리"로 설정, 아니면 입력한 값으로 설정
       const newName = categoryName === '' ? '새 카테고리' : categoryName
       if (selectedCategory.data.name !== newName) {
-        onCategoriesUpdate?.(selectedCategory.data.uuid, {
+        onCategoriesUpdate?.(selectedCategory.data.uuid || selectedCategory.data.id, {
           ...selectedCategory,
           data: { ...selectedCategory.data, name: newName }
         })
       }
     }
-  }, [categoryName, selectedCategory?.data.uuid, selectedCategory?.data.name, onCategoriesUpdate])
+  }, [
+    categoryName,
+    selectedCategory?.data.uuid,
+    selectedCategory?.data.id,
+    selectedCategory?.data.name,
+    onCategoriesUpdate
+  ])
 
   // 분류 설명 변경 시 categories 배열 업데이트
   useEffect(() => {
@@ -56,12 +62,12 @@ const CategoryInput = ({
       categoryDescription !== undefined &&
       selectedCategory.data.categoryDescription !== categoryDescription
     ) {
-      onCategoriesUpdate?.(selectedCategory.data.uuid, {
+      onCategoriesUpdate?.(selectedCategory.data.uuid || selectedCategory?.data.id, {
         ...selectedCategory,
         data: { ...selectedCategory.data, categoryDescription: categoryDescription }
       })
     }
-  }, [categoryDescription, selectedCategory?.data.uuid, onCategoriesUpdate])
+  }, [categoryDescription, selectedCategory?.data.uuid, selectedCategory?.data.id, onCategoriesUpdate])
 
   if (!selectedCategory) {
     return null
@@ -134,7 +140,10 @@ const CategoryInput = ({
               }}
             >
               {(() => {
-                const breadcrumb = getCategoryBreadcrumb(selectedCategory.data.uuid, categories)
+                const breadcrumb = getCategoryBreadcrumb(
+                  selectedCategory.data.uuid || selectedCategory.data.id,
+                  categories
+                )
                 if (!breadcrumb || breadcrumb.length === 0) return null
 
                 // breadcrumb을 문자열로 합치기

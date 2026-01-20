@@ -70,17 +70,20 @@ const SurveyRegister = () => {
           if (result.code !== 0) throw result.message
           setStartDate(format(result.data.startDate, 'yyyy-MM-dd'))
           setEndDate(format(result.data.endDate, 'yyyy-MM-dd'))
-          setSurveyImage(result.data.surveyImage)
           setValue('surveyTitle', result.data.surveyName)
           setSurveyContent(result.data.surveyContent)
-          fetch(result.data.surveyImage).then(res => {
-            res.blob().then(blob => {
-              const newFile = new File([blob], '', {
-                type: blob.type
+          const imgURL = result.data.surveyImage
+          setSurveyImage(imgURL)
+          if (imgURL && imgURL.length) {
+            fetch(result.data.surveyImage).then(res => {
+              res.blob().then(blob => {
+                const newFile = new File([blob], '', {
+                  type: blob.type
+                })
+                setFiles([newFile])
               })
-              setFiles([newFile])
             })
-          })
+          }
         })
     }
   }, [surveyId])

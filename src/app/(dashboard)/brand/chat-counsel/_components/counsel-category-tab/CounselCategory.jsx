@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 
 import Grid from '@mui/material/Grid2'
 import { RadioGroup, Radio } from '@mui/material'
@@ -14,6 +15,7 @@ import { CONTENT_WIDTH } from '@brand/config/sizeConfig'
 import { CategoryTreeView } from '@/components/display/CategoryTree'
 import CategoryInput from './CategoryInput'
 import { SAMPLE_CATEGORIES } from '../shared/mockData'
+import api from '@/api/brandApi'
 
 function CounselCategory() {
   const [counselRegistration, setCounselRegistration] = useState('unused')
@@ -28,6 +30,9 @@ function CounselCategory() {
   // 초기 데이터 저장 (변경사항 추적용)
   const [initialCategories, setInitialCategories] = useState()
   const [initialStartMessage, setInitialStartMessage] = useState('')
+
+  const searchParams = useSearchParams()
+  const brandId = searchParams.get('brandId')
 
   // 카테고리 찾기 헬퍼 함수 (재귀)
   const findCategoryById = (categoriesList, id) => {
@@ -226,11 +231,20 @@ function CounselCategory() {
 
   // 초기 로드 시 샘플 데이터 설정 및 시작 메시지 자동 선택
   useEffect(() => {
+    api
+      .chatConsultManageApi()
+      .getConsultCategories({ brandId: brandId })
+      .then(res => {
+        const result = res.data
+        setCategories(result.useCounselingCategory)
+        setInitialCategories(JSON.parse(JSON.stringify(result.useCounselingCategory)))
+      })
+
     // categories가 없으면 샘플 데이터 설정
-    if (categories === undefined) {
-      setCategories(SAMPLE_CATEGORIES)
-      setInitialCategories(JSON.parse(JSON.stringify(SAMPLE_CATEGORIES)))
-    }
+    // if (categories === undefined) {
+    //   setCategories(SAMPLE_CATEGORIES)
+    //   setInitialCategories(JSON.parse(JSON.stringify(SAMPLE_CATEGORIES)))
+    // }
 
     // 시작 메시지 자동 선택
     if (!selectedCategory) {

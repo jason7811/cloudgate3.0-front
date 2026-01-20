@@ -141,9 +141,8 @@ const api = {
       updateAutoMessage: (data, messageId, params) =>
         authRequest.patch(`/api/chat/${data.brandId}/auto-messages/${messageId}`, { params: data.sendData }),
       // 상담분류 - 설정 카테고리 조회/저장
-      getConsultCategories: data => authRequest.get(`/api/chat/${data.brandId}/categories`),
-      saveConsultCategories: data =>
-        authRequest.post(`/api/chat/${data.brandId}/categories`, { params: data.sendData }),
+      getConsultCategories: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/categories`),
+      saveConsultCategories: data => authRequest.post(`/api/v3/brands/${data.brandId}/categories`, data.sendData),
       // 챗봇 시나리오 - 지원 채널 조회 (별도 엔드포인트)
       getChatbotSupportedChannels: data => authRequest.get(`/api/chatbot/${data.brandId}/supported-channels`),
       // 금칙어 - 목록 조회 / 커스텀 사용 조회 / 추가/수정 / 삭제

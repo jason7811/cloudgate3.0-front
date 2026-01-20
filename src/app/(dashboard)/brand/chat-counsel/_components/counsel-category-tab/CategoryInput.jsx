@@ -40,7 +40,10 @@ const CategoryInput = ({
       // 인풋이 비어있으면 "새 카테고리"로 설정, 아니면 입력한 값으로 설정
       const newName = categoryName === '' ? '새 카테고리' : categoryName
       if (selectedCategory.data.name !== newName) {
-        onCategoriesUpdate?.(selectedCategory.data.uuid, { name: newName })
+        onCategoriesUpdate?.(selectedCategory.data.uuid, {
+          ...selectedCategory,
+          data: { ...selectedCategory.data, name: newName }
+        })
       }
     }
   }, [categoryName, selectedCategory?.data.uuid, selectedCategory?.data.name, onCategoriesUpdate])
@@ -53,7 +56,10 @@ const CategoryInput = ({
       categoryDescription !== undefined &&
       selectedCategory.data.categoryDescription !== categoryDescription
     ) {
-      onCategoriesUpdate?.(selectedCategory.data.uuid, { description: categoryDescription })
+      onCategoriesUpdate?.(selectedCategory.data.uuid, {
+        ...selectedCategory,
+        data: { ...selectedCategory.data, categoryDescription: categoryDescription }
+      })
     }
   }, [categoryDescription, selectedCategory?.data.uuid, onCategoriesUpdate])
 

@@ -117,7 +117,7 @@ function CounselCategory() {
 
   // 카테고리 추가 함수
   const handleAddCategory = (parentId = null) => {
-    const newId = `category-${Date.now()}`
+    const newId = crypto.randomUUID()
     const newCategory = {
       data: {
         uuid: newId,
@@ -137,7 +137,7 @@ function CounselCategory() {
             if (cat.data.uuid === targetId) {
               const updated = {
                 ...cat,
-                children: [...(cat.children || []), { data: newCategory }]
+                children: [...(cat.children || []), newCategory]
               }
               return updated
             }
@@ -165,10 +165,11 @@ function CounselCategory() {
           ...prevCategories,
           {
             data: {
-              ...newCategory,
+              ...newCategory.data,
               type: 'parent',
               parent: null
-            }
+            },
+            children: []
           }
         ]
         // 상태 업데이트 후 새 카테고리 선택
@@ -181,6 +182,8 @@ function CounselCategory() {
       })
     }
   }
+
+  console.log('categories', categories)
 
   // 카테고리 삭제 함수
   const handleDeleteCategory = categoryId => {

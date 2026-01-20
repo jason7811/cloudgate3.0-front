@@ -38,6 +38,7 @@ function CounselCategory() {
   const findCategoryById = (categoriesList, id) => {
     for (const category of categoriesList) {
       if (category.id === id) {
+      if (category.data.uuid === id) {
         return { category, parentList: categoriesList }
       }
       if (category.children && category.children.length > 0) {
@@ -89,7 +90,7 @@ function CounselCategory() {
       const cats = prevCategories || []
       const updateCategory = (catsList, targetId) => {
         return catsList.map(cat => {
-          if (cat.id === targetId) {
+          if (cat.data.uuid === targetId) {
             return {
               ...cat,
               ...updates
@@ -107,7 +108,7 @@ function CounselCategory() {
       return updateCategory(cats, categoryId)
     })
     // selectedCategory도 업데이트
-    if (selectedCategory?.id === categoryId) {
+    if (selectedCategory?.data.uuid === categoryId) {
       setSelectedCategory(prev => ({
         ...prev,
         ...updates
@@ -119,10 +120,12 @@ function CounselCategory() {
   const handleAddCategory = (parentId = null) => {
     const newId = `category-${Date.now()}`
     const newCategory = {
-      id: newId,
-      name: '새 카테고리',
-      type: parentId ? 'child' : 'parent',
-      parent: parentId,
+      data: {
+        uuid: newId,
+        name: '새 카테고리',
+        type: parentId ? 'child' : 'parent',
+        parent: parentId
+      },
       children: []
     }
 
@@ -132,10 +135,10 @@ function CounselCategory() {
         const cats = prevCategories || []
         const updateCategory = (catsList, targetId) => {
           return catsList.map(cat => {
-            if (cat.id === targetId) {
+            if (cat.data.uuid === targetId) {
               const updated = {
                 ...cat,
-                children: [...(cat.children || []), newCategory]
+                children: [...(cat.children || []), { data: newCategory }]
               }
               return updated
             }
@@ -151,7 +154,7 @@ function CounselCategory() {
         const updated = updateCategory(cats, parentId)
         // 상태 업데이트 후 새 카테고리 선택
         setTimeout(() => {
-          handleCategorySelect(newCategory)
+          handleCategorySelect({ data: newCategory })
         }, 0)
         return updated
       })
@@ -162,14 +165,18 @@ function CounselCategory() {
         const updated = [
           ...prevCategories,
           {
-            ...newCategory,
-            type: 'parent',
-            parent: null
+            data: {
+              ...newCategory,
+              type: 'parent',
+              parent: null
+            }
           }
         ]
         // 상태 업데이트 후 새 카테고리 선택
         setTimeout(() => {
-          handleCategorySelect(newCategory)
+          handleCategorySelect({
+            data: newCategory
+          })
         }, 0)
         return updated
       })
@@ -182,7 +189,7 @@ function CounselCategory() {
       const cats = prevCategories || []
       const deleteCategory = (catsList, targetId) => {
         return catsList
-          .filter(cat => cat.id !== targetId)
+          .filter(cat => cat.data.uuid !== targetId)
           .map(cat => {
             if (cat.children && cat.children.length > 0) {
               return {
@@ -197,34 +204,32 @@ function CounselCategory() {
     })
 
     // 삭제된 카테고리가 선택되어 있으면 시작 메시지로 자동 선택
-    if (selectedCategory?.id === categoryId) {
+    if (selectedCategory?.data.uuid === categoryId) {
       const startMessageCategory = {
-        id: 'start-message',
+        uuid: 'start-message',
         name: '시작 메시지',
         startMessage: startMessage
       }
-      handleCategorySelect(startMessageCategory)
+      handleCategorySelect({
+        data: startMessageCategory
+      })
     }
-  }
-
-  const handleSave = () => {
-    console.log('저장')
   }
 
   const handleCategorySelect = category => {
     setSelectedCategory(category)
-    if (category.id === 'start-message') {
+    if (category.data.uuid === 'start-message') {
       // 시작 메시지인 경우
-      setStartMessage(category.startMessage || '')
+      setStartMessage(category.data.startMessage || '')
     } else {
       // 일반 카테고리인 경우
       // 새 카테고리인 경우 입력창은 비워둠
-      if (category.name === '새 카테고리') {
+      if (category.data.name === '새 카테고리') {
         setCategoryName('')
         setCategoryDescription('')
       } else {
-        setCategoryName(category.name)
-        setCategoryDescription(category.description || '')
+        setCategoryName(category.data.name)
+        setCategoryDescription(category.data.categoryDescription || '')
       }
     }
   }
@@ -248,9 +253,11 @@ function CounselCategory() {
     // 시작 메시지 자동 선택
     if (!selectedCategory) {
       const startMessageCategory = {
-        id: 'start-message',
-        name: '시작 메시지',
-        startMessage: startMessage
+        data: {
+          uuid: 'start-message',
+          name: '시작 메시지',
+          startMessage: startMessage
+        }
       }
       setSelectedCategory(startMessageCategory)
     }
@@ -266,9 +273,19 @@ function CounselCategory() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categories])
 
+  const clickSaveButton = () => {
+    api.chatConsultManageApi().saveConsultCategories({
+      brandId,
+      sendData: {
+        useCounselingCategory: counselRegistration === 'used',
+        categoryInfos: categories
+      }
+    })
+  }
+
   return (
     <Grid container direction='column' spacing={6}>
-      <BaseTitleCard title='상담 분류 사용 유무' onSave={handleSave} showSaveButton={false}>
+      <BaseTitleCard title='상담 분류 사용 유무'>
         <Grid size={{ xs: 12 }}>
           <RadioGroup
             name='counsel-category-use-group'
@@ -326,9 +343,11 @@ function CounselCategory() {
                   headerTitle='시작 메시지'
                   onHeaderClick={() => {
                     handleCategorySelect({
-                      id: 'start-message',
-                      name: '시작 메시지',
-                      startMessage: startMessage
+                      data: {
+                        uuid: 'start-message',
+                        name: '시작 메시지',
+                        startMessage: startMessage
+                      }
                     })
                   }}
                   headerAction={
@@ -363,11 +382,7 @@ function CounselCategory() {
         </BaseCard>
       )}
       <Box sx={{ display: 'flex', width: CONTENT_WIDTH, justifyContent: 'flex-end' }}>
-        <Button
-          variant='contained'
-          color='primary'
-          disabled={counselRegistration === 'unused' || !hasChanges() || hasNewCategory(categories || [])}
-        >
+        <Button variant='contained' color='primary' onClick={clickSaveButton}>
           저장
         </Button>
       </Box>

@@ -21,7 +21,7 @@ const CategoryInput = ({
   const getCategoryBreadcrumb = (categoryId, categoriesList) => {
     const findPath = (id, cats, path = []) => {
       for (const cat of cats) {
-        if (cat.id === id) {
+        if (cat.data.uuid === id) {
           return [...path, cat]
         }
         if (cat.children && cat.children.length > 0) {
@@ -36,26 +36,26 @@ const CategoryInput = ({
 
   // 분류명 변경 시 categories 배열 업데이트
   useEffect(() => {
-    if (selectedCategory && selectedCategory.id !== 'start-message' && categoryName !== undefined) {
+    if (selectedCategory && selectedCategory.data.uuid !== 'start-message' && categoryName !== undefined) {
       // 인풋이 비어있으면 "새 카테고리"로 설정, 아니면 입력한 값으로 설정
       const newName = categoryName === '' ? '새 카테고리' : categoryName
-      if (selectedCategory.name !== newName) {
-        onCategoriesUpdate?.(selectedCategory.id, { name: newName })
+      if (selectedCategory.data.name !== newName) {
+        onCategoriesUpdate?.(selectedCategory.data.uuid, { name: newName })
       }
     }
-  }, [categoryName, selectedCategory?.id, selectedCategory?.name, onCategoriesUpdate])
+  }, [categoryName, selectedCategory?.data.uuid, selectedCategory?.data.name, onCategoriesUpdate])
 
   // 분류 설명 변경 시 categories 배열 업데이트
   useEffect(() => {
     if (
       selectedCategory &&
-      selectedCategory.id !== 'start-message' &&
+      selectedCategory.data.uuid !== 'start-message' &&
       categoryDescription !== undefined &&
-      selectedCategory.description !== categoryDescription
+      selectedCategory.data.categoryDescription !== categoryDescription
     ) {
-      onCategoriesUpdate?.(selectedCategory.id, { description: categoryDescription })
+      onCategoriesUpdate?.(selectedCategory.data.uuid, { description: categoryDescription })
     }
-  }, [categoryDescription, selectedCategory?.id, onCategoriesUpdate])
+  }, [categoryDescription, selectedCategory?.data.uuid, onCategoriesUpdate])
 
   if (!selectedCategory) {
     return null
@@ -72,7 +72,7 @@ const CategoryInput = ({
       }}
     >
       {/* 시작 메시지인 경우 */}
-      {selectedCategory.id === 'start-message' ? (
+      {selectedCategory.data.uuid === 'start-message' ? (
         <Box
           sx={{
             display: 'flex',
@@ -128,16 +128,16 @@ const CategoryInput = ({
               }}
             >
               {(() => {
-                const breadcrumb = getCategoryBreadcrumb(selectedCategory.id, categories)
+                const breadcrumb = getCategoryBreadcrumb(selectedCategory.data.uuid, categories)
                 if (!breadcrumb || breadcrumb.length === 0) return null
 
                 // breadcrumb을 문자열로 합치기
-                const lastCategoryName = breadcrumb[breadcrumb.length - 1]?.name || ''
+                const lastCategoryName = breadcrumb[breadcrumb.length - 1]?.data.name || ''
                 const beforeLastText =
                   breadcrumb.length > 1
                     ? breadcrumb
                         .slice(0, -1)
-                        .map(cat => cat.name)
+                        .map(cat => cat.data.name)
                         .join(' / ') + ' / '
                     : ''
 

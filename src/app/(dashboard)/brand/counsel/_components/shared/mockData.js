@@ -1,0 +1,74 @@
+/**
+ * 상담 유형(카테고리) Mock 데이터
+ * - 실제 API 응답 형식: { data: [...] }
+ */
+export const mockCounselCategoryResponse = {
+  6737: [
+    {
+      counselId: 252378,
+      counselTitle: '기타',
+      description: null,
+      regDate: '2025-06-19 13:53:29',
+      available: false,
+      isLastLevel: true,
+      createBy: null,
+      createName: 'TWC_hyl',
+      counselType: 'TALK_MAIL',
+      childCounselIds: [],
+      parentCounselId: null
+    },
+    {
+      counselId: 252300,
+      counselTitle: '상품 문의',
+      description: '상품 관련 문의사항을 처리하는 상담 유형입니다.',
+      regDate: '2025-06-10 10:20:11',
+      available: true,
+      isLastLevel: false,
+      createBy: null,
+      createName: '홍길동',
+      counselType: 'TALK_MAIL',
+      childCounselIds: [252301, 252302],
+      parentCounselId: null
+    },
+    {
+      counselId: 252301,
+      counselTitle: '재고/입고',
+      description: null,
+      regDate: '2025-06-10 11:05:30',
+      available: true,
+      isLastLevel: true,
+      createBy: null,
+      createName: '홍길동',
+      counselType: 'TALK_MAIL',
+      childCounselIds: [],
+      parentCounselId: 252300
+    },
+    {
+      counselId: 252302,
+      counselTitle: '사이즈/색상',
+      description: null,
+      regDate: '2025-06-10 11:07:10',
+      available: true,
+      isLastLevel: true,
+      createBy: null,
+      createName: '홍길동',
+      counselType: 'TALK_MAIL',
+      childCounselIds: [],
+      parentCounselId: 252300
+    },
+    {
+      counselId: 252310,
+      counselTitle: '배송 문의',
+      description: '배송/배송지/배송 지연 관련 문의입니다.',
+      regDate: '2025-06-11 09:00:00',
+      available: true,
+      isLastLevel: true,
+      createBy: null,
+      createName: '김철수',
+      counselType: 'TALK_MAIL',
+      childCounselIds: [],
+      parentCounselId: null
+    }
+  ]
+}
+

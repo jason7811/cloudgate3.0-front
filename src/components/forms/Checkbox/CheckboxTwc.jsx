@@ -18,6 +18,7 @@ import { useMemo } from 'react'
  * @param {object} listData - 체크박스 리스트 데이터 (id, label, data 배열 포함)
  * @param {string} value - 현재 선택된 값 (콤마로 구분된 문자열)
  * @param {boolean} isRow - 체크박스를 가로로 배치할지 여부
+ * @param {boolean} useAll - "전체" 옵션 사용 여부 (data 전체 선택/해제)
  * @param {string} setKey - 데이터에서 키로 사용할 필드명
  * @param {function} callbackData - 선택된 값 변경 시 호출되는 콜백 함수
  * @param {boolean} disabled - 전체 체크박스 비활성화 여부
@@ -25,7 +26,18 @@ import { useMemo } from 'react'
  * @param {function} renderLabel - 커스텀 레이블 렌더링 함수
  */
 const CheckboxTwc = props => {
-  const { listData, value, isRow, setKey, callbackData, disabled = false, disabledList = [], renderLabel, sx } = props
+  const {
+    listData,
+    value,
+    isRow,
+    useAll = false,
+    setKey,
+    callbackData,
+    disabled = false,
+    disabledList = [],
+    renderLabel,
+    sx
+  } = props
 
   // ** MUI 테마 사용
   const theme = useTheme()
@@ -35,10 +47,32 @@ const CheckboxTwc = props => {
     return (value || '').split(',').filter(v => v)
   }, [value])
 
+  // 전체 선택 가능한 키 목록(비활성화 제외)
+  const allEnabledKeys = useMemo(() => {
+    if (!Array.isArray(listData?.data)) return []
+    return listData.data
+      .map(d => (setKey ? d?.[setKey] : d?.id))
+      .filter(k => k !== undefined && k !== null && k !== '')
+      .filter(k => !disabledList.includes(k))
+  }, [listData, setKey, disabledList])
+
+  const isAllChecked = useMemo(() => {
+    if (!useAll) return false
+    if (allEnabledKeys.length === 0) return false
+    return allEnabledKeys.every(k => valueArray.includes(String(k)))
+  }, [useAll, allEnabledKeys, valueArray])
+
   // 체크박스 변경 핸들러
   const handleChange = event => {
     const { name, checked } = event.target
     let newValue = [...valueArray]
+
+    // "전체" 토글
+    if (useAll && name === 'all') {
+      newValue = checked ? allEnabledKeys.map(k => String(k)) : []
+      callbackData({ [listData.id]: formatCheckedItems(newValue) })
+      return
+    }
 
     if (checked) {
       // 체크된 경우 값을 추가
@@ -82,6 +116,21 @@ const CheckboxTwc = props => {
 
       {/* 체크박스 그룹 렌더링 */}
       <FormGroup row={isRow}>
+        {useAll && (
+          <FormControlLabel
+            key='all'
+            label='전체'
+            control={
+              <Checkbox
+                name='all'
+                checked={isAllChecked}
+                onChange={handleChange}
+                disabled={disabled}
+              />
+            }
+          />
+        )}
+
         {listData.data &&
           listData.data.map((data, index) => {
             const { key, name, checked, disabled: isDisabled } = processCheckboxData(data, disabled, disabledList)

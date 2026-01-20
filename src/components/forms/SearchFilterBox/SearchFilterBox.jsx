@@ -11,6 +11,8 @@ import CustomAutocomplete from '@/@core/components/mui/Autocomplete'
 import { SelectTwc } from '@/components/forms/SelectTwc'
 import { DatePresetSelector } from '@/components/forms/PresetSelector'
 import { CheckboxTwc } from '@/components/forms/Checkbox'
+import { MultiSelectTwc } from '@/components/forms/MultiSelectTwc'
+import AutoCompleteSwitch from '@/components/forms/AutoCompleteSwitch/AutoCompleteSwitch'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 
 /**
@@ -96,6 +98,12 @@ const SearchFilterBox = ({
         case 'datePreset':
           initData[id] = { startDate: null, endDate: null, selectedPreset: '' }
           break
+        case 'multiSelect': 
+          initData[id] = []
+          break
+        case 'autocompleteSwitch':
+          initData[id] = ''
+          break
         default:
           initData[id] = ''
       }
@@ -108,7 +116,12 @@ const SearchFilterBox = ({
    * 검색 버튼 비활성화 여부 확인
    */
   const isSearchButtonDisabled = () => {
-    return searchList.some(item => item.required && !searchData[item.id])
+    return searchList.some(item => {
+      if (!item.required) return false
+      const v = searchData[item.id]
+      if (Array.isArray(v)) return v.length === 0
+      return !v
+    })
   }
 
   /**
@@ -262,6 +275,14 @@ const SearchFilterBox = ({
   }
 
   /**
+   * Autocomplete "전체" 옵션 생성
+   */
+  const getAllAutocompleteOption = useCallback(item => {
+    const name = item.allLabel || item.placeholder || '전체'
+    return { id: 'all', name }
+  }, [])
+
+  /**
    * Autocomplete 값 가져오기
    */
   const getAutocompleteValue = item => {
@@ -269,8 +290,8 @@ const SearchFilterBox = ({
     if (!value) return null
 
     // all 옵션 처리
-    if (item.allOption && value === 'all') {
-      return item.allOption
+    if (item.useAll === true && value === 'all') {
+      return getAllAutocompleteOption(item)
     }
 
     return item.data?.find(option => option.id === value) || null
@@ -339,7 +360,7 @@ const SearchFilterBox = ({
           <SelectTwc
             listData={item}
             value={searchData[item.id] || ''}
-            useAll={item.useAll}
+            useAll={item.useAll === true}
             isDisabled={isThisDisabled}
             callbackData={callbackData}
             isInit={isInit}
@@ -353,6 +374,7 @@ const SearchFilterBox = ({
             listData={item}
             value={searchData[item.id] || ''}
             isRow={item.isRow !== false}
+            useAll={item.useAll === true}
             callbackData={callbackData}
             disabled={isThisDisabled}
           />
@@ -361,7 +383,9 @@ const SearchFilterBox = ({
         {/* Autocomplete */}
         {item.type === 'autocomplete' && (
           <CustomAutocomplete
-            options={item.allOption ? [item.allOption, ...(item.data || [])] : item.data || []}
+            options={
+              item.useAll === true ? [getAllAutocompleteOption(item), ...(item.data || [])] : item.data || []
+            }
             getOptionLabel={option => option.name || ''}
             value={getAutocompleteValue(item)}
             onChange={(event, newValue) => handleAutocompleteChange(item, newValue)}
@@ -383,6 +407,7 @@ const SearchFilterBox = ({
             onPresetChange={preset => handlePresetChange(item, preset)}
             label={item.label || '검색 기간'}
             defaultPreset={item.defaultPreset !== false}
+            useAll={item.useAll === true}
           />
         )}
 
@@ -403,6 +428,29 @@ const SearchFilterBox = ({
               })
             }
           })}
+
+        {/* MultiSelect */}
+        {item.type === 'multiSelect' && (
+          <MultiSelectTwc
+            listData={item}
+            value={searchData[item.id] || []}
+            useAll={item.useAll === true}
+            isDisabled={isThisDisabled}
+            callbackData={callbackData}
+          />
+        )}
+
+        {/* AutocompleteSwitch */}
+        {item.type === 'autocompleteSwitch' && (
+          <AutoCompleteSwitch
+            listData={item}
+            value={searchData[item.id] || ''}
+            searchData={searchData}
+            useAll={item.useAll === true}
+            isDisabled={isThisDisabled}
+            callbackData={callbackData}
+          />
+        )}
       </Grid>
     )
   }

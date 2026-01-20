@@ -14,14 +14,14 @@ import { mockTicketData } from '../_components/mockData'
 import { SearchFilterBox } from '@/components/forms/SearchFilterBox'
 import { createTableColumns } from '../_components/tableColumns'
 import {
-  branchList,
+  brandList,
   channelList,
   ticketStatusList,
   priorityList,
   tagList,
   consultationTypeList,
   assigneeList,
-  assigneeTypeList
+  assigneeTypeList  
 } from '../_components/const'
 import { getInitialDateRange } from '../_components/utils'
 
@@ -39,12 +39,11 @@ export default function MyTicketsPage() {
 
     return [
       {
-        id: 'branchName',
+        id: 'brandName',
         type: 'autocomplete',
-        data: branchList,
+        data: brandList,
         label: '지점명',
-        placeholder: '전체 지점',
-        allOption: { id: 'all', name: '전체 지점' },
+        useAll: true,
         breakpoints: { size: 6 },
         defaultValue: 'all'
       },
@@ -54,7 +53,7 @@ export default function MyTicketsPage() {
         label: '검색 기간',
         breakpoints: { size: 6 },
         defaultValue: { startDate, endDate, selectedPreset: '' },
-        defaultPreset: true
+        defaultPreset: true,
       },
       {
         id: 'customerSearch',
@@ -81,6 +80,7 @@ export default function MyTicketsPage() {
         data: channelList,
         label: '인입 채널',
         isRow: true,
+        useAll: true,
         expandable: true,
         breakpoints: { size: 6 }
       },
@@ -104,58 +104,27 @@ export default function MyTicketsPage() {
       },
       {
         id: 'tag',
-        type: 'select',
+        type: 'multiSelect',
         data: tagList,
         label: '태그 검색',
         placeholder: '태그를 검색하세요.',
-        useAll: true,
         expandable: true,
         breakpoints: { size: 6 }
       },
       {
         id: 'consultationType',
-        type: 'custom',
+        type: 'autocompleteSwitch',
+        label: '상담유형',
+        placeholder: '상담 유형 전체 검색하세요.',
+        data: consultationTypeList,
+        useAll: true,
         expandable: true,
-        breakpoints: { size: 6 },
-        render: (value, allSearchData, updateSearchData) => {
-          return (
-            <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-end' }}>
-              <Box sx={{ flex: 1 }}>
-                <CustomAutocomplete
-                  options={consultationTypeList}
-                  getOptionLabel={option => option.name || ''}
-                  value={value ? consultationTypeList.find(item => item.id === value) || null : null}
-                  onChange={(event, newValue) => {
-                    updateSearchData({
-                      consultationType: newValue ? newValue.id : ''
-                    })
-                  }}
-                  renderInput={params => (
-                    <CustomTextField {...params} label='상담유형' placeholder='상담 유형 전체 검색하세요.' />
-                  )}
-                  filterOptions={(options, { inputValue }) => {
-                    if (!inputValue) return options
-                    const searchLower = inputValue.toLowerCase()
-                    return options.filter(option => option.name?.toLowerCase().includes(searchLower))
-                  }}
-                  isOptionEqualToValue={(option, value) => option.id === value?.id}
-                  disableClearable
-                />
-              </Box>
-              <Button
-                color='secondary'
-                variant='outlined'
-                size='small'
-                sx={{ minWidth: '40px', width: '38px', height: '38px', p: 0, borderRadius: '6px' }}
-              >
-                <i
-                  className='tabler-arrows-left-right'
-                  style={{ fontSize: '16px', color: 'var(--mui-palette-secondary-main)' }}
-                />
-              </Button>
-            </Box>
-          )
-        }
+        selects: [
+          { id: 'consultationTypeL', label: '상담 유형', placeholder: '대분류', data: consultationTypeList},
+          { id: 'consultationTypeM', placeholder: '중분류', data: consultationTypeList },
+          { id: 'consultationTypeS',placeholder: '소분류', data: consultationTypeList }
+        ],
+        breakpoints: { size: 6 }
       },
       {
         id: 'assigneeGroup',

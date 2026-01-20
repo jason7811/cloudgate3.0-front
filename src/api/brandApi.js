@@ -241,6 +241,9 @@ const api = {
       // AI 어시스턴트 삭제
       deleteAIFaqAssistants: data => authRequest.delete(`/api/v1/assistance/${data.assistantId}`),
 
+      // AI 어시스턴트 - 셈플엑셀 파일 다운로드
+      sampleFaqDownload: () => authMultiPartRequest.get('api/v1/assistance/assistance-faq/excel-sample'),
+
       // AI FAQ 어시스턴트 - 설정값 저장
       saveAIFaqSettings: data =>
         authRequest.post(`/api/ai/assistant/${data.brandId}/settings`, { params: data.sendData }),

@@ -17,6 +17,9 @@ import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 /* brand API Imports */
 import api from '@/api/brandApi'
 
+/* Utils Imports */
+import { makeExcelFileUrl } from '../faq-assistant-tab/shared/utils'
+
 const AddAssistantDialog = ({ isOpen, callbackClose, brandId, aiFaqAssistantData }) => {
   const defaultValues = {
     assistantName: ''
@@ -60,6 +63,22 @@ const AddAssistantDialog = ({ isOpen, callbackClose, brandId, aiFaqAssistantData
   const handleSampleDownload = () => {
     // TODO: 샘플 파일 다운로드 로직 구현
     console.log('샘플 다운로드')
+    api
+      .faqAssistantApi()
+      .sampleFaqDownload()
+      .then(res => {
+        try {
+          if (res.status !== 200) {
+            // this.$alertMsg('다운로드에 실패하였습니다.')
+            console.log('다운로드에 실패하였습니다.')
+          } else {
+            makeExcelFileUrl(res)
+          }
+        } catch (e) {
+          console.log(e)
+        }
+      })
+      .catch(err => console.error('faqAssistantApi: getAIFaqSettings error ->', err))
   }
 
   // Dialog 닫을 때 폼 및 파일 초기화
@@ -77,22 +96,16 @@ const AddAssistantDialog = ({ isOpen, callbackClose, brandId, aiFaqAssistantData
     [reset, defaultValues, callbackClose]
   )
 
-  // 등록 핸들러
+  // 어시스턴트 등록 핸들러
   const onSubmit = data => {
     console.log('등록 data ', data, uploadedFile)
 
     // 이미 사용중인 어시스턴트명 입니다. 검사
 
-    // TODO: 등록 로직 구현
     try {
       const formData = new FormData()
       formData.append('assistanceName', data.assistantName)
       formData.append('file', uploadedFile)
-
-      // const Data = {
-      //   brandId: brandId,
-      //   formData: formData
-      // }
 
       api
         .faqAssistantApi()

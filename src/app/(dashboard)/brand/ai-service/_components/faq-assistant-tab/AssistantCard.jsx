@@ -9,8 +9,8 @@ import { Box, Typography } from '@mui/material'
 import { ItemCard } from '@/components/cards/ItemCard'
 
 /* Constants Imports */
-import { ASSISTANT_STATUS_LABELS } from '@/app/(dashboard)/brand/ai-service/_components/faq-assistant-tab/shared/const'
-import { AssistantStatusStyles } from '@/app/(dashboard)/brand/ai-service/_components/faq-assistant-tab/shared/styles'
+import { ASSISTANT_STATUS_LABELS } from '../faq-assistant-tab/shared/const'
+import { AssistantStatusStyles } from '../faq-assistant-tab/shared/styles'
 
 /**
  * 어시스턴트 카드 컴포넌트

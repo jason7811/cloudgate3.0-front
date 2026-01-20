@@ -19,7 +19,7 @@ import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 import api from '@/api/brandApi'
 
 /* Constants Imports */
-import { AI_FAQ_INFO_BOX_CONTENT } from '@/app/(dashboard)/brand/ai-service/_components/faq-assistant-tab/shared/const'
+import { AI_FAQ_INFO_BOX_CONTENT } from '../faq-assistant-tab/shared/const'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 
 const AiFaq = () => {

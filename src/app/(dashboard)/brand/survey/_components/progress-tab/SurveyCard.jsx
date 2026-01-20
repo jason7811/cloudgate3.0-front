@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useSearchParams, useRouter } from 'next/navigation'
 
 /* MUI Imports */
 import Box from '@mui/material/Box'
@@ -147,8 +147,8 @@ const SurveyActionButtons = ({ surveyType, surveyId }) => {
         title={alertMessage.title}
         message={alertMessage.message}
         isOpen={alertOpen}
-        callbackAlertEvent={() => {
-          if (alertMessage.callback) {
+        callbackAlertEvent={event => {
+          if (event !== 'cancel' && alertMessage.callback) {
             alertMessage.callback()
           } else {
             setAlertOpen(false)
@@ -166,12 +166,19 @@ const SurveyActionButtons = ({ surveyType, surveyId }) => {
 }
 
 // ** 설문조사 카드 메인 컴포넌트
-export const SurveyCard = ({ survey, onEdit }) => {
+export const SurveyCard = ({ survey }) => {
   // 업데이트일은 임시로 시작일로 설정 (실제 데이터에 맞게 수정 필요) -> 수정일자로 변경
   const updateDate = survey.modifyDate
 
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const brandId = searchParams.get('brandId')
   const [alertOpen, setAlertOpen] = useState(false)
   const [alertMessage, setAlertMessage] = useState({ title: '', message: '', process: '' })
+
+  const onEdit = () => {
+    router.push(`/brand/survey?brandId=${brandId}&tab=survey+register&surveyId=${survey.surveyId}`)
+  }
 
   const onDelete = () => {
     setAlertMessage({

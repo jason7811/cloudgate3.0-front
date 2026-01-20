@@ -46,12 +46,32 @@ const SurveyRegister = () => {
   const router = useRouter()
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
+  const surveyId = searchParams.get('surveyId')
 
   const { control, watch, setValue } = useForm({
     defaultValues: {
       surveyTitle: ''
     }
   })
+
+  useEffect(() => {
+    if (surveyId) {
+      api
+        .surveyManageApi()
+        .getFetchSurvey({
+          sendData: {
+            surveyId: surveyId
+          }
+        })
+        .then(res => {
+          const result = res.data
+          if (result.code !== 0) throw result.message
+          setSurveyImage(result.data.surveyImage)
+          setValue('surveyTitle', result.data.surveyName)
+          setSurveyContent(result.data.surveyContent)
+        })
+    }
+  }, [surveyId])
 
   const surveyTitle = watch('surveyTitle')
   const titleCount = (surveyTitle || '').length

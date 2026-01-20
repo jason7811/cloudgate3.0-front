@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { useSearchParams } from 'next/navigation'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Radio from '@mui/material/Radio'
@@ -11,9 +12,10 @@ import FormGroup from '@mui/material/FormGroup'
 import Checkbox from '@mui/material/Checkbox'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Divider from '@mui/material/Divider'
-import { formatDate, getImageSrc } from './utils'
-import { SurveyPreviewCard } from './styles'
 import Button from '@mui/material/Button'
+import { SURVEY_MOCK_DATA } from '@/app/(dashboard)/brand/survey/_components/shared/mockData'
+import { formatDate, getImageSrc } from './_components/utils'
+import { SurveyPreviewCard } from './_components/styles'
 
 // 질문 타입에 따른 답변 컴포넌트 렌더링
 const QuestionAnswer = ({ questionType, answerList }) => {
@@ -75,7 +77,22 @@ const QuestionAnswer = ({ questionType, answerList }) => {
   return null
 }
 
-function SurveyPreviewClient({ survey }) {
+function SurveyPreviewPage() {
+  const searchParams = useSearchParams()
+  const surveyId = searchParams.get('surveyId')
+  const surveyIdNum = surveyId ? parseInt(surveyId) : null
+  
+  // 설문조사 데이터 찾기
+  const survey = surveyIdNum ? SURVEY_MOCK_DATA.find(s => s.id === surveyIdNum) : null
+
+  if (!survey) {
+    return (
+      <Box sx={{ p: 4, textAlign: 'center' }}>
+        <Typography variant='h6'>설문조사를 찾을 수 없습니다.</Typography>
+      </Box>
+    )
+  }
+
   return (
     <Box sx={{ width: '100%', minHeight: '100vh' }}>
       {/* 상단 영역 (배경색: paper) */}
@@ -161,5 +178,4 @@ function SurveyPreviewClient({ survey }) {
   )
 }
 
-export default SurveyPreviewClient
-
+export default SurveyPreviewPage

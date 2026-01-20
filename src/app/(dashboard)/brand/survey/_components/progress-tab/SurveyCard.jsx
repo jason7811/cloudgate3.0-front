@@ -16,7 +16,7 @@ import { SurveyProgressChipStyles, SurveyActionButtonStyles } from './ButtonStyl
 import api from '@/api/brandApi'
 
 const handleViewClick = surveyId => {
-  window.open(`/survey/preview/${surveyId}`, '_blank', 'scrollbars=yes width=800 resizable=yes')
+  window.open(`/survey/preview?surveyId=${surveyId}`, '_blank', 'scrollbars=yes width=800 resizable=yes')
 }
 
 /**

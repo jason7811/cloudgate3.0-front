@@ -153,7 +153,7 @@ function CounselCategory() {
         const updated = updateCategory(cats, parentId)
         // 상태 업데이트 후 새 카테고리 선택
         setTimeout(() => {
-          handleCategorySelect({ data: newCategory })
+          handleCategorySelect(newCategory)
         }, 0)
         return updated
       })
@@ -174,16 +174,12 @@ function CounselCategory() {
         ]
         // 상태 업데이트 후 새 카테고리 선택
         setTimeout(() => {
-          handleCategorySelect({
-            data: newCategory
-          })
+          handleCategorySelect(newCategory)
         }, 0)
         return updated
       })
     }
   }
-
-  console.log('categories', categories)
 
   // 카테고리 삭제 함수
   const handleDeleteCategory = categoryId => {

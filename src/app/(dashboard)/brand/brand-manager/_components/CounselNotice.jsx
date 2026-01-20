@@ -72,7 +72,7 @@ function CounselNotice() {
   const handleDeleteConfirm = buttonName => {
     setDeleteAlertOpen(false)
     if (buttonName === 'ok') {
-      // 추후 삭제 로직 추가
+      // TODO: 삭제 로직 추가
       setSelectedIds([])
       // 삭제 완료 alert 표시
       setDeleteSuccessAlertOpen(true)
@@ -117,6 +117,7 @@ function CounselNotice() {
     setHasSearched(false)
   }, [tableData])
 
+  // 행 클릭 핸들러 (모달 열기 등 동작)
   const handleRowClick = row => {
     setSelectedRow(row)
     setDialogMode('edit')
@@ -139,22 +140,8 @@ function CounselNotice() {
       align: 'center',
       width: '180px',
       sortable: true, // 정렬 가능
-      render: value => {
-        if (!value) return value
-        const [date, time] = value.split(' ')
-        return (
-          <Box sx={{ display: 'inline-flex', flexDirection: 'row', alignItems: 'center', gap: '2px' }}>
-            <Typography variant='body2' color='text.primary'>
-              {date}
-            </Typography>
-            {time && (
-              <Typography variant='body2' color='text.secondary'>
-                {time}
-              </Typography>
-            )}
-          </Box>
-        )
-      }
+      type: 'date',
+      dateFormat: 'horizontal'
     },
     {
       id: 'isExposed',
@@ -164,6 +151,20 @@ function CounselNotice() {
       render: value => (value ? '노출' : '비노출')
     }
   ]
+
+  const handleButtonEvent = useCallback((event, data) => {
+    console.log('버튼 콜백 이벤트:', data)
+    if (data.id === 'deleteRow') {
+      if (data.selected && data.selected.length > 0) {
+        // 선택된 항목들을 selectedIds에 설정
+        setSelectedIds(data.selected)
+        // 삭제 확인 모달 열기
+        setDeleteAlertOpen(true)
+      }
+    } else if (data.id === 'addRow') {
+      handleAddClick()
+    }
+  }, [])
 
   return (
     <Grid container rowSpacing={6}>
@@ -181,16 +182,18 @@ function CounselNotice() {
             title='공지사항 목록'
             data={filteredData}
             headCells={headCells}
+            buttonList={[
+              { id: 'deleteRow'},
+              { id: 'addRow'},
+            ]}
             onRowClick={handleRowClick}
-            onSelectedChange={setSelectedIds}
-            onAddClick={handleAddClick}
-            onDeleteClick={handleDeleteClick}
+            onButtonEvent={handleButtonEvent}
+            isActionActive={isDialogOpen}   // 모달 열림 여부 체크 (해당 상태에 따라서 테이블 셀 배경 색상 적용/해제)
             emptyMessage={
               hasSearched && filteredData.length === 0
                 ? '검색 결과가 없습니다.\n다른 키워드로 검색해보세요.'
                 : '등록된 상담 공지 사항이 없습니다.'
             }
-            isActionActive={isDialogOpen}
           />
         </BaseCard>
         <NoticeDialog open={isDialogOpen} onClose={handleDialogClose} data={selectedRow} mode={dialogMode} />

@@ -2,7 +2,7 @@
  * 상담 공지사항 Mock 데이터 (브랜드별)
  */
 const tableDataByBrand = {
-  daegu: [
+  6737: [
     {
       id: 1,
       category: '공지',
@@ -184,7 +184,7 @@ const tableDataByBrand = {
       isPinned: false
     }
   ],
-  seoul: [
+  6736: [
     {
       id: 1,
       category: '공지',

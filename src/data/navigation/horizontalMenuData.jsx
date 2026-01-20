@@ -232,11 +232,6 @@ const horizontalMenuData = () => [
         icon: 'tabler-headset',
         children: [
           {
-            label: '상담 배분',
-            href: '/brand-settings/consultation-management/distribution',
-            icon: 'tabler-users-group'
-          },
-          {
             label: '상담 유형',
             href: '/brand-settings/consultation-management/types',
             icon: 'tabler-list-check'

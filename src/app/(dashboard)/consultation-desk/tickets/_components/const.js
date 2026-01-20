@@ -60,32 +60,3 @@ export const assigneeTypeList = [
   { id: 'inactive', name: '비활성 멤버' }
 ]
 
-// 초기 검색 데이터
-export const initialSearchData = {
-  branchName: 'all',
-  startDate: null,
-  endDate: null,
-  customerSearch: '',
-  ticketSearch: '',
-  selectedPreset: '',
-  channels: '',
-  ticketStatus: '',
-  priority: '',
-  tag: '',
-  consultationType: '',
-  consultationType2: '',
-  consultationType3: ''
-}
-
-// 기본 검색 설정
-export const defaultSearchConfig = {
-  brandName: true,
-  dateRange: true,
-  customerSearch: true,
-  ticketSearch: true,
-  channels: true,
-  ticketStatus: true,
-  priority: true,
-  tag: true,
-  consultationType: true
-}

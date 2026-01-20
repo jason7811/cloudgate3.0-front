@@ -42,10 +42,6 @@ const tabBoxData = [
     route: 'counsel',
     children: [
       {
-        value: 'counsel distribution',
-        label: '상담 배분'
-      },
-      {
         value: 'counsel type',
         label: '상담 유형'
       },

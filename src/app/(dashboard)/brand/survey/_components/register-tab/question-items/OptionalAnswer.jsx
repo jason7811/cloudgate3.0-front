@@ -95,8 +95,9 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
   useEffect(() => {
     // 이전 값과 비교해서 실제로 변경되었을 때만 업데이트
     const prevItems = prevAnswerItemsRef.current
-    const prevIds = prevItems.map(item => item.id).join(',')
-    const currentIds = answerItems.map(item => item.id).join(',')
+    // id 비교에서 id 동일해도 value가 달라질수있어서 value 비교로 변경함
+    const prevIds = prevItems.map(item => item.value).join(',')
+    const currentIds = answerItems.map(item => item.value).join(',')
 
     // answerItems가 실제로 변경되었을 때만 answersList 동기화
     if (prevIds !== currentIds) {

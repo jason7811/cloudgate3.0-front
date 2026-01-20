@@ -33,7 +33,9 @@ import { format } from 'date-fns'
 import api from '@/api/brandApi'
 
 const SurveyRegister = () => {
-  const [surveyItems, setSurveyItems] = useState([{ id: 1 }])
+  const [surveyItems, setSurveyItems] = useState([
+    { id: 1, templateType: 'RADIO', mandatory: false, title: '', buttons: [] }
+  ])
   const { showAlert } = useAlert()
   const [startDate, setStartDate] = useState(null)
   const [endDate, setEndDate] = useState(null)
@@ -68,11 +70,30 @@ const SurveyRegister = () => {
         .then(res => {
           const result = res.data
           if (result.code !== 0) throw result.message
-          setStartDate(result.data.startDate)
-          setEndDate(result.data.endDate)
-          setSurveyImage(result.data.surveyImage)
+          setStartDate(format(result.data.startDate, 'yyyy-MM-dd'))
+          setEndDate(format(result.data.endDate, 'yyyy-MM-dd'))
           setValue('surveyTitle', result.data.surveyName)
           setSurveyContent(result.data.surveyContent)
+          const imgURL = result.data.surveyImage
+          setSurveyImage(imgURL)
+          setSurveyItems(
+            result.data.surveyTemplates.map(v => {
+              return {
+                ...v,
+                id: v.templateId
+              }
+            })
+          )
+          if (imgURL && imgURL.length) {
+            fetch(result.data.surveyImage).then(res => {
+              res.blob().then(blob => {
+                const newFile = new File([blob], '', {
+                  type: blob.type
+                })
+                setFiles([newFile])
+              })
+            })
+          }
         })
     }
   }, [surveyId])
@@ -80,7 +101,7 @@ const SurveyRegister = () => {
   const surveyTitle = watch('surveyTitle')
   const titleCount = (surveyTitle || '').length
 
-  const { files, dropzoneDisabled, getRootProps, getInputProps, handleRemoveFile } = useDropzoneFile({
+  const { files, dropzoneDisabled, getRootProps, getInputProps, handleRemoveFile, setFiles } = useDropzoneFile({
     config: DROPZONE_CONFIG_IMAGE,
     showAlert
   })
@@ -116,7 +137,7 @@ const SurveyRegister = () => {
   const handleAddSurveyItem = () => {
     setSurveyItems(prev => {
       const newId = Math.max(...prev.map(item => item.id), 0) + 1
-      return [...prev, { id: newId }]
+      return [...prev, { id: newId, templateType: 'RADIO', mandatory: false, title: '', buttons: [] }]
     })
   }
 
@@ -410,6 +431,7 @@ const SurveyRegister = () => {
           onDeleteQuestion={handleDeleteQuestion}
           updateSurveyItemById={updateSurveyItemById}
           saveFieldError={saveFieldError}
+          surveyItem={item}
         />
       ))}
 

@@ -15,6 +15,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import { getCategoryPath, getMakeCategoryPath } from '@/utils/formatters/categoryFormatters'
 import FaqDialog from './_components/FaqDialog'
 import { AI_FAQ_EDIT_LIST_INFO_BOX_CONTENT } from '../_components/lib/const'
+import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 
 import api from '@/api/brandApi'
 
@@ -167,9 +168,9 @@ function AiServiceEditPageContent() {
   // FAQ 다이얼로그 상태 관리
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedFaq, setSelectedFaq] = useState(null)
-
-  // isActive에 따라 핸들러를 활성화/비활성화하는 헬퍼 함수
-  const createHandler = (isActive, handler) => (isActive ? undefined : handler)
+  const [selectedIds, setSelectedIds] = useState([])
+  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
+  const [deleteSuccessAlertOpen, setDeleteSuccessAlertOpen] = useState(false)
 
   // 다이얼로그 열기 공통 핸들러
   const handleOpenDialog = useCallback(faq => {
@@ -177,26 +178,61 @@ function AiServiceEditPageContent() {
     setIsDialogOpen(true)
   }, [])
 
-  // FAQ 추가 핸들러 (isActive일 때는 비활성화)
-  const handleAddClick = createHandler(isActive, () => handleOpenDialog(null))
-
-  // FAQ 조회 핸들러 (isActive와 무관하게 항상 작동)
+  // 행 클릭 핸들러 (모달 열기 등 동작)
   const handleRowClick = handleOpenDialog
-
-  // FAQ 삭제 핸들러
-  const handleDeleteClick = createHandler(
-    isActive,
-    useCallback(() => {
-      // TODO: FAQ 삭제 로직
-      console.log('FAQ 삭제')
-    }, [])
-  )
 
   // 다이얼로그 닫기 핸들러
   const handleDialogClose = useCallback(() => {
     setIsDialogOpen(false)
     setSelectedFaq(null)
   }, [])
+
+  // FAQ 추가 핸들러
+  const handleAddClick = useCallback(() => {
+    if (!isActive) {
+      handleOpenDialog(null)
+    }
+  }, [isActive, handleOpenDialog])
+
+  // 삭제 확인 핸들러
+  const handleDeleteConfirm = useCallback(
+    buttonName => {
+      setDeleteAlertOpen(false)
+      if (buttonName === 'ok') {
+        // TODO: FAQ 삭제 로직 추가
+        console.log('FAQ 삭제', selectedIds)
+        setSelectedIds([])
+        // 삭제 완료 alert 표시
+        setDeleteSuccessAlertOpen(true)
+      }
+    },
+    [selectedIds]
+  )
+
+  // 삭제 성공 알림 닫기 핸들러
+  const handleDeleteSuccessAlertClose = useCallback(() => {
+    setDeleteSuccessAlertOpen(false)
+  }, [])
+
+  // 버튼 이벤트 핸들러
+  const handleButtonEvent = useCallback(
+    (event, data) => {
+      if (data.id === 'deleteRow') {
+        if (data.selected && data.selected.length > 0 && !isActive) {
+          // 선택된 항목들을 selectedIds에 설정
+          setSelectedIds(data.selected)
+          // 삭제 확인 모달 열기
+          setDeleteAlertOpen(true)
+        }
+      } else if (data.id === 'addRow') {
+        handleAddClick()
+      }
+      else if (data.id === 'sampleDownload') {
+        console.log('내보내기', data.selected)
+      }
+    },
+    [isActive, handleAddClick]
+  )
 
   // FAQ 저장 핸들러
   const handleFaqSave = useCallback(
@@ -250,22 +286,7 @@ function AiServiceEditPageContent() {
       label: '질문',
       align: 'center',
       cellAlign: 'left',
-      render: value => (
-        <Typography
-          variant='body2'
-          color='text.primary'
-          sx={{
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            display: '-webkit-box',
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: 'vertical',
-            wordBreak: 'break-word'
-          }}
-        >
-          {value}
-        </Typography>
-      )
+     
     },
     {
       id: 'adoptionCount',
@@ -283,11 +304,8 @@ function AiServiceEditPageContent() {
       label: '업데이트일',
       align: 'center',
       width: '130px',
-      render: value => (
-        <Typography variant='body2' color='text.primary'>
-          {value}
-        </Typography>
-      )
+      type: 'date',
+      dateFormat: 'vertical'
     }
   ]
 
@@ -301,11 +319,6 @@ function AiServiceEditPageContent() {
       )
     </>
   )
-
-  // 샘플 다운로드 핸들러
-  const handleSampleDownloadClick = () => {
-    console.log('샘플 다운로드')
-  }
 
   if (isLoading) {
     return (
@@ -386,12 +399,14 @@ function AiServiceEditPageContent() {
             title={title}
             data={sortedFaqs}
             headCells={headCells}
+            buttonList={[
+              { id: 'deleteRow' },
+              { id: 'addRow' },
+              { id: 'sampleDownload', name: '내보내기', icon: 'tabler-upload', variant: 'tonal', color: 'success' }
+            ]}
             emptyMessage='등록된 FAQ가 없습니다.'
-            useSampleDownload={true}
-            onSampleDownloadClick={handleSampleDownloadClick}
-            onAddClick={handleAddClick}
-            onDeleteClick={handleDeleteClick}
             onRowClick={handleRowClick}
+            onButtonEvent={handleButtonEvent}
             disabled={isActive}
             isActionActive={isDialogOpen}
           />
@@ -402,6 +417,17 @@ function AiServiceEditPageContent() {
             onSave={handleFaqSave}
             isReadOnly={isActive}
             channel={selectedFaq}
+          />
+          <AlertTwc
+            message='정말로 삭제하시겠습니까?'
+            isOpen={deleteAlertOpen}
+            useCancel={true}
+            callbackAlertEvent={handleDeleteConfirm}
+          />
+          <AlertTwc
+            message='FAQ가 삭제되었습니다.'
+            isOpen={deleteSuccessAlertOpen}
+            callbackAlertEvent={handleDeleteSuccessAlertClose}
           />
         </Grid>
       </BaseCard>

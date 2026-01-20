@@ -2,7 +2,6 @@ import React from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { SURVEY_MOCK_DATA } from '@/app/(dashboard)/brand/survey/_components/shared/mockData'
-import SurveyPreviewClient from './_components/SurveyPreviewClient'
 
 // Static export를 위한 generateStaticParams
 export function generateStaticParams() {

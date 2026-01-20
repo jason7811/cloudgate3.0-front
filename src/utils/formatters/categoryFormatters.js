@@ -46,3 +46,19 @@ export const getCategoryPath = (category, subCategory, detailCategory) => {
   const [categoryName, subCategoryName, detailCategoryName] = getCategoryNames(category, subCategory, detailCategory)
   return [categoryName, subCategoryName, detailCategoryName].filter(Boolean).join(' > ')
 }
+
+export const getMakeCategoryNames = (categoryId, subCategoryId, detailCategoryId) => {
+  const categoryName = categoryId.name || ''
+  const subCategoryName = subCategoryId.name || ''
+  const detailCategoryName = detailCategoryId.name || ''
+  return [categoryName, subCategoryName, detailCategoryName]
+}
+
+export const getMakeCategoryPath = (category, subCategory, detailCategory) => {
+  const [categoryName, subCategoryName, detailCategoryName] = getMakeCategoryNames(
+    category,
+    subCategory,
+    detailCategory
+  )
+  return [categoryName, subCategoryName, detailCategoryName].filter(Boolean).join(' > ')
+}

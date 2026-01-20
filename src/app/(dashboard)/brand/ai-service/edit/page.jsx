@@ -8,14 +8,15 @@ import * as yup from 'yup'
 import Grid from '@mui/material/Grid2'
 import { Button, Typography, Box } from '@mui/material'
 import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
-import { getAiFaqAssistantData } from '../_components/lib/mockData'
 import { BaseCard, BaseCardContent } from '@brand/components'
 import InfoBox from '@/@brand/components/InfoBox'
 import CustomTable from '@/components/display/CustomTable/CustomTable'
 import CustomTextField from '@core/components/mui/TextField'
-import { getCategoryPath } from '@/utils/formatters/categoryFormatters'
+import { getCategoryPath, getMakeCategoryPath } from '@/utils/formatters/categoryFormatters'
 import FaqDialog from './_components/FaqDialog'
 import { AI_FAQ_EDIT_LIST_INFO_BOX_CONTENT } from '../_components/lib/const'
+
+import api from '@/api/brandApi'
 
 /**
  * 어시스턴트명 검증 스키마
@@ -27,9 +28,66 @@ const assistantSchema = yup.object().shape({
 
 function AiServiceEditPageContent() {
   const searchParams = useSearchParams()
+
   const brandId = searchParams.get('brandId')
-  const assistantId = parseInt(searchParams.get('assistantId'), 10)
-  const aiFaqAssistantData = getAiFaqAssistantData(brandId)
+  const assistantIdRaw = searchParams.get('assistantId')
+  const assistantId = assistantIdRaw ? Number(assistantIdRaw) : null
+  const useAssistanceId = searchParams.get('useAssistanceId')
+
+  console.log('@@@@AiServiceEditPageContent  brandId : ', brandId)
+  console.log('@@@@AiServiceEditPageContent  assistantId : ', assistantId)
+  console.log('@@@@AiServiceEditPageContent  useAssistanceId : ', useAssistanceId)
+
+  const [aiFaqAssistanceDetailData, setAiFaqAssistanceDetailData] = useState([])
+  const [aiFaqDetailData, setAiFaqDetailData] = useState({})
+
+  useEffect(() => {
+    let mounted = true
+    if (!assistantId) {
+      setIsLoading(false)
+      return
+    }
+
+    const Data = {
+      assistantId: assistantId,
+      sendData: {
+        page: 1,
+        size: 15
+      }
+    }
+
+    api
+      .faqAssistantApi()
+      .getAIFaqDetails(Data)
+      .then(res => {
+        if (!mounted) return
+        const maybeBody = res?.data ?? res
+        console.log('!!getAIFaqDetails: getAIFaqDetails maybeBody ->', maybeBody)
+
+        try {
+          // `assistance`이 객체(single)로 올 수도 있고 배열로 올 수도 있으므로 항상 배열로 정규화
+          const assistance = maybeBody?.assistance
+          const assistanceList = Array.isArray(assistance) ? assistance : assistance ? [assistance] : []
+          setAiFaqAssistanceDetailData(assistanceList)
+          setAiFaqDetailData(maybeBody?.faqs || {})
+        } catch (e) {
+          console.error('getAIFaqDetails: getAIFaqDetails failed ->', e)
+        } finally {
+          if (mounted) setIsLoading(false)
+        }
+      })
+      .catch(err => {
+        console.error('getAIFaqDetails: getAIFaqDetails error ->', err)
+        if (mounted) setIsLoading(false)
+      })
+
+    return () => {
+      mounted = false
+    }
+  }, [assistantId])
+  // API로부터 받은 어시스턴트 상세 목록과 FAQ 상세 데이터
+  console.log('AiServiceEditPageContent aiFaqAssistanceDetailData : ', aiFaqAssistanceDetailData)
+  console.log('AiServiceEditPageContent aiFaqDetailData : ', aiFaqDetailData)
 
   const [assistant, setAssistant] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -53,26 +111,37 @@ function AiServiceEditPageContent() {
 
   const name = watch('name')
 
-  // 이용중 상태 확인
-  const isActive = assistant?.status === 'active'
+  // 이용중 상태 확인 (어시스턴트 상태에 따라 결정)
+  // const isActive = assistant?.status === 'active'
+  const isActive = true
+
+  // 어시스턴트가 API로부터 로드되면 form에 값을 채움
+  useEffect(() => {
+    if (!assistantId) return
+    const found = aiFaqAssistanceDetailData?.find(a => Number(a?.id) === Number(assistantId))
+    if (found) {
+      setAssistant(found)
+      reset({ name: found.name || '', description: found.description || '' })
+    }
+  }, [assistantId, aiFaqAssistanceDetailData, reset])
 
   // 어시스턴트 데이터 로드
-  useEffect(() => {
-    if (!assistantId) {
-      setIsLoading(false)
-      return
-    }
+  // useEffect(() => {
+  //   if (!assistantId) {
+  //     setIsLoading(false)
+  //     return
+  //   }
 
-    const foundAssistant = aiFaqAssistantData.find(a => a.id === assistantId)
-    if (foundAssistant) {
-      setAssistant(foundAssistant)
-      reset({
-        name: foundAssistant.name,
-        description: foundAssistant.description || ''
-      })
-    }
-    setIsLoading(false)
-  }, [assistantId, reset, aiFaqAssistantData])
+  //   const foundAssistant = aiFaqAssistantData.find(a => a.id === assistantId)
+  //   if (foundAssistant) {
+  //     setAssistant(foundAssistant)
+  //     reset({
+  //       name: foundAssistant.name,
+  //       description: foundAssistant.description || ''
+  //     })
+  //   }
+  //   setIsLoading(false)
+  // }, [assistantId, reset, aiFaqAssistantData])
 
   // 저장 핸들러
   const onSubmit = data => {
@@ -81,16 +150,19 @@ function AiServiceEditPageContent() {
   }
 
   // * FAQ 테이블 로직 * //
-  const faqs = assistant?.faqs || []
+  // const faqs = assistant?.faqs || []
+  const faqs = aiFaqDetailData?.data || []
+  const sortedFaqs = faqs // 이미정렬된 데이터
+  console.log('!!!AiServiceEditPageContent sortedFaqs : ', sortedFaqs)
 
   // createdAt 기준 최신순 정렬
-  const sortedFaqs = useMemo(() => {
-    return [...faqs].sort((a, b) => {
-      const dateA = new Date(a.createdAt || a.updatedAt || 0)
-      const dateB = new Date(b.createdAt || b.updatedAt || 0)
-      return dateB - dateA // 최신순 (내림차순)
-    })
-  }, [faqs])
+  // const sortedFaqs = useMemo(() => {
+  //   return [...faqs].sort((a, b) => {
+  //     const dateA = new Date(a.createDate || a.modifyDate || 0)
+  //     const dateB = new Date(b.createDate || b.modifyDate || 0)
+  //     return dateB - dateA // 최신순 (내림차순)
+  //   })
+  // }, [faqs])
 
   // FAQ 다이얼로그 상태 관리
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -150,7 +222,10 @@ function AiServiceEditPageContent() {
       cellAlign: 'center',
       width: '230px',
       render: (value, row) => {
-        const categoryPath = getCategoryPath(row.category, row.subCategory, row.detailCategory)
+        console.log('12341234category row : ', row)
+        console.log('12341234category value : ', value)
+        const categories = row?.categories || []
+        const categoryPath = getMakeCategoryPath(categories[0], categories[1], categories[2])
         return (
           <Typography
             variant='body2'

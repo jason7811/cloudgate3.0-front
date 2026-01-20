@@ -215,10 +215,15 @@ const api = {
   // AI FAQ 어시스턴트
   faqAssistantApi() {
     return {
+      // AI FAQ 어시스턴트 - 설정값 조회
+      getAIFaqSettings: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/assistance-settings`),
+      // AI FAQ 어시스턴트 - FAQ 상세 항목 조회
+      getAIFaqDetails: data =>
+        authRequest.get(`/api/v1/assistance/${data.assistantId}/assistance-faqs`, { params: data.sendData }),
+
       // AI FAQ 어시스턴트 - 설정값 저장
       saveAIFaqSettings: data =>
         authRequest.post(`/api/ai/assistant/${data.brandId}/settings`, { params: data.sendData }),
-
       // AI FAQ 어시스턴트 - 등록 FAQ 목록 조회
       getAIFaqList: data => authRequest.get('/api/ai/faq', { params: data.sendData }),
 

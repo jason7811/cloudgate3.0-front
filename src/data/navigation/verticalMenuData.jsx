@@ -1,6 +1,4 @@
 // Data Imports
-// NOTE: `mockBrands` has been deprecated and removed from imports.
-// `verticalMenuData` accepts `brands` as an argument (fallback to empty array)
 
 // Config Imports
 import themeConfig from '@configs/themeConfig'

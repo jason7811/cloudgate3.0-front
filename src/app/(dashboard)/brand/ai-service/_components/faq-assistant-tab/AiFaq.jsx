@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 
 /* Mui Imports */
@@ -17,6 +17,7 @@ import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 
 /* Mock Data Imports */
 import { getAiFaqAssistantData } from '@/app/(dashboard)/brand/ai-service/_components/lib/mockData'
+import api from '@/api/brandApi'
 
 /* Constants Imports */
 import { AI_FAQ_INFO_BOX_CONTENT } from '@/app/(dashboard)/brand/ai-service/_components/faq-assistant-tab/shared/const'
@@ -24,7 +25,46 @@ import { AI_FAQ_INFO_BOX_CONTENT } from '@/app/(dashboard)/brand/ai-service/_com
 const AiFaq = () => {
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
-  const aiFaqAssistantData = getAiFaqAssistantData(brandId)
+  console.log('AiFaq brandId : ', brandId)
+
+  const [aiFaqAssistantData, setAiFaqAssistantData] = useState([])
+  const [brandCustomOptionMap, setBrandCustomOptionMap] = useState({})
+  // TODO: 실제 API 연동 필요
+  // 클라이언트에서 워크플레이스 정보 받아와 스토어에 저장
+  useEffect(() => {
+    let mounted = true
+
+    const Data = {
+      brandId: brandId
+    }
+
+    api
+      .faqAssistantApi()
+      .getAIFaqSettings(Data)
+      .then(res => {
+        if (!mounted) return
+        const maybeBody = res?.data ?? res
+        const payload = maybeBody?.data ?? maybeBody
+        console.log('faqAssistantApi: getAIFaqSettings payload ->', payload)
+
+        if (payload) {
+          try {
+            setAiFaqAssistantData(payload.assistances || [])
+            setBrandCustomOptionMap(payload.brandCustomOptionMap || {})
+          } catch (e) {
+            console.error('faqAssistantApi: getAIFaqSettings failed ->', e)
+          }
+        }
+      })
+      .catch(err => console.error('faqAssistantApi: getAIFaqSettings error ->', err))
+
+    return () => {
+      mounted = false
+    }
+  }, [brandId])
+  // const aiFaqAssistantData = getAiFaqAssistantData('daegu')
+
+  // TODO: case 'ASSISTANCE_FAQ_BULK_COMPLETE': 소켓으로 이벤트를 받는경우 getAIFaqSettings(Data) 다시 호출해서 데이터 갱신
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
@@ -65,9 +105,18 @@ const AiFaq = () => {
         {hasData ? (
           <Grid container direction='column' rowSpacing={4}>
             {aiFaqAssistantData.map(assistant => (
-              <AssistantCard key={assistant.id} assistant={assistant} onDelete={() => handleDelete(assistant.id)} />
+              <AssistantCard
+                key={assistant.id}
+                assistant={assistant}
+                brandCustomOptionMap={brandCustomOptionMap}
+                onDelete={() => handleDelete(assistant.id)}
+              />
             ))}
-            <AddBoxButton onClick={handleAddBoxButtonClick} children='어시스턴트 등록' />
+            {aiFaqAssistantData.length < 2 && (
+              <Grid item>
+                <AddBoxButton onClick={handleAddBoxButtonClick} children='어시스턴트 등록' />
+              </Grid>
+            )}
           </Grid>
         ) : (
           <NoContentCard message='어시스턴트를 등록해주세요.'>

@@ -26,7 +26,6 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import CustomAutocomplete from '@core/components/mui/Autocomplete'
 
 // Data Imports
-// import mockBrands, { getWorkplaceInfo } from '@/data/mockBrands'
 import { setAgentAuthority } from '@/store/workplaceSlice'
 import api from '@/api'
 
@@ -109,7 +108,7 @@ const Navigation = props => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.layout])
 
-  // 클라이언트에서 워크플레이스 정보 받아와 스토어에 저장 (권한 세팅)
+  // 클라이언트에서 워크플레이스 정보 받아와 스토어에 저장
   useEffect(() => {
     let mounted = true
     api

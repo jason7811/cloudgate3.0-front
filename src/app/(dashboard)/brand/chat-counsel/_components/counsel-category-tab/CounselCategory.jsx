@@ -13,6 +13,7 @@ import { BaseCard, BaseCardContent } from '@/@brand/components'
 import { CONTENT_WIDTH } from '@brand/config/sizeConfig'
 import { CategoryTreeView } from '@/components/display/CategoryTree'
 import CategoryInput from './CategoryInput'
+import { SAMPLE_CATEGORIES } from '../shared/mockData'
 
 function CounselCategory() {
   const [counselRegistration, setCounselRegistration] = useState('unused')
@@ -23,6 +24,10 @@ function CounselCategory() {
 
   // 카테고리 데이터 state
   const [categories, setCategories] = useState()
+
+  // 초기 데이터 저장 (변경사항 추적용)
+  const [initialCategories, setInitialCategories] = useState()
+  const [initialStartMessage, setInitialStartMessage] = useState('')
 
   // 카테고리 찾기 헬퍼 함수 (재귀)
   const findCategoryById = (categoriesList, id) => {
@@ -36,6 +41,41 @@ function CounselCategory() {
       }
     }
     return null
+  }
+
+  // "새 카테고리"가 있는지 확인하는 함수 (재귀)
+  const hasNewCategory = categoriesList => {
+    if (!categoriesList || categoriesList.length === 0) return false
+    for (const category of categoriesList) {
+      if (category.name === '새 카테고리') {
+        return true
+      }
+      if (category.children && category.children.length > 0) {
+        if (hasNewCategory(category.children)) {
+          return true
+        }
+      }
+    }
+    return false
+  }
+
+  // 데이터 변경사항이 있는지 확인하는 함수
+  const hasChanges = () => {
+    // 초기 데이터가 없으면 변경사항 없음
+    if (!initialCategories || !categories) {
+      return false
+    }
+
+    // 카테고리 데이터 변경 확인
+    const currentData = JSON.stringify(categories)
+    const initialData = JSON.stringify(initialCategories)
+    const categoriesChanged = currentData !== initialData
+
+    // 카테고리가 존재하는 경우 시작 메시지 변경도 확인
+    const hasCategories = categories && categories.length > 0
+    const startMessageChanged = hasCategories && startMessage !== initialStartMessage
+
+    return categoriesChanged || startMessageChanged
   }
 
   // 카테고리 업데이트 핸들러
@@ -72,11 +112,6 @@ function CounselCategory() {
 
   // 카테고리 추가 함수
   const handleAddCategory = (parentId = null) => {
-    // 최상위 카테고리 20개 제한 체크
-    if (parentId === null && (categories?.length || 0) >= 20) {
-      return
-    }
-
     const newId = `category-${Date.now()}`
     const newCategory = {
       id: newId,
@@ -189,8 +224,15 @@ function CounselCategory() {
     }
   }
 
-  // 초기 로드 시 시작 메시지 자동 선택
+  // 초기 로드 시 샘플 데이터 설정 및 시작 메시지 자동 선택
   useEffect(() => {
+    // categories가 없으면 샘플 데이터 설정
+    if (categories === undefined) {
+      setCategories(SAMPLE_CATEGORIES)
+      setInitialCategories(JSON.parse(JSON.stringify(SAMPLE_CATEGORIES)))
+    }
+
+    // 시작 메시지 자동 선택
     if (!selectedCategory) {
       const startMessageCategory = {
         id: 'start-message',
@@ -201,6 +243,15 @@ function CounselCategory() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // 초기 마운트 시에만 실행
+
+  // 초기 데이터 저장 (categories가 처음 설정될 때)
+  useEffect(() => {
+    if (initialCategories === undefined && categories !== undefined) {
+      setInitialCategories(JSON.parse(JSON.stringify(categories || [])))
+      setInitialStartMessage(startMessage)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [categories])
 
   return (
     <Grid container direction='column' spacing={6}>
@@ -271,7 +322,6 @@ function CounselCategory() {
                     <IconButton
                       size='small'
                       sx={{ p: '5px' }}
-                      disabled={(categories?.length || 0) >= 20}
                       onClick={e => {
                         e.stopPropagation()
                         handleAddCategory(null)
@@ -300,7 +350,11 @@ function CounselCategory() {
         </BaseCard>
       )}
       <Box sx={{ display: 'flex', width: CONTENT_WIDTH, justifyContent: 'flex-end' }}>
-        <Button variant='contained' color='primary' disabled={counselRegistration === 'unused'}>
+        <Button
+          variant='contained'
+          color='primary'
+          disabled={counselRegistration === 'unused' || !hasChanges() || hasNewCategory(categories || [])}
+        >
           저장
         </Button>
       </Box>

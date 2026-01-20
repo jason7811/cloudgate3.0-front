@@ -204,12 +204,25 @@ const api = {
       // 설문조사 설정 불러오기
       getSurveySettings: data =>
         authRequest.get(`/api/v1/service/brands/${data.brandId}/survey-settings`, { params: data.sendData }),
-
       // 설문조사 설정 저장하기
       saveSurveySettings: data => authRequest.post(`/api/brand/customOption/survey/update`, data.sendData),
-
       // 설문조사 진행상태 리스트 불러오기
-      getSurveyProgressList: data => authRequest.get(`/api/survey/fetchSurveyListPaging`, { params: data.sendData })
+      getSurveyProgressList: data => authRequest.get(`/api/survey/fetchSurveyListPaging`, { params: data.sendData }),
+      // 설문조사 설문진행 상태인지 체크
+      getCheckReserved: data => authRequest.get(`/api/survey/checkReserved`, { params: data.sendData }),
+      // 상태 업데이트
+      postUpdateSurveyState: data => authRequest.post(`/api/survey/updateSurveyState`, data.sendData),
+      // 설문조사 상세 조회
+      getFetchSurvey: data => authRequest.get(`/api/survey/fetch`, { params: data.sendData }),
+      // 설문조사 등록
+      postCreateSurvey: data => authRequest.post(`/api/survey/create/${data.brandId}`, data.sendData),
+      // 설문조사 수정
+      postUpdateSurvey: data => authRequest.post(`/api/survey/update/${data.brandId}`, data.sendData),
+      // 설문조사 등록 시 파일 업로드
+      fileUpload: data => authMultiPartRequest.post(`/api/external/fileUpload`, data.sendData),
+      // 브랜드의 설문조사 관련 옵션 조회 (설문조사 설정 불러오기 아닌 다른 거 사용하는 이유: vue 프로젝트 코드 동일하게 하고자)
+      getSurveyOptionByBrand: data =>
+        authRequest.get(`/api/external/survey/fetchBrandSurveyOption`, { params: data.sendData })
     }
   },
   // AI FAQ 어시스턴트

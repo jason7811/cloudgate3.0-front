@@ -4,9 +4,10 @@
 import { forwardRef } from 'react'
 
 // MUI Imports
-import { styled } from '@mui/material/styles'
+import { styled, useTheme } from '@mui/material/styles'
 import TextField from '@mui/material/TextField'
 import Box from '@mui/material/Box'
+import FormHelperText from '@mui/material/FormHelperText'
 
 // Components
 import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
@@ -251,7 +252,22 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
 }))
 
 const CustomTextField = forwardRef((props, ref) => {
-  const { size = 'small', slotProps, labelText, required, maxLength, value, labelFontSize, ...rest } = props
+  const {
+    size = 'small',
+    slotProps,
+    labelText,
+    required,
+    maxLength,
+    value,
+    labelFontSize,
+    action,
+    helperText,
+    error,
+    fullWidth,
+    ...rest
+  } = props
+
+  const theme = useTheme()
 
   // labelText가 있으면 label에 required 표시와 TextCountLabel을 함께 표시 (SurveyRegister 방식)
   const customLabel =
@@ -270,6 +286,68 @@ const CustomTextField = forwardRef((props, ref) => {
       rest.label
     )
 
+  // action이 있으면 인풋과 버튼을 같은 줄에 배치하는 구조로 변경
+  if (action) {
+    return (
+      <Box sx={{ width: fullWidth ? '100%' : 'auto' }}>
+        {/* Label 영역 - TextFieldStyled의 label 스타일과 동일하게 적용 */}
+        {customLabel && (
+          <Box
+            sx={{
+              fontSize: theme.typography.InputLabel.fontSize,
+              lineHeight: 1.153,
+              marginBottom: theme.spacing(1),
+              color: error ? 'var(--mui-palette-error-main)' : 'var(--mui-palette-text-primary)',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            {customLabel}
+          </Box>
+        )}
+        
+        {/* Input + Action 영역 */}
+        <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-end', width: '100%' }}>
+          <TextFieldStyled
+            size={size}
+            inputRef={ref}
+            {...rest}
+            label={undefined}
+            value={value}
+            variant='filled'
+            fullWidth
+            error={error}
+            helperText={undefined}
+            slotProps={{
+              ...slotProps,
+              inputLabel: { ...slotProps?.inputLabel, shrink: true }
+            }}
+          />
+          <Box sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
+            {action}
+          </Box>
+        </Box>
+
+        {/* HelperText 영역 (에러 메시지) */}
+        {helperText && (
+          <FormHelperText
+            error={error}
+            sx={{
+              marginTop: 1.5,
+              marginLeft: 0,
+              marginRight: 0,
+              fontSize: '13px',
+              lineHeight: '13px',
+              fontWeight: 400
+            }}
+          >
+            {helperText}
+          </FormHelperText>
+        )}
+      </Box>
+    )
+  }
+
+  // action이 없으면 기존 구조 유지
   return (
     <TextFieldStyled
       size={size}
@@ -278,6 +356,9 @@ const CustomTextField = forwardRef((props, ref) => {
       label={customLabel}
       value={value}
       variant='filled'
+      fullWidth={fullWidth}
+      error={error}
+      helperText={helperText}
       slotProps={{
         ...slotProps,
         inputLabel: { ...slotProps?.inputLabel, shrink: true }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, cloneElement, isValidElement } from 'react'
 
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -8,6 +8,8 @@ import ListItem from '@mui/material/ListItem'
 import ListItemButton from '@mui/material/ListItemButton'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
+
+import CustomChip from '@/app/(dashboard)/brand/chat-counsel/_components/shared/CustomChip'
 
 /**
  * 범용 카테고리 트리 뷰 컴포넌트
@@ -20,7 +22,12 @@ import ListItemText from '@mui/material/ListItemText'
  * @param {string} props.headerTitle - 헤더 제목 (기본값: "시작 메시지")
  * @param {Function} props.onHeaderClick - 헤더 클릭 핸들러 () => void
  * @param {ReactNode} props.headerAction - 헤더 액션 버튼 (예: + 버튼)
- * @param {number} props.maxRootCategories - 최상위 카테고리 최대 개수 (기본값: Infinity)
+ * @param {number|string} props.headerHeight - 헤더 높이 (px 단위, 기본값: auto)
+ * @param {number} props.maxRootCategories - 최상위 카테고리 최대 개수 (기본값: 50)
+ * @param {number} props.maxDepth - 하위 분류 최대 뎁스 (기본값: 10)
+ * @param {number} props.maxChildren - 각 카테고리의 최대 하위 항목 개수 (기본값: 10)
+ * @param {Object} props.categoryCounselorMapping - 카테고리별 상담사 할당 매핑 { categoryId: [counselorIds] }
+ * @param {boolean} props.showActionButtons - 추가/삭제 버튼 표시 여부 (기본값: true)
  */
 function CategoryTreeView({
   categories = [],
@@ -31,7 +38,12 @@ function CategoryTreeView({
   headerTitle = '시작 메시지',
   onHeaderClick,
   headerAction,
-  maxRootCategories = Infinity
+  headerHeight,
+  maxRootCategories = 50,
+  maxDepth = 10,
+  maxChildren = 10,
+  categoryCounselorMapping = {},
+  showActionButtons = true
 }) {
   const [openFolders, setOpenFolders] = useState(new Set())
   const [hoveredItem, setHoveredItem] = useState(null)
@@ -83,11 +95,49 @@ function CategoryTreeView({
   const hasChildren = category => category.children && category.children.length > 0
   const hasParent = category => category.parent !== null && category.parent !== undefined
 
+  // 카테고리 추가 가능 여부 확인
+  const canAddCategory = (parentId, level) => {
+    // 최상위 카테고리인 경우
+    if (!parentId) {
+      return (categories?.length || 0) < maxRootCategories
+    }
+
+    // 하위 카테고리인 경우
+    // 뎁스 제한 체크
+    if (level >= maxDepth) {
+      return false
+    }
+
+    // 부모 카테고리를 찾아서 하위 항목 개수 체크
+    const findCategory = (cats, targetId) => {
+      for (const cat of cats) {
+        if (cat.id === targetId) {
+          return cat
+        }
+        if (cat.children && cat.children.length > 0) {
+          const found = findCategory(cat.children, targetId)
+          if (found) return found
+        }
+      }
+      return null
+    }
+
+    const parentCategory = findCategory(categories, parentId)
+    if (!parentCategory) return false
+
+    const childrenCount = parentCategory.children?.length || 0
+    return childrenCount < maxChildren
+  }
+
   // 재귀적으로 카테고리를 렌더링하는 컴포넌트
   const CategoryItem = ({ category, level = 0 }) => {
     const isOpen = isFolderOpen(category.id)
     const hasChildrenItems = hasChildren(category)
     const hasParentItem = hasParent(category)
+
+    // 뎁스 제한 체크
+    const isDepthExceeded = level >= maxDepth
+    const canAddChild = !isDepthExceeded && canAddCategory(category.id, level + 1)
 
     return (
       <Box>
@@ -150,8 +200,8 @@ function CategoryTreeView({
                     lineHeight: 1.53846154,
                     fontWeight: selectedCategory?.id === category.id ? 500 : 400,
                     color:
-                      selectedCategory?.id === category.id && category.name === '새 카테고리'
-                        ? 'var(--mui-palette-text-secondary) !important'
+                      category.name === '새 카테고리'
+                        ? 'var(--mui-palette-text-disabled) !important'
                         : 'var(--mui-palette-text-primary) !important',
                     display: 'block'
                   }}
@@ -161,44 +211,66 @@ function CategoryTreeView({
               }
               sx={{ flex: 1 }}
             />
-            {/* 추가/삭제 버튼 - 항상 렌더링하되 opacity로 제어 */}
+            {/* 추가/삭제 버튼 또는 담당 상담사 수 칩 */}
             <Box
               sx={{
                 display: 'flex',
                 gap: 0.5,
                 ml: 1,
-                opacity: hoveredItem === category.id ? 1 : 0,
-                transition: 'opacity 0.2s',
-                pointerEvents: hoveredItem === category.id ? 'auto' : 'none',
                 width: '64px',
-                flexShrink: 0
+                flexShrink: 0,
+                justifyContent: 'flex-end',
+                alignItems: 'center'
               }}
             >
-              <IconButton
-                size='small'
-                sx={{ p: 0.5 }}
-                onClick={e => {
-                  e.stopPropagation()
-                  onDeleteCategory?.(category.id)
-                }}
-              >
-                <i className='tabler-trash' style={{ fontSize: '20px' }} />
-              </IconButton>
-              <IconButton
-                size='small'
-                sx={{ p: 0.5 }}
-                onClick={e => {
-                  e.stopPropagation()
-                  handleAddCategory(category.id)
-                }}
-              >
-                <i className='tabler-plus' style={{ fontSize: '20px' }} />
-              </IconButton>
+              {showActionButtons ? (
+                <>
+                  <IconButton
+                    size='small'
+                    sx={{
+                      p: 0.5,
+                      opacity: hoveredItem === category.id ? 1 : 0,
+                      transition: 'opacity 0.2s',
+                      pointerEvents: hoveredItem === category.id ? 'auto' : 'none'
+                    }}
+                    onClick={e => {
+                      e.stopPropagation()
+                      onDeleteCategory?.(category.id)
+                    }}
+                  >
+                    <i
+                      className={category.name === '새 카테고리' ? 'tabler-circle-x' : 'tabler-trash'}
+                      style={{ fontSize: '20px' }}
+                    />
+                  </IconButton>
+                  <IconButton
+                    size='small'
+                    sx={{
+                      p: 0.5,
+                      opacity: hoveredItem === category.id ? 1 : 0,
+                      transition: 'opacity 0.2s',
+                      pointerEvents: hoveredItem === category.id ? 'auto' : 'none'
+                    }}
+                    disabled={!canAddChild}
+                    onClick={e => {
+                      e.stopPropagation()
+                      handleAddCategory(category.id)
+                    }}
+                  >
+                    <i className='tabler-plus' style={{ fontSize: '20px' }} />
+                  </IconButton>
+                </>
+              ) : (
+                // 담당 상담사 수 칩 - 최하위 카테고리만 표시
+                !hasChildrenItems && (
+                  <CustomChip label={categoryCounselorMapping[category.id]?.length ?? 0} color='secondary.light' />
+                )
+              )}
             </Box>
           </ListItemButton>
         </ListItem>
         {/* 하위 카테고리 재귀 렌더링 */}
-        {hasChildrenItems && isOpen && (
+        {hasChildrenItems && isOpen && !isDepthExceeded && (
           <Box>
             {category.children.map(child => (
               <CategoryItem key={child.id} category={child} level={level + 1} />
@@ -219,7 +291,7 @@ function CategoryTreeView({
       }}
     >
       {/* 헤더 */}
-      {onHeaderClick && (
+      {(onHeaderClick || headerTitle || headerAction) && (
         <Box
           onClick={onHeaderClick}
           sx={{
@@ -229,17 +301,29 @@ function CategoryTreeView({
             p: 4,
             paddingLeft: '24px',
             flexShrink: 0,
-            cursor: 'pointer',
+            cursor: onHeaderClick ? 'pointer' : 'default',
             borderBottom: '1px solid var(--mui-palette-divider)',
-            '&:hover': {
-              backgroundColor: 'var(--mui-palette-action-hover)'
-            }
+            ...(headerHeight && {
+              height: typeof headerHeight === 'number' ? `${headerHeight}px` : headerHeight,
+              minHeight: typeof headerHeight === 'number' ? `${headerHeight}px` : headerHeight
+            }),
+            ...(onHeaderClick && {
+              '&:hover': {
+                backgroundColor: 'var(--mui-palette-action-hover)'
+              }
+            })
           }}
         >
-          <Typography variant='body1Medium' fontWeight={600}>
-            {headerTitle}
-          </Typography>
-          <Box onClick={e => e.stopPropagation()}>{headerAction}</Box>
+          {headerTitle && (
+            <Typography variant='body1Medium' color='text.primary' fontWeight={600}>
+              {headerTitle}
+            </Typography>
+          )}
+          <Box onClick={e => e.stopPropagation()}>
+            {headerAction && isValidElement(headerAction)
+              ? cloneElement(headerAction, { disabled: !canAddCategory(null, 0) })
+              : headerAction}
+          </Box>
         </Box>
       )}
       {/* 카테고리 리스트 */}

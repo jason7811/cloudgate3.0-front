@@ -20,21 +20,49 @@ import { useSelectTwc } from '../hooks/useSelectTwc'
  * @param {boolean} required - 필수 여부
  * @param {function} callbackData - 선택된 값 변경 시 호출되는 콜백 함수
  * @param {object} menuProps - MenuProps 설정 (PaperProps 등 포함)
+ * @param {object} InputProps - InputProps 설정 (InputAdornment 등 포함)
+ * @param {string} width - 셀렉트 박스 너비 (예: '140px')
  */
 const SelectTwc = props => {
-  const { listData, value = '', useAll, isDisabled, isInit, required, callbackData, menuProps } = props
+  const {
+    listData,
+    value = '',
+    useAll,
+    isDisabled,
+    isInit,
+    required,
+    callbackData,
+    menuProps,
+    InputProps,
+    width
+  } = props
 
   // ** Hooks
   const { handleChange } = useSelectTwc(listData, value, isInit, required, callbackData)
 
+  // 선택된 값에 해당하는 텍스트 찾기
+  const getSelectedText = () => {
+    if (!value) return ''
+    if (useAll && value === 'all') return '전체'
+    const selectedItem = Array.isArray(listData.data) && listData.data.find(item => item.id === value)
+    return selectedItem ? selectedItem.name : ''
+  }
+
   return (
     <CustomTextField
       select
-      fullWidth
+      fullWidth={!width}
+      sx={width ? { width } : undefined}
       SelectProps={{
         value,
         onChange: handleChange,
         displayEmpty: true,
+        renderValue: selected => {
+          if (!selected) {
+            return <span style={{ color: 'var(--mui-palette-text-disabled)' }}>{listData.placeholder || ''}</span>
+          }
+          return getSelectedText()
+        },
         MenuProps: {
           disableAutoFocusItem: true, // 자동 포커스 비활성화
           ...menuProps // 추가 MenuProps 병합
@@ -44,14 +72,8 @@ const SelectTwc = props => {
       labelText={listData.label} // 셀렉트 박스 레이블 (labelText로 변경하여 required 표시 지원)
       required={required} // 필수 여부
       disabled={isDisabled} // 비활성화 여부
+      InputProps={InputProps} // InputProps 전달 (InputAdornment 등)
     >
-      {/* Placeholder 옵션 */}
-      {listData.placeholder && (
-        <MenuItem value='' disabled>
-          {listData.placeholder}
-        </MenuItem>
-      )}
-
       {/* "전체" 옵션 */}
       {useAll && <MenuItem value='all'>전체</MenuItem>}
 

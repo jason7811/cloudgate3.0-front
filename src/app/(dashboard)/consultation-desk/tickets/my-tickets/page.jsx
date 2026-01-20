@@ -212,6 +212,17 @@ export default function MyTicketsPage() {
     ]
   }, [])
 
+  // table button list 정의
+  const buttonList = useMemo(() => {
+    return [
+      { id: 'deleteRow' },
+      { id: 'addRow' },
+      { id: 'applyAll', name: '일괄적용', useSelNum: true },
+      { id: 'mergeTickets', name: '병합', useSelNum: true }
+      // { id: 'mergeTickets2', icon: 'tabler-plus', name: '아이콘' }
+    ]
+  }, [])
+
   // 검색 실행 핸들러
   const handleSearch = useCallback(filters => {
     // searchData를 평탄화하여 저장
@@ -236,8 +247,9 @@ export default function MyTicketsPage() {
     console.log('검색 실행:', flattenedData)
   }, [])
 
-  // 콜백 이벤트 핸들러
-  const callbackEvent = useCallback(({ callbackType, data }) => {
+  // search 콜백 이벤트 핸들러
+  const handleSearchEvent = useCallback(({ callbackType, data }) => {
+    console.log('검색 콜백 이벤트:', callbackType, data)
     // 필요시 추가 로직 처리
     if (callbackType === 'searchValue') {
       // 특정 필터 변경 시 추가 처리 가능
@@ -255,24 +267,37 @@ export default function MyTicketsPage() {
     // TODO: 티켓 상세 페이지로 이동 또는 모달 열기
   }, [])
 
-  // 선택 변경 핸들러
-  const handleSelectedChange = useCallback(selected => {
-    setSelectedIds(selected)
+  // table 콜백 이벤트 핸들러
+  const handleButtonEvent = useCallback((event, data) => {
+    console.log('버튼 콜백 이벤트:', data)
+    if (data.id === 'deleteRow') {
+      if (data.selected.length > 0) {
+      } else {
+      }
+    } else if (data.id === 'addRow') {
+    } else if (data.id === 'applyAll') {
+    } else if (data.id === 'mergeTickets') {
+    }
   }, [])
+
+  // 선택 변경 핸들러
+  // const handleSelectedChange = useCallback(selected => {
+  //   setSelectedIds(selected)
+  // }, [])
 
   // 추가 버튼 클릭 핸들러
-  const handleAddClick = useCallback(() => {
-    console.log('추가 버튼 클릭')
-    // TODO: 티켓 추가 기능
-  }, [])
+  // const handleAddClick = useCallback(() => {
+  //   console.log('추가 버튼 클릭')
+  //   // TODO: 티켓 추가 기능
+  // }, [])
 
   // 삭제 버튼 클릭 핸들러
-  const handleDeleteClick = useCallback(() => {
-    if (selectedIds.length > 0) {
-      console.log('삭제할 ID:', selectedIds)
-      // TODO: 삭제 확인 모달 및 삭제 API 호출
-    }
-  }, [selectedIds])
+  // const handleDeleteClick = useCallback(() => {
+  //   if (selectedIds.length > 0) {
+  //     console.log('삭제할 ID:', selectedIds)
+  //     // TODO: 삭제 확인 모달 및 삭제 API 호출
+  //   }
+  // }, [selectedIds])
 
   return (
     <Grid container rowSpacing={6}>
@@ -281,7 +306,7 @@ export default function MyTicketsPage() {
           searchList={searchList}
           onSearch={handleSearch}
           initialSearchData={{}}
-          callbackEvent={callbackEvent}
+          onSearchEvent={handleSearchEvent}
           onReset={handleReset}
           width='100%'
         />
@@ -295,10 +320,12 @@ export default function MyTicketsPage() {
                 title='티켓 목록'
                 data={tableData}
                 headCells={headCells}
+                buttonList={buttonList}
                 onRowClick={handleRowClick}
-                onSelectedChange={handleSelectedChange}
-                onAddClick={handleAddClick}
-                onDeleteClick={handleDeleteClick}
+                onButtonEvent={handleButtonEvent}
+                // onSelectedChange={handleSelectedChange}
+                // onAddClick={handleAddClick}
+                // onDeleteClick={handleDeleteClick}
                 emptyMessage='등록된 티켓이 없습니다.'
               />
             </Grid>

@@ -2,7 +2,7 @@
  * 설문조사 Mock 데이터 (브랜드별)
  */
 const SURVEY_MOCK_DATA_BY_BRAND = {
-  daegu: [
+  6736: [
     {
       id: 104,
       title: '앱 온보딩 경험 조사',
@@ -986,4 +986,4 @@ export const getSurveyMockData = brandId => {
 }
 
 // 하위 호환성을 위한 export (deprecated)
-export const SURVEY_MOCK_DATA = SURVEY_MOCK_DATA_BY_BRAND.daegu
+export const SURVEY_MOCK_DATA = SURVEY_MOCK_DATA_BY_BRAND[6736]

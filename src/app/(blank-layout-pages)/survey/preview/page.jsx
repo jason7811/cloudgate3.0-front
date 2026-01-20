@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import { useState, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -16,6 +16,7 @@ import Button from '@mui/material/Button'
 import { SURVEY_MOCK_DATA } from '@/app/(dashboard)/brand/survey/_components/shared/mockData'
 import { formatDate, getImageSrc } from './_components/utils'
 import { SurveyPreviewCard } from './_components/styles'
+import api from '@/api/brandApi'
 
 // 질문 타입에 따른 답변 컴포넌트 렌더링
 const QuestionAnswer = ({ questionType, answerList }) => {
@@ -81,9 +82,22 @@ function SurveyPreviewPage() {
   const searchParams = useSearchParams()
   const surveyId = searchParams.get('surveyId')
   const surveyIdNum = surveyId ? parseInt(surveyId) : null
-  
+  const [survey, setSurvey] = useState(null)
+
   // 설문조사 데이터 찾기
-  const survey = surveyIdNum ? SURVEY_MOCK_DATA.find(s => s.id === surveyIdNum) : null
+  useEffect(() => {
+    api
+      .surveyManageApi()
+      .getFetchSurvey({
+        sendData: {
+          surveyId: surveyIdNum
+        }
+      })
+      .then(result => {
+        if (result.data.code !== 0) throw result.data.message
+        setSurvey(result.data.data)
+      })
+  }, [surveyIdNum])
 
   if (!survey) {
     return (

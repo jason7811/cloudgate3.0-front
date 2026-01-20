@@ -12,14 +12,22 @@ import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import CustomTextField from '@core/components/mui/TextField'
 import { Controller, useForm } from 'react-hook-form'
 import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
+import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 
-const AddAssistantDialog = ({ isOpen, callbackClose }) => {
+/* brand API Imports */
+import api from '@/api/brandApi'
+
+const AddAssistantDialog = ({ isOpen, callbackClose, brandId, aiFaqAssistantData }) => {
   const defaultValues = {
     assistantName: ''
   }
 
   const [uploadedFile, setUploadedFile] = useState(null)
   const fileInputRef = useRef(null)
+
+  const [successDialogOpen, setSuccessDialogOpen] = useState(false) // 등록 성공
+  const [warrningDialogOpen, setWarrningDialogOpen] = useState(false) // 등록 경고 (중복)
+  const [failRegisterDialogOpen, setFailRegisterDialogOpen] = useState(false) // 등록 실패 (파일오류 등)
 
   const {
     control,
@@ -36,6 +44,7 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
     const file = event.target.files?.[0]
     if (file) {
       setUploadedFile(file)
+      console.log('업로드된 파일:', file)
     }
   }
 
@@ -61,6 +70,8 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
+      // TODO: 갱신된 리스트 불러오기
+
       callbackClose?.()
     },
     [reset, defaultValues, callbackClose]
@@ -68,9 +79,51 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
 
   // 등록 핸들러
   const onSubmit = data => {
-    console.log('등록', data, uploadedFile)
+    console.log('등록 data ', data, uploadedFile)
+
+    // 이미 사용중인 어시스턴트명 입니다. 검사
+
     // TODO: 등록 로직 구현
+    try {
+      const formData = new FormData()
+      formData.append('assistanceName', data.assistantName)
+      formData.append('file', uploadedFile)
+
+      // const Data = {
+      //   brandId: brandId,
+      //   formData: formData
+      // }
+
+      api
+        .faqAssistantApi()
+        .createAIFaqAssistant(brandId, formData)
+        .then(res => {
+          if (res.status !== 200) {
+            setFailRegisterDialogOpen(true)
+            // this.$alertMsg(
+            //   '파일 데이터 또는 파일 형식 오류로<br />등록이 되지 않았습니다.<br />다시 확인하고 등록해 주세요.'
+            // )
+          } else {
+            // 2. 성공 시에만 성공 다이얼로그
+            setSuccessDialogOpen(true)
+          }
+        })
+        .catch(err => console.error('어시스턴트 삭제 실패:', err))
+    } catch (error) {
+      console.error('어시스턴트 삭제 실패:', error)
+
+      // 실패 안내 UI (toast, alert 등)
+      // setErrorDialogOpen(true)
+    } finally {
+      // 3. 모든 처리 이후 상태 정리
+      setUploadedFile(null)
+    }
+
     handleClose()
+  }
+
+  const handleSuccessDialogClose = () => {
+    setSuccessDialogOpen(false)
   }
 
   return (
@@ -121,7 +174,7 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
             {/* 파일 업로드 */}
             <Grid size={12}>
               <FileUploadWithChip
-                accept='.pdf,.jpg,.jpeg,.png'
+                accept='.xlsx'
                 uploadedFile={uploadedFile}
                 fileInputRef={fileInputRef}
                 onFileChange={handleFileChange}
@@ -141,6 +194,36 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
             등록
           </Button>
         </DialogActions>
+
+        {/* 등록 완료 알림 */}
+        <AlertTwc
+          title=''
+          message='등록되었습니다.'
+          isOpen={successDialogOpen}
+          useCancel={false}
+          setButton={{ name: '확인', color: 'primary' }}
+          callbackAlertEvent={handleSuccessDialogClose}
+        />
+
+        {/* 등록 경고 (중복) */}
+        <AlertTwc
+          title=''
+          message='이미 사용 중인 어시스턴트명입니다.'
+          isOpen={warrningDialogOpen}
+          useCancel={false}
+          setButton={{ name: '확인', color: 'primary' }}
+          callbackAlertEvent={handleSuccessDialogClose}
+        />
+
+        {/* 등록 실패 (파일오류 등) */}
+        <AlertTwc
+          title=''
+          message='파일 데이터 또는 파일 형식 오류로 등록이 되지 않았습니다.<br/>다시 확인하고 등록해주세요.'
+          isOpen={failRegisterDialogOpen}
+          useCancel={false}
+          setButton={{ name: '확인', color: 'primary' }}
+          callbackAlertEvent={handleSuccessDialogClose}
+        />
       </Dialog>
     </>
   )

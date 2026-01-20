@@ -15,12 +15,12 @@ import { NoContentCard } from '@/components/cards/NoContentCard'
 import AddAssistantDialog from './AddAssistantDialog'
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 
-/* Mock Data Imports */
-import { getAiFaqAssistantData } from '@/app/(dashboard)/brand/ai-service/_components/lib/mockData'
+/* brand API Imports */
 import api from '@/api/brandApi'
 
 /* Constants Imports */
 import { AI_FAQ_INFO_BOX_CONTENT } from '@/app/(dashboard)/brand/ai-service/_components/faq-assistant-tab/shared/const'
+import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 
 const AiFaq = () => {
   const searchParams = useSearchParams()
@@ -29,8 +29,7 @@ const AiFaq = () => {
 
   const [aiFaqAssistantData, setAiFaqAssistantData] = useState([])
   const [brandCustomOptionMap, setBrandCustomOptionMap] = useState({})
-  // TODO: 실제 API 연동 필요
-  // 클라이언트에서 워크플레이스 정보 받아와 스토어에 저장
+
   useEffect(() => {
     let mounted = true
 
@@ -62,7 +61,6 @@ const AiFaq = () => {
       mounted = false
     }
   }, [brandId])
-  // const aiFaqAssistantData = getAiFaqAssistantData('daegu')
 
   // TODO: case 'ASSISTANCE_FAQ_BULK_COMPLETE': 소켓으로 이벤트를 받는경우 getAIFaqSettings(Data) 다시 호출해서 데이터 갱신
 
@@ -81,14 +79,6 @@ const AiFaq = () => {
   }
 
   const handleConfirmDialogClose = buttonName => {
-    // setConfirmDialogOpen(false)
-    // if (buttonName === 'ok') {
-    //   // 실제 삭제 로직 수행
-    //   console.log('어시스턴트 삭제 ID:', selectedAssistantId)
-
-    //   setSuccessDialogOpen(true)
-    // }
-    // setSelectedAssistantId(null)
     setConfirmDialogOpen(false)
 
     if (buttonName !== 'ok') {
@@ -112,7 +102,6 @@ const AiFaq = () => {
         .catch(err => console.error('어시스턴트 삭제 실패:', err))
     } catch (error) {
       console.error('어시스턴트 삭제 실패:', error)
-
       // 실패 안내 UI (toast, alert 등)
       // setErrorDialogOpen(true)
     } finally {
@@ -128,13 +117,17 @@ const AiFaq = () => {
   const hasData = aiFaqAssistantData && aiFaqAssistantData.length > 0
 
   return (
-    <Grid container rowSpacing={6}>
+    <Grid container rowSpacing={6} width={CONTENT_WIDTH}>
       <Grid size={12}>
         <InfoBox content={AI_FAQ_INFO_BOX_CONTENT} />
       </Grid>
       <Grid size={12}>
         {hasData ? (
           <Grid container direction='column' rowSpacing={4}>
+            <Button variant='outlined' color='primary' size='small' sx={{ alignSelf: 'flex-end', mb: 2 }}>
+              <i className='tabler-settings' style={{ marginRight: '4px', fontSize: '14px' }} />
+              어시스턴트 설정
+            </Button>
             {aiFaqAssistantData.map(assistant => (
               <AssistantCard
                 key={assistant.id}
@@ -161,7 +154,12 @@ const AiFaq = () => {
           </NoContentCard>
         )}
       </Grid>
-      <AddAssistantDialog isOpen={isDialogOpen} callbackClose={() => setIsDialogOpen(false)} />
+      <AddAssistantDialog
+        isOpen={isDialogOpen}
+        callbackClose={() => setIsDialogOpen(false)}
+        brandId={brandId}
+        aiFaqAssistantData={aiFaqAssistantData}
+      />
 
       {/* 삭제 확인 다이얼로그 */}
       <AlertTwc

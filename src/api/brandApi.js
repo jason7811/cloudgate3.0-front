@@ -236,7 +236,8 @@ const api = {
 
       // authMultiPartRequest 사용
       // AI 어시스턴트 신규 등록
-      createAIFaqAssistant: data => authMultiPartRequest.post(`/api/v1/assistance`, { data: data.sendData }),
+      createAIFaqAssistant: (brandId, formData) =>
+        authMultiPartRequest.post(`/api/v3/brands/${brandId}/assistance/bulk`, formData),
       // AI 어시스턴트 삭제
       deleteAIFaqAssistants: data => authRequest.delete(`/api/v1/assistance/${data.assistantId}`),
 

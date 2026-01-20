@@ -279,8 +279,8 @@ export default function MyTicketsPage() {
     } else if (data.id === 'mergeTickets') {
     }
   }, [])
-
-  // 선택 변경 핸들러
+  
+    // 선택 변경 핸들러
   // const handleSelectedChange = useCallback(selected => {
   //   setSelectedIds(selected)
   // }, [])
@@ -298,7 +298,7 @@ export default function MyTicketsPage() {
   //     // TODO: 삭제 확인 모달 및 삭제 API 호출
   //   }
   // }, [selectedIds])
-
+  
   return (
     <Grid container rowSpacing={6}>
       <Grid size={12}>

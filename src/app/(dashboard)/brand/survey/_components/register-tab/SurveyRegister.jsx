@@ -68,6 +68,8 @@ const SurveyRegister = () => {
         .then(res => {
           const result = res.data
           if (result.code !== 0) throw result.message
+          setStartDate(result.data.startDate)
+          setEndDate(result.data.endDate)
           setSurveyImage(result.data.surveyImage)
           setValue('surveyTitle', result.data.surveyName)
           setSurveyContent(result.data.surveyContent)

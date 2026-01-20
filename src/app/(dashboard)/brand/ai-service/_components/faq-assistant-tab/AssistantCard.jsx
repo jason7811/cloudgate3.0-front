@@ -33,14 +33,6 @@ export const AssistantCard = ({ assistant, brandCustomOptionMap, onDelete }) => 
 
   console.log('AssistantCard id : ', id)
   console.log('AssistantCard name : ', name)
-  // console.log('AssistantCard description : ', description)
-  // console.log('AssistantCard status : ', status)
-  // console.log('AssistantCard faqCount : ', faqCount)
-
-  // console.log('AssistantCard customOption : ', customOption)
-  // console.log('AssistantCard customOptionId : ', customOptionId)
-  // console.log('AssistantCard customOptionJson : ', customOptionJson)
-  // console.log('AssistantCard defaultOption : ', defaultOption)
   console.log('AssistantCard useAssistanceId : ', useAssistanceId)
 
   const handleEdit = () => {

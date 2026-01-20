@@ -226,8 +226,7 @@ function AiServiceEditPageContent() {
         }
       } else if (data.id === 'addRow') {
         handleAddClick()
-      }
-      else if (data.id === 'sampleDownload') {
+      } else if (data.id === 'sampleDownload') {
         console.log('내보내기', data.selected)
       }
     },
@@ -285,11 +284,10 @@ function AiServiceEditPageContent() {
       id: 'question',
       label: '질문',
       align: 'center',
-      cellAlign: 'left',
-     
+      cellAlign: 'left'
     },
     {
-      id: 'adoptionCount',
+      id: 'callSelectCount',
       label: '답변 채택 수',
       align: 'center',
       width: '120px',
@@ -300,7 +298,7 @@ function AiServiceEditPageContent() {
       )
     },
     {
-      id: 'updatedAt',
+      id: 'createDate',
       label: '업데이트일',
       align: 'center',
       width: '130px',

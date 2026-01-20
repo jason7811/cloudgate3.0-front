@@ -228,11 +228,17 @@ const api = {
   // AI FAQ 어시스턴트
   faqAssistantApi() {
     return {
-      // AI FAQ 어시스턴트 - 설정값 조회
+      // AI 어시스턴트 - 설정값 조회
       getAIFaqSettings: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/assistance-settings`),
-      // AI FAQ 어시스턴트 - FAQ 상세 항목 조회
+      // AI 어시스턴트 - FAQ 상세 항목 조회
       getAIFaqDetails: data =>
         authRequest.get(`/api/v1/assistance/${data.assistantId}/assistance-faqs`, { params: data.sendData }),
+
+      // authMultiPartRequest 사용
+      // AI 어시스턴트 신규 등록
+      createAIFaqAssistant: data => authMultiPartRequest.post(`/api/v1/assistance`, { data: data.sendData }),
+      // AI 어시스턴트 삭제
+      deleteAIFaqAssistants: data => authRequest.delete(`/api/v1/assistance/${data.assistantId}`),
 
       // AI FAQ 어시스턴트 - 설정값 저장
       saveAIFaqSettings: data =>

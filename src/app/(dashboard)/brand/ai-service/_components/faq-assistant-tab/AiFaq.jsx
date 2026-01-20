@@ -81,13 +81,44 @@ const AiFaq = () => {
   }
 
   const handleConfirmDialogClose = buttonName => {
+    // setConfirmDialogOpen(false)
+    // if (buttonName === 'ok') {
+    //   // 실제 삭제 로직 수행
+    //   console.log('어시스턴트 삭제 ID:', selectedAssistantId)
+
+    //   setSuccessDialogOpen(true)
+    // }
+    // setSelectedAssistantId(null)
     setConfirmDialogOpen(false)
-    if (buttonName === 'ok') {
-      // 실제 삭제 로직 수행
-      console.log('어시스턴트 삭제:', selectedAssistantId)
-      setSuccessDialogOpen(true)
+
+    if (buttonName !== 'ok') {
+      setSelectedAssistantId(null)
+      return
     }
-    setSelectedAssistantId(null)
+
+    try {
+      // 1. 실제 삭제 API 호출
+      const Data = {
+        assistantId: selectedAssistantId
+      }
+
+      api
+        .faqAssistantApi()
+        .deleteAIFaqAssistants(Data)
+        .then(res => {
+          // 2. 성공 시에만 성공 다이얼로그
+          setSuccessDialogOpen(true)
+        })
+        .catch(err => console.error('어시스턴트 삭제 실패:', err))
+    } catch (error) {
+      console.error('어시스턴트 삭제 실패:', error)
+
+      // 실패 안내 UI (toast, alert 등)
+      // setErrorDialogOpen(true)
+    } finally {
+      // 3. 모든 처리 이후 상태 정리
+      setSelectedAssistantId(null)
+    }
   }
 
   const handleSuccessDialogClose = () => {
@@ -113,7 +144,7 @@ const AiFaq = () => {
               />
             ))}
             {aiFaqAssistantData.length < 2 && (
-              <Grid item>
+              <Grid>
                 <AddBoxButton onClick={handleAddBoxButtonClick} children='어시스턴트 등록' />
               </Grid>
             )}

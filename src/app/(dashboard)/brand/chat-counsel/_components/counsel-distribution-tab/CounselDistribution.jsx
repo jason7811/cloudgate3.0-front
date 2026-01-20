@@ -1,7 +1,381 @@
-import React from 'react'
+import { useState, useEffect } from 'react'
+import Grid from '@mui/material/Grid2'
+import Box from '@mui/material/Box'
+import { BaseCard, BaseCardContent } from '@/@brand/components'
+import { Typography } from '@mui/material'
+import Button from '@mui/material/Button'
+import RadioGroup from '@mui/material/RadioGroup'
+import { Radio } from '@mui/material'
+import InputAdornment from '@mui/material/InputAdornment'
+import Tooltip from '@mui/material/Tooltip'
+import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
+import { SelectTwc } from '@/components/forms/SelectTwc'
+import { CategoryTreeView } from '@/components/display/CategoryTree'
+import { SAMPLE_CATEGORIES, COUNSELOR_LIST, CATEGORY_COUNSELOR_MAPPING } from '../shared/mockData'
+import CounselorInput from './CounselorInput'
+import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
+// 배분 방식 선택 목록
+const DISTRIBUTION_METHOD_LIST = [
+  { id: 'counselor picks', name: '상담사 Pick' },
+  { id: 'category based', name: '분류별 상담' }
+]
+
+// 자동 배분 방식 목록 데이터
+const AUTO_DISTRIBUTION_METHODS = [
+  { id: 'sequential', name: '상담 순차별' },
+  { id: 'category based auto', name: '분류별 상담' }
+]
 
 function CounselDistribution() {
-  return <div>CounselDistribution</div>
-}
+  const [distributionType, setDistributionType] = useState('manual')
+  const [selectedCounselor, setSelectedCounselor] = useState('counselor picks')
+  const [selectedAutoMethod, setSelectedAutoMethod] = useState('sequential')
 
+  const [categories, setCategories] = useState()
+  const [selectedCategory, setSelectedCategory] = useState(null)
+  const [startMessage, setStartMessage] = useState('')
+
+  // 선택된 카테고리에 해당하는 상담사 목록 가져오기
+  const getCounselorsForCategory = categoryId => {
+    if (!categoryId || !CATEGORY_COUNSELOR_MAPPING[categoryId]) {
+      return []
+    }
+    const counselorIds = CATEGORY_COUNSELOR_MAPPING[categoryId]
+    return COUNSELOR_LIST.filter(counselor => counselorIds.includes(counselor.id))
+  }
+
+  const assignedCounselors = selectedCategory?.id ? getCounselorsForCategory(selectedCategory.id) : []
+
+  // 카테고리 선택 핸들러
+  const handleCategorySelect = category => {
+    setSelectedCategory(category)
+    if (category.id === 'start-message') {
+      setStartMessage(category.startMessage || '')
+    }
+  }
+
+  // 카테고리 추가 함수
+  const handleAddCategory = (parentId = null) => {
+    const newId = `category-${Date.now()}`
+    const newCategory = {
+      id: newId,
+      name: '새 카테고리',
+      type: parentId ? 'child' : 'parent',
+      parent: parentId,
+      children: []
+    }
+
+    if (parentId) {
+      setCategories(prevCategories => {
+        const cats = prevCategories || []
+        const updateCategory = (catsList, targetId) => {
+          return catsList.map(cat => {
+            if (cat.id === targetId) {
+              return {
+                ...cat,
+                children: [...(cat.children || []), newCategory]
+              }
+            }
+            if (cat.children && cat.children.length > 0) {
+              return {
+                ...cat,
+                children: updateCategory(cat.children, targetId)
+              }
+            }
+            return cat
+          })
+        }
+        return updateCategory(cats, parentId)
+      })
+    } else {
+      setCategories(prev => {
+        const prevCategories = prev || []
+        return [
+          ...prevCategories,
+          {
+            ...newCategory,
+            type: 'parent',
+            parent: null
+          }
+        ]
+      })
+    }
+  }
+
+  // 카테고리 삭제 함수
+  const handleDeleteCategory = categoryId => {
+    setCategories(prevCategories => {
+      const cats = prevCategories || []
+      const deleteCategory = (catsList, targetId) => {
+        return catsList
+          .filter(cat => cat.id !== targetId)
+          .map(cat => {
+            if (cat.children && cat.children.length > 0) {
+              return {
+                ...cat,
+                children: deleteCategory(cat.children, targetId)
+              }
+            }
+            return cat
+          })
+      }
+      return deleteCategory(cats, categoryId)
+    })
+
+    if (selectedCategory?.id === categoryId) {
+      const startMessageCategory = {
+        id: 'start-message',
+        name: '시작 메시지',
+        startMessage: startMessage
+      }
+      handleCategorySelect(startMessageCategory)
+    }
+  }
+
+  // 초기 로드 시 샘플 데이터 설정
+  useEffect(() => {
+    if (categories === undefined) {
+      setCategories(SAMPLE_CATEGORIES)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // 카테고리가 로드되고 선택된 카테고리가 없으면 첫 번째 분류 선택
+  useEffect(() => {
+    if (categories && categories.length > 0 && !selectedCategory) {
+      const firstCategory = categories[0]
+      if (firstCategory) {
+        handleCategorySelect(firstCategory)
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [categories])
+
+  return (
+    <Grid container direction='column' spacing={6}>
+      <Grid size={12}>
+        <BaseCard>
+          <BaseCardContent>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <Typography variant='h6'>배분 방식</Typography>
+              <RadioGroup
+                name='distribution-type-group'
+                value={distributionType}
+                onChange={e => setDistributionType(e.target.value)}
+                sx={{ display: 'flex', flexDirection: 'column', gap: 6 }}
+              >
+                {/* 수동 배분 옵션 */}
+                <StyledRadioBox
+                  checked={distributionType === 'manual'}
+                  padding='24px'
+                  onClick={e => {
+                    // 드롭다운 클릭 시에는 라디오 선택하지 않음
+                    if (e.target.closest('[role="combobox"]') || e.target.closest('.MuiSelect-select')) {
+                      return
+                    }
+                    setDistributionType('manual')
+                  }}
+                  sx={{ cursor: 'pointer' }}
+                >
+                  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, width: '100%' }}>
+                    <Radio value='manual' checked={distributionType === 'manual'} onClick={e => e.stopPropagation()} />
+                    <Box
+                      sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 1 }}
+                      onClick={e => {
+                        if (e.target === e.currentTarget) {
+                          setDistributionType('manual')
+                        }
+                      }}
+                    >
+                      <Typography variant='body1Medium' color='text.primary'>
+                        수동 배분
+                      </Typography>
+                      <Typography variant='body2' color='text.subtitle'>
+                        신규 상담건 인입 시 "대기 리스트"의 상담건을 상담사가 선택하여 상담 처리하는 방식
+                      </Typography>
+                    </Box>
+                    <Box sx={{ width: '200px', flexShrink: 0 }} onClick={e => e.stopPropagation()}>
+                      <SelectTwc
+                        listData={{
+                          id: 'counselor',
+                          label: '',
+                          data: DISTRIBUTION_METHOD_LIST
+                        }}
+                        value={selectedCounselor}
+                        callbackData={data => setSelectedCounselor(data.counselor || '')}
+                        isDisabled={distributionType !== 'manual'}
+                        InputProps={{
+                          startAdornment: (
+                            <InputAdornment position='start'>
+                              <Tooltip
+                                title={
+                                  <img
+                                    src={
+                                      selectedCounselor === 'counselor picks'
+                                        ? '/images/tooltip/img_distribution_01.png'
+                                        : '/images/tooltip/img_distribution_02.png'
+                                    }
+                                    width={400}
+                                    alt=''
+                                  />
+                                }
+                                placement='bottom'
+                                componentsProps={{
+                                  tooltip: {
+                                    sx: {
+                                      backgroundColor: 'transparent',
+                                      padding: '10px',
+                                      boxShadow: 'none',
+                                      maxWidth: 'none'
+                                    }
+                                  }
+                                }}
+                              >
+                                <i className='tabler-info-circle' style={{ fontSize: '20px', cursor: 'pointer' }} />
+                              </Tooltip>
+                            </InputAdornment>
+                          )
+                        }}
+                      />
+                    </Box>
+                  </Box>
+                </StyledRadioBox>
+
+                {/* 자동 배분 옵션 */}
+                <StyledRadioBox
+                  checked={distributionType === 'auto'}
+                  padding='24px'
+                  onClick={e => {
+                    // 드롭다운 클릭 시에는 라디오 선택하지 않음
+                    if (e.target.closest('[role="combobox"]') || e.target.closest('.MuiSelect-select')) {
+                      return
+                    }
+                    setDistributionType('auto')
+                  }}
+                  sx={{ cursor: 'pointer' }}
+                >
+                  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, width: '100%' }}>
+                    <Radio value='auto' checked={distributionType === 'auto'} onClick={e => e.stopPropagation()} />
+                    <Box
+                      sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 1 }}
+                      onClick={e => {
+                        if (e.target === e.currentTarget) {
+                          setDistributionType('auto')
+                        }
+                      }}
+                    >
+                      <Typography variant='body1Medium' color='text.primary'>
+                        자동 배분
+                      </Typography>
+                      <Typography variant='body2' color='text.subtitle'>
+                        신규 상담건 인입 시 설정된 조건에 따라 "할당 리스트"에 자동 배분되어 상담 처리하는 방식
+                      </Typography>
+                    </Box>
+                    <Box sx={{ width: '200px', flexShrink: 0 }} onClick={e => e.stopPropagation()}>
+                      <SelectTwc
+                        listData={{
+                          id: 'autoMethod',
+                          label: '',
+                          data: AUTO_DISTRIBUTION_METHODS
+                        }}
+                        value={selectedAutoMethod}
+                        callbackData={data => setSelectedAutoMethod(data.autoMethod || '')}
+                        isDisabled={distributionType !== 'auto'}
+                        InputProps={{
+                          startAdornment: (
+                            <InputAdornment position='start'>
+                              <Tooltip
+                                title={
+                                  <img
+                                    src={
+                                      selectedAutoMethod === 'sequential'
+                                        ? '/images/tooltip/img_distribution_03.png'
+                                        : '/images/tooltip/img_distribution_04.png'
+                                    }
+                                    width={400}
+                                    alt=''
+                                  />
+                                }
+                                placement='bottom'
+                                componentsProps={{
+                                  tooltip: {
+                                    sx: {
+                                      backgroundColor: 'transparent',
+                                      padding: 0,
+                                      boxShadow: 'none',
+                                      maxWidth: 'none'
+                                    }
+                                  }
+                                }}
+                              >
+                                <i className='tabler-info-circle' style={{ fontSize: '20px', cursor: 'pointer' }} />
+                              </Tooltip>
+                            </InputAdornment>
+                          )
+                        }}
+                      />
+                    </Box>
+                  </Box>
+                </StyledRadioBox>
+              </RadioGroup>
+            </Box>
+          </BaseCardContent>
+        </BaseCard>
+      </Grid>
+      {((distributionType === 'manual' && selectedCounselor === 'category based') ||
+        (distributionType === 'auto' && selectedAutoMethod === 'category based auto')) && (
+        <BaseCard sx={{ height: '580px' }}>
+          <BaseCardContent
+            sx={{
+              p: 0,
+              height: '100%',
+              '&:last-child': {
+                paddingBottom: 0
+              }
+            }}
+          >
+            <Grid container sx={{ height: '100%' }}>
+              {/* 왼쪽 패널: 카테고리 트리 뷰 */}
+              <Grid
+                size={{ xs: 6 }}
+                sx={{
+                  borderRight: '1px solid var(--mui-palette-divider)',
+                  height: '100%'
+                }}
+              >
+                <CategoryTreeView
+                  categories={categories || []}
+                  selectedCategory={selectedCategory}
+                  onCategorySelect={handleCategorySelect}
+                  onAddCategory={handleAddCategory}
+                  onDeleteCategory={handleDeleteCategory}
+                  headerTitle='분류별 상담사 배분'
+                  headerAction={
+                    <Typography variant='InputLabel' color='text.subtitle'>
+                      채팅 상담 분류별 상담사 분배를 제공
+                    </Typography>
+                  }
+                  headerHeight={62}
+                  categoryCounselorMapping={CATEGORY_COUNSELOR_MAPPING}
+                  showActionButtons={false}
+                />
+              </Grid>
+              <CounselorInput
+                categories={categories}
+                selectedCategory={selectedCategory}
+                onCategorySelect={handleCategorySelect}
+                assignedCounselors={assignedCounselors}
+              />
+            </Grid>
+          </BaseCardContent>
+        </BaseCard>
+      )}
+      <Grid size={12} sx={{ width: CONTENT_WIDTH, display: 'flex', justifyContent: 'flex-end' }}>
+        <Button variant='contained' color='primary' sx={{ width: 'fit-content', alignSelf: 'flex-end' }}>
+          저장
+        </Button>
+      </Grid>
+    </Grid>
+  )
+}
 export default CounselDistribution

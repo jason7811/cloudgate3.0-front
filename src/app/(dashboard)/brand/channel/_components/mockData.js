@@ -14,8 +14,10 @@
  * - 연동전(반려): isLinked=false, status='rejected'
  * - 연동완료: isLinked=true
  */
+
+// !TODO: 실제 서버에서 내려주는 데이터로 변경 필요 
 const channelDataByBrand = {
-  daegu: [
+  6737: [
     {
       id: 1,
       channelType: 'webchat', // 웹챗/챗봇
@@ -63,17 +65,18 @@ const channelDataByBrand = {
       channelType: 'kakao_counsel',
       icon: '/images/icon/kakao_counsel_icon.svg',
       title: '카카오 상담톡',
-      isLinked: false,
+      isLinked: true,
       linkedDate: '2024-01-15'
     }
   ],
-  seoul: [
+  6736: [
     {
       id: 1,
       channelType: 'kakao_counsel',
       icon: '/images/icon/kakao_counsel_icon.svg',
       title: '카카오 상담톡',
-      isLinked: true,
+      isLinked: false,
+      status: 'pending',
       linkedDate: '2024-01-10',
       // 연동 완료 상태 데이터
       kakaoCounselChannelId: '@twc_cloudgate',
@@ -89,7 +92,11 @@ const channelDataByBrand = {
       channelType: 'naver_talk',
       icon: '/images/icon/naver_talk_icon.svg',
       title: '네이버 톡톡',
-      isLinked: false
+      isLinked: true,
+      linkedDate: '2024-01-20',
+      naverTalkAccountId: 'wtwcm3',
+      naverTalkApiKey: '1234567890',
+      naverTalkWebhookUrl: 'https://staging.thecloudgate.io/api/external/naverTalk/webhook'
     },
     {
       id: 3,

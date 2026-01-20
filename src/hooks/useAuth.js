@@ -28,7 +28,7 @@ export const useAuth = () => {
    * - 로딩 상태 종료
    */
   const applyLoginResult = useCallback(
-    loginResponse => {
+    async loginResponse => {
       const { token, refreshToken, detail: userData } = loginResponse
 
       // 1. 토큰을 로컬 스토리지에 저장
@@ -37,10 +37,20 @@ export const useAuth = () => {
         secureLocalStorage.setItem('refreshToken', refreshToken)
       }
 
-      // 2. Redux 스토어에 사용자 정보 저장
+      // 2. baseApi의 authRequest에 토큰 업데이트 (axios 인스턴스 기본 헤더에 토큰 설정)
+      if (token) {
+        try {
+          const baseApi = await import('@/api/baseApi')
+          baseApi.default.tokenUpdate(token)
+        } catch (e) {
+          console.error('baseApi 토큰 업데이트 실패:', e)
+        }
+      }
+
+      // 3. Redux 스토어에 사용자 정보 저장
       dispatch(userInfo(userData))
 
-      // 3. 로딩 상태 종료
+      // 4. 로딩 상태 종료
       dispatch(setLoading(false))
     },
     [dispatch]

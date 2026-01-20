@@ -177,6 +177,13 @@ export const VALIDATION_SCHEMAS = {
           }),
         otherwise: schema => schema
       })
+  }),
+
+  // 네이버톡톡 연동 폼
+  naverTalk: yup.object().shape({
+    naverTalkAccountId: yup.string().required('톡톡 계정 ID를 입력해주세요.'),
+    naverTalkApiKey: yup.string().required('보내기 API 키를 입력해주세요.'),
+    naverTalkWebhookUrl: COMMON_FIELDS.url
   })
 }
 

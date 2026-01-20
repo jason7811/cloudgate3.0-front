@@ -79,9 +79,9 @@ const SurveyActionButtons = ({ surveyType, surveyId }) => {
                   setAlertOpen(true)
                   return
                 }
+              } else {
+                throw result.data.message
               }
-            } else {
-              if (result.data.code !== 0) throw result.data.message
             }
 
             setAlertMessage({
@@ -147,6 +147,7 @@ const SurveyActionButtons = ({ surveyType, surveyId }) => {
         title={alertMessage.title}
         message={alertMessage.message}
         isOpen={alertOpen}
+        useCancel={alertMessage.useCancel !== undefined ? alertMessage.useCancel : true}
         callbackAlertEvent={event => {
           if (event !== 'cancel' && alertMessage.callback) {
             alertMessage.callback()
@@ -263,8 +264,9 @@ export const SurveyCard = ({ survey }) => {
         title={alertMessage.title}
         message={alertMessage.message}
         isOpen={alertOpen}
-        callbackAlertEvent={() => {
-          if (alertMessage.callback) {
+        useCancel={alertMessage.useCancel !== undefined ? alertMessage.useCancel : true}
+        callbackAlertEvent={event => {
+          if (event !== 'cancel' && alertMessage.callback) {
             alertMessage.callback()
           } else {
             setAlertOpen(false)

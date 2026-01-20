@@ -30,6 +30,7 @@ const SubjectiveAnswer = ({ value, onChange }) => {
         fullWidth
         multiline
         minRows={4}
+        disabled
         placeholder={`질문에 대한 답변을 ${SUBJECTIVE_ANSWER_MAX_LENGTH.toLocaleString()}자 이내로 답변하세요.`}
       />
       <TextCountLabel value={subjectiveCount} limit={SUBJECTIVE_ANSWER_MAX_LENGTH} />

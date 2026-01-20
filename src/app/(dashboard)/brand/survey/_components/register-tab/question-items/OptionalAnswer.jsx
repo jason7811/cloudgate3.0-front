@@ -18,7 +18,7 @@ import InputAdornment from '@mui/material/InputAdornment'
 import CustomTextField from '@core/components/mui/TextField'
 import { QuestionInputStyle, AnswerOptionIcon } from '../style'
 
-const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswerItemsChange }) => {
+const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswerItemsChange, saveFieldError }) => {
   // 내부 답변 항목 상태 (외부에서 관리하지 않는 경우)
   const [internalAnswerItems, setInternalAnswerItems] = useState([{ id: 1, value: '' }])
   // 현재 포커스된 답변 항목 ID
@@ -115,6 +115,10 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
             <CustomTextField
               value={item.value}
               placeholder='답변을 입력하세요.'
+              error={saveFieldError && (!item.value || !item.value.length)}
+              helperText={
+                saveFieldError && (!item.value || !item.value.length) ? '설문조사 질문 답변을 입력해 주세요.' : ''
+              }
               onChange={e => handleAnswerChange(item.id, e.target.value)}
               onFocus={() => handleFocus(item.id)}
               onBlur={handleBlur}

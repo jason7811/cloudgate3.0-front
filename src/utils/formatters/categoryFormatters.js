@@ -47,10 +47,27 @@ export const getCategoryPath = (category, subCategory, detailCategory) => {
   return [categoryName, subCategoryName, detailCategoryName].filter(Boolean).join(' > ')
 }
 
-export const getMakeCategoryNames = (categoryId, subCategoryId, detailCategoryId) => {
-  const categoryName = categoryId.name || ''
-  const subCategoryName = subCategoryId.name || ''
-  const detailCategoryName = detailCategoryId.name || ''
+export const getMakeCategoryNames = (categoryParam, subCategoryParam, detailCategoryParam) => {
+  const resolveName = (param, expectedDepth) => {
+    if (!param) return ''
+    // if it's an array, find the item with matching depth
+    if (Array.isArray(param)) {
+      const found = param.find(p => Number(p?.depth) === Number(expectedDepth))
+      return found?.name || ''
+    }
+    // if it's an object, prefer matching depth, otherwise fallback to name if present
+    if (typeof param === 'object') {
+      if (Number(param?.depth) === Number(expectedDepth)) return param?.name || ''
+      return param?.name || ''
+    }
+    // otherwise return empty
+    return ''
+  }
+
+  const categoryName = resolveName(categoryParam, 1)
+  const subCategoryName = resolveName(subCategoryParam, 2)
+  const detailCategoryName = resolveName(detailCategoryParam, 3)
+
   return [categoryName, subCategoryName, detailCategoryName]
 }
 

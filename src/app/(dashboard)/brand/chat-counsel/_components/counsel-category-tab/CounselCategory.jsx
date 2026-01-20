@@ -236,15 +236,14 @@ function CounselCategory() {
       .getConsultCategories({ brandId: brandId })
       .then(res => {
         const result = res.data
-        setCategories(result.useCounselingCategory)
-        setInitialCategories(JSON.parse(JSON.stringify(result.useCounselingCategory)))
+        setCounselRegistration(result.useCounselingCategory ? 'used' : 'unused')
       })
 
     // categories가 없으면 샘플 데이터 설정
-    // if (categories === undefined) {
-    //   setCategories(SAMPLE_CATEGORIES)
-    //   setInitialCategories(JSON.parse(JSON.stringify(SAMPLE_CATEGORIES)))
-    // }
+    if (categories === undefined) {
+      setCategories(SAMPLE_CATEGORIES)
+      setInitialCategories(JSON.parse(JSON.stringify(SAMPLE_CATEGORIES)))
+    }
 
     // 시작 메시지 자동 선택
     if (!selectedCategory) {

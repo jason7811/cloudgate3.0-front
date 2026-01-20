@@ -33,7 +33,9 @@ import { format } from 'date-fns'
 import api from '@/api/brandApi'
 
 const SurveyRegister = () => {
-  const [surveyItems, setSurveyItems] = useState([{ id: 1 }])
+  const [surveyItems, setSurveyItems] = useState([
+    { id: 1, templateType: 'RADIO', mandatory: false, title: '', buttons: [] }
+  ])
   const { showAlert } = useAlert()
   const [startDate, setStartDate] = useState(null)
   const [endDate, setEndDate] = useState(null)
@@ -74,6 +76,14 @@ const SurveyRegister = () => {
           setSurveyContent(result.data.surveyContent)
           const imgURL = result.data.surveyImage
           setSurveyImage(imgURL)
+          setSurveyItems(
+            result.data.surveyTemplates.map(v => {
+              return {
+                ...v,
+                id: v.templateId
+              }
+            })
+          )
           if (imgURL && imgURL.length) {
             fetch(result.data.surveyImage).then(res => {
               res.blob().then(blob => {
@@ -127,7 +137,7 @@ const SurveyRegister = () => {
   const handleAddSurveyItem = () => {
     setSurveyItems(prev => {
       const newId = Math.max(...prev.map(item => item.id), 0) + 1
-      return [...prev, { id: newId }]
+      return [...prev, { id: newId, templateType: 'RADIO', mandatory: false, title: '', buttons: [] }]
     })
   }
 
@@ -421,6 +431,7 @@ const SurveyRegister = () => {
           onDeleteQuestion={handleDeleteQuestion}
           updateSurveyItemById={updateSurveyItemById}
           saveFieldError={saveFieldError}
+          surveyItem={item}
         />
       ))}
 

@@ -5,6 +5,7 @@
  * 질문 유형 선택, 질문 입력, 답변 입력, 액션 버튼을 포함하는 메인 컴포넌트
  */
 import { useState, useRef, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Controller, useForm } from 'react-hook-form'
 
 /* MUI Components */
@@ -25,7 +26,8 @@ const SurveyQuestionItem = ({
   onSurveyItemsChange,
   onDeleteQuestion,
   updateSurveyItemById,
-  saveFieldError
+  saveFieldError,
+  surveyItem
 }) => {
   // 설문조사 유형 (single: 객관식 단일, multiple: 객관식 복수, subjective: 주관식)
   const [surveyType, setSurveyType] = useState('single')
@@ -34,31 +36,96 @@ const SurveyQuestionItem = ({
   // 객관식 답변 항목 목록
   const [answerItems, setAnswerItems] = useState([{ id: 1, value: '' }])
 
-  const requestRef = useRef({ templateType: 'CHECKBOX', mandatory: true, title: '', buttons: [] })
+  const requestRef = useRef({ templateType: 'RADIO', mandatory: false, title: '', buttons: [] })
 
   // react-hook-form 컨트롤러
-  const { control, watch } = useForm({
+  const { control, watch, setValue } = useForm({
     defaultValues: {
       question: '',
       subjectiveAnswer: ''
     }
   })
 
+  const searchParams = useSearchParams()
+  const surveyId = searchParams.get('surveyId')
+
+  useEffect(() => {
+    if (surveyId) {
+      // 수정 화면 데이터 세팅
+      if (surveyItem.templateId) {
+        setValue('question', surveyItem.title)
+        setSurveyType(
+          surveyItem.templateType === 'RADIO'
+            ? 'single'
+            : surveyItem.templateType === 'CHECKBOX'
+              ? 'multiple'
+              : 'subjective'
+        )
+        setAnswerItems(
+          surveyItem.buttons.map(v => {
+            return {
+              id: v.key,
+              value: v.value
+            }
+          })
+        )
+      }
+    }
+  }, [surveyId])
+
   // 폼 필드 실시간 감시 (실시간 값 추적)
   const question = watch('question') // 질문 제목
+
+  const changeQuestion = event => {
+    const question = event.target.value
+    requestRef.current = {
+      ...requestRef.current,
+      title: question
+    }
+
+    requestAnimationFrame(() => {
+      updateSurveyItemById(surveyItemId, requestRef.current)
+    })
+
+    setValue('question', question)
+  }
 
   // 설문조사 유형 변경 핸들러
   const handleSurveyTypeChange = newType => {
     setSurveyType(newType)
     // 유형 변경 시 답변 항목 초기화
     setAnswerItems([{ id: 1, value: '' }])
+
+    requestRef.current = {
+      ...requestRef.current,
+      templateType: newType === 'single' ? 'RADIO' : newType === 'multiple' ? 'CHECKBOX' : 'TEXT',
+      buttons: []
+    }
+    requestAnimationFrame(() => {
+      updateSurveyItemById(surveyItemId, requestRef.current)
+    })
   }
 
   // 객관식 답변 추가 핸들러
   const handleAddAnswer = () => {
+    let buttons = []
     setAnswerItems(prev => {
       const newId = Math.max(...prev.map(item => item.id), 0) + 1
+      buttons = [...prev, { id: newId, value: '' }]
       return [...prev, { id: newId, value: '' }]
+    })
+
+    requestRef.current = {
+      ...requestRef.current,
+      buttons: buttons.map(v => {
+        return {
+          value: v.value
+        }
+      })
+    }
+
+    requestAnimationFrame(() => {
+      updateSurveyItemById(surveyItemId, requestRef.current)
     })
   }
 
@@ -73,7 +140,22 @@ const SurveyQuestionItem = ({
         <OptionalAnswer
           filterType={surveyType}
           answerItems={answerItems}
-          onAnswerItemsChange={setAnswerItems}
+          onAnswerItemsChange={value => {
+            setAnswerItems(value)
+
+            requestRef.current = {
+              ...requestRef.current,
+              buttons: value.map(v => {
+                return {
+                  value: v.value
+                }
+              })
+            }
+
+            requestAnimationFrame(() => {
+              updateSurveyItemById(surveyItemId, requestRef.current)
+            })
+          }}
           saveFieldError={saveFieldError}
         />
       )
@@ -93,51 +175,6 @@ const SurveyQuestionItem = ({
     return null
   }
 
-  useEffect(() => {
-    requestRef.current = { ...requestRef.current, mandatory: replyRequired === 'replyRequired' }
-
-    requestAnimationFrame(() => {
-      updateSurveyItemById(surveyItemId, requestRef.current)
-    })
-  }, [replyRequired])
-
-  useEffect(() => {
-    requestRef.current = {
-      ...requestRef.current,
-      templateType: surveyType === 'single' ? 'RADIO' : surveyType === 'multiple' ? 'CHECKBOX' : 'TEXT'
-    }
-
-    requestAnimationFrame(() => {
-      updateSurveyItemById(surveyItemId, requestRef.current)
-    })
-  }, [surveyType])
-
-  useEffect(() => {
-    requestRef.current = {
-      ...requestRef.current,
-      title: question
-    }
-
-    requestAnimationFrame(() => {
-      updateSurveyItemById(surveyItemId, requestRef.current)
-    })
-  }, [question])
-
-  useEffect(() => {
-    requestRef.current = {
-      ...requestRef.current,
-      buttons: answerItems.map(v => {
-        return {
-          value: v.value
-        }
-      })
-    }
-
-    requestAnimationFrame(() => {
-      updateSurveyItemById(surveyItemId, requestRef.current)
-    })
-  }, [answerItems])
-
   return (
     <BaseCard>
       <BaseCardContent>
@@ -146,7 +183,13 @@ const SurveyQuestionItem = ({
           surveyType={surveyType}
           replyRequired={replyRequired}
           onSurveyTypeChange={handleSurveyTypeChange}
-          onReplyRequiredChange={setReplyRequired}
+          onReplyRequiredChange={value => {
+            setReplyRequired(value)
+            requestRef.current = { ...requestRef.current, mandatory: value === 'replyRequired' }
+            requestAnimationFrame(() => {
+              updateSurveyItemById(surveyItemId, requestRef.current)
+            })
+          }}
         />
 
         {/* 질문/답변 입력 */}
@@ -159,6 +202,7 @@ const SurveyQuestionItem = ({
                 <>
                   <CustomTextField
                     {...field}
+                    onChange={changeQuestion}
                     sx={QuestionInputStyle.questionTextField}
                     placeholder='설문조사 질문 내용을 입력하세요.'
                     error={saveFieldError && (!question || !question.length)}

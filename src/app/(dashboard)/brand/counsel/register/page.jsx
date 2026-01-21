@@ -1,9 +1,22 @@
 import React from 'react'
+import Grid from '@mui/material/Grid2'
+import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
+import { BaseCard } from '@brand/components'
 
-function page() {
+
+function CounselRegisterPage() {
   return (
-    <div>page</div>
+    <Grid container rowSpacing={6}>
+      <Grid size={12}>
+        <TitleHeader title='상담 유형 등록' subtitle='상담 유형을 등록할 수 있습니다.' />
+      </Grid>
+      <Grid size={12}>
+        <BaseCard>
+         <>네네</>
+        </BaseCard>
+      </Grid>
+    </Grid>
   )
 }
 
-export default page
+export default CounselRegisterPage

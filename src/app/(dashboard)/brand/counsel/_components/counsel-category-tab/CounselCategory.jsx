@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo, useCallback } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useSearchParams, useRouter } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
 
 import { SearchFilterBox } from '@/components/forms/SearchFilterBox'
@@ -15,7 +15,7 @@ import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
 function CounselCategory() {
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
-
+  const router = useRouter()
   const initialTableData = useMemo(() => {
     const list = mockCounselCategoryResponse?.[brandId] ?? []
     return list.map((item, idx) => ({ ...item, id: item.counselId, num: idx + 1 }))
@@ -195,11 +195,9 @@ function CounselCategory() {
   }
 
   const handleButtonEvent = (event, { id, selected }) => {
-    if (id === 'add') {
-      setSelectedRow(null)
-      setDialogMode('add')
-      // TODO: 다이얼로그 열기
-    } else if (id === 'delete') {
+    if (id === 'addRow') {
+    router.push(`/brand/counsel/register/?brandId=${brandId}&tab=counsel+type`)
+    } else if (id === 'deleteRow') {
       if (selected.length === 0) return
       setDeleteAlertOpen(true)
     }

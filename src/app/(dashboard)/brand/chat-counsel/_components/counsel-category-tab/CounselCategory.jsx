@@ -94,8 +94,11 @@ function CounselCategory() {
     return categoriesChanged || startMessageChanged
   }
 
+  const isModified = useRef(false)
+
   // 카테고리 업데이트 핸들러
   const handleCategoryUpdate = (categoryId, updates) => {
+    isModified.current = true
     setCategories(prevCategories => {
       const cats = prevCategories || []
       const updateCategory = (catsList, targetId) => {
@@ -309,7 +312,7 @@ function CounselCategory() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categories])
 
-  const clickSaveButton = () => {
+  const save = () => {
     api
       .chatConsultManageApi()
       .saveConsultCategories({
@@ -327,6 +330,10 @@ function CounselCategory() {
         setAlertMessage({ title: '', message: error.message, process: 'error', useCancel: false })
         setAlertOpen(true)
       })
+  }
+
+  const clickSaveButton = () => {
+    save()
   }
 
   return (
@@ -353,7 +360,24 @@ function CounselCategory() {
           <RadioGroup
             name='counsel-category-use-group'
             value={counselRegistration}
-            onChange={e => setCounselRegistration(e.target.value)}
+            onChange={e => {
+              if (isModified.current && e.target.value === 'unused') {
+                setAlertMessage({
+                  title: '',
+                  message: '수정된 내용이 초기화 됩니다.\n이동하시겠습니까?',
+                  useCancel: true,
+                  callback: () => {
+                    isModified.current = false
+                    setCategories(initialCategories)
+                    setCounselRegistration(e.target.value)
+                    setAlertOpen(false)
+                  }
+                })
+                setAlertOpen(true)
+              } else {
+                setCounselRegistration(e.target.value)
+              }
+            }}
             sx={{ display: 'block' }}
           >
             <Grid container columnSpacing={'24px'} rowSpacing={6}>

@@ -134,7 +134,8 @@ function CounselCategory() {
         uuid: newId,
         name: '새 카테고리',
         type: parentId ? 'child' : 'parent',
-        parent: parentId
+        parent: parentId,
+        categoryDescription: !parentId ? startMessage : ''
       },
       children: []
     }
@@ -225,6 +226,20 @@ function CounselCategory() {
     }
   }
 
+  const setRootCategoryDescription = value => {
+      return
+    }
+    setCategories(list => {
+      return list.map(item => ({
+        ...item,
+        data: {
+          ...item.data,
+          categoryDescription: value
+        }
+      }))
+    })
+  }
+
   const handleCategorySelect = category => {
     setSelectedCategory(category)
     if (category.data.uuid === 'start-message') {
@@ -253,6 +268,9 @@ function CounselCategory() {
         setCounselRegistration(result.useCounselingCategory ? 'used' : 'unused')
         setCategories(result.categories)
         setInitialCategories(JSON.parse(JSON.stringify(result.categories)))
+        setStartMessage(
+          result.categories && result.categories.length > 0 ? result.categories[0].data.categoryDescription : ''
+        )
       })
       .catch(error => {
         setAlertMessage({ title: '', message: error.message, process: 'error', useCancel: false })
@@ -406,7 +424,10 @@ function CounselCategory() {
                 selectedCategory={selectedCategory}
                 categories={categories || []}
                 startMessage={startMessage}
-                onStartMessageChange={setStartMessage}
+                onStartMessageChange={value => {
+                  setStartMessage(value)
+                  setRootCategoryDescription(value)
+                }}
                 categoryName={categoryName}
                 onCategoryNameChange={setCategoryName}
                 categoryDescription={categoryDescription}

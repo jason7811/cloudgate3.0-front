@@ -151,7 +151,7 @@ function CategoryTreeView({
             onMouseEnter={() => setHoveredItem(category.data.uuid || category.data.id)}
             onMouseLeave={() => setHoveredItem(null)}
             onClick={() => {
-              onCategorySelect?.({ data: category.data, children: [] })
+              onCategorySelect?.(category)
               // children이 있는 경우 폴더 토글도 함께 실행
               if (hasChildrenItems) {
                 toggleFolder(category.data.uuid || category.data.id)

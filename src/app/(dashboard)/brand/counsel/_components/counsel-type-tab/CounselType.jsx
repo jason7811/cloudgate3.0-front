@@ -14,7 +14,7 @@ import { mockCounselCategoryResponse } from '@/app/(dashboard)/brand/counsel/_co
 import { parseDateTime } from '@/utils/date/parseDateTime'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
 
-function CounselCategory() {
+function CounselType() {
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
   const router = useRouter()
@@ -22,7 +22,61 @@ function CounselCategory() {
   const initialTableData = useMemo(() => {
     const list = mockCounselCategoryResponse?.[brandId] ?? []
 
-    return list.map((item, idx) => ({ ...item, id: item.counselId, num: idx + 1 }))
+    // counselId를 키로 하는 맵 생성
+    const counselMap = new Map()
+    list.forEach(item => {
+      counselMap.set(item.counselId, item)
+    })
+
+    // 모든 경로를 생성하는 재귀 함수
+    const generatePaths = (counselId, path = []) => {
+      const item = counselMap.get(counselId)
+      if (!item) return []
+
+      const currentPath = [...path, item]
+      const result = [currentPath]
+
+      // 자식이 있으면 재귀적으로 탐색
+      if (item.childCounselIds && item.childCounselIds.length > 0) {
+        item.childCounselIds.forEach(childId => {
+          const childPaths = generatePaths(childId, currentPath)
+          result.push(...childPaths)
+        })
+      }
+
+      return result
+    }
+
+    // 루트 노드(parentCounselId가 null인 노드) 찾기
+    const rootNodes = list.filter(item => item.parentCounselId === null)
+
+    // 모든 경로 생성
+    const allPaths = []
+    rootNodes.forEach(root => {
+      const paths = generatePaths(root.counselId)
+      allPaths.push(...paths)
+    })
+
+    // 경로를 테이블 행으로 변환
+    return allPaths.map((path, idx) => {
+      const lastItem = path[path.length - 1]
+      const counselTitlePath = path.map(item => item.counselTitle).join(' > ')
+      const counselIdPath = path.map(item => item.counselId)
+
+      return {
+        id: `${counselIdPath.join('-')}`, // 고유 ID 생성
+        num: idx + 1,
+        counselTitle: counselTitlePath, // 경로 형태로 표시
+        regDate: lastItem.regDate, // 마지막 항목의 등록일
+        createName: lastItem.createName, // 마지막 항목의 등록자
+        available: lastItem.available,
+        description: lastItem.description,
+        counselType: lastItem.counselType,
+        counselId: lastItem.counselId, // 마지막 항목의 counselId (수정 시 사용)
+        path: counselIdPath, // 전체 경로 ID 배열
+        pathItems: path // 전체 경로 객체 배열
+      }
+    })
   }, [brandId])
 
   const [filteredData, setFilteredData] = useState(initialTableData)
@@ -51,7 +105,7 @@ function CounselCategory() {
           { id: 'Y', name: '사용' },
           { id: 'N', name: '사용 안 함' }
         ],
-        breakpoints: { size: 2 },
+        breakpoints: { size: 2.5 },
         defaultValue: 'Y',
         isRow: true
       },
@@ -200,8 +254,8 @@ function CounselCategory() {
   }, [])
 
   const handleRowClick = row => {
-    setSelectedRow(row)
-    setDialogMode('edit')
+    // edit 페이지로 이동
+    router.push(`/brand/counsel/edit/?brandId=${brandId}&counselId=${row.counselId}&tab=counsel+type`)
   }
 
   const handleButtonEvent = (event, { id, selected }) => {
@@ -245,4 +299,4 @@ function CounselCategory() {
   )
 }
 
-export default CounselCategory
+export default CounselType

@@ -1,13 +1,12 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef } from 'react'
 
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 
 import { Typography, Radio } from '@mui/material'
 import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
 import RadioGroup from '@mui/material/RadioGroup'
 
 import FormControlLabel from '@mui/material/FormControlLabel'
@@ -16,22 +15,33 @@ import Switch from '@mui/material/Switch'
 
 import { BaseCard, BaseCardContent } from '@/@brand/components'
 import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
-import { CategoryTreeView } from '@/components/display/CategoryTree'
-import CategoryInput from './_view/CategoryInput'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 import TitleHeader from '@/components/navigation/TitleHeader/TitleHeader'
 import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
+import CounselTreeTab from '../_components/tree-tab/CounselTreeTab'
+import { useCategoryManagement } from '../_components/tree-tab/useCategoryManagement'
 
 function CounselRegisterPage() {
   const [registrationType, setRegistrationType] = useState('manual')
-
-  const [categories, setCategories] = useState([])
-  const [selectedCategory, setSelectedCategory] = useState(null)
-  const [categoryName, setCategoryName] = useState('')
-  const [categoryDescription, setCategoryDescription] = useState('')
-  const [isActive, setIsActive] = useState(true)
   const [uploadedFile, setUploadedFile] = useState(null)
   const fileInputRef = useRef(null)
+
+  // 카테고리 관리 훅 사용
+  const {
+    categories,
+    selectedCategory,
+    categoryName,
+    categoryDescription,
+    isActive,
+    setCategoryName,
+    setCategoryDescription,
+    setIsActive,
+    handleCategorySelect,
+    handleAddCategory,
+    handleDeleteCategory,
+    handleCategoryUpdate,
+    getCategoryDepth
+  } = useCategoryManagement([])
 
   // 파일 업로드 핸들러
   const handleFileChange = event => {
@@ -61,224 +71,6 @@ function CounselRegisterPage() {
       fileInputRef.current.value = ''
     }
   }
-
-  // depth에 따른 카테고리 이름 가져오기
-  const getCategoryNameByDepth = depth => {
-    const depthNames = {
-      1: '[대분류]',
-      2: '[중분류]',
-      3: '[소분류]'
-    }
-
-    return depthNames[depth] || '[대분류]'
-  }
-
-  // 카테고리의 depth 계산하기
-  const getCategoryDepth = (categoryId, categoriesList) => {
-    const findDepth = (id, cats, currentDepth = 1) => {
-      for (const cat of cats) {
-        if (cat.id === id) {
-          return currentDepth
-        }
-
-        if (cat.children && cat.children.length > 0) {
-          const found = findDepth(id, cat.children, currentDepth + 1)
-
-          if (found) return found
-        }
-      }
-
-      return null
-    }
-
-    return findDepth(categoryId, categoriesList)
-  }
-
-  // 카테고리 업데이트 핸들러
-  const handleCategoryUpdate = (categoryId, updates) => {
-    setCategories(prevCategories => {
-      const cats = prevCategories || []
-
-      const updateCategory = (catsList, targetId) => {
-        return catsList.map(cat => {
-          if (cat.id === targetId) {
-            return {
-              ...cat,
-              ...updates
-            }
-          }
-
-          if (cat.children && cat.children.length > 0) {
-            return {
-              ...cat,
-              children: updateCategory(cat.children, targetId)
-            }
-          }
-
-          return cat
-        })
-      }
-
-      return updateCategory(cats, categoryId)
-    })
-
-    // selectedCategory도 업데이트
-    if (selectedCategory?.id === categoryId) {
-      setSelectedCategory(prev => ({
-        ...prev,
-        ...updates
-      }))
-    }
-  }
-
-  // 카테고리 선택 핸들러
-  const handleCategorySelect = category => {
-    setSelectedCategory(category)
-
-    // 새 카테고리인 경우 입력창은 비워둠
-    const isNewCategory = category.name === '[대분류]' || category.name === '[중분류]' || category.name === '[소분류]'
-
-    if (isNewCategory) {
-      setCategoryName('')
-      setCategoryDescription('')
-      setIsActive(true)
-    } else {
-      setCategoryName(category.name)
-      setCategoryDescription(category.description || '')
-      setIsActive(category.isActive !== undefined ? category.isActive : true)
-    }
-  }
-
-  // 카테고리 추가 함수
-  const handleAddCategory = (parentId = null) => {
-    // depth 체크 - parentId가 있으면 부모의 depth 확인
-    if (parentId) {
-      const parentDepth = getCategoryDepth(parentId, categories)
-
-      // 3단계 제한 - 부모가 3단계면 더 이상 추가 불가
-      if (parentDepth >= 3) {
-        return
-      }
-    }
-
-    const newId = `category-${Date.now()}`
-
-    // depth 계산
-    const depth = parentId ? getCategoryDepth(parentId, categories) + 1 : 1
-
-    const newCategory = {
-      id: newId,
-      name: getCategoryNameByDepth(depth),
-      type: parentId ? 'child' : 'parent',
-      parent: parentId,
-      children: [],
-      isActive: true
-    }
-
-    if (parentId) {
-      // 하위 카테고리 추가
-      setCategories(prevCategories => {
-        const cats = prevCategories || []
-
-        const updateCategory = (catsList, targetId) => {
-          return catsList.map(cat => {
-            if (cat.id === targetId) {
-              const updated = {
-                ...cat,
-                children: [...(cat.children || []), newCategory]
-              }
-
-              return updated
-            }
-
-            if (cat.children && cat.children.length > 0) {
-              return {
-                ...cat,
-                children: updateCategory(cat.children, targetId)
-              }
-            }
-
-            return cat
-          })
-        }
-
-        const updated = updateCategory(cats, parentId)
-
-        // 상태 업데이트 후 새 카테고리 선택
-        setTimeout(() => {
-          handleCategorySelect(newCategory)
-        }, 0)
-
-        return updated
-      })
-    } else {
-      // 최상위 카테고리 추가
-      setCategories(prev => {
-        const prevCategories = prev || []
-
-        const updated = [
-          ...prevCategories,
-          {
-            ...newCategory,
-            type: 'parent',
-            parent: null
-          }
-        ]
-
-        // 상태 업데이트 후 새 카테고리 선택
-        setTimeout(() => {
-          handleCategorySelect(newCategory)
-        }, 0)
-
-        return updated
-      })
-    }
-  }
-
-  // 카테고리 삭제 함수
-  const handleDeleteCategory = categoryId => {
-    setCategories(prevCategories => {
-      const cats = prevCategories || []
-
-      const deleteCategory = (catsList, targetId) => {
-        return catsList
-          .filter(cat => cat.id !== targetId)
-          .map(cat => {
-            if (cat.children && cat.children.length > 0) {
-              return {
-                ...cat,
-                children: deleteCategory(cat.children, targetId)
-              }
-            }
-
-            return cat
-          })
-      }
-
-      return deleteCategory(cats, categoryId)
-    })
-
-    // 삭제된 카테고리가 선택되어 있으면 선택 해제
-    if (selectedCategory?.id === categoryId) {
-      setSelectedCategory(null)
-    }
-  }
-
-  // 카테고리가 추가되고 선택된 카테고리가 없으면 첫 번째 분류 선택
-  useEffect(() => {
-    if (categories && categories.length > 0 && !selectedCategory) {
-      handleCategorySelect(categories[0])
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [categories])
-
-  // isActive 변경 시 categories 배열 업데이트
-  useEffect(() => {
-    if (selectedCategory && isActive !== undefined && selectedCategory.isActive !== isActive) {
-      handleCategoryUpdate(selectedCategory.id, { isActive })
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isActive, selectedCategory?.id])
 
   return (
     <Grid container direction='column' rowSpacing={6}>
@@ -345,64 +137,21 @@ function CounselRegisterPage() {
         </BaseCard>
       </Grid>
       {registrationType === 'manual' && (
-        <BaseCard sx={{ height: '580px' }}>
-          <BaseCardContent
-            sx={{
-              p: 0,
-              height: '100%',
-              '&:last-child': {
-                paddingBottom: 0
-              }
-            }}
-          >
-            <Grid container sx={{ height: '100%' }}>
-              {/* 왼쪽 패널: 카테고리 트리 뷰 */}
-              <Grid
-                size={{ xs: 6 }}
-                sx={{
-                  borderRight: '1px solid var(--mui-palette-divider)',
-                  height: '100%'
-                }}
-              >
-                <CategoryTreeView
-                  categories={categories}
-                  selectedCategory={selectedCategory}
-                  onCategorySelect={handleCategorySelect}
-                  onAddCategory={handleAddCategory}
-                  onDeleteCategory={handleDeleteCategory}
-                  headerTitle='대분류 추가'
-                  headerAction={
-                    <IconButton
-                      size='small'
-                      sx={{ p: '5px' }}
-                      onClick={e => {
-                        e.stopPropagation()
-                        handleAddCategory(null)
-                      }}
-                    >
-                      <i className='tabler-plus' style={{ fontSize: '20px' }} />
-                    </IconButton>
-                  }
-                  showActionButtons={true}
-                  maxDepth={3}
-                  showDepthPrefix={true}
-                />
-              </Grid>
-              <CategoryInput
-                selectedCategory={selectedCategory}
-                categories={categories}
-                categoryName={categoryName}
-                onCategoryNameChange={setCategoryName}
-                categoryDescription={categoryDescription}
-                onCategoryDescriptionChange={setCategoryDescription}
-                onCategoriesUpdate={handleCategoryUpdate}
-                depth={selectedCategory ? getCategoryDepth(selectedCategory.id, categories) : 1}
-                isActive={isActive}
-                onIsActiveChange={setIsActive}
-              />
-            </Grid>
-          </BaseCardContent>
-        </BaseCard>
+        <CounselTreeTab
+          categories={categories}
+          selectedCategory={selectedCategory}
+          categoryName={categoryName}
+          categoryDescription={categoryDescription}
+          isActive={isActive}
+          onCategorySelect={handleCategorySelect}
+          onAddCategory={handleAddCategory}
+          onDeleteCategory={handleDeleteCategory}
+          onCategoryUpdate={handleCategoryUpdate}
+          onCategoryNameChange={setCategoryName}
+          onCategoryDescriptionChange={setCategoryDescription}
+          onIsActiveChange={setIsActive}
+          getCategoryDepth={getCategoryDepth}
+        />
       )}
       {registrationType === 'bulk' && (
         <Grid size={12}>

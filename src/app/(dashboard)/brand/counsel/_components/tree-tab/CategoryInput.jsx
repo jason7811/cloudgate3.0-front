@@ -106,7 +106,7 @@ const CategoryInput = ({
       }}
     >
       {!selectedCategory ? (
-        // 선택된 카테고리 있을 때 - 항상 동일한 레이아웃
+        // 선택된 카테고리 없을 때
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, height: '100%' }}>
           {/* 브레드크럼 경로 표시 */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
@@ -179,7 +179,7 @@ const CategoryInput = ({
           </Box>
         </Box>
       ) : (
-        // 선택된 카테고리 있을 때 - 항상 동일한 레이아웃
+        // 선택된 카테고리 있을 때
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, height: '100%' }}>
           {/* 브레드크럼 경로 표시 */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>

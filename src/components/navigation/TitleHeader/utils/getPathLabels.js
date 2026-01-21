@@ -44,8 +44,7 @@ export const getPathLabels = (pathname, params, tabParam, getBrandPathLabels, br
     'report-analysis': '리포트 분석',
     accounts: '계정 관리',
     roles: '역할 관리',
-    attendance: '상담사 근태 관리',
-    register: '상담 유형 등록'
+    attendance: '상담사 근태 관리'
   }
 
   // 경로 세그먼트를 순회하며 매핑

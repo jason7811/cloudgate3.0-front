@@ -3,8 +3,12 @@ import { useState, useEffect } from 'react'
 /**
  * 카테고리 관리 로직을 담당하는 커스텀 훅
  * 카테고리 CRUD 및 상태 관리
+ * @param {Array} initialCategories - 초기 카테고리 배열
+ * @param {Object} options - 옵션 객체
+ * @param {boolean} options.autoSelectFirst - 카테고리 로드 시 자동으로 첫 번째 항목 선택 여부 (기본값: true)
  */
-export function useCategoryManagement(initialCategories = []) {
+export function useCategoryManagement(initialCategories = [], options = {}) {
+  const { autoSelectFirst = true } = options
   const [categories, setCategories] = useState(initialCategories)
   const [selectedCategory, setSelectedCategory] = useState(null)
   const [categoryName, setCategoryName] = useState('')
@@ -213,13 +217,13 @@ export function useCategoryManagement(initialCategories = []) {
     }
   }
 
-  // 카테고리가 추가되고 선택된 카테고리가 없으면 첫 번째 분류 선택
+  // 카테고리가 추가되고 선택된 카테고리가 없으면 첫 번째 분류 선택 (옵션에 따라)
   useEffect(() => {
-    if (categories && categories.length > 0 && !selectedCategory) {
+    if (autoSelectFirst && categories && categories.length > 0 && !selectedCategory) {
       handleCategorySelect(categories[0])
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [categories])
+  }, [categories, autoSelectFirst])
 
   // isActive 변경 시 categories 배열 업데이트
   useEffect(() => {

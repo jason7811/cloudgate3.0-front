@@ -270,7 +270,6 @@ const CategoryInput = ({
             <FormControlLabel
               control={<Switch checked={isActive} onChange={e => onIsActiveChange?.(e.target.checked)} />}
               label='사용 여부'
-              disabled
             />
           </Box>
         </Box>

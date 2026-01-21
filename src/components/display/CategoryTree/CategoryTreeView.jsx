@@ -429,11 +429,12 @@ function CategoryTreeView({
   }
 
   useEffect(() => {
-    const allFolderIds = collectAllFolderIds(categories)
+    if (categories.length > 0) {
+      const allFolderIds = collectAllFolderIds(categories)
 
-    setOpenFolders(new Set(allFolderIds))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []) // 초기 마운트 시에만 실행
+      setOpenFolders(new Set(allFolderIds))
+    }
+  }, [categories]) // categories 변경 시마다 실행
 
   // ============================================================================
   // 폴더 토글 핸들러

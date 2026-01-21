@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
@@ -20,19 +20,25 @@ import TitleHeader from '@/components/navigation/TitleHeader/TitleHeader'
 import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
 import CounselTreeTab from '../_components/tree-tab/CounselTreeTab'
 import { useCategoryManagement } from '../_components/tree-tab/useCategoryManagement'
+import { mockCounselCategoryResponse } from '@/app/(dashboard)/brand/counsel/_components/shared/mockData'
+import { useSearchParams } from 'next/navigation'
 
 function CounselRegisterPage() {
+  const searchParams = useSearchParams()
+  const brandId = searchParams.get('brandId')
+
   const [registrationType, setRegistrationType] = useState('manual')
   const [uploadedFile, setUploadedFile] = useState(null)
   const fileInputRef = useRef(null)
 
-  // 카테고리 관리 훅 사용
+  // 카테고리 관리 훅 사용 (자동 선택 비활성화)
   const {
     categories,
     selectedCategory,
     categoryName,
     categoryDescription,
     isActive,
+    setCategories,
     setCategoryName,
     setCategoryDescription,
     setIsActive,
@@ -41,7 +47,53 @@ function CounselRegisterPage() {
     handleDeleteCategory,
     handleCategoryUpdate,
     getCategoryDepth
-  } = useCategoryManagement([])
+  } = useCategoryManagement([], { autoSelectFirst: false })
+
+  // 전체 카테고리 데이터를 트리로 구성 (초기 선택 없음)
+  useEffect(() => {
+    if (brandId) {
+      const list = mockCounselCategoryResponse?.[brandId] ?? []
+
+      // counselId를 키로 하는 맵 생성
+      const counselMap = new Map()
+      list.forEach(item => {
+        counselMap.set(item.counselId, item)
+      })
+
+      // 전체 카테고리를 트리 구조로 변환하는 재귀 함수
+      const buildNodeWithChildren = item => {
+        const node = {
+          id: `category-${item.counselId}`,
+          counselId: item.counselId,
+          name: item.counselTitle,
+          description: item.description || '',
+          type: item.parentCounselId === null ? 'parent' : 'child',
+          parent: item.parentCounselId ? `category-${item.parentCounselId}` : null,
+          isActive: item.available,
+          children: []
+        }
+
+        // 자식이 있으면 재귀적으로 추가
+        if (item.childCounselIds && item.childCounselIds.length > 0) {
+          item.childCounselIds.forEach(childId => {
+            const childItem = counselMap.get(childId)
+            if (childItem) {
+              node.children.push(buildNodeWithChildren(childItem))
+            }
+          })
+        }
+
+        return node
+      }
+
+      // 최상위 카테고리(parentCounselId가 null)만 찾아서 트리 구성
+      const rootCategories = list.filter(item => item.parentCounselId === null)
+      const fullTree = rootCategories.map(item => buildNodeWithChildren(item))
+
+      setCategories(fullTree)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [brandId])
 
   // 파일 업로드 핸들러
   const handleFileChange = event => {

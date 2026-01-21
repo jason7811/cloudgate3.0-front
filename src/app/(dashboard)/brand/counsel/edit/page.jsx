@@ -36,7 +36,7 @@ function CounselEditPage() {
     getCategoryDepth
   } = useCategoryManagement([])
 
-  // counselId로 해당 경로의 카테고리 구조를 불러오기
+  // 전체 카테고리 데이터를 트리로 구성하고, counselId에 해당하는 항목 선택
   useEffect(() => {
     if (brandId && counselId) {
       const list = mockCounselCategoryResponse?.[brandId] ?? []
@@ -47,110 +47,55 @@ function CounselEditPage() {
         counselMap.set(item.counselId, item)
       })
 
-      // counselId에서 루트까지의 경로 찾기
-      const findRootPath = id => {
-        const item = counselMap.get(Number(id))
-        if (!item) return []
-
-        const path = [item]
-        let current = item
-
-        while (current.parentCounselId !== null) {
-          const parent = counselMap.get(current.parentCounselId)
-          if (!parent) break
-          path.unshift(parent)
-          current = parent
+      // 전체 카테고리를 트리 구조로 변환하는 재귀 함수
+      const buildNodeWithChildren = item => {
+        const node = {
+          id: `category-${item.counselId}`,
+          counselId: item.counselId,
+          name: item.counselTitle,
+          description: item.description || '',
+          type: item.parentCounselId === null ? 'parent' : 'child',
+          parent: item.parentCounselId ? `category-${item.parentCounselId}` : null,
+          isActive: item.available,
+          children: []
         }
 
-        return path
+        // 자식이 있으면 재귀적으로 추가
+        if (item.childCounselIds && item.childCounselIds.length > 0) {
+          item.childCounselIds.forEach(childId => {
+            const childItem = counselMap.get(childId)
+            if (childItem) {
+              node.children.push(buildNodeWithChildren(childItem))
+            }
+          })
+        }
+
+        return node
       }
 
-      // 경로 찾기
-      const pathToEdit = findRootPath(counselId)
+      // 최상위 카테고리(parentCounselId가 null)만 찾아서 트리 구성
+      const rootCategories = list.filter(item => item.parentCounselId === null)
+      const fullTree = rootCategories.map(item => buildNodeWithChildren(item))
 
-      if (pathToEdit.length > 0) {
-        // 카테고리 구조를 트리 형태로 변환
-        const buildTree = pathArray => {
-          if (pathArray.length === 0) return []
+      setCategories(fullTree)
 
-          const [first, ...rest] = pathArray
-          const item = counselMap.get(first.counselId)
-
-          const node = {
-            id: `category-${item.counselId}`,
-            counselId: item.counselId,
-            name: item.counselTitle,
-            description: item.description || '',
-            type: item.parentCounselId === null ? 'parent' : 'child',
-            parent: item.parentCounselId ? `category-${item.parentCounselId}` : null,
-            isActive: item.available,
-            children: []
+      // counselId에 해당하는 노드를 찾아서 선택
+      const findNodeById = (nodes, targetCounselId) => {
+        for (const node of nodes) {
+          if (node.counselId === Number(targetCounselId)) {
+            return node
           }
-
-          // 자식이 있으면 재귀적으로 추가
-          if (item.childCounselIds && item.childCounselIds.length > 0) {
-            item.childCounselIds.forEach(childId => {
-              const childItem = counselMap.get(childId)
-              if (childItem) {
-                const childNode = {
-                  id: `category-${childItem.counselId}`,
-                  counselId: childItem.counselId,
-                  name: childItem.counselTitle,
-                  description: childItem.description || '',
-                  type: 'child',
-                  parent: node.id,
-                  isActive: childItem.available,
-                  children: []
-                }
-
-                // 3뎁스도 추가
-                if (childItem.childCounselIds && childItem.childCounselIds.length > 0) {
-                  childItem.childCounselIds.forEach(grandChildId => {
-                    const grandChildItem = counselMap.get(grandChildId)
-                    if (grandChildItem) {
-                      childNode.children.push({
-                        id: `category-${grandChildItem.counselId}`,
-                        counselId: grandChildItem.counselId,
-                        name: grandChildItem.counselTitle,
-                        description: grandChildItem.description || '',
-                        type: 'child',
-                        parent: childNode.id,
-                        isActive: grandChildItem.available,
-                        children: []
-                      })
-                    }
-                  })
-                }
-
-                node.children.push(childNode)
-              }
-            })
+          if (node.children && node.children.length > 0) {
+            const found = findNodeById(node.children, targetCounselId)
+            if (found) return found
           }
-
-          return [node]
         }
+        return null
+      }
 
-        const tree = buildTree(pathToEdit)
-        setCategories(tree)
-
-        // 클릭한 항목을 선택
-        const findNodeById = (nodes, targetCounselId) => {
-          for (const node of nodes) {
-            if (node.counselId === Number(targetCounselId)) {
-              return node
-            }
-            if (node.children && node.children.length > 0) {
-              const found = findNodeById(node.children, targetCounselId)
-              if (found) return found
-            }
-          }
-          return null
-        }
-
-        const targetNode = findNodeById(tree, counselId)
-        if (targetNode) {
-          handleCategorySelect(targetNode)
-        }
+      const targetNode = findNodeById(fullTree, counselId)
+      if (targetNode) {
+        handleCategorySelect(targetNode)
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

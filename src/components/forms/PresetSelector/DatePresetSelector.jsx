@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useCallback, useEffect } from 'react'
-import Grid from '@mui/material/Grid2'
 import { Box } from '@mui/material'
 import ButtonGroup from '@mui/material/ButtonGroup'
 import Button from '@mui/material/Button'
@@ -26,7 +25,7 @@ const DatePresetButton = ({ label, days, currentDays, onSelect }) => {
     <Button
       onClick={onSelect}
       sx={{
-        backgroundColor: isSelected ? 'var(--mui-palette-primary-lightOpacity)' : 'transparent',
+        backgroundColor: isSelected ? 'var(--mui-palette-primary-lightOpacity) !important' : 'transparent',
         flex: 1,
         whiteSpace: 'nowrap',
         minWidth: 'fit-content',
@@ -60,21 +59,33 @@ const DatePresetSelector = ({
 
   // selectedPreset에서 days 추출 (string이면 매칭, object면 days 사용)
   let selectedPresetDays = null
-  if (controlledSelectedPreset !== undefined && controlledSelectedPreset !== '') {
-    if (typeof controlledSelectedPreset === 'string') {
-      // '전체' 또는 'all'인 경우
+  
+  // controlled 모드인지 확인
+  const isPresetControlled = controlledSelectedPreset !== undefined
+  
+  if (isPresetControlled) {
+    // controlled 모드: controlledSelectedPreset 값 사용
+    if (controlledSelectedPreset === null || controlledSelectedPreset === '') {
+      // 명시적으로 null이거나 빈 문자열인 경우 (날짜 직접 선택 시 또는 초기 상태)
+      selectedPresetDays = null
+    } else if (typeof controlledSelectedPreset === 'object') {
+      // 객체인 경우
+      if (controlledSelectedPreset.days !== undefined) {
+        selectedPresetDays = controlledSelectedPreset.days
+      } else if (controlledSelectedPreset.label === '전체') {
+        selectedPresetDays = 'all'
+      }
+    } else if (typeof controlledSelectedPreset === 'string') {
+      // 문자열인 경우
       if (controlledSelectedPreset === '전체' || controlledSelectedPreset === 'all') {
         selectedPresetDays = 'all'
       } else {
         const preset = DATE_PRESETS.find(p => p.label === controlledSelectedPreset)
         selectedPresetDays = preset ? preset.days : null
       }
-    } else if (controlledSelectedPreset?.days !== undefined) {
-      selectedPresetDays = controlledSelectedPreset.days
-    } else if (controlledSelectedPreset?.label === '전체' || controlledSelectedPreset === 'all') {
-      selectedPresetDays = 'all'
     }
   } else {
+    // uncontrolled 모드: 내부 상태 사용
     selectedPresetDays = internalSelectedPresetDays
   }
 
@@ -119,6 +130,10 @@ const DatePresetSelector = ({
 
       if (isControlled) {
         onDateRangeChange?.(dates)
+        // 커스텀 날짜 선택 시 프리셋 해제 (날짜가 모두 선택된 경우에만)
+        if (start && end) {
+          onPresetChange?.(null)
+        }
       } else {
         setInternalStartDate(start)
         setInternalEndDate(end)
@@ -126,7 +141,7 @@ const DatePresetSelector = ({
         onDateRangeChange?.(dates)
       }
     },
-    [isControlled, onDateRangeChange]
+    [isControlled, onDateRangeChange, onPresetChange]
   )
 
   // "전체" 프리셋 클릭 핸들러
@@ -143,7 +158,7 @@ const DatePresetSelector = ({
       onPresetChange?.(allPreset)
       onDateRangeChange?.([null, null])
     }
-  }, [isControlled, onPresetChange, onDateRangeChange])
+  }, [isControlled, onPresetChange, onDateRangeChange, startDate, endDate])
 
   // 날짜 프리셋 버튼 클릭 핸들러
   const handlePresetClick = useCallback(
@@ -165,8 +180,20 @@ const DatePresetSelector = ({
   )
 
   // 날짜 범위 표시 텍스트
-  const dateRangeText =
-    startDate && endDate ? `${format(startDate, 'yyyy-MM-dd')} ~ ${format(endDate, 'yyyy-MM-dd')}` : '0000-00-00 ~ 0000-00-00'
+  // "전체" 선택 시 빈 문자열로 설정하고 placeholder로 표시
+  // startDate와 endDate가 모두 null이고 useAll이 true인 경우도 "전체" 상태로 간주
+  const isAllSelected = selectedPresetDays === 'all' || (useAll && !startDate && !endDate)
+  const dateRangeText = isAllSelected
+    ? ''
+    : startDate && endDate
+      ? `${format(startDate, 'yyyy-MM-dd')} ~ ${format(endDate, 'yyyy-MM-dd')}`
+      : ''
+  
+  const placeholderText = isAllSelected
+    ? '0000-00-00 ~ 0000-00-00'
+    : startDate && endDate
+      ? ''
+      : '0000-00-00 ~ 0000-00-00'
 
   return (
     <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-end' }}>
@@ -177,10 +204,17 @@ const DatePresetSelector = ({
           monthsShown={2}
           endDate={endDate}
           startDate={startDate}
+          id='date-preset-selector'
           selected={startDate}
           onChange={handleDateRangeChange}
           dateFormat='yyyy-MM-dd'
-          customInput={<CustomTextField fullWidth label={label} value={dateRangeText} />}
+          placeholderText={placeholderText}
+          customInput={
+            <CustomTextField 
+              fullWidth 
+              label={label} 
+            />
+          }
         />
       </Box>
       {/* ButtonGroup이 차지하는 영역 - 필요한 만큼만 */}

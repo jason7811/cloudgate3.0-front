@@ -13,7 +13,11 @@ import { DatePresetSelector } from '@/components/forms/PresetSelector'
 import { CheckboxTwc } from '@/components/forms/Checkbox'
 import { MultiSelectTwc } from '@/components/forms/MultiSelectTwc'
 import AutoCompleteSwitch from '@/components/forms/AutoCompleteSwitch/AutoCompleteSwitch'
+import RadioGroup from '@mui/material/RadioGroup'
+import Radio from '@mui/material/Radio'
+import Typography from '@mui/material/Typography'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
+import FormControlLabel from '@mui/material/FormControlLabel'
 
 /**
  * TicketSearchForm - 티켓 검색 필터 박스 컴포넌트
@@ -96,12 +100,15 @@ const SearchFilterBox = ({
           initData[id] = ''
           break
         case 'datePreset':
-          initData[id] = { startDate: null, endDate: null, selectedPreset: '' }
+          initData[id] = { startDate: null, endDate: null, selectedPreset: null }
           break
         case 'multiSelect': 
           initData[id] = []
           break
         case 'autocompleteSwitch':
+          initData[id] = ''
+          break
+        case 'radio':
           initData[id] = ''
           break
         default:
@@ -140,6 +147,25 @@ const SearchFilterBox = ({
       callbackEvent({
         callbackType: 'searchValue',
         data: { id: name, type: 'textField', value }
+      })
+    }
+  }
+
+  /**
+   * 라디오 버튼 값 변경 핸들러
+   */
+  const handleRadioChange = (itemId, value) => {
+    const updated = {
+      ...searchData,
+      [itemId]: value
+    }
+
+    setSearchData(updated)
+
+    if (callbackEvent) {
+      callbackEvent({
+        callbackType: 'searchValue',
+        data: { id: itemId, type: 'radio', value }
       })
     }
   }
@@ -205,16 +231,16 @@ const SearchFilterBox = ({
    */
   const handleDateRangeChange = (item, dates) => {
     const [start, end] = dates
-    const updated = {
-      ...searchData,
+    
+    // 함수형 업데이트로 최신 상태 참조하여 selectedPreset 유지
+    setSearchData(prev => ({
+      ...prev,
       [item.id]: {
-        ...searchData[item.id],
+        ...prev[item.id],
         startDate: start,
         endDate: end
       }
-    }
-
-    setSearchData(updated)
+    }))
 
     if (callbackEvent) {
       callbackEvent({
@@ -228,15 +254,14 @@ const SearchFilterBox = ({
    * 프리셋 변경 핸들러
    */
   const handlePresetChange = (item, preset) => {
-    const updated = {
-      ...searchData,
+    // 함수형 업데이트로 최신 상태 참조
+    setSearchData(prev => ({
+      ...prev,
       [item.id]: {
-        ...searchData[item.id],
-        selectedPreset: preset.label || preset
+        ...prev[item.id],
+        selectedPreset: preset
       }
-    }
-
-    setSearchData(updated)
+    }))
 
     if (callbackEvent) {
       callbackEvent({
@@ -380,6 +405,47 @@ const SearchFilterBox = ({
           />
         )}
 
+        {/* 라디오 버튼 그룹 */}
+        {item.type === 'radio' && (
+          <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+            {item.label && (
+              <Typography color='text.primary' variant='InputLabel' sx={{ mb: 1 }}>
+                {item.label}
+              </Typography>
+            )}
+            <RadioGroup
+              row={item.isRow === true}
+              aria-label={item.id}
+              name={item.id}
+              value={searchData[item.id] || ''}
+              onChange={event => handleRadioChange(item.id, event.target.value)}
+              sx={{ 
+                display: 'flex',
+                flexDirection: item.isRow === true ? 'row' : 'column',
+                flexWrap: 'nowrap',
+                gap: 1
+              }}
+            >
+              {item.data &&
+                item.data.map((option, index) => (
+                  <FormControlLabel
+                    key={option.id || option.value || index}
+                    value={option.id || option.value}
+                    control={<Radio />}
+                    label={option.name || option.label}
+                    sx={{ 
+                      margin: 0,
+                      whiteSpace: 'nowrap',
+                      '& .MuiFormControlLabel-label': {
+                        whiteSpace: 'nowrap'
+                      }
+                    }}
+                  />
+                ))}
+            </RadioGroup>
+          </Box>
+        )}
+
         {/* Autocomplete */}
         {item.type === 'autocomplete' && (
           <CustomAutocomplete
@@ -402,8 +468,8 @@ const SearchFilterBox = ({
           <DatePresetSelector
             startDate={searchData[item.id]?.startDate}
             endDate={searchData[item.id]?.endDate}
-            onDateRangeChange={dates => handleDateRangeChange(item, dates)}
             selectedPreset={searchData[item.id]?.selectedPreset}
+            onDateRangeChange={dates => handleDateRangeChange(item, dates)}
             onPresetChange={preset => handlePresetChange(item, preset)}
             label={item.label || '검색 기간'}
             defaultPreset={item.defaultPreset !== false}

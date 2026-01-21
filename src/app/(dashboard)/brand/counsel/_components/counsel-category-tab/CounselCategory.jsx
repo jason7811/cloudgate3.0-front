@@ -3,12 +3,7 @@
 import { useState, useMemo, useCallback } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
-import FormControl from '@mui/material/FormControl'
-import FormControlLabel from '@mui/material/FormControlLabel'
-import FormLabel from '@mui/material/FormLabel'
 import IconButton from '@mui/material/IconButton'
-import Radio from '@mui/material/Radio'
-import RadioGroup from '@mui/material/RadioGroup'
 
 import { SearchFilterBox } from '@/components/forms/SearchFilterBox'
 import { CustomTable } from '@/components/display/CustomTable'
@@ -32,7 +27,6 @@ function CounselCategory() {
   const [dialogMode, setDialogMode] = useState('edit')
   const [selectedIds, setSelectedIds] = useState([])
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
-  const [deleteSuccessAlertOpen, setDeleteSuccessAlertOpen] = useState(false)
 
   // 검색 필터 리스트 정의
   const searchList = useMemo(
@@ -42,38 +36,26 @@ function CounselCategory() {
         type: 'datePreset',
         label: '검색 기간',
         useAllPreset: true,
-        breakpoints: { size: 9 },
+        breakpoints: { size: 9.5 },
         defaultPreset: true,
         useAll: true
       },
       {
         id: 'available',
-        type: 'custom',
-        breakpoints: { size: 3 },
-        defaultValue: 'all',
-        render: (value, allSearchData, updateSearchData) => {
-          return (
-            <FormControl component='fieldset' sx={{ width: '100%' }}>
-              <FormLabel component='legend'>사용 여부</FormLabel>
-              <RadioGroup
-                row
-                value={value ?? 'all'}
-                onChange={event => updateSearchData({ available: event.target.value })}
-              >
-                <FormControlLabel value='Y' control={<Radio />} label='사용' />
-                <FormControlLabel value='N' control={<Radio />} label='사용안함' />
-              </RadioGroup>
-            </FormControl>
-          )
-        }
+        type: 'radio',
+        label: '사용 여부',
+        data: [
+          { id: 'Y', name: '사용' },
+          { id: 'N', name: '사용 안 함' }
+        ],
+        breakpoints: { size: 2 },
+        defaultValue: 'Y',
+        isRow: true
       },
        {
         id: 'counselType',
-        type: 'select',
+        type: 'autocomplete',
         label: '상담 채널',
-        placeholder: '전체 채널',
-        useAll: true,
-        defaultValue: 'all',
         breakpoints: { size: 12 },
         data: [
           { id: 'TALK_MAIL', name: '채팅/메일' }
@@ -231,17 +213,18 @@ function CounselCategory() {
         <SearchFilterBox searchList={searchList} onSearch={handleSearch} initialSearchData={{}} onReset={handleResetSearch} />
       </Grid>
       <Grid size={12}>
-      <BaseCard>
-        <CustomTable
-          title='상담 유형 목록'
-          data={filteredData}
-          headCells={headCells}
-          onRowClick={handleRowClick}
-          onSelectedChange={setSelectedIds}
-          buttonList={buttonList}
-          onButtonEvent={handleButtonEvent}
-          emptyMessage={hasSearched && filteredData.length === 0 ? '검색 결과가 없습니다.\n다른 조건으로 검색해보세요.' : '등록된 상담 유형이 없습니다.'}
-        /></BaseCard>
+        <BaseCard>
+          <CustomTable
+            title='상담 유형 목록'
+            data={filteredData}
+            headCells={headCells}
+            onRowClick={handleRowClick}
+            onSelectedChange={setSelectedIds}
+            buttonList={buttonList}
+            onButtonEvent={handleButtonEvent}
+            emptyMessage={hasSearched && filteredData.length === 0 ? '검색 결과가 없습니다.\n다른 조건으로 검색해보세요.' : '등록된 상담 유형이 없습니다.'}
+          /> 
+        </BaseCard>
       </Grid>
     </Grid>
   )

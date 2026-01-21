@@ -74,8 +74,10 @@ const collectAllFolderIds = categories => {
 const findCategoryById = (categories, targetId) => {
   for (const cat of categories) {
     if (cat.id === targetId) return cat
+
     if (cat.children?.length > 0) {
       const found = findCategoryById(cat.children, targetId)
+
       if (found) return found
     }
   }
@@ -153,6 +155,7 @@ const CategoryItem = ({
   // 이벤트 핸들러
   const handleClick = () => {
     onCategorySelect?.(category)
+
     if (hasChildrenItems) {
       onToggleFolder(category.id)
     }
@@ -427,6 +430,7 @@ function CategoryTreeView({
 
   useEffect(() => {
     const allFolderIds = collectAllFolderIds(categories)
+
     setOpenFolders(new Set(allFolderIds))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // 초기 마운트 시에만 실행
@@ -438,6 +442,7 @@ function CategoryTreeView({
   const toggleFolder = categoryId => {
     setOpenFolders(prev => {
       const newSet = new Set(prev)
+
       if (newSet.has(categoryId)) {
         newSet.delete(categoryId)
       } else {

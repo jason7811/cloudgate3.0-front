@@ -4,9 +4,10 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Grid from '@mui/material/Grid2'
 
-import CustomTextField from '@/@core/components/mui/TextField'
 import { Switch } from '@mui/material'
 import FormControlLabel from '@mui/material/FormControlLabel'
+
+import CustomTextField from '@/@core/components/mui/TextField'
 
 const CategoryInput = ({
   selectedCategory,
@@ -53,6 +54,7 @@ const CategoryInput = ({
 
     return defaultNames[depth] || '[대분류]'
   }
+
   // 카테고리의 브레드크럼 경로를 찾는 함수 (재귀)
   const getCategoryBreadcrumb = (categoryId, categoriesList) => {
     const findPath = (id, cats, path = []) => {
@@ -268,6 +270,7 @@ const CategoryInput = ({
             <FormControlLabel
               control={<Switch checked={isActive} onChange={e => onIsActiveChange?.(e.target.checked)} />}
               label='사용 여부'
+              disabled
             />
           </Box>
         </Box>

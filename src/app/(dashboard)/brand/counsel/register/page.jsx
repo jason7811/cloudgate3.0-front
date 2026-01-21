@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
@@ -10,12 +10,17 @@ import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import RadioGroup from '@mui/material/RadioGroup'
 
+import FormControlLabel from '@mui/material/FormControlLabel'
+
+import Switch from '@mui/material/Switch'
+
 import { BaseCard, BaseCardContent } from '@/@brand/components'
 import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
 import { CategoryTreeView } from '@/components/display/CategoryTree'
 import CategoryInput from './_view/CategoryInput'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 import TitleHeader from '@/components/navigation/TitleHeader/TitleHeader'
+import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
 
 function CounselRegisterPage() {
   const [registrationType, setRegistrationType] = useState('manual')
@@ -25,6 +30,37 @@ function CounselRegisterPage() {
   const [categoryName, setCategoryName] = useState('')
   const [categoryDescription, setCategoryDescription] = useState('')
   const [isActive, setIsActive] = useState(true)
+  const [uploadedFile, setUploadedFile] = useState(null)
+  const fileInputRef = useRef(null)
+
+  // 파일 업로드 핸들러
+  const handleFileChange = event => {
+    const file = event.target.files?.[0]
+
+    if (file) {
+      // .xlsx 파일 검증
+      if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls') && !file.name.endsWith('.csv')) {
+        alert('엑셀 파일(.xlsx, .xls, .csv)만 업로드 가능합니다.')
+
+        // 파일 입력 초기화
+        if (fileInputRef.current) {
+          fileInputRef.current.value = ''
+        }
+
+        return
+      }
+
+      setUploadedFile(file)
+    }
+  }
+
+  // 파일 삭제 핸들러
+  const handleRemoveFile = () => {
+    setUploadedFile(null)
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
+  }
 
   // depth에 따른 카테고리 이름 가져오기
   const getCategoryNameByDepth = depth => {
@@ -100,8 +136,7 @@ function CounselRegisterPage() {
     setSelectedCategory(category)
 
     // 새 카테고리인 경우 입력창은 비워둠
-    const isNewCategory =
-      category.name === '[대분류]' || category.name === '[중분류]' || category.name === '[소분류]'
+    const isNewCategory = category.name === '[대분류]' || category.name === '[중분류]' || category.name === '[소분류]'
 
     if (isNewCategory) {
       setCategoryName('')
@@ -246,8 +281,14 @@ function CounselRegisterPage() {
   }, [isActive, selectedCategory?.id])
 
   return (
-    <Grid container direction='column' spacing={6}>
-    <TitleHeader title='상담 유형 등록' subtitle='채팅 채널 상담에 대한 상담 분류를 등록/관리할 수 있습니다.' tooltipContent='상담 유형 등록 시 중복 등록이 가능하며, 상담 유형 삭제는 후처리 단계에서 사용한 적 없는 상담 유형만 가능합니다.'/>
+    <Grid container direction='column' rowSpacing={6}>
+      <Grid size={12}>
+        <TitleHeader
+          title='상담 유형 등록'
+          subtitle='채팅 채널 상담에 대한 상담 분류를 등록/관리할 수 있습니다.'
+          tooltipContent='상담 유형 등록 시 중복 등록이 가능하며, 상담 유형 삭제는 후처리 단계에서 사용한 적 없는 상담 유형만 가능합니다.'
+        />
+      </Grid>
       <Grid size={12}>
         <BaseCard>
           <BaseCardContent>
@@ -362,6 +403,49 @@ function CounselRegisterPage() {
             </Grid>
           </BaseCardContent>
         </BaseCard>
+      )}
+      {registrationType === 'bulk' && (
+        <Grid size={12}>
+          <BaseCard>
+            <BaseCardContent>
+              <Grid container rowSpacing={6}>
+                <Grid container columnSpacing={4}>
+                  <Grid size={12}>
+                    <Typography variant='body1Medium' color='text.primary'>
+                      엑셀 파일 등록 <span style={{ color: 'var(--mui-palette-error-main)' }}>*</span>
+                    </Typography>
+                  </Grid>
+                  {/* 샘플 다운로드 */}
+                  <Grid size={12} sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+                    <Button variant='tonal' color='success' onClick={() => {}} size='small'>
+                      샘플 다운로드
+                    </Button>
+                    <Typography variant='body2' color='text.secondary'>
+                      엑셀 파일을 다운로드하여 발송 대상 정보를 작성합니다.
+                    </Typography>
+                  </Grid>
+                  <Grid size={12} sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+                    <FileUploadWithChip
+                      accept='.xlsx,.xls,.csv'
+                      uploadedFile={uploadedFile}
+                      fileInputRef={fileInputRef}
+                      onFileChange={handleFileChange}
+                      onRemoveFile={handleRemoveFile}
+                      useBytesToMB={false}
+                      noContentlabel='엑셀 파일을 업로드해주세요.'
+                    />
+                  </Grid>
+                </Grid>
+                <Grid size={12}>
+                  <FormControlLabel
+                    control={<Switch checked={isActive} onChange={e => setIsActive(e.target.checked)} />}
+                    label='사용 여부'
+                  />
+                </Grid>
+              </Grid>
+            </BaseCardContent>
+          </BaseCard>
+        </Grid>
       )}
       <Grid size={12} sx={{ width: CONTENT_WIDTH, display: 'flex', justifyContent: 'flex-end' }}>
         <Button variant='contained' color='primary' sx={{ width: 'fit-content', alignSelf: 'flex-end' }}>

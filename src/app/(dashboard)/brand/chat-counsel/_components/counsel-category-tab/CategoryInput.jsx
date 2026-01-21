@@ -153,6 +153,7 @@ const CategoryInput = ({
           </Box>
         </Box>
       ) : (
+
         /* 일반 카테고리인 경우 */
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, height: '100%' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>

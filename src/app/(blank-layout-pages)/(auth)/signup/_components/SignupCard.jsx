@@ -121,6 +121,7 @@ export default function SignupCard({
           {/* 워크플레이스명/이메일 + 아이디 */}
           <Grid size={{ xs: 12 }} container spacing={6} sx={{ flexGrow: 2 }}>
             {isInviteMode ? (
+
               // 초대받은 계정: 워크플레이스명 + 이메일 (disabled 상태)
               <>
                 <Grid size={{ xs: 12, md: 6 }}>
@@ -157,6 +158,7 @@ export default function SignupCard({
                 </Grid>
               </>
             ) : (
+
               // 소유자 버전: 워크플레이스명
               <Grid size={{ xs: 12, md: 6 }}>
                 <Controller

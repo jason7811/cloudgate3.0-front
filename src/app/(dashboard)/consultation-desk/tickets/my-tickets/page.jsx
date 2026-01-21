@@ -299,6 +299,7 @@ export default function MyTicketsPage() {
                 buttonList={buttonList}
                 onRowClick={handleRowClick}
                 onButtonEvent={handleButtonEvent}
+
                 // onSelectedChange={handleSelectedChange}
                 // onAddClick={handleAddClick}
                 // onDeleteClick={handleDeleteClick}

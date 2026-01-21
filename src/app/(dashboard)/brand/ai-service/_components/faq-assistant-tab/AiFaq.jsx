@@ -42,15 +42,25 @@ const AiFaq = () => {
 
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
+
   const [aiFaqAssistantData, setAiFaqAssistantData] = useState([])
   const [brandCustomOptionMap, setBrandCustomOptionMap] = useState({})
+
+  const [selectedAssistantId, setSelectedAssistantId] = useState(null)
+  const [useAssistant, setUseAssistant] = useState(null)
+
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
+  const [successDialogOpen, setSuccessDialogOpen] = useState(false)
+  const [deleteCompleteDialogOpen, setDeleteCompleteDialogOpen] = useState(false)
+  const [settingDialogOpen, setSettingDialogOpen] = useState(false)
 
   setValue('brandName', useBrandName(brandId))
 
   // 사용 설정 라디오 옵션 (공통)
   const USE_OPTIONS = [
-    { value: 'used', label: '사용' },
-    { value: 'unused', label: '사용 안 함' }
+    { value: true, label: '사용' },
+    { value: false, label: '사용 안 함' }
   ]
 
   useEffect(() => {
@@ -67,7 +77,6 @@ const AiFaq = () => {
         if (!mounted) return
         const maybeBody = res?.data ?? res
         const payload = maybeBody?.data ?? maybeBody
-        console.log('faqAssistantApi: getAIFaqSettings payload ->', payload)
 
         if (payload) {
           try {
@@ -75,7 +84,8 @@ const AiFaq = () => {
             setBrandCustomOptionMap(payload.brandCustomOptionMap || {})
 
             // 설정
-            setUseAssistant('used')
+            setUseAssistant(true)
+            setSelectedAssistantId(payload.brandCustomOptionMap.customOptionJson.useAssistanceId)
           } catch (e) {
             console.error('faqAssistantApi: getAIFaqSettings failed ->', e)
           }
@@ -89,13 +99,6 @@ const AiFaq = () => {
   }, [brandId])
 
   // TODO: case 'ASSISTANCE_FAQ_BULK_COMPLETE': 소켓으로 이벤트를 받는경우 getAIFaqSettings(Data) 다시 호출해서 데이터 갱신
-
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
-  const [successDialogOpen, setSuccessDialogOpen] = useState(false)
-  const [settingDialogOpen, setSettingDialogOpen] = useState(false)
-  const [selectedAssistantId, setSelectedAssistantId] = useState(null)
-  const [useAssistant, setUseAssistant] = useState(null)
 
   const handleAddBoxButtonClick = () => {
     setIsDialogOpen(true)
@@ -115,7 +118,6 @@ const AiFaq = () => {
     }
 
     try {
-      // 1. 실제 삭제 API 호출
       const Data = {
         assistantId: selectedAssistantId
       }
@@ -124,31 +126,80 @@ const AiFaq = () => {
         .faqAssistantApi()
         .deleteAIFaqAssistants(Data)
         .then(res => {
-          // 2. 성공 시에만 성공 다이얼로그
           setSuccessDialogOpen(true)
         })
         .catch(err => console.error('어시스턴트 삭제 실패:', err))
     } catch (error) {
       console.error('어시스턴트 삭제 실패:', error)
-      // 실패 안내 UI (toast, alert 등)
+      // TODO: 실패 안내 UI (toast, alert 등)
     } finally {
-      // 3. 모든 처리 이후 상태 정리
       setSelectedAssistantId(null)
     }
   }
 
   const handleSuccessDialogClose = () => {
+    console.log('등록되었습니다. 확인 클릭')
     setSuccessDialogOpen(false)
   }
 
+  const handleDeleteCompleteDialogClose = () => {
+    console.log('삭제되었습니다. 확인 클릭')
+    setDeleteCompleteDialogOpen(false)
+  }
+
   const handleSettingsAssistant = () => {
-    // 어시스턴트 설정 페이지로 이동
-    console.log('어시스턴트 설정 클릭')
+    console.log('어시스턴트 설정하기 버튼 클릭 => 화면이동')
     setSettingDialogOpen(true)
   }
 
   const handleSettingsDialogClose = () => {
+    console.log('어시스턴트 설정 닫기 버튼 클릭 => 팝업닫음')
     setSettingDialogOpen(false)
+  }
+
+  const cancleSettingsAssistant = () => {
+    console.log('어시스턴트 설정 취소 버튼 클릭 => 팝업닫음')
+    setSettingDialogOpen(false)
+  }
+
+  const saveSettingsAssistant = () => {
+    const option = {
+      use: useAssistant,
+      useAssistanceId: selectedAssistantId
+    }
+
+    const Data = {
+      definitionName: 'ASSISTANCE',
+      data: JSON.stringify(option)
+    }
+
+    // const option = {
+    //   use: this.useFaq,
+    //   useAssistanceId: setAssistanceId
+    // }
+    // const params = {
+    //   definitionName: 'ASSISTANCE',
+    //   data: JSON.stringify(option)
+    // }
+
+    console.log('어시스턴트 설정 저장 버튼 클릭 => 설정저장 Data ->', Data)
+
+    api
+      .faqAssistantApi()
+      .saveAIAssistantSettings(brandCustomOptionMap.customOptionId, Data)
+      .then(res => {
+        try {
+          if (res.status !== 200) {
+            console.log('설정저장에 실패하였습니다.')
+          } else {
+            setSettingDialogOpen(false)
+            setSuccessDialogOpen(true)
+          }
+        } catch (e) {
+          console.log(e)
+        }
+      })
+      .catch(err => console.error('faqAssistantApi: getAIFaqSettings error ->', err))
   }
 
   const hasData = aiFaqAssistantData && aiFaqAssistantData.length > 0
@@ -204,6 +255,16 @@ const AiFaq = () => {
         aiFaqAssistantData={aiFaqAssistantData}
       />
 
+      {/* 등록 완료 알림 */}
+      <AlertTwc
+        title=''
+        message='등록되었습니다.'
+        isOpen={successDialogOpen}
+        useCancel={false}
+        setButton={{ name: '확인', color: 'primary' }}
+        callbackAlertEvent={handleSuccessDialogClose}
+      />
+
       {/* 삭제 확인 다이얼로그 */}
       <AlertTwc
         title='등록된 어시스턴트를 삭제하시겠습니까?'
@@ -218,10 +279,10 @@ const AiFaq = () => {
       <AlertTwc
         title=''
         message='삭제되었습니다.'
-        isOpen={successDialogOpen}
+        isOpen={deleteCompleteDialogOpen}
         useCancel={false}
         setButton={{ name: '확인', color: 'primary' }}
-        callbackAlertEvent={handleSuccessDialogClose}
+        callbackAlertEvent={handleDeleteCompleteDialogClose}
       />
 
       <>
@@ -266,8 +327,8 @@ const AiFaq = () => {
               </Typography>
               <RadioGroup
                 name='counsel-registration-group'
-                value={useAssistant}
-                onChange={e => setUseAssistant(e.target.value)}
+                value={selectedAssistantId}
+                onChange={e => setSelectedAssistantId(e.target.value)}
                 sx={{ display: 'block' }}
               >
                 <Grid container columnSpacing={'24px'} direction='column' rowSpacing={2}>
@@ -283,10 +344,10 @@ const AiFaq = () => {
             </Grid>
           </DialogContent>
           <DialogActions sx={{ justifyContent: 'center', px: 11, pb: 6, textAlign: 'center' }}>
-            <Button variant='tonal' color='secondary' onClick={handleSettingsDialogClose}>
+            <Button variant='tonal' color='secondary' onClick={cancleSettingsAssistant}>
               취소
             </Button>
-            <Button variant='contained' color='primary' onClick={handleSettingsDialogClose}>
+            <Button variant='contained' color='primary' onClick={saveSettingsAssistant}>
               저장
             </Button>
           </DialogActions>

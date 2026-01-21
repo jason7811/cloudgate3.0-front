@@ -233,16 +233,17 @@ const api = {
       // AI 어시스턴트 - FAQ 상세 항목 조회
       getAIFaqDetails: data =>
         authRequest.get(`/api/v1/assistance/${data.assistantId}/assistance-faqs`, { params: data.sendData }),
-
-      // authMultiPartRequest 사용
       // AI 어시스턴트 신규 등록
       createAIFaqAssistant: (brandId, formData) =>
         authMultiPartRequest.post(`/api/v3/brands/${brandId}/assistance/bulk`, formData),
       // AI 어시스턴트 삭제
       deleteAIFaqAssistants: data => authRequest.delete(`/api/v1/assistance/${data.assistantId}`),
-
       // AI 어시스턴트 - 셈플엑셀 파일 다운로드
       sampleFaqDownload: () => authMultiPartRequest.get('api/v1/assistance/assistance-faq/excel-sample'),
+
+      // AI 어시스턴트 - 어시스턴트 설정 저장
+      saveAIAssistantSettings: (customOptionId, data) =>
+        authRequest.patch(`/api/v1/brand-custom-options/${customOptionId}`, data),
 
       // AI FAQ 어시스턴트 - 설정값 저장
       saveAIFaqSettings: data =>

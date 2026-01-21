@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 
 import Grid from '@mui/material/Grid2'
@@ -225,19 +225,28 @@ function CounselCategory() {
     }
   }
 
+  const isRemovedCategory = useRef(false)
+
   // 카테고리 삭제 함수
   const handleDeleteCategory = categoryId => {
-    setAlertMessage({
-      title: '',
-      message:
-        '분류명 수정 또는 삭제 시\n상담 진행 중인 상담사 화면의 새로고침이 필요하며,\n상담 통계의 집계 정보도 함께 변경됩니다.',
-      useCancel: true,
-      callback: () => {
-        removeCategory(categoryId)
-        setAlertOpen(false)
-      }
-    })
-    setAlertOpen(true)
+    if (!isRemovedCategory.current) {
+      setAlertMessage({
+        title: '',
+        message:
+          '분류명 수정 또는 삭제 시\n상담 진행 중인 상담사 화면의 새로고침이 필요하며,\n상담 통계의 집계 정보도 함께 변경됩니다.',
+        useCancel: true,
+        callback: () => {
+          isRemovedCategory.current = true
+          removeCategory(categoryId)
+          setAlertOpen(false)
+        }
+      })
+      setAlertOpen(true)
+    } else {
+      isRemovedCategory.current = true
+      removeCategory(categoryId)
+      setAlertOpen(false)
+    }
   }
 
   const handleCategorySelect = category => {

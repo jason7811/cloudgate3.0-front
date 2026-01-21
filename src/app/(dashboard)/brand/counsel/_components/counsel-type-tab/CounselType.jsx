@@ -19,6 +19,7 @@ function CounselType() {
   const brandId = searchParams.get('brandId')
   const router = useRouter()
 
+  // * 상담 유형 데이터를 ('대분류 > 중분류 > 소분류') 형태로 변환
   const initialTableData = useMemo(() => {
     const list = mockCounselCategoryResponse?.[brandId] ?? []
 

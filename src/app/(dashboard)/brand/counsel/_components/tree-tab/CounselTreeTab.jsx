@@ -53,6 +53,7 @@ function CounselTreeTab({
               onAddCategory={onAddCategory}
               onDeleteCategory={onDeleteCategory}
               headerTitle='대분류 추가'
+              categoryName='상담 유형이'
               headerAction={
                 <IconButton
                   size='small'
@@ -82,6 +83,7 @@ function CounselTreeTab({
             depth={selectedCategory ? getCategoryDepth(selectedCategory.id, categories) : 1}
             isActive={isActive}
             onIsActiveChange={onIsActiveChange}
+            isUsed={selectedCategory?.isUsed ?? false}
           />
         </Grid>
       </BaseCardContent>

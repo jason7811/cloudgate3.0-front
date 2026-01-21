@@ -125,7 +125,9 @@ export function useCategoryManagement(initialCategories = [], options = {}) {
       type: parentId ? 'child' : 'parent',
       parent: parentId,
       children: [],
-      isActive: true
+      isActive: true,
+      isUsed: false,
+      hasCounselor: false
     }
 
     if (parentId) {

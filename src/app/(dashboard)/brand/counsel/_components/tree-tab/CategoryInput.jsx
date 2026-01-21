@@ -20,7 +20,8 @@ const CategoryInput = ({
   disabled = false,
   depth = 1,
   isActive = true,
-  onIsActiveChange
+  onIsActiveChange,
+  isUsed = false
 }) => {
   // depth에 따른 placeholder 텍스트
   const getPlaceholderByDepth = depth => {
@@ -237,9 +238,14 @@ const CategoryInput = ({
             fullWidth
             value={categoryName}
             onChange={e => onCategoryNameChange?.(e.target.value)}
-            maxLength={20}
+            maxLength={30}
             sx={{ flexShrink: 0 }}
             placeholder={getPlaceholderByDepth(depth)}
+            slotProps={{
+              input: {
+                readOnly: isUsed
+              }
+            }}
           />
 
           {/* 분류 설명 입력 */}
@@ -250,8 +256,13 @@ const CategoryInput = ({
               multiline
               value={categoryDescription}
               onChange={e => onCategoryDescriptionChange?.(e.target.value)}
-              maxLength={200}
+              maxLength={50}
               placeholder='상담 유형 설명을 입력하세요.'
+              slotProps={{
+                input: {
+                  readOnly: isUsed
+                }
+              }}
               sx={{
                 flex: 1,
                 '& .MuiInputBase-root': {
@@ -268,7 +279,9 @@ const CategoryInput = ({
           </Box>
           <Box>
             <FormControlLabel
-              control={<Switch checked={isActive} onChange={e => onIsActiveChange?.(e.target.checked)} />}
+              control={
+                <Switch checked={isActive} onChange={e => onIsActiveChange?.(e.target.checked)} disabled={isUsed} />
+              }
               label='사용 여부'
             />
           </Box>

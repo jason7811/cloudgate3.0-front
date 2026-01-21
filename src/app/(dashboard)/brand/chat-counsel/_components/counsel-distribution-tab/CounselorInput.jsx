@@ -9,7 +9,7 @@ import InputAdornment from '@mui/material/InputAdornment'
 import { Button, IconButton } from '@mui/material'
 
 import CustomTextField from '@/@core/components/mui/TextField'
-import CustomChip from '../shared/CustomChip'
+import CustomChip from '../shared/UserCustomChip'
 import { COUNSELOR_LIST } from '../shared/mockData'
 
 import AddCounselorDialog from './AddCounselorDialog'

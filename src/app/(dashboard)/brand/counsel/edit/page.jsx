@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState, useRef } from 'react'
 
 import Grid from '@mui/material/Grid2'
 
@@ -17,6 +17,9 @@ function CounselEditPage() {
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
   const counselId = searchParams.get('counselId')
+
+  // 초기 카테고리 데이터 저장
+  const initialCategoriesRef = useRef(null)
 
   // 카테고리 관리 훅 사용
   const {
@@ -35,6 +38,40 @@ function CounselEditPage() {
     handleCategoryUpdate,
     getCategoryDepth
   } = useCategoryManagement([])
+
+  // 기본 카테고리 이름이 있는지 확인하는 함수 (재귀)
+  const hasNewCategory = categoriesList => {
+    if (!categoriesList || categoriesList.length === 0) return false
+
+    for (const category of categoriesList) {
+      // [대분류], [중분류], [소분류] 체크
+      if (category.name === '[대분류]' || category.name === '[중분류]' || category.name === '[소분류]') {
+        return true
+      }
+
+      if (category.children && category.children.length > 0) {
+        if (hasNewCategory(category.children)) {
+          return true
+        }
+      }
+    }
+
+    return false
+  }
+
+  // 데이터 변경사항이 있는지 확인하는 함수
+  const hasChanges = () => {
+    // 초기 데이터가 없으면 변경사항 없음
+    if (!initialCategoriesRef.current || !categories) {
+      return false
+    }
+
+    // 카테고리 데이터 변경 확인
+    const currentData = JSON.stringify(categories)
+    const initialData = JSON.stringify(initialCategoriesRef.current)
+
+    return currentData !== initialData
+  }
 
   // 전체 카테고리 데이터를 트리로 구성하고, counselId에 해당하는 항목 선택
   useEffect(() => {
@@ -57,6 +94,8 @@ function CounselEditPage() {
           type: item.parentCounselId === null ? 'parent' : 'child',
           parent: item.parentCounselId ? `category-${item.parentCounselId}` : null,
           isActive: item.available,
+          isUsed: item.isUsed ?? false,
+          hasCounselor: item.isLastLevel ?? false,
           children: []
         }
 
@@ -78,6 +117,11 @@ function CounselEditPage() {
       const fullTree = rootCategories.map(item => buildNodeWithChildren(item))
 
       setCategories(fullTree)
+
+      // 초기 데이터 저장 (한 번만)
+      if (!initialCategoriesRef.current) {
+        initialCategoriesRef.current = JSON.parse(JSON.stringify(fullTree))
+      }
 
       // counselId에 해당하는 노드를 찾아서 선택
       const findNodeById = (nodes, targetCounselId) => {
@@ -126,7 +170,12 @@ function CounselEditPage() {
         getCategoryDepth={getCategoryDepth}
       />
       <Grid size={12} sx={{ width: CONTENT_WIDTH, display: 'flex', justifyContent: 'flex-end' }}>
-        <Button variant='contained' color='primary' sx={{ width: 'fit-content', alignSelf: 'flex-end' }}>
+        <Button
+          variant='contained'
+          color='primary'
+          sx={{ width: 'fit-content', alignSelf: 'flex-end' }}
+          disabled={!hasChanges() || hasNewCategory(categories || [])}
+        >
           저장
         </Button>
       </Grid>

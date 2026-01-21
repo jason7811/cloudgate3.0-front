@@ -15,7 +15,7 @@ import InputAdornment from '@mui/material/InputAdornment'
 import IconButton from '@mui/material/IconButton'
 
 import CustomTextField from '@/@core/components/mui/TextField'
-import CustomChip from '../shared/CustomChip'
+import CustomChip from '../shared/UserCustomChip'
 
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import { COUNSELOR_LIST } from '../shared/mockData'

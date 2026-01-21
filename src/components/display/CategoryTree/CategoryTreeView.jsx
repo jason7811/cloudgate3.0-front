@@ -11,6 +11,8 @@ import ListItemText from '@mui/material/ListItemText'
 
 import CustomChip from '@/app/(dashboard)/brand/chat-counsel/_components/shared/CustomChip'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
+import UserCustomChip from '@/app/(dashboard)/brand/chat-counsel/_components/shared/UserCustomChip'
+import LockedCustomChip from '@/app/(dashboard)/brand/counsel/_components/shared/LockedCustomChip'
 
 // ============================================================================
 // 상수 정의
@@ -86,6 +88,19 @@ const findCategoryById = (categories, targetId) => {
 }
 
 /**
+ * 재귀적으로 자식(본인 제외) 중에 isUsed가 true인 항목이 있는지 확인
+ */
+const hasUsedDescendant = category => {
+  // 자식이 없으면 false
+  if (!category.children || category.children.length === 0) {
+    return false
+  }
+
+  // 자식 중에 isUsed이거나, 그 자식의 후손 중에 isUsed가 있는지 확인
+  return category.children.some(child => child.isUsed || hasUsedDescendant(child))
+}
+
+/**
  * Depth에 따른 접두사 반환
  */
 const getDepthPrefix = level => DEPTH_PREFIX_MAP[level + 1] || ''
@@ -135,7 +150,8 @@ const CategoryItem = ({
   onDeleteCategory,
   onAddCategory,
   onToggleFolder,
-  onHover
+  onHover,
+  categoryName = '분류'
 }) => {
   // 상태 체크
   const isOpen = openFolders.has(category.id)
@@ -143,6 +159,9 @@ const CategoryItem = ({
   const hasChildrenItems = category.children?.length > 0
   const hasParentItem = category.parent !== null && category.parent !== undefined
   const isHovered = hoveredItem === category.id
+  const hasCounselor = category.hasCounselor ?? false
+  const isUsed = category.isUsed ?? false
+  const hasUsedChild = hasUsedDescendant(category)
 
   // 권한 체크
   const isDepthExceeded = level >= maxDepth
@@ -224,6 +243,9 @@ const CategoryItem = ({
             canShowAddButton={canShowAddButton}
             showActionButtons={showActionButtons}
             categoryCounselorMapping={categoryCounselorMapping}
+            hasCounselor={hasCounselor}
+            isUsed={isUsed}
+            hasUsedChild={hasUsedChild}
             onDelete={handleDelete}
             onAdd={handleAdd}
           />
@@ -338,6 +360,9 @@ const CategoryItemActions = ({
   canShowAddButton,
   showActionButtons,
   categoryCounselorMapping,
+  hasCounselor,
+  isUsed,
+  hasUsedChild,
   onDelete,
   onAdd
 }) => {
@@ -363,22 +388,39 @@ const CategoryItemActions = ({
     >
       {showActionButtons ? (
         <>
-          {/* 삭제 버튼 */}
-          <IconButton size='small' sx={buttonStyle} onClick={onDelete}>
-            <i className={getDeleteIcon(category.name)} style={{ fontSize: ICON_SIZES.ACTION }} />
-          </IconButton>
+          {/* 본인이 isUsed면 LockedCustomChip만 표시 */}
+          {isUsed ? (
+            <>
+              {/* isUsed여도 추가 버튼은 생성 가능한 depth라면 표시 */}
+              {canShowAddButton && (
+                <IconButton size='small' sx={buttonStyle} onClick={onAdd}>
+                  <i className='tabler-plus' style={{ fontSize: ICON_SIZES.ACTION }} />
+                </IconButton>
+              )}
+              <LockedCustomChip />
+            </>
+          ) : (
+            <>
+              {/* 삭제 버튼 - 자식 중에 isUsed가 있으면 렌더링 안 함 */}
+              {!hasUsedChild && (
+                <IconButton size='small' sx={buttonStyle} onClick={onDelete}>
+                  <i className={getDeleteIcon(category.name)} style={{ fontSize: ICON_SIZES.ACTION }} />
+                </IconButton>
+              )}
 
-          {/* 추가 버튼 (조건부) */}
-          {canShowAddButton && (
-            <IconButton size='small' sx={buttonStyle} onClick={onAdd}>
-              <i className='tabler-plus' style={{ fontSize: ICON_SIZES.ACTION }} />
-            </IconButton>
+              {/* 추가 버튼 (조건부) */}
+              {canShowAddButton && (
+                <IconButton size='small' sx={buttonStyle} onClick={onAdd}>
+                  <i className='tabler-plus' style={{ fontSize: ICON_SIZES.ACTION }} />
+                </IconButton>
+              )}
+            </>
           )}
         </>
       ) : (
-        // 상담사 수 칩 (최하위 카테고리만)
-        !hasChildren && (
-          <CustomChip label={categoryCounselorMapping[category.id]?.length ?? 0} color='secondary.light' />
+        // 상담사 수 칩 (hasCounselor가 true인 경우만)
+        hasCounselor && (
+          <UserCustomChip label={categoryCounselorMapping[category.id]?.length ?? 0} color='secondary.light' />
         )
       )}
     </Box>
@@ -404,7 +446,8 @@ function CategoryTreeView({
   maxChildren = 10,
   showActionButtons = true,
   findAgentsInCategoryIds = [],
-  showDepthPrefix = false
+  showDepthPrefix = false,
+  categoryName = '상담 분류가'
 }) {
   // ============================================================================
   // State
@@ -733,6 +776,7 @@ function CategoryTreeView({
         onAddCategory={handleAddCategory}
         onToggleFolder={toggleFolder}
         onHover={setHoveredItem}
+        categoryName={categoryName}
       />
     </Box>
   )
@@ -807,10 +851,11 @@ const CategoryTreeContent = ({
   onDeleteCategory,
   onAddCategory,
   onToggleFolder,
-  onHover
+  onHover,
+  categoryName = '분류'
 }) => {
   if (categories.length === 0) {
-    return <EmptyState />
+    return <EmptyState categoryName={categoryName} />
   }
 
   return (
@@ -844,7 +889,7 @@ const CategoryTreeContent = ({
 // 빈 상태 컴포넌트
 // ============================================================================
 
-const EmptyState = () => (
+const EmptyState = ({ categoryName = '분류' }) => (
   <Box
     sx={{
       display: 'flex',
@@ -862,10 +907,10 @@ const EmptyState = () => (
     />
     <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5 }}>
       <Typography variant='body2' color='text.secondary'>
-        등록된 상담 분류가 없습니다.
+        등록된 {categoryName} 없습니다.
       </Typography>
       <Typography variant='body2' color='text.secondary'>
-        + 버튼을 클릭하여 상담 분류를 추가하세요.
+        + 버튼을 클릭하여 {categoryName}를 추가하세요.
       </Typography>
     </Box>
   </Box>

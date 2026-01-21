@@ -31,6 +31,9 @@ function CounselRegisterPage() {
   const [uploadedFile, setUploadedFile] = useState(null)
   const fileInputRef = useRef(null)
 
+  // 초기 카테고리 데이터 저장
+  const initialCategoriesRef = useRef(null)
+
   // 카테고리 관리 훅 사용 (자동 선택 비활성화)
   const {
     categories,
@@ -48,6 +51,40 @@ function CounselRegisterPage() {
     handleCategoryUpdate,
     getCategoryDepth
   } = useCategoryManagement([], { autoSelectFirst: false })
+
+  // 기본 카테고리 이름이 있는지 확인하는 함수 (재귀)
+  const hasNewCategory = categoriesList => {
+    if (!categoriesList || categoriesList.length === 0) return false
+
+    for (const category of categoriesList) {
+      // [대분류], [중분류], [소분류] 체크
+      if (category.name === '[대분류]' || category.name === '[중분류]' || category.name === '[소분류]') {
+        return true
+      }
+
+      if (category.children && category.children.length > 0) {
+        if (hasNewCategory(category.children)) {
+          return true
+        }
+      }
+    }
+
+    return false
+  }
+
+  // 데이터 변경사항이 있는지 확인하는 함수
+  const hasChanges = () => {
+    // 초기 데이터가 없으면 변경사항 없음
+    if (!initialCategoriesRef.current || !categories) {
+      return false
+    }
+
+    // 카테고리 데이터 변경 확인
+    const currentData = JSON.stringify(categories)
+    const initialData = JSON.stringify(initialCategoriesRef.current)
+
+    return currentData !== initialData
+  }
 
   // 전체 카테고리 데이터를 트리로 구성 (초기 선택 없음)
   useEffect(() => {
@@ -70,6 +107,8 @@ function CounselRegisterPage() {
           type: item.parentCounselId === null ? 'parent' : 'child',
           parent: item.parentCounselId ? `category-${item.parentCounselId}` : null,
           isActive: item.available,
+          isUsed: item.isUsed ?? false,
+          hasCounselor: item.isLastLevel ?? false,
           children: []
         }
 
@@ -91,6 +130,11 @@ function CounselRegisterPage() {
       const fullTree = rootCategories.map(item => buildNodeWithChildren(item))
 
       setCategories(fullTree)
+
+      // 초기 데이터 저장 (한 번만)
+      if (!initialCategoriesRef.current) {
+        initialCategoriesRef.current = JSON.parse(JSON.stringify(fullTree))
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brandId])
@@ -249,7 +293,12 @@ function CounselRegisterPage() {
         </Grid>
       )}
       <Grid size={12} sx={{ width: CONTENT_WIDTH, display: 'flex', justifyContent: 'flex-end' }}>
-        <Button variant='contained' color='primary' sx={{ width: 'fit-content', alignSelf: 'flex-end' }}>
+        <Button
+          variant='contained'
+          color='primary'
+          sx={{ width: 'fit-content', alignSelf: 'flex-end' }}
+          disabled={registrationType === 'manual' ? !hasChanges() || hasNewCategory(categories || []) : !uploadedFile}
+        >
           저장
         </Button>
       </Grid>

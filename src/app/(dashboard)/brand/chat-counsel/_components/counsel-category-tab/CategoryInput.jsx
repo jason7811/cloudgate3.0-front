@@ -213,6 +213,7 @@ const CategoryInput = ({
             value={categoryName}
             onChange={changeCategoryName}
             maxLength={20}
+            inputProps={{ maxLength: 20 }}
             sx={{ flexShrink: 0 }}
             placeholder='분류명을 입력하세요.'
           />
@@ -235,6 +236,7 @@ const CategoryInput = ({
                   }
                 }}
                 maxLength={200}
+                inputProps={{ maxLength: 200 }}
                 placeholder='상담 분류에 대한 설명을 입력하세요.'
                 sx={{
                   flex: 1,

@@ -203,14 +203,13 @@ function CategoryTreeView({
                     fontSize: '0.8125rem',
                     lineHeight: 1.53846154,
                     fontWeight: isSelected ? 500 : 400,
-                    color:
-                      category.data.name === '새 카테고리'
-                        ? 'var(--mui-palette-text-disabled) !important'
-                        : 'var(--mui-palette-text-primary) !important',
+                    color: category.data.isNew
+                      ? 'var(--mui-palette-text-disabled) !important'
+                      : 'var(--mui-palette-text-primary) !important',
                     display: 'block'
                   }}
                 >
-                  {category.data.name}
+                  {!category.data.isNew ? category.data.name : '새 카테고리'}
                 </Typography>
               }
               sx={{ flex: 1 }}
@@ -244,7 +243,7 @@ function CategoryTreeView({
                     }}
                   >
                     <i
-                      className={category.data.name === '새 카테고리' ? 'tabler-circle-x' : 'tabler-trash'}
+                      className={category.data.isNew ? 'tabler-circle-x' : 'tabler-trash'}
                       style={{ fontSize: '20px' }}
                     />
                   </IconButton>

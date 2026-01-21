@@ -42,7 +42,7 @@ const CategoryInput = ({
           isChangedCategoryName.current = true
           setAlertOpen(false)
           onCategoryNameChange?.(categoryName)
-          const newName = categoryName === '' ? '새 카테고리' : categoryName
+          const newName = categoryName
           if (selectedCategory.data.name !== newName) {
             onCategoriesUpdate?.(selectedCategory.data.uuid || selectedCategory.data.id, {
               ...selectedCategory,
@@ -55,7 +55,7 @@ const CategoryInput = ({
     } else {
       isChangedCategoryName.current = true
       onCategoryNameChange?.(categoryName)
-      const newName = categoryName === '' ? '새 카테고리' : categoryName
+      const newName = categoryName
       if (selectedCategory.data.name !== newName) {
         onCategoriesUpdate?.(selectedCategory.data.uuid || selectedCategory.data.id, {
           ...selectedCategory,
@@ -177,13 +177,12 @@ const CategoryInput = ({
                 if (!breadcrumb || breadcrumb.length === 0) return null
 
                 // breadcrumb을 문자열로 합치기
-                const lastCategoryName = breadcrumb[breadcrumb.length - 1]?.data.name || ''
+                const lastIndex = breadcrumb.length - 1
                 const beforeLastText =
-                  breadcrumb.length > 1
-                    ? breadcrumb
-                        .slice(0, -1)
-                        .map(cat => cat.data.name)
-                        .join(' / ') + ' / '
+                  breadcrumb.length > 0
+                    ? breadcrumb.map(cat => {
+                        return !cat.data.isNew ? cat.data.name : '새 카테고리'
+                      })
                     : ''
 
                 return (
@@ -192,10 +191,15 @@ const CategoryInput = ({
                     color='text.secondary'
                     sx={{ wordBreak: 'break-all', overflowWrap: 'anywhere' }}
                   >
-                    {beforeLastText}
-                    <Box component='span' sx={{ color: 'primary.main' }}>
-                      {lastCategoryName}
-                    </Box>
+                    {beforeLastText.map((text, index) => {
+                      return index === lastIndex ? (
+                        <Box component='span' sx={{ color: 'primary.main' }}>
+                          &nbsp;{text}
+                        </Box>
+                      ) : (
+                        <span>&nbsp;{text}&nbsp;/</span>
+                      )
+                    })}
                   </Typography>
                 )
               })()}

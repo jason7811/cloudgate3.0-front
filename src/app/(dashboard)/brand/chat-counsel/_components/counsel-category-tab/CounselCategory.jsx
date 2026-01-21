@@ -63,7 +63,7 @@ function CounselCategory() {
   const hasNewCategory = categoriesList => {
     if (!categoriesList || categoriesList.length === 0) return false
     for (const category of categoriesList) {
-      if (category.name === '새 카테고리') {
+      if (category.data.isNew) {
         return true
       }
       if (category.children && category.children.length > 0) {
@@ -135,10 +135,11 @@ function CounselCategory() {
     const newCategory = {
       data: {
         uuid: newId,
-        name: '새 카테고리',
+        name: '',
         type: parentId ? 'child' : 'parent',
         parent: parentId,
-        categoryDescription: !parentId ? startMessage : ''
+        categoryDescription: !parentId ? startMessage : '',
+        isNew: true
       },
       children: []
     }
@@ -258,15 +259,8 @@ function CounselCategory() {
       // 시작 메시지인 경우
       setStartMessage(category.data.startMessage || '')
     } else {
-      // 일반 카테고리인 경우
-      // 새 카테고리인 경우 입력창은 비워둠
-      if (category.data.name === '새 카테고리') {
-        setCategoryName('')
-        setCategoryDescription('')
-      } else {
-        setCategoryName(category.data.name)
-        setCategoryDescription(category.data.categoryDescription || '')
-      }
+      setCategoryName(category.data.name)
+      setCategoryDescription(category.data.categoryDescription || '')
     }
   }
 
@@ -322,7 +316,14 @@ function CounselCategory() {
           categoryInfos: categories
         }
       })
-      .then(() => {
+      .then(res => {
+        const result = res.data
+        setCounselRegistration(result.useCounselingCategory ? 'used' : 'unused')
+        setCategories(result.categories)
+        setInitialCategories(JSON.parse(JSON.stringify(result.categories)))
+        setStartMessage(
+          result.categories && result.categories.length > 0 ? result.categories[0].data.categoryDescription : ''
+        )
         setAlertMessage({ title: '', message: '상담 분류가 저장되었습니다.', useCancel: false })
         setAlertOpen(true)
       })

@@ -1,10 +1,11 @@
-import { useEffect } from 'react'
+import { useState, useRef } from 'react'
 
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Grid from '@mui/material/Grid2'
 
 import CustomTextField from '@/@core/components/mui/TextField'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 
 const CategoryInput = ({
   selectedCategory,
@@ -17,6 +18,53 @@ const CategoryInput = ({
   onCategoryDescriptionChange,
   onCategoriesUpdate
 }) => {
+  // Alert 관련 state 및 함수
+  const [alertOpen, setAlertOpen] = useState(false)
+  const [alertMessage, setAlertMessage] = useState({
+    title: '',
+    message: '',
+    process: '',
+    callback: null,
+    useCancel: false
+  })
+
+  const isChangedCategoryName = useRef(false)
+
+  const changeCategoryName = e => {
+    const categoryName = e.target.value
+    if (!isChangedCategoryName.current) {
+      setAlertMessage({
+        title: '',
+        message:
+          '분류명 수정 또는 삭제 시\n상담 진행 중인 상담사 화면의 새로고침이 필요하며,\n상담 통계의 집계 정보도 함께 변경됩니다.',
+        useCancel: true,
+        callback: () => {
+          isChangedCategoryName.current = true
+          setAlertOpen(false)
+          onCategoryNameChange?.(categoryName)
+          const newName = categoryName === '' ? '새 카테고리' : categoryName
+          if (selectedCategory.data.name !== newName) {
+            onCategoriesUpdate?.(selectedCategory.data.uuid || selectedCategory.data.id, {
+              ...selectedCategory,
+              data: { ...selectedCategory.data, name: newName }
+            })
+          }
+        }
+      })
+      setAlertOpen(true)
+    } else {
+      isChangedCategoryName.current = true
+      onCategoryNameChange?.(categoryName)
+      const newName = categoryName === '' ? '새 카테고리' : categoryName
+      if (selectedCategory.data.name !== newName) {
+        onCategoriesUpdate?.(selectedCategory.data.uuid || selectedCategory.data.id, {
+          ...selectedCategory,
+          data: { ...selectedCategory.data, name: newName }
+        })
+      }
+    }
+  }
+
   // 카테고리의 브레드크럼 경로를 찾는 함수 (재귀)
   const getCategoryBreadcrumb = (categoryId, categoriesList) => {
     const findPath = (id, cats, path = []) => {
@@ -48,6 +96,23 @@ const CategoryInput = ({
         p: 4
       }}
     >
+      <AlertTwc
+        title={alertMessage.title}
+        message={alertMessage.message}
+        isOpen={alertOpen}
+        useCancel={alertMessage.useCancel !== undefined ? alertMessage.useCancel : true}
+        setButton={{
+          name: '확인',
+          color: 'primary'
+        }}
+        callbackAlertEvent={event => {
+          if (event !== 'cancel' && alertMessage.callback) {
+            alertMessage.callback()
+          } else {
+            setAlertOpen(false)
+          }
+        }}
+      />
       {/* 시작 메시지인 경우 */}
       {selectedCategory.data.uuid === 'start-message' ? (
         <Box
@@ -141,17 +206,7 @@ const CategoryInput = ({
             required
             fullWidth
             value={categoryName}
-            onChange={e => {
-              const categoryName = e.target.value
-              onCategoryNameChange?.(categoryName)
-              const newName = categoryName === '' ? '새 카테고리' : categoryName
-              if (selectedCategory.data.name !== newName) {
-                onCategoriesUpdate?.(selectedCategory.data.uuid || selectedCategory.data.id, {
-                  ...selectedCategory,
-                  data: { ...selectedCategory.data, name: newName }
-                })
-              }
-            }}
+            onChange={changeCategoryName}
             maxLength={20}
             sx={{ flexShrink: 0 }}
             placeholder='분류명을 입력하세요.'

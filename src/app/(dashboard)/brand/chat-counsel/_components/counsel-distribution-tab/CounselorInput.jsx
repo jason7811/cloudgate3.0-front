@@ -1,12 +1,17 @@
 import { useState } from 'react'
+
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import CustomTextField from '@/@core/components/mui/TextField'
+
 import InputAdornment from '@mui/material/InputAdornment'
+
+import { Button, IconButton } from '@mui/material'
+
+import CustomTextField from '@/@core/components/mui/TextField'
 import CustomChip from '../shared/CustomChip'
 import { COUNSELOR_LIST } from '../shared/mockData'
-import { Button, IconButton } from '@mui/material'
+
 import AddCounselorDialog from './AddCounselorDialog'
 
 const CounselorCard = ({ counselor, deleteAssignedCounselor }) => {
@@ -165,4 +170,5 @@ const CounselorInput = ({
     </Grid>
   )
 }
+
 export default CounselorInput

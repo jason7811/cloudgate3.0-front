@@ -23,7 +23,7 @@ export const ticketStatusList = [
 
 // 우선순위 목록
 export const priorityList = [
-  {id: 'emergency', name: '긴급'},
+  { id: 'emergency', name: '긴급' },
   { id: 'high', name: '높음' },
   { id: 'medium', name: '보통' },
   { id: 'low', name: '낮음' }
@@ -60,4 +60,3 @@ export const assigneeTypeList = [
   { id: 'active', name: '활성 멤버' },
   { id: 'inactive', name: '비활성 멤버' }
 ]
-

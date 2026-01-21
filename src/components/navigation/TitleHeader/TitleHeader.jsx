@@ -1,7 +1,9 @@
 'use client'
 
 import { Suspense } from 'react'
+
 import { usePathname, useSearchParams, useRouter } from 'next/navigation'
+
 import Grid from '@mui/material/Grid2'
 
 // 브랜드 관련 (선택적 import)
@@ -57,6 +59,7 @@ const TitleHeaderContent = ({
   const handleBackClick = () => {
     if (onBackClick) {
       onBackClick()
+
       return
     }
 
@@ -68,6 +71,7 @@ const TitleHeaderContent = ({
       // 뎁스 3로 이동: /brand/ai-service?brandId=n&tab=ai faq
       router.push(`/brand/ai-service?brandId=${brandId}&tab=ai faq`)
     }
+
     // 다른 경우는 브라우저 뒤로가기
     else {
       router.back()

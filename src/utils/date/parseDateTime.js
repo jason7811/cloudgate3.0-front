@@ -18,15 +18,16 @@ export function parseDateTime(value) {
 
   if (typeof value === 'number') {
     const d = new Date(value)
+
     return Number.isNaN(d.getTime()) ? null : d
   }
 
   if (typeof value === 'string') {
     const normalized = value.trim().replace(' ', 'T')
     const d = new Date(normalized)
+
     return Number.isNaN(d.getTime()) ? null : d
   }
 
   return null
 }
-

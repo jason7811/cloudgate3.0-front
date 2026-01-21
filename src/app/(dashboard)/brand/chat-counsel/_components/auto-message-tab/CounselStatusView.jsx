@@ -1,11 +1,13 @@
 'use client'
 
 import { useState, forwardRef, useImperativeHandle } from 'react'
+
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
+
 import { BaseCard } from '@/@brand/components'
 import CustomTextField from '@/@core/components/mui/TextField'
 import ProgressNavBox from '@/components/display/ProgressBox/ProgressNavBox'
@@ -26,9 +28,11 @@ const UrlInputStyle = ({ children }) => {
 
 const CounselStatusView = forwardRef((props, ref) => {
   const [selectedNav, setSelectedNav] = useState(0)
+
   const [messages, setMessages] = useState({
-      start: KAKAO_MESSAGE_CONFIG.defaultStartMessage
-    })
+    start: KAKAO_MESSAGE_CONFIG.defaultStartMessage
+  })
+
   const [buttons, setButtons] = useState({})
 
   // 부모 컴포넌트에서 데이터 접근을 위한 ref 노출
@@ -50,6 +54,7 @@ const CounselStatusView = forwardRef((props, ref) => {
 
   const handleAddButton = navValue => {
     const currentButtons = buttons[navValue] || []
+
     if (currentButtons.length < 5) {
       setButtons(prev => ({
         ...prev,
@@ -126,6 +131,7 @@ const CounselStatusView = forwardRef((props, ref) => {
                   value={button.buttonText}
                   onChange={e => {
                     const value = e.target.value
+
                     if (value.length <= 14) {
                       handleButtonChange(navValue, button.id, 'buttonText', value)
                     }

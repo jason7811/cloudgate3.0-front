@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { toastRefresh } from '@/utils/toast'
 
 // MUI Imports
 import Dialog from '@mui/material/Dialog'
@@ -10,6 +9,8 @@ import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
 import Fade from '@mui/material/Fade'
 import Grid from '@mui/material/Grid2'
+
+import { toastRefresh } from '@/utils/toast'
 
 // Custom Components Imports
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
@@ -47,6 +48,7 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel }) => {
     if (data?.applyTimeHour) {
       setApplyTimeHour(data.applyTimeHour)
     }
+
     if (data?.applyTimeMinute) {
       setApplyTimeMinute(data.applyTimeMinute)
     }

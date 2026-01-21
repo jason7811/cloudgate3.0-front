@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useMemo, useState } from 'react'
+
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 
@@ -36,28 +37,33 @@ const AutoCompleteSwitch = props => {
   const filterOptions = useCallback((options, { inputValue }) => {
     if (!inputValue) return options
     const searchLower = inputValue.toLowerCase()
+
     return options.filter(option => option.name?.toLowerCase().includes(searchLower))
   }, [])
 
   const allOption = useMemo(() => {
     const name = listData?.allLabel || listData?.placeholder || '전체'
+
     return { id: 'all', name }
   }, [listData])
 
   const autocompleteOptions = useMemo(() => {
     const base = Array.isArray(listData?.data) ? listData.data : []
+
     return useAll ? [allOption, ...base] : base
   }, [allOption, listData, useAll])
 
   const autocompleteValue = useMemo(() => {
     if (!value) return null
     if (useAll && value === 'all') return allOption
+
     return autocompleteOptions.find(opt => String(opt.id) === String(value)) || null
   }, [allOption, autocompleteOptions, useAll, value])
 
   const handleAutocompleteChange = useCallback(
     (event, newValue) => {
       const next = newValue ? newValue.id : ''
+
       callbackData?.({ [listData.id]: next })
     },
     [callbackData, listData?.id]
@@ -72,8 +78,10 @@ const AutoCompleteSwitch = props => {
         callbackData?.({ [listData.id]: '' })
       } else {
         const selects = Array.isArray(listData?.selects) ? listData.selects : []
+
         if (selects.length) {
           const reset = {}
+
           selects.forEach(s => {
             reset[s.id] = ''
           })
@@ -134,11 +142,13 @@ const AutoCompleteSwitch = props => {
         sx={{ minWidth: '40px', width: '38px', height: '38px', p: 0, borderRadius: '6px' }}
         disabled={isDisabled}
       >
-        <i className='tabler-arrows-left-right' style={{ fontSize: '16px', color: 'var(--mui-palette-secondary-main)' }} />
+        <i
+          className='tabler-arrows-left-right'
+          style={{ fontSize: '16px', color: 'var(--mui-palette-secondary-main)' }}
+        />
       </Button>
     </Box>
   )
 }
 
 export default AutoCompleteSwitch
-

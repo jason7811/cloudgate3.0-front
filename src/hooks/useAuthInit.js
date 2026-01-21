@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect } from 'react'
+
 import { useRouter } from 'next/navigation'
+
 import { useDispatch } from 'react-redux'
 import secureLocalStorage from 'react-secure-storage'
 
@@ -23,6 +25,7 @@ export const useAuthInit = () => {
     if (storedToken) {
       dispatch(setLoading(false))
     }
+
     // 토큰이 없으면 로딩 종료하고 로그인 페이지로 리다이렉트
     else {
       dispatch(setLoading(false))

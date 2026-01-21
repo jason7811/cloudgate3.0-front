@@ -1,4 +1,5 @@
 import { Box, Typography } from '@mui/material'
+
 import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
 
 const bytesToMB = ({ bytes, fixed = 2 }) => {
@@ -35,4 +36,3 @@ const FileUploadLabel = ({
 }
 
 export default FileUploadLabel
-

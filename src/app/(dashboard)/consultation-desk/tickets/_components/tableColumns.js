@@ -11,14 +11,14 @@ export const createTableColumns = () => [
     label: '지점명',
     align: 'center',
     cellAlign: 'center',
-    width: '100px',
+    width: '100px'
   },
   {
     id: 'channel',
     label: '인입채널',
     align: 'center',
     cellAlign: 'center',
-    width: '120px',
+    width: '120px'
   },
   {
     id: 'priority',
@@ -26,7 +26,7 @@ export const createTableColumns = () => [
     align: 'center',
     cellAlign: 'center',
     width: '100px',
-    sortable: true,
+    sortable: true
   },
   {
     id: 'status',
@@ -102,7 +102,7 @@ export const createTableColumns = () => [
     label: '담당자',
     align: 'center',
     cellAlign: 'center',
-    width: '100px',
+    width: '100px'
   },
   {
     id: 'requestDate',
@@ -151,6 +151,7 @@ export const createTableColumns = () => [
     cellAlign: 'center',
     render: (value, row) => {
       if (!row.tags || row.tags.length === 0) return '-'
+
       return (
         <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', justifyContent: 'center' }}>
           {row.tags.map((tag, index) => (

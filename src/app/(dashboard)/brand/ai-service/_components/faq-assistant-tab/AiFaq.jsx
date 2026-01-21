@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+
 import { useSearchParams } from 'next/navigation'
 
 /* Mui Imports */
@@ -42,11 +43,13 @@ const AiFaq = () => {
 
   const handleConfirmDialogClose = buttonName => {
     setConfirmDialogOpen(false)
+
     if (buttonName === 'ok') {
       // 실제 삭제 로직 수행
       console.log('어시스턴트 삭제:', selectedAssistantId)
       setSuccessDialogOpen(true)
     }
+
     setSelectedAssistantId(null)
   }
 

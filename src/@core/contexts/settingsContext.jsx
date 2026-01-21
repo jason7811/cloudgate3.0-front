@@ -40,6 +40,7 @@ export const SettingsProvider = props => {
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false
+
       if (
         JSON.stringify(settingsCookie) !== '{}' &&
         JSON.stringify(settingsCookie) !== JSON.stringify(serverSettingsCookie)

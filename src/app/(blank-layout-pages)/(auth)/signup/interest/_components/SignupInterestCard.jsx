@@ -1,13 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import { Link } from '@mui/material'
+
+import { Link, Box } from '@mui/material'
 
 // MUI
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import Grid from '@mui/material/Grid2'
-import { Box } from '@mui/material'
 
 // Components
 import { SignupAuthCard, AuthCardContent } from '@/app/(blank-layout-pages)/(auth)/_components/shared'

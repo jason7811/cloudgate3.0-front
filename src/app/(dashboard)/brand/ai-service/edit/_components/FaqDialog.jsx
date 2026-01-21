@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useCallback, useMemo, useEffect } from 'react'
+
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 
@@ -55,6 +56,7 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
         question: data?.question || '',
         answer: data?.answer || ''
       }
+
       reset(initialValues)
     },
     [reset]

@@ -72,13 +72,17 @@ const CategoryInput = ({
         if (cat.data.uuid === id || cat.data.id === id) {
           return [...path, cat]
         }
+
         if (cat.children && cat.children.length > 0) {
           const found = findPath(id, cat.children, [...path, cat])
+
           if (found) return found
         }
       }
+
       return null
     }
+
     return findPath(categoryId, categoriesList)
   }
 
@@ -175,10 +179,13 @@ const CategoryInput = ({
                   selectedCategory.data.uuid || selectedCategory.data.id,
                   categories
                 )
+
                 if (!breadcrumb || breadcrumb.length === 0) return null
 
                 // breadcrumb을 문자열로 합치기
                 const lastIndex = breadcrumb.length - 1
+                const lastCategoryName = breadcrumb[breadcrumb.length - 1]?.name || ''
+
                 const beforeLastText =
                   breadcrumb.length > 0
                     ? breadcrumb.map(cat => {

@@ -1,6 +1,8 @@
 'use client'
 
 // ** MUI Imports
+import { useMemo } from 'react'
+
 import Checkbox from '@mui/material/Checkbox'
 import FormLabel from '@mui/material/FormLabel'
 import FormGroup from '@mui/material/FormGroup'
@@ -10,7 +12,6 @@ import FormControl from '@mui/material/FormControl'
 
 // ** Utils
 import { formatCheckedItems } from '@/utils/formatters'
-import { useMemo } from 'react'
 
 /**
  * CheckboxTwc - 커스텀 체크박스 UI 컴포넌트
@@ -50,6 +51,7 @@ const CheckboxTwc = props => {
   // 전체 선택 가능한 키 목록(비활성화 제외)
   const allEnabledKeys = useMemo(() => {
     if (!Array.isArray(listData?.data)) return []
+
     return listData.data
       .map(d => (setKey ? d?.[setKey] : d?.id))
       .filter(k => k !== undefined && k !== null && k !== '')
@@ -59,6 +61,7 @@ const CheckboxTwc = props => {
   const isAllChecked = useMemo(() => {
     if (!useAll) return false
     if (allEnabledKeys.length === 0) return false
+
     return allEnabledKeys.every(k => valueArray.includes(String(k)))
   }, [useAll, allEnabledKeys, valueArray])
 
@@ -71,6 +74,7 @@ const CheckboxTwc = props => {
     if (useAll && name === 'all') {
       newValue = checked ? allEnabledKeys.map(k => String(k)) : []
       callbackData({ [listData.id]: formatCheckedItems(newValue) })
+
       return
     }
 
@@ -120,14 +124,7 @@ const CheckboxTwc = props => {
           <FormControlLabel
             key='all'
             label='전체'
-            control={
-              <Checkbox
-                name='all'
-                checked={isAllChecked}
-                onChange={handleChange}
-                disabled={disabled}
-              />
-            }
+            control={<Checkbox name='all' checked={isAllChecked} onChange={handleChange} disabled={disabled} />}
           />
         )}
 

@@ -79,6 +79,7 @@ const typography = fontFamily => ({
     lineHeight: 1.16667,
     letterSpacing: '0.05rem'
   },
+
   // Custom Typography
   body1Medium: { fontSize: '0.9375rem', fontWeight: 500, lineHeight: 1.46667 },
   body2Medium: { fontSize: '0.8125rem', fontWeight: 500, lineHeight: 1.53846154 },

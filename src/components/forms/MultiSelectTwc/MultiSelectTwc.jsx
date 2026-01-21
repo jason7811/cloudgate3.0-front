@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useCallback } from 'react'
+
 import Chip from '@mui/material/Chip'
 import Checkbox from '@mui/material/Checkbox'
 
@@ -21,21 +22,26 @@ const MultiSelectTwc = props => {
 
   const options = useMemo(() => {
     const base = Array.isArray(listData?.data) ? listData.data : []
+
     if (!useAll) return base
+
     return [{ id: 'all', name: '전체' }, ...base]
   }, [listData, useAll])
 
   const selectedOptions = useMemo(() => {
     const ids = Array.isArray(value) ? value.map(String) : []
     const base = Array.isArray(listData?.data) ? listData.data : []
+
     return base.filter(opt => ids.includes(String(opt.id)))
   }, [listData, value])
 
   const isAllSelected = useMemo(() => {
     if (!useAll) return false
     const base = Array.isArray(listData?.data) ? listData.data : []
+
     if (base.length === 0) return false
     const ids = new Set((Array.isArray(value) ? value : []).map(String))
+
     return base.every(opt => ids.has(String(opt.id)))
   }, [listData, useAll, value])
 
@@ -47,13 +53,13 @@ const MultiSelectTwc = props => {
       if (useAll && picked.some(v => v?.id === 'all')) {
         const base = Array.isArray(listData?.data) ? listData.data : []
         const nextIds = isAllSelected ? [] : base.map(opt => String(opt.id))
+
         callbackData?.({ [listData.id]: nextIds })
+
         return
       }
 
-      const nextIds = picked
-        .filter(v => v && v.id !== 'all')
-        .map(v => String(v.id))
+      const nextIds = picked.filter(v => v && v.id !== 'all').map(v => String(v.id))
 
       callbackData?.({ [listData.id]: nextIds })
     },
@@ -82,7 +88,7 @@ const MultiSelectTwc = props => {
         const optionId = String(option?.id)
         const isAllOption = useAll && optionId === 'all'
         const checked = isAllOption ? isAllSelected : selected
-        
+
         // key를 분리하여 직접 전달
         const { key, ...otherLiProps } = liProps
 
@@ -106,14 +112,17 @@ const MultiSelectTwc = props => {
           .filter((v, idx, arr) => {
             // "전체" 옵션 제외
             if (v?.id === 'all') return false
+
             // 중복 제거 (같은 id가 여러 번 나타나는 경우)
             const firstIndex = arr.findIndex(item => String(item?.id) === String(v?.id))
+
             return idx === firstIndex
           })
           .map((option, filteredIndex) => {
             // 원본 배열에서의 실제 index 찾기
             const originalIndex = tagValue.findIndex(v => String(v?.id) === String(option?.id))
             const { key, ...tagProps } = getTagProps({ index: originalIndex })
+
             return (
               <Chip
                 {...tagProps}
@@ -123,6 +132,7 @@ const MultiSelectTwc = props => {
               />
             )
           })
+
         return filtered
       }}
     />
@@ -130,4 +140,3 @@ const MultiSelectTwc = props => {
 }
 
 export default MultiSelectTwc
-

@@ -96,6 +96,7 @@ const MenuItem = (props, ref) => {
 
       if (hrefParts.length > 1) {
         const searchParamsFromHref = new URLSearchParams(hrefParts[1])
+
         hrefBrandId = searchParamsFromHref.get('brandId')
       }
 

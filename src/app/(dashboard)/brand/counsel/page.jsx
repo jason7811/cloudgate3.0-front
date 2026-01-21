@@ -1,8 +1,11 @@
 'use client'
 
 import { Suspense } from 'react'
+
 import { useSearchParams } from 'next/navigation'
+
 import Grid from '@mui/material/Grid2'
+
 import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 import CounselCategory from './_components/counsel-category-tab/CounselCategory'
 import CounselTemplate from './_components/counsel-template-tab/CounselTemplate'
@@ -29,7 +32,11 @@ function CounselPageContent() {
   return (
     <Grid container rowSpacing={6}>
       <Grid size={12}>
-        <TitleHeader title={currentConfig.title} subtitle={currentConfig.subtitle} tooltipContent={currentConfig.tooltipContent} />
+        <TitleHeader
+          title={currentConfig.title}
+          subtitle={currentConfig.subtitle}
+          tooltipContent={currentConfig.tooltipContent}
+        />
       </Grid>
       <Grid size={12}>{renderTabContent()}</Grid>
     </Grid>

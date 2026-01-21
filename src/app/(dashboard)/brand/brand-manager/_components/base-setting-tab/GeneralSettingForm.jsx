@@ -1,15 +1,20 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+
 import { useSearchParams } from 'next/navigation'
+
 import { Controller, useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
+
+import Grid from '@mui/material/Grid2'
+
+import Button from '@mui/material/Button'
+
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 import { useBrandName } from '@/components/navigation/TitleHeader/hooks/useBrandName'
 
 /* MUI Imports */
-import Grid from '@mui/material/Grid2'
-import Button from '@mui/material/Button'
 
 /* Core Components Imports */
 import CustomTextField from '@core/components/mui/TextField'
@@ -58,6 +63,7 @@ const GeneralSettingForm = () => {
 
   const handleFileChange = event => {
     const file = event.target.files?.[0]
+
     if (file) {
       setUploadedFile(file)
     }
@@ -65,6 +71,7 @@ const GeneralSettingForm = () => {
 
   const handleRemoveFile = () => {
     setUploadedFile(null)
+
     // input 요소의 value를 리셋하여 같은 파일을 다시 선택할 수 있도록 함
     if (fileInputRef.current) {
       fileInputRef.current.value = ''

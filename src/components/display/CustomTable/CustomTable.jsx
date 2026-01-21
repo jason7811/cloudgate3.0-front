@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
+
 import Box from '@mui/material/Box'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
@@ -28,17 +29,19 @@ import dateFormatters from '@/utils/formatters/dateFormatter'
 // * 날짜 포맷팅 헬퍼 함수
 function formatDateCell(cellValue, dateLayout = 'vertical', timeFormat = 'HH:mm:ss') {
   if (!cellValue) return '-'
-  
+
   const { date, time } = dateFormatters.dateTimeToObject(cellValue)
+
   if (!date) return '-'
-  
+
   // timeFormat에 따라 시간 포맷팅 (HH:mm 또는 HH:mm:ss)
   let formattedTime = time
+
   if (time && timeFormat === 'HH:mm') {
     // HH:mm:ss에서 초 부분 제거
     formattedTime = time.substring(0, 5)
   }
-  
+
   if (dateLayout === 'horizontal') {
     // 한 줄로 표시 (날짜 시간)
     return (
@@ -75,9 +78,11 @@ function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
     return -1
   }
+
   if (b[orderBy] > a[orderBy]) {
     return 1
   }
+
   return 0
 }
 
@@ -91,6 +96,7 @@ function getComparator(order, orderBy) {
 // * 테이블 툴바 컴포넌트
 function EnhancedTableToolbar(props) {
   const { selected, title, rowsPerPage, onRowsPerPageChange, buttonList, onButtonEvent } = props
+
   return (
     <Toolbar
       disableGutters
@@ -106,6 +112,7 @@ function EnhancedTableToolbar(props) {
             const iconClass =
               button.icon ||
               (button.id === 'deleteRow' ? 'tabler-trash' : button.id === 'addRow' ? 'tabler-plus' : null)
+
             if (iconClass && button.name) {
               return (
                 <Button
@@ -131,6 +138,7 @@ function EnhancedTableToolbar(props) {
                   </IconButton>
                 )
               }
+
               if (button.name) {
                 return (
                   <Button
@@ -145,6 +153,7 @@ function EnhancedTableToolbar(props) {
                 )
               }
             }
+
             return null
           })}
         <FormControl size='small' sx={{ minWidth: 80 }}>
@@ -171,6 +180,7 @@ function EnhancedTableHead(props) {
   // 커스텀 정렬 아이콘 컴포넌트
   const CustomSortIcon = props => {
     const { direction } = props
+
     if (direction === 'desc') {
       return (
         <i
@@ -186,6 +196,7 @@ function EnhancedTableHead(props) {
         />
       )
     }
+
     return (
       <i
         className='tabler-chevron-down'
@@ -289,6 +300,7 @@ export default function CustomTable({
     if (!sortableColumns.includes(property)) return
 
     const isAsc = orderBy === property && order === 'asc'
+
     setOrder(isAsc ? 'desc' : 'asc')
     setOrderBy(property)
   }
@@ -297,10 +309,13 @@ export default function CustomTable({
   const handleSelectAllClick = event => {
     if (event.target.checked) {
       const newSelected = data.map(n => n.id)
+
       setSelected(newSelected)
       onSelectedChange?.(newSelected)
+
       return
     }
+
     setSelected([])
     onSelectedChange?.([])
   }
@@ -315,6 +330,7 @@ export default function CustomTable({
     } else {
       newSelected = selected.filter(selectedId => selectedId !== id)
     }
+
     console.log('선택된 항목:', newSelected)
     setSelected(newSelected)
     onSelectedChange?.(newSelected)
@@ -351,6 +367,7 @@ export default function CustomTable({
       // headCell에서 sortKey가 있으면 그것을 사용, 없으면 orderBy 사용
       const headCell = headCells.find(hc => hc.id === orderBy)
       const actualSortKey = headCell?.sortKey || orderBy
+
       unpinnedItems.sort(getComparator(order, actualSortKey))
     }
 
@@ -458,19 +475,21 @@ export default function CustomTable({
                     </TableCell>
                     {headCells.map((headCell, cellIndex) => {
                       const cellValue = row[headCell.id]
-                      
+
                       // render 함수가 있으면 우선 사용
                       let cellContent
+
                       if (headCell.render) {
                         cellContent = headCell.render(cellValue, row)
-                      } 
+                      }
+
                       // type = date 인 경우 날짜 포맷팅
                       else if (headCell.type === 'date') {
                         cellContent = formatDateCell(cellValue, headCell.dateLayout, headCell.timeFormat)
                       } else {
                         cellContent = cellValue
                       }
-                      
+
                       const isFirstCell = cellIndex === 0
                       const isPinned = row.isPinned === true
                       const showPinnedIcon = headCell.showPinnedIcon === true

@@ -2,8 +2,10 @@
 import { Suspense } from 'react'
 
 // MUI Imports
-import Box from '@mui/material/Box'
 import { useSearchParams } from 'next/navigation'
+
+import Box from '@mui/material/Box'
+
 import AuthyStep2 from './_components/AuthyStep2'
 import AuthyStep1 from './_components/AuthyStep1'
 

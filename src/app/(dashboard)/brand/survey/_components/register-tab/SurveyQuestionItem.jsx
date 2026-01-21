@@ -5,7 +5,9 @@
  * 질문 유형 선택, 질문 입력, 답변 입력, 액션 버튼을 포함하는 메인 컴포넌트
  */
 import { useState, useRef, useEffect } from 'react'
+
 import { useSearchParams } from 'next/navigation'
+
 import { Controller, useForm } from 'react-hook-form'
 
 /* MUI Components */
@@ -31,8 +33,10 @@ const SurveyQuestionItem = ({
 }) => {
   // 설문조사 유형 (single: 객관식 단일, multiple: 객관식 복수, subjective: 주관식)
   const [surveyType, setSurveyType] = useState('single')
+
   // 답변 필수 여부
   const [replyRequired, setReplyRequired] = useState('')
+
   // 객관식 답변 항목 목록
   const [answerItems, setAnswerItems] = useState([{ id: 1, value: '' }])
 
@@ -78,6 +82,7 @@ const SurveyQuestionItem = ({
 
   const changeQuestion = event => {
     const question = event.target.value
+
     requestRef.current = {
       ...requestRef.current,
       title: question
@@ -93,6 +98,7 @@ const SurveyQuestionItem = ({
   // 설문조사 유형 변경 핸들러
   const handleSurveyTypeChange = newType => {
     setSurveyType(newType)
+
     // 유형 변경 시 답변 항목 초기화
     setAnswerItems([{ id: 1, value: '' }])
 
@@ -109,9 +115,12 @@ const SurveyQuestionItem = ({
   // 객관식 답변 추가 핸들러
   const handleAddAnswer = () => {
     let buttons = []
+
     setAnswerItems(prev => {
       const newId = Math.max(...prev.map(item => item.id), 0) + 1
+
       buttons = [...prev, { id: newId, value: '' }]
+
       return [...prev, { id: newId, value: '' }]
     })
 

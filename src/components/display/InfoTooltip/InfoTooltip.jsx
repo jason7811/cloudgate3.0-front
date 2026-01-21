@@ -9,7 +9,13 @@ const NoMaxWidthTooltip = styled(({ className, ...props }) => <Tooltip {...props
 })
 
 // ** 툴팁 컴포넌트
-const InfoTooltip = ({ content, iconSize = '20px', icon = 'tabler-info-circle', color = 'var(--mui-palette-text-primary)', sx }) => {
+const InfoTooltip = ({
+  content,
+  iconSize = '20px',
+  icon = 'tabler-info-circle',
+  color = 'var(--mui-palette-text-primary)',
+  sx
+}) => {
   const isString = typeof content === 'string'
 
   return (
@@ -27,12 +33,12 @@ const InfoTooltip = ({ content, iconSize = '20px', icon = 'tabler-info-circle', 
         }
         sx={sx}
       >
-        <i 
-          className={`${icon} cursor-default`} 
-          style={{ 
-            fontSize: iconSize, 
-            color: color 
-          }} 
+        <i
+          className={`${icon} cursor-default`}
+          style={{
+            fontSize: iconSize,
+            color: color
+          }}
         />
       </NoMaxWidthTooltip>
     </>

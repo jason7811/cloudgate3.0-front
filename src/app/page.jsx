@@ -1,7 +1,9 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
+
+import { useRouter } from 'next/navigation'
+
 import secureLocalStorage from 'react-secure-storage'
 
 export default function RootPage() {
@@ -9,6 +11,7 @@ export default function RootPage() {
 
   useEffect(() => {
     const token = secureLocalStorage.getItem('token')
+
     if (token) {
       router.push('/dashboard')
     } else {

@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useMemo, useCallback } from 'react'
+
 import { useSearchParams, useRouter } from 'next/navigation'
+
 import Grid from '@mui/material/Grid2'
 
 import { SearchFilterBox } from '@/components/forms/SearchFilterBox'
@@ -16,8 +18,10 @@ function CounselCategory() {
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
   const router = useRouter()
+
   const initialTableData = useMemo(() => {
     const list = mockCounselCategoryResponse?.[brandId] ?? []
+
     return list.map((item, idx) => ({ ...item, id: item.counselId, num: idx + 1 }))
   }, [brandId])
 
@@ -51,7 +55,7 @@ function CounselCategory() {
         defaultValue: 'Y',
         isRow: true
       },
-       {
+      {
         id: 'counselType',
         type: 'autocomplete',
         label: '상담 채널',
@@ -66,7 +70,7 @@ function CounselCategory() {
           { id: 'TALK_NAVER', name: '네이버' },
           { id: 'TALK_OTHER', name: '기타' }
         ]
-      },
+      }
     ],
     []
   )
@@ -88,10 +92,13 @@ function CounselCategory() {
         // 기간 필터링
         if (startDate && endDate && item.regDate) {
           const reg = parseDateTime(item.regDate)
+
           if (reg) {
             const start = new Date(startDate)
+
             start.setHours(0, 0, 0, 0)
             const end = new Date(endDate)
+
             end.setHours(23, 59, 59, 999)
 
             if (reg < start || reg > end) return false
@@ -121,7 +128,6 @@ function CounselCategory() {
     setHasSearched(false)
   }, [initialTableData])
 
-
   // 테이블 헤더 정의
   const headCells = useMemo(
     () => [
@@ -130,13 +136,13 @@ function CounselCategory() {
         label: 'NO',
         align: 'center',
         cellAlign: 'center',
-        width: '80px',
+        width: '80px'
       },
       {
         id: 'counselTitle',
         label: '상담 유형',
         align: 'center',
-        cellAlign: 'left',
+        cellAlign: 'left'
       },
       {
         id: 'regDate',
@@ -169,9 +175,13 @@ function CounselCategory() {
         align: 'center',
         cellAlign: 'center',
         width: '60px',
-        render: (value, row) => 
+        render: (value, row) =>
           row.description ? (
-            <InfoTooltip content={row.description} color='var(--mui-palette-text-secondary)' icon='tabler-clipboard-list' />
+            <InfoTooltip
+              content={row.description}
+              color='var(--mui-palette-text-secondary)'
+              icon='tabler-clipboard-list'
+            />
           ) : (
             '-'
           )
@@ -182,10 +192,10 @@ function CounselCategory() {
 
   const buttonList = useMemo(() => {
     return [
-      {id: 'deleteRow'},
-      {id: 'addRow'},
-      {id: 'setting', name: '사용 설정'},
-      {id: 'sampleDownload', name: '내보내기', icon: 'tabler-upload', variant: 'tonal', color: 'success'}
+      { id: 'deleteRow' },
+      { id: 'addRow' },
+      { id: 'setting', name: '사용 설정' },
+      { id: 'sampleDownload', name: '내보내기', icon: 'tabler-upload', variant: 'tonal', color: 'success' }
     ]
   }, [])
 
@@ -196,19 +206,22 @@ function CounselCategory() {
 
   const handleButtonEvent = (event, { id, selected }) => {
     if (id === 'addRow') {
-    router.push(`/brand/counsel/register/?brandId=${brandId}&tab=counsel+type`)
+      router.push(`/brand/counsel/register/?brandId=${brandId}&tab=counsel+type`)
     } else if (id === 'deleteRow') {
       if (selected.length === 0) return
       setDeleteAlertOpen(true)
     }
   }
 
-  
-
   return (
     <Grid container rowSpacing={6}>
       <Grid size={12}>
-        <SearchFilterBox searchList={searchList} onSearch={handleSearch} initialSearchData={{}} onReset={handleResetSearch} />
+        <SearchFilterBox
+          searchList={searchList}
+          onSearch={handleSearch}
+          initialSearchData={{}}
+          onReset={handleResetSearch}
+        />
       </Grid>
       <Grid size={12}>
         <BaseCard>
@@ -220,8 +233,12 @@ function CounselCategory() {
             onSelectedChange={setSelectedIds}
             buttonList={buttonList}
             onButtonEvent={handleButtonEvent}
-            emptyMessage={hasSearched && filteredData.length === 0 ? '검색 결과가 없습니다.\n다른 조건으로 검색해보세요.' : '등록된 상담 유형이 없습니다.'}
-          /> 
+            emptyMessage={
+              hasSearched && filteredData.length === 0
+                ? '검색 결과가 없습니다.\n다른 조건으로 검색해보세요.'
+                : '등록된 상담 유형이 없습니다.'
+            }
+          />
         </BaseCard>
       </Grid>
     </Grid>

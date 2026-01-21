@@ -1,9 +1,18 @@
 'use client'
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
+
 import Grid from '@mui/material/Grid2'
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
+
+import RadioGroup from '@mui/material/RadioGroup'
+
+import Radio from '@mui/material/Radio'
+
+import Typography from '@mui/material/Typography'
+
+import FormControlLabel from '@mui/material/FormControlLabel'
 
 import { BaseCard, BaseCardContent } from '@/@brand/components'
 import CustomTextField from '@/@core/components/mui/TextField'
@@ -13,11 +22,8 @@ import { DatePresetSelector } from '@/components/forms/PresetSelector'
 import { CheckboxTwc } from '@/components/forms/Checkbox'
 import { MultiSelectTwc } from '@/components/forms/MultiSelectTwc'
 import AutoCompleteSwitch from '@/components/forms/AutoCompleteSwitch/AutoCompleteSwitch'
-import RadioGroup from '@mui/material/RadioGroup'
-import Radio from '@mui/material/Radio'
-import Typography from '@mui/material/Typography'
+
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
-import FormControlLabel from '@mui/material/FormControlLabel'
 
 /**
  * TicketSearchForm - 티켓 검색 필터 박스 컴포넌트
@@ -82,6 +88,7 @@ const SearchFilterBox = ({
 
       if (defaultValue !== undefined) {
         initData[id] = defaultValue
+
         return
       }
 
@@ -102,7 +109,7 @@ const SearchFilterBox = ({
         case 'datePreset':
           initData[id] = { startDate: null, endDate: null, selectedPreset: null }
           break
-        case 'multiSelect': 
+        case 'multiSelect':
           initData[id] = []
           break
         case 'autocompleteSwitch':
@@ -126,7 +133,9 @@ const SearchFilterBox = ({
     return searchList.some(item => {
       if (!item.required) return false
       const v = searchData[item.id]
+
       if (Array.isArray(v)) return v.length === 0
+
       return !v
     })
   }
@@ -136,6 +145,7 @@ const SearchFilterBox = ({
    */
   const handleChangeText = event => {
     const { name, value } = event.target
+
     const updated = {
       ...searchData,
       [name]: value
@@ -211,6 +221,7 @@ const SearchFilterBox = ({
    */
   const handleAutocompleteChange = (item, newValue) => {
     const value = newValue ? newValue.id : ''
+
     const updated = {
       ...searchData,
       [item.id]: value
@@ -231,7 +242,7 @@ const SearchFilterBox = ({
    */
   const handleDateRangeChange = (item, dates) => {
     const [start, end] = dates
-    
+
     // 함수형 업데이트로 최신 상태 참조하여 selectedPreset 유지
     setSearchData(prev => ({
       ...prev,
@@ -283,6 +294,7 @@ const SearchFilterBox = ({
    */
   const handleReset = useCallback(() => {
     const resetData = searchInit(searchList)
+
     setSearchData(resetData)
 
     if (onReset) {
@@ -296,6 +308,7 @@ const SearchFilterBox = ({
   const filterOptions = (options, { inputValue }) => {
     if (!inputValue) return options
     const searchLower = inputValue.toLowerCase()
+
     return options.filter(option => option.name?.toLowerCase().includes(searchLower))
   }
 
@@ -304,6 +317,7 @@ const SearchFilterBox = ({
    */
   const getAllAutocompleteOption = useCallback(item => {
     const name = item.allLabel || item.placeholder || '전체'
+
     return { id: 'all', name }
   }, [])
 
@@ -312,6 +326,7 @@ const SearchFilterBox = ({
    */
   const getAutocompleteValue = item => {
     const value = searchData[item.id]
+
     if (!value) return null
 
     // all 옵션 처리
@@ -332,6 +347,7 @@ const SearchFilterBox = ({
         sx: { flexGrow: 1, minWidth: 300 }
       }
     }
+
     if (item.breakpoints) {
       return item.breakpoints
     }
@@ -419,7 +435,7 @@ const SearchFilterBox = ({
               name={item.id}
               value={searchData[item.id] || ''}
               onChange={event => handleRadioChange(item.id, event.target.value)}
-              sx={{ 
+              sx={{
                 display: 'flex',
                 flexDirection: item.isRow === true ? 'row' : 'column',
                 flexWrap: 'nowrap',
@@ -433,7 +449,7 @@ const SearchFilterBox = ({
                     value={option.id || option.value}
                     control={<Radio />}
                     label={option.name || option.label}
-                    sx={{ 
+                    sx={{
                       margin: 0,
                       whiteSpace: 'nowrap',
                       '& .MuiFormControlLabel-label': {
@@ -449,9 +465,7 @@ const SearchFilterBox = ({
         {/* Autocomplete */}
         {item.type === 'autocomplete' && (
           <CustomAutocomplete
-            options={
-              item.useAll === true ? [getAllAutocompleteOption(item), ...(item.data || [])] : item.data || []
-            }
+            options={item.useAll === true ? [getAllAutocompleteOption(item), ...(item.data || [])] : item.data || []}
             getOptionLabel={option => option.name || ''}
             value={getAutocompleteValue(item)}
             onChange={(event, newValue) => handleAutocompleteChange(item, newValue)}
@@ -482,9 +496,11 @@ const SearchFilterBox = ({
           item.render &&
           item.render(searchData[item.id], searchData, updatedData => {
             setSearchData(prev => ({ ...prev, ...updatedData }))
+
             if (callbackEvent) {
               Object.keys(updatedData).forEach(key => {
                 const matchedItem = searchList.find(i => i.id === key)
+
                 if (matchedItem) {
                   callbackEvent({
                     callbackType: 'searchValue',

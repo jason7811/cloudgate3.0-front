@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+
 import { useSearchParams } from 'next/navigation'
+
 import { Controller, useForm } from 'react-hook-form'
 
 /* MUI Components */
@@ -51,11 +53,13 @@ const SurveySetting = () => {
   })
 
   const surveyMessage = watch('surveyMessage')
+
   // const inputCount = getByteLength(surveyMessage)
 
   // 상태 변경 핸들러 통합
   const handleStateChange = (field, event) => {
     const value = event.target.value
+
     switch (field) {
       case 'surveyUse':
         setSurveyUse(value)
@@ -79,6 +83,7 @@ const SurveySetting = () => {
     hasActiveSurveys: false,
     hasDuplicatedSurveys: false
   })
+
   const allowSurveySettings = useRef(false)
   const savedUseSurvey = useRef(false)
   const messageTemplateId = useRef(0)
@@ -93,7 +98,9 @@ const SurveySetting = () => {
       .then(response => {
         const data = response.data
         const option = data.surveyCustomOption
+
         setSurveyUse(option.USE_SURVEY ? 'used' : 'unused')
+
         // setCallSendChannel(option.SURVEY_NUMBER_SEND_CHANNEL)
         setChannelType('TALK')
         setTalkAutoSendTime(option.SEND_TIMING)
@@ -115,11 +122,13 @@ const SurveySetting = () => {
   const clickSaveButton = () => {
     if (!surveyMessage || !surveyMessage.length) {
       setSaveFieldError(true)
+
       return
     }
 
     const regex = /(\u00a9|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/g
     const removeEmojis = surveyMessage.replace(regex, '')
+
     if (removeEmojis.length !== surveyMessage.length) {
       setAlertMessage({
         title: '',
@@ -127,6 +136,7 @@ const SurveySetting = () => {
         useCancel: false
       })
       setAlertOpen(true)
+
       return
     }
 
@@ -356,6 +366,7 @@ const SurveySetting = () => {
                 render={({ field }) => {
                   const handleChange = e => {
                     const newValue = e.target.value
+
                     // const byteLength = getByteLength(newValue)
 
                     // // 바이트 길이가 200을 초과하지 않으면 업데이트
@@ -366,6 +377,7 @@ const SurveySetting = () => {
                     if (e.target.value.length > 1000) return
                     field.onChange(e)
                   }
+
                   // SMS 선택 시 44바이트 초과 여부에 따라 label과 limit 결정
                   // const isSMSMode = channelType === 'TALK_CALL' && callSendChannel === 'SMS'
                   // const shouldUseLMS = isSMSMode && inputCount > 44

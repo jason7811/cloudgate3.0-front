@@ -27,6 +27,7 @@ const WaitingGuideForm = () => {
   const handleSave = () => {
     console.log('저장')
   }
+
   const handleChange = event => {
     setWaitingGuideEnabled(event.target.value)
   }

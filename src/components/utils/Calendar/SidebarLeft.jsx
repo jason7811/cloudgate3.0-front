@@ -61,6 +61,7 @@ const SidebarLeft = props => {
   const handleSidebarToggleSidebar = () => {
     // 날짜가 선택되지 않았으면 오늘 날짜로 설정
     const clickedDate = calendarStore.selectedDate ? new Date(calendarStore.selectedDate) : new Date()
+
     clickedDate.setHours(0, 0, 0, 0)
 
     // selectedDate가 없으면 오늘 날짜로 설정
@@ -70,7 +71,9 @@ const SidebarLeft = props => {
 
     const eventOnDate = calendarStore.filteredEvents.find(event => {
       const eventDate = new Date(event.start)
+
       eventDate.setHours(0, 0, 0, 0)
+
       return eventDate.getTime() === clickedDate.getTime()
     })
 
@@ -88,12 +91,14 @@ const SidebarLeft = props => {
         })
       )
     }
+
     handleAddEventSidebarToggle()
   }
 
   const handleDateClick = date => {
     if (!date) return
     const clickedDate = new Date(date)
+
     clickedDate.setHours(0, 0, 0, 0)
     dispatch(selectedDate(clickedDate))
   }
@@ -148,6 +153,7 @@ const SidebarLeft = props => {
         onMonthChange={date => {
           if (date) {
             const newMonth = new Date(date.getFullYear(), date.getMonth(), 1)
+
             dispatch(setCurrentMonth(newMonth))
           }
         }}

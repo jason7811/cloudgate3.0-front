@@ -13,6 +13,8 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { Controller, useForm } from 'react-hook-form'
 
 // Custom Components
+import { Typography } from '@mui/material'
+
 import CustomDialogTitle from '../../../dialog/BaseDialog/CustomDialogTitle'
 import PasswordField from '@/app/(blank-layout-pages)/(auth)/_components/shared/PasswordField'
 
@@ -20,7 +22,6 @@ import PasswordField from '@/app/(blank-layout-pages)/(auth)/_components/shared/
 import { AlertTwc } from '@/components/dialog/AlertTwc'
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 import { useAlert } from '@/components/dialog/AlertTwc'
-import { Typography } from '@mui/material'
 
 const changePasswordSchema = VALIDATION_SCHEMAS.changePassword
 
@@ -92,6 +93,7 @@ const ChangePasswordDialog = ({ isOpen, callbackClose }) => {
   // 완료 알림 닫기 핸들러
   const handleAlertClose = buttonName => {
     closeAlert()
+
     if (buttonName === 'ok') {
       // 알림 닫은 후 다이얼로그도 닫기
       dialogCloseAlert()

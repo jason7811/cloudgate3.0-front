@@ -15,7 +15,7 @@
  * - 연동완료: isLinked=true
  */
 
-// !TODO: 실제 서버에서 내려주는 데이터로 변경 필요 
+// !TODO: 실제 서버에서 내려주는 데이터로 변경 필요
 const channelDataByBrand = {
   6737: [
     {
@@ -35,6 +35,7 @@ const channelDataByBrand = {
       isLinked: false,
       linkedDate: '2024-01-22',
       status: 'pending',
+
       // 연동 완료 상태 데이터
       messageSenderNumbers: ['01012345678', '01087654321'],
       messageOptOutNumber: 'yes',
@@ -56,6 +57,7 @@ const channelDataByBrand = {
       icon: '/images/icon/kakao_alarm_icon.svg',
       title: '카카오 알림톡',
       isLinked: true,
+
       // 연동 완료 상태 데이터
       kakaoAlarmChannelId: '@twc_cloudgate',
       kakaoAlarmChannelPhoneNumber: '01012345678'
@@ -78,6 +80,7 @@ const channelDataByBrand = {
       isLinked: false,
       status: 'pending',
       linkedDate: '2024-01-10',
+
       // 연동 완료 상태 데이터
       kakaoCounselChannelId: '@twc_cloudgate',
       kakaoCounselChannelPhoneNumber: '01012345678',

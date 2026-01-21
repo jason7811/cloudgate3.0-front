@@ -21,6 +21,7 @@ import { QuestionInputStyle, AnswerOptionIcon } from '../style'
 const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswerItemsChange, saveFieldError }) => {
   // 내부 답변 항목 상태 (외부에서 관리하지 않는 경우)
   const [internalAnswerItems, setInternalAnswerItems] = useState([{ id: 1, value: '' }])
+
   // 현재 포커스된 답변 항목 ID
   const [focusedInputId, setFocusedInputId] = useState(null)
 
@@ -63,6 +64,7 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
   // 답변 내용 변경 핸들러
   const handleAnswerChange = (id, value) => {
     const updateAnswerItems = answerItems.map(item => (item.id === id ? { ...item, value } : item))
+
     // 한글 입력 중 깨짐 방지를 위해 answersList도 직접 업데이트
     setAnswersList(prevList => prevList.map(item => (item.id === id ? { ...item, value } : item)))
     setAnswerItems(updateAnswerItems)
@@ -72,7 +74,9 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
   const handleRemoveAnswer = id => {
     if (answerItems.length > 1) {
       const filtered = answerItems.filter(item => item.id !== id)
+
       setAnswerItems(filtered)
+
       if (focusedInputId === id) {
         setFocusedInputId(null)
       }
@@ -95,6 +99,7 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
   useEffect(() => {
     // 이전 값과 비교해서 실제로 변경되었을 때만 업데이트
     const prevItems = prevAnswerItemsRef.current
+
     // id 비교에서 id 동일해도 value가 달라질수있어서 value 비교로 변경함
     const prevIds = prevItems.map(item => item.value).join(',')
     const currentIds = answerItems.map(item => item.value).join(',')
@@ -111,6 +116,7 @@ const OptionalAnswer = ({ filterType, answerItems: externalAnswerItems, onAnswer
     <Box ref={answersListRef} sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {answersList.map(item => {
         const isFocused = focusedInputId === item.id
+
         return (
           <Box key={item.id} className='item-draggable' sx={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <CustomTextField

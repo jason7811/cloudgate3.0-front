@@ -2,6 +2,7 @@
 
 // React Imports
 import { useState, useEffect, useRef } from 'react'
+
 import { Controller, useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 
@@ -23,6 +24,7 @@ import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import CustomTextField from '@/@core/components/mui/TextField'
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 import { FileUploadInputSection, PhoneNumberInputSection } from './view'
+
 // Utils Imports
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 
@@ -96,6 +98,7 @@ const MessageDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
           // 파일 경로에서 파일명만 추출
           const fileName = channel.messageCertificateFile.split('/').pop()
           const fileDisplay = { name: fileName }
+
           initialCertificateFile = fileDisplay
           setCertificateFile(fileDisplay)
           setValue('certificateFile', fileDisplay, { shouldValidate: true })
@@ -105,6 +108,7 @@ const MessageDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
           // 파일 경로에서 파일명만 추출
           const fileName = channel.messageBusinessFile.split('/').pop()
           const fileDisplay = { name: fileName }
+
           initialBusinessFile = fileDisplay
           setBusinessFile(fileDisplay)
           setValue('businessFile', fileDisplay, { shouldValidate: true })
@@ -133,6 +137,7 @@ const MessageDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   // 파일 변경 핸들러
   const handleFileChange = (type, event) => {
     const file = event.target.files?.[0]
+
     if (file) {
       if (type === 'certificate') {
         setCertificateFile(file)
@@ -163,10 +168,12 @@ const MessageDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
     if (!isValid) return false
 
     const hasValidSenderNumber = watchedSenderNumbers?.some(num => num && num.trim() !== '')
+
     if (!hasValidSenderNumber) return false
 
     if (optOutNumber === 'yes') {
       const hasValidOptOutNumber = watchedOptOutNumbers?.some(num => num && num.trim() !== '')
+
       if (!hasValidOptOutNumber) return false
     }
 
@@ -179,6 +186,7 @@ const MessageDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
 
   const handleConfirmUnlinkDialogClose = buttonName => {
     setConfirmUnlinkDialogOpen(false)
+
     if (buttonName === 'ok') {
       // 실제 연동 해지 로직 수행
       console.log('연동 해지')
@@ -194,6 +202,7 @@ const MessageDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   // 연동 완료 또는 연동 요청 중일 때는 수정 불가, 반려일 때는 수정 가능
   const isInputDisabled = isLinked || status === 'pending'
   const isRejected = status === 'rejected'
+
   // 연동 완료 또는 연동 요청 중일 때는 Chip으로 표시 (수정 불가 상태)
   const isReadOnly = isLinked || status === 'pending'
 
@@ -201,6 +210,7 @@ const MessageDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
     if (isLinked) return '연동 완료'
     if (status === 'pending') return '연동 요청 중'
     if (status === 'rejected') return '반려'
+
     return '연동 전'
   }
 
@@ -208,14 +218,17 @@ const MessageDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
     // 연동 완료 상태일 때는 바로 닫기
     if (isLinked) {
       onClose()
+
       return
     }
+
     // 연동 전 상태일 때는 확인 다이얼로그 표시
     setConfirmLinkDialogOpen(true)
   }
 
   const handleConfirmLinkDialogClose = buttonName => {
     setConfirmLinkDialogOpen(false)
+
     if (buttonName === 'ok') {
       // 실제 연동 요청 로직 수행
       console.log('연동 요청:', watch())
@@ -229,6 +242,7 @@ const MessageDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
 
   const handleConfirmCancelDialogClose = buttonName => {
     setConfirmCancelRequestDialogOpen(false)
+
     if (buttonName === 'ok') {
       // 실제 요청 취소 로직 수행
       console.log('요청 취소')
@@ -317,10 +331,12 @@ const MessageDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
                     onChange={e => {
                       if (isLinked) return
                       field.onChange(e.target.value)
+
                       if (e.target.value === 'no') {
                         setValue('optOutNumbers', [''], { shouldValidate: true })
                       } else if (e.target.value === 'yes') {
                         const currentOptOutNumbers = watchedOptOutNumbers || []
+
                         if (currentOptOutNumbers.length === 0) {
                           setValue('optOutNumbers', [''], { shouldValidate: true })
                         }

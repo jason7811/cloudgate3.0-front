@@ -67,6 +67,7 @@ const Menu = (props, ref) => {
         const submenuIndex = openSubmenuCopy.findIndex(submenu => submenu.id === id)
         const submenuExists = submenuIndex >= 0
         const isAccordion = subMenuOpenBehavior === 'accordion'
+
         // 같은 level의 비활성 서브메뉴 찾기 (모든 level에 적용)
         const inactiveSubmenuIndex = openSubmenuCopy.findIndex(submenu => !submenu.active && submenu.level === level)
 

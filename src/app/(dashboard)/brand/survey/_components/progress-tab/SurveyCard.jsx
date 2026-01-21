@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+
 import { useSearchParams, useRouter } from 'next/navigation'
 
 /* MUI Imports */
@@ -37,6 +38,7 @@ const ActionButton = ({ buttonType, sx, surveyId, onClick }) => {
     </Button>
   )
 }
+
 /**
  * 설문보기 및 상태별 액션 버튼
  */
@@ -59,6 +61,7 @@ const SurveyActionButtons = ({ surveyType, surveyId }) => {
       })
       .then(result => {
         const option = JSON.parse(result.data.data.surveyData)
+
         api
           .surveyManageApi()
           .getCheckReserved({
@@ -68,6 +71,7 @@ const SurveyActionButtons = ({ surveyType, surveyId }) => {
           })
           .then(result => {
             const data = result.data
+
             if (data.code !== 0) {
               if (data.code === -16014) {
                 if (option.SEND_TIMING !== 'AGENT_END_COUNSELING') {
@@ -77,6 +81,7 @@ const SurveyActionButtons = ({ surveyType, surveyId }) => {
                       '동일한 기간에 진행 중인 설문조사가 있습니다.<br>설문조사 설정에서 톡 상담 시 자동전송 시점을<br/><strong>"상담사 상담 종료 시"</strong>로 변경하고 다시 시도해주세요.'
                   })
                   setAlertOpen(true)
+
                   return
                 }
               } else {
@@ -243,6 +248,7 @@ export const SurveyCard = ({ survey }) => {
 
   // 설문보기/상태별 액션 버튼을 extraContent로 전달
   const isScheduled = actualStatus === 'scheduled'
+
   const extraContent = (
     <Box
       sx={{

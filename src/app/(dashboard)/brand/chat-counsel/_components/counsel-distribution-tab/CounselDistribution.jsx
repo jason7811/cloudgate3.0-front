@@ -1,14 +1,16 @@
 import { useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
+
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
-import { BaseCard, BaseCardContent } from '@/@brand/components'
-import { Typography } from '@mui/material'
+
+import { Typography, Radio } from '@mui/material'
 import Button from '@mui/material/Button'
 import RadioGroup from '@mui/material/RadioGroup'
-import { Radio } from '@mui/material'
 import InputAdornment from '@mui/material/InputAdornment'
 import Tooltip from '@mui/material/Tooltip'
+
+import { BaseCard, BaseCardContent } from '@/@brand/components'
 import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
 import { SelectTwc } from '@/components/forms/SelectTwc'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
@@ -146,6 +148,7 @@ function CounselDistribution() {
     if (parentId) {
       setCategories(prevCategories => {
         const cats = prevCategories || []
+
         const updateCategory = (catsList, targetId) => {
           return catsList.map(cat => {
             if (cat.data.uuid === targetId || cat.data.id === targetId) {
@@ -154,20 +157,24 @@ function CounselDistribution() {
                 children: [...(cat.children || []), newCategory]
               }
             }
+
             if (cat.children && cat.children.length > 0) {
               return {
                 ...cat,
                 children: updateCategory(cat.children, targetId)
               }
             }
+
             return cat
           })
         }
+
         return updateCategory(cats, parentId)
       })
     } else {
       setCategories(prev => {
         const prevCategories = prev || []
+
         return [
           ...prevCategories,
           {
@@ -187,6 +194,7 @@ function CounselDistribution() {
   const handleDeleteCategory = categoryId => {
     setCategories(prevCategories => {
       const cats = prevCategories || []
+
       const deleteCategory = (catsList, targetId) => {
         return catsList
           .filter(cat => cat.data.uuid !== targetId && cat.data.id !== targetId)
@@ -197,9 +205,11 @@ function CounselDistribution() {
                 children: deleteCategory(cat.children, targetId)
               }
             }
+
             return cat
           })
       }
+
       return deleteCategory(cats, categoryId)
     })
 
@@ -211,6 +221,7 @@ function CounselDistribution() {
           startMessage: startMessage
         }
       }
+
       handleCategorySelect(startMessageCategory)
     }
   }
@@ -219,6 +230,7 @@ function CounselDistribution() {
   useEffect(() => {
     if (categories && categories.length > 0 && !selectedCategory) {
       const firstCategory = categories[0]
+
       if (firstCategory) {
         handleCategorySelect(firstCategory)
       }
@@ -345,6 +357,7 @@ function CounselDistribution() {
                     if (e.target.closest('[role="combobox"]') || e.target.closest('.MuiSelect-select')) {
                       return
                     }
+
                     setDistributionType('manual')
                   }}
                   sx={{ cursor: 'pointer' }}
@@ -422,6 +435,7 @@ function CounselDistribution() {
                     if (e.target.closest('[role="combobox"]') || e.target.closest('.MuiSelect-select')) {
                       return
                     }
+
                     setDistributionType('auto')
                   }}
                   sx={{ cursor: 'pointer' }}
@@ -557,4 +571,5 @@ function CounselDistribution() {
     </Grid>
   )
 }
+
 export default CounselDistribution

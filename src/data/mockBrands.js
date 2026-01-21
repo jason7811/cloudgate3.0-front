@@ -87,6 +87,7 @@ export const getBrandById = async brandId => {
 
   // 임시 데이터에서 찾기
   const brand = mockBrands.find(b => b.id === brandId)
+
   return Promise.resolve(brand || null)
 }
 

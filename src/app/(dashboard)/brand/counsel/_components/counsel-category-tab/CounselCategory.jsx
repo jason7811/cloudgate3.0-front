@@ -3,7 +3,6 @@
 import { useState, useMemo, useCallback } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
-import IconButton from '@mui/material/IconButton'
 
 import { SearchFilterBox } from '@/components/forms/SearchFilterBox'
 import { CustomTable } from '@/components/display/CustomTable'
@@ -11,6 +10,7 @@ import { BaseCard } from '@/@brand/components'
 
 import { mockCounselCategoryResponse } from '@/app/(dashboard)/brand/counsel/_components/shared/mockData'
 import { parseDateTime } from '@/utils/date/parseDateTime'
+import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
 
 function CounselCategory() {
   const searchParams = useSearchParams()
@@ -35,7 +35,6 @@ function CounselCategory() {
         id: 'dateRange',
         type: 'datePreset',
         label: '검색 기간',
-        useAllPreset: true,
         breakpoints: { size: 9.5 },
         defaultPreset: true,
         useAll: true
@@ -57,9 +56,15 @@ function CounselCategory() {
         type: 'autocomplete',
         label: '상담 채널',
         breakpoints: { size: 12 },
+        placeholder: '상담 유형을 검색하거나 선택하세요.',
         data: [
-          { id: 'TALK_MAIL', name: '채팅/메일' }
-          // 필요 시 타입 추가
+          { id: 'TALK_MAIL', name: '채팅/메일' },
+          { id: 'TALK_CALL', name: '전화' },
+          { id: 'TALK_FACEBOOK', name: '페이스북' },
+          { id: 'TALK_KAKAO', name: '카카오' },
+          { id: 'TALK_LINE', name: '라인' },
+          { id: 'TALK_NAVER', name: '네이버' },
+          { id: 'TALK_OTHER', name: '기타' }
         ]
       },
     ],
@@ -140,7 +145,8 @@ function CounselCategory() {
         cellAlign: 'center',
         width: '160px',
         type: 'date',
-        dateFormat: 'horizontal'
+        dateLayout: 'horizontal',
+        timeFormat: 'HH:mm'
       },
       {
         id: 'createName',
@@ -163,18 +169,12 @@ function CounselCategory() {
         align: 'center',
         cellAlign: 'center',
         width: '60px',
-        render: (value, row) => (
-          <IconButton
-            size='small'
-            onClick={e => {
-              e.stopPropagation()
-              // TODO: 설명 툴팁 또는 다이얼로그 표시
-              console.log('설명:', row.description)
-            }}
-          >
-            <i className='tabler-clipboard-list' style={{ fontSize: '20px', color: 'var(--mui-palette-text-secondary)' }} />
-          </IconButton>
-        )
+        render: (value, row) => 
+          row.description ? (
+            <InfoTooltip content={row.description} color='var(--mui-palette-text-secondary)' icon='tabler-clipboard-list' />
+          ) : (
+            '-'
+          )
       }
     ],
     []

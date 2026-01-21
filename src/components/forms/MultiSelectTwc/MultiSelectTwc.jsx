@@ -82,9 +82,12 @@ const MultiSelectTwc = props => {
         const optionId = String(option?.id)
         const isAllOption = useAll && optionId === 'all'
         const checked = isAllOption ? isAllSelected : selected
+        
+        // key를 분리하여 직접 전달
+        const { key, ...otherLiProps } = liProps
 
         return (
-          <li {...liProps}>
+          <li key={key} {...otherLiProps}>
             <Checkbox size='medium' checked={checked} sx={{ padding: 0, marginRight: 2, marginLeft: -2 }} />
             {getOptionLabel(option)}
           </li>

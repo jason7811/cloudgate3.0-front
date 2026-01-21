@@ -7,7 +7,7 @@ export const mockCounselCategoryResponse = {
     {
       counselId: 252378,
       counselTitle: '기타',
-      description: null,
+      description: '',
       regDate: '2025-06-19 13:53:29',
       available: false,
       isLastLevel: true,
@@ -33,7 +33,7 @@ export const mockCounselCategoryResponse = {
     {
       counselId: 252301,
       counselTitle: '재고/입고',
-      description: null,
+      description: '상품의 재고 여부 및 입고 예정일 관련 문의를 처리합니다.',
       regDate: '2025-06-10 11:05:30',
       available: true,
       isLastLevel: true,
@@ -46,7 +46,7 @@ export const mockCounselCategoryResponse = {
     {
       counselId: 252302,
       counselTitle: '사이즈/색상',
-      description: null,
+      description: '상품의 사이즈, 색상, 재질 등 상세 스펙 관련 문의를 처리합니다.',
       regDate: '2025-06-10 11:07:10',
       available: true,
       isLastLevel: true,

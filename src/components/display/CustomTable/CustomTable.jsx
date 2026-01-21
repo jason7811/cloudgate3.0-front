@@ -26,22 +26,29 @@ import { NoContentCard } from '@/components/cards/NoContentCard'
 import dateFormatters from '@/utils/formatters/dateFormatter'
 
 // * 날짜 포맷팅 헬퍼 함수
-function formatDateCell(cellValue, dateFormat = 'vertical') {
+function formatDateCell(cellValue, dateLayout = 'vertical', timeFormat = 'HH:mm:ss') {
   if (!cellValue) return '-'
   
   const { date, time } = dateFormatters.dateTimeToObject(cellValue)
   if (!date) return '-'
   
-  if (dateFormat === 'horizontal') {
+  // timeFormat에 따라 시간 포맷팅 (HH:mm 또는 HH:mm:ss)
+  let formattedTime = time
+  if (time && timeFormat === 'HH:mm') {
+    // HH:mm:ss에서 초 부분 제거
+    formattedTime = time.substring(0, 5)
+  }
+  
+  if (dateLayout === 'horizontal') {
     // 한 줄로 표시 (날짜 시간)
     return (
       <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
         <Typography variant='body2' color='text.primary'>
           {date}
         </Typography>
-        {time && (
+        {formattedTime && (
           <Typography variant='body2' color='text.secondary'>
-            {time}
+            {formattedTime}
           </Typography>
         )}
       </Box>
@@ -53,9 +60,9 @@ function formatDateCell(cellValue, dateFormat = 'vertical') {
         <Typography variant='body2' color='text.primary'>
           {date}
         </Typography>
-        {time && (
+        {formattedTime && (
           <Typography variant='body2' color='text.secondary'>
-            {time}
+            {formattedTime}
           </Typography>
         )}
       </Box>
@@ -459,7 +466,7 @@ export default function CustomTable({
                       } 
                       // type = date 인 경우 날짜 포맷팅
                       else if (headCell.type === 'date') {
-                        cellContent = formatDateCell(cellValue, headCell.dateFormat)
+                        cellContent = formatDateCell(cellValue, headCell.dateLayout, headCell.timeFormat)
                       } else {
                         cellContent = cellValue
                       }

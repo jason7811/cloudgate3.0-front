@@ -141,7 +141,7 @@ function CounselNotice() {
       width: '180px',
       sortable: true, // 정렬 가능
       type: 'date',
-      dateFormat: 'horizontal'
+      dateLayout: 'horizontal'
     },
     {
       id: 'isExposed',

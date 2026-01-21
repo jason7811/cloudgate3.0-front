@@ -117,7 +117,6 @@ export default function MyTicketsPage() {
         label: '상담유형',
         placeholder: '상담 유형 전체 검색하세요.',
         data: consultationTypeList,
-        useAll: true,
         expandable: true,
         selects: [
           { id: 'consultationTypeL', label: '상담 유형', placeholder: '대분류', data: consultationTypeList},

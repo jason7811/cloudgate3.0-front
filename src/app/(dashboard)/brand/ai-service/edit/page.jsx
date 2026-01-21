@@ -230,7 +230,7 @@ function AiServiceEditPageContent() {
       align: 'center',
       width: '130px',
       type: 'date',
-      dateFormat: 'vertical'
+      dateLayout: 'vertical'
     }
   ]
 

@@ -227,6 +227,7 @@ function CounselCategory() {
   }
 
   const setRootCategoryDescription = value => {
+    if (!value) {
       return
     }
     setCategories(list => {

@@ -116,10 +116,10 @@ const Navigation = props => {
       .getWorkplaceInfoData()
       .then(res => {
         if (!mounted) return
-        console.log('Navigation: getWorkplaceInfo raw ->', res)
+        // console.log('Navigation: getWorkplaceInfo raw ->', res)
         const maybeBody = res?.data ?? res
         const payload = maybeBody?.data ?? maybeBody
-        console.log('Navigation: getWorkplaceInfo payload ->', payload)
+        // console.log('Navigation: getWorkplaceInfo payload ->', payload)
         if (payload) {
           try {
             dispatch(setAgentAuthority(payload))

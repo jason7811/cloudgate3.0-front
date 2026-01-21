@@ -57,7 +57,6 @@ const AiFaq = () => {
 
   setValue('brandName', useBrandName(brandId))
 
-  // 사용 설정 라디오 옵션 (공통)
   const USE_OPTIONS = [
     { value: true, label: '사용' },
     { value: false, label: '사용 안 함' }
@@ -117,6 +116,8 @@ const AiFaq = () => {
       return
     }
 
+    // TODO: 사용중인 경우 삭제 버튼을 눌러도 동작안되도록 추가
+
     try {
       const Data = {
         assistantId: selectedAssistantId
@@ -133,7 +134,7 @@ const AiFaq = () => {
       console.error('어시스턴트 삭제 실패:', error)
       // TODO: 실패 안내 UI (toast, alert 등)
     } finally {
-      setSelectedAssistantId(null)
+      // setSelectedAssistantId(null)
     }
   }
 
@@ -173,16 +174,7 @@ const AiFaq = () => {
       data: JSON.stringify(option)
     }
 
-    // const option = {
-    //   use: this.useFaq,
-    //   useAssistanceId: setAssistanceId
-    // }
-    // const params = {
-    //   definitionName: 'ASSISTANCE',
-    //   data: JSON.stringify(option)
-    // }
-
-    console.log('어시스턴트 설정 저장 버튼 클릭 => 설정저장 Data ->', Data)
+    // console.log('어시스턴트 설정 저장 버튼 클릭 => 설정저장 Data ->', Data)
 
     api
       .faqAssistantApi()
@@ -285,6 +277,7 @@ const AiFaq = () => {
         callbackAlertEvent={handleDeleteCompleteDialogClose}
       />
 
+      {/* 어시스턴트 설정 다이얼로그 */}
       <>
         <Dialog
           maxWidth='sm' // 650px

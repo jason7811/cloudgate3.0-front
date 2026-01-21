@@ -17,8 +17,8 @@ import { AssistantStatusStyles } from '../faq-assistant-tab/shared/styles'
  */
 export const AssistantCard = ({ assistant, brandCustomOptionMap, onDelete }) => {
   const { id, name, description, faqCount } = assistant
-  const { customOption, customOptionId, customOptionJson, defaultOption, definitionName } = brandCustomOptionMap
-  // const isSyncing = status === 'syncing'
+  const { customOptionJson } = brandCustomOptionMap
+
   // TODO: 라이터 전환한 화면에서 데이터를 공유받기위해 redux 활용필요
   const isSyncing = customOptionJson.useAssistanceId && id === customOptionJson.uploadAssistanceId ? true : false
   const status =
@@ -31,16 +31,14 @@ export const AssistantCard = ({ assistant, brandCustomOptionMap, onDelete }) => 
 
   const router = useRouter()
   const brandId = searchParams.get('brandId')
-  const useAssistanceId = customOptionJson.useAssistanceId
+  // const useAssistanceId = customOptionJson.useAssistanceId
 
-  console.log('AssistantCard id : ', id)
-  console.log('AssistantCard name : ', name)
-  console.log('AssistantCard useAssistanceId : ', useAssistanceId)
+  // console.log('AssistantCard id : ', id)
+  // console.log('AssistantCard name : ', name)
+  // console.log('AssistantCard useAssistanceId : ', useAssistanceId)
 
   const handleEdit = () => {
-    router.push(
-      `/brand/ai-service/edit?brandId=${brandId}&assistantId=${id}&tab=ai%20faq&useAssistanceId=${useAssistanceId}`
-    )
+    router.push(`/brand/ai-service/edit?brandId=${brandId}&assistantId=${id}&tab=ai%20faq`)
   }
 
   // 상태 배지 설정

@@ -104,9 +104,7 @@ const AddAssistantDialog = ({ isOpen, callbackClose, brandId, aiFaqAssistantData
 
   // 어시스턴트 등록 핸들러
   const onSubmit = data => {
-    console.log('등록 data ', data, uploadedFile)
-
-    // 이미 사용중인 어시스턴트명 입니다. 검사
+    // TODO: 이미 사용중인 어시스턴트명 입니다. 검사
 
     try {
       const formData = new FormData()

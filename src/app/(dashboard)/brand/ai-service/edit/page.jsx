@@ -3,20 +3,26 @@
 import { Suspense, useState, useEffect, useMemo, useCallback } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Controller, useForm } from 'react-hook-form'
+import { useSelector } from 'react-redux'
+
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
+
 import Grid from '@mui/material/Grid2'
 import { Button, Typography, Box } from '@mui/material'
+
 import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 import { BaseCard, BaseCardContent } from '@brand/components'
 import InfoBox from '@/@brand/components/InfoBox'
 import CustomTable from '@/components/display/CustomTable/CustomTable'
 import CustomTextField from '@core/components/mui/TextField'
-import { getCategoryPath, getMakeCategoryPath } from '@/utils/formatters/categoryFormatters'
 import FaqDialog from './_components/FaqDialog'
 import { AI_FAQ_EDIT_LIST_INFO_BOX_CONTENT } from '../_components/lib/const'
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 
+import { getCategoryPath, getMakeCategoryPath } from '@/utils/formatters/categoryFormatters'
+
+/* brand API Imports */
 import api from '@/api/brandApi'
 
 /**
@@ -35,12 +41,26 @@ function AiServiceEditPageContent() {
   const assistantId = assistantIdRaw ? Number(assistantIdRaw) : null
   const useAssistanceId = searchParams.get('useAssistanceId')
 
-  console.log('@@@@AiServiceEditPageContent  brandId : ', brandId)
-  console.log('@@@@AiServiceEditPageContent  assistantId : ', assistantId)
-  console.log('@@@@AiServiceEditPageContent  useAssistanceId : ', useAssistanceId)
+  // console.log('@@@@AiServiceEditPageContent  brandId : ', brandId)
+  // console.log('@@@@AiServiceEditPageContent  assistantId : ', assistantId)
+  // console.log('@@@@AiServiceEditPageContent  useAssistanceId : ', useAssistanceId)
 
   const [aiFaqAssistanceDetailData, setAiFaqAssistanceDetailData] = useState([])
   const [aiFaqDetailData, setAiFaqDetailData] = useState({})
+  const [brandInfo, setBrandInfo] = useState(null)
+
+  const brandInfos = useSelector(state => state.workplaceSlice?.authority?.brandInfos ?? [])
+
+  useEffect(() => {
+    try {
+      const found = brandInfos.find(b => b.id === Number(brandId))
+      if (found) setBrandInfo(found)
+      else setBrandInfo(null)
+    } catch (err) {
+      console.error('Error finding brand by id:', err)
+      setBrandInfo(null)
+    }
+  }, [brandId, brandInfos])
 
   useEffect(() => {
     let mounted = true
@@ -63,7 +83,7 @@ function AiServiceEditPageContent() {
       .then(res => {
         if (!mounted) return
         const maybeBody = res?.data ?? res
-        console.log('!!getAIFaqDetails: getAIFaqDetails maybeBody ->', maybeBody)
+        // console.log('!!getAIFaqDetails: getAIFaqDetails maybeBody ->', maybeBody)
 
         try {
           // `assistance`이 객체(single)로 올 수도 있고 배열로 올 수도 있으므로 항상 배열로 정규화
@@ -86,6 +106,7 @@ function AiServiceEditPageContent() {
       mounted = false
     }
   }, [assistantId])
+
   // API로부터 받은 어시스턴트 상세 목록과 FAQ 상세 데이터
   console.log('AiServiceEditPageContent aiFaqAssistanceDetailData : ', aiFaqAssistanceDetailData)
   console.log('AiServiceEditPageContent aiFaqDetailData : ', aiFaqDetailData)
@@ -112,14 +133,17 @@ function AiServiceEditPageContent() {
 
   const name = watch('name')
 
-  // 이용중 상태 확인 (어시스턴트 상태에 따라 결정)
-  // const isActive = assistant?.status === 'active'
-  const isActive = true
+  const isActive =
+    brandInfo?.customOptions?.find(b => b.definitionName === 'ASSISTANCE')?.customOptionJson.useAssistanceId ===
+    assistantId
+
+  // console.log('isActive : ', isActive)
 
   // 어시스턴트가 API로부터 로드되면 form에 값을 채움
   useEffect(() => {
     if (!assistantId) return
     const found = aiFaqAssistanceDetailData?.find(a => Number(a?.id) === Number(assistantId))
+    console.log('id 와 assistantId 가 같은항목 found : ', found)
     if (found) {
       setAssistant(found)
       reset({ name: found.name || '', description: found.description || '' })
@@ -146,15 +170,37 @@ function AiServiceEditPageContent() {
 
   // 저장 핸들러
   const onSubmit = data => {
-    console.log('저장', data)
+    console.log('어시스턴트명 저장 data ->', data)
     // TODO: API 호출로 저장
+
+    try {
+      const Data = {
+        assistantId: assistantId,
+        sendData: {
+          assistanceName: data.name
+        }
+      }
+
+      api
+        .faqAssistantApi()
+        .saveAIAssistantName(Data)
+        .then(res => {
+          // setSuccessDialogOpen(true)
+        })
+        .catch(err => console.error('어시스턴트명 수정 실패:', err))
+    } catch (error) {
+      console.error('어시스턴트명 수정 실패:', error)
+      // TODO: 실패 안내 UI (toast, alert 등)
+    } finally {
+      // setSelectedAssistantId(null)
+    }
   }
 
   // * FAQ 테이블 로직 * //
   // const faqs = assistant?.faqs || []
   const faqs = aiFaqDetailData?.data || []
   const sortedFaqs = faqs // 이미정렬된 데이터
-  console.log('!!!AiServiceEditPageContent sortedFaqs : ', sortedFaqs)
+  // console.log('!!!AiServiceEditPageContent sortedFaqs : ', sortedFaqs)
 
   // createdAt 기준 최신순 정렬
   // const sortedFaqs = useMemo(() => {
@@ -251,14 +297,15 @@ function AiServiceEditPageContent() {
   // 테이블 헤더 정의
   const headCells = [
     {
-      id: 'category',
+      id: 'categories',
       label: '카테고리',
       align: 'center',
       cellAlign: 'center',
       width: '230px',
       render: (value, row) => {
-        console.log('12341234category row : ', row)
-        console.log('12341234category value : ', value)
+        // console.log('12341234category data돌면서 현재것 value : ', value)
+        // console.log('12341234category row : ', row)
+
         const categories = row?.categories || []
         const categoryPath = getMakeCategoryPath(categories[0], categories[1], categories[2])
         return (

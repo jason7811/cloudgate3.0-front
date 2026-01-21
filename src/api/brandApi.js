@@ -240,10 +240,20 @@ const api = {
       deleteAIFaqAssistants: data => authRequest.delete(`/api/v1/assistance/${data.assistantId}`),
       // AI 어시스턴트 - 셈플엑셀 파일 다운로드
       sampleFaqDownload: () => authMultiPartRequest.get('api/v1/assistance/assistance-faq/excel-sample'),
-
       // AI 어시스턴트 - 어시스턴트 설정 저장
       saveAIAssistantSettings: (customOptionId, data) =>
         authRequest.patch(`/api/v1/brand-custom-options/${customOptionId}`, data),
+
+      // AI FAQ 어시스턴트 - 어시스턴트명 저장
+      saveAIAssistantName: data => authRequest.patch(`/api/v1/assistance/${data.assistantId}`, data.sendData),
+
+      // AI FAQ 어시스턴트 - 질문유형조회
+      getAIFaqCategories: data =>
+        authRequest.get(`/api/v3/brands/${data.brandId}/faq-categories`, { params: data.sendData }),
+      checkAIFaqCategoryDuplicate: data =>
+        authRequest.get('/api/ai/faq/categories/duplicate', { params: data.sendData }),
+      createAIFaqCategory: data => authRequest.post('/api/ai/faq/categories', { params: data.sendData }),
+      deleteAIFaqCategories: data => authRequest.delete('/api/ai/faq/categories', { params: data.sendData }),
 
       // AI FAQ 어시스턴트 - 설정값 저장
       saveAIFaqSettings: data =>
@@ -252,16 +262,6 @@ const api = {
       getAIFaqList: data => authRequest.get('/api/ai/faq', { params: data.sendData }),
 
       // AI FAQ 어시스턴트 - FAQ 카테고리 조회 / 중복 조회 / 등록 / 삭제
-      getAIFaqCategories: data => authRequest.get('/api/ai/faq/categories', { params: data.sendData }),
-      checkAIFaqCategoryDuplicate: data =>
-        authRequest.get('/api/ai/faq/categories/duplicate', { params: data.sendData }),
-      createAIFaqCategory: data => authRequest.post('/api/ai/faq/categories', { params: data.sendData }),
-      deleteAIFaqCategories: data => authRequest.delete('/api/ai/faq/categories', { params: data.sendData }),
-
-      // AI FAQ 어시스턴트 - 어시스턴트 명 수정 / 삭제
-      updateAssistantName: data =>
-        authRequest.patch(`/api/ai/assistant/${data.assistantId}`, { params: data.sendData }),
-      deleteAssistants: data => authRequest.delete('/api/ai/assistant', { params: data.sendData }),
 
       // AI 챗봇 설정 조회/저장
       getAIChatbotSettings: data => authRequest.get(`/api/ai/chatbot/${data.brandId}/settings`),

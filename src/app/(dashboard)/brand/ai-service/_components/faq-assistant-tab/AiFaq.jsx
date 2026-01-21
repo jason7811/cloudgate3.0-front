@@ -42,13 +42,10 @@ const AiFaq = () => {
 
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
-
-  setValue('brandName', useBrandName(brandId))
-
-  console.log('!!!!!!!!! AiFaq brandName : ', getValues('brandName'))
-
   const [aiFaqAssistantData, setAiFaqAssistantData] = useState([])
   const [brandCustomOptionMap, setBrandCustomOptionMap] = useState({})
+
+  setValue('brandName', useBrandName(brandId))
 
   // 사용 설정 라디오 옵션 (공통)
   const USE_OPTIONS = [
@@ -76,6 +73,9 @@ const AiFaq = () => {
           try {
             setAiFaqAssistantData(payload.assistances || [])
             setBrandCustomOptionMap(payload.brandCustomOptionMap || {})
+
+            // 설정
+            setUseAssistant('used')
           } catch (e) {
             console.error('faqAssistantApi: getAIFaqSettings failed ->', e)
           }
@@ -95,7 +95,7 @@ const AiFaq = () => {
   const [successDialogOpen, setSuccessDialogOpen] = useState(false)
   const [settingDialogOpen, setSettingDialogOpen] = useState(false)
   const [selectedAssistantId, setSelectedAssistantId] = useState(null)
-  const [useAssistant, setUseAssistant] = useState('used')
+  const [useAssistant, setUseAssistant] = useState(null)
 
   const handleAddBoxButtonClick = () => {
     setIsDialogOpen(true)

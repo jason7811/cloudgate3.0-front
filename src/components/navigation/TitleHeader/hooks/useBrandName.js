@@ -18,11 +18,8 @@ export const useBrandName = brandId => {
       return
     }
 
-    console.log('useBrandName: brandId ->', brandId)
-
     try {
-      const found = brandInfos.find(b => b.id === brandId)
-      console.log('useBrandName: found brand ->', found)
+      const found = brandInfos.find(b => b.id === Number(brandId))
       setBrandName(found ? found.name : null)
     } catch (err) {
       console.error('useBrandName error:', err)

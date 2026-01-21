@@ -338,6 +338,38 @@ function CounselCategory() {
     save()
   }
 
+  const collectIdsWithAgents = nodes => {
+    const result = []
+
+    const walk = list => {
+      if (!Array.isArray(list)) return
+
+      for (const node of list) {
+        if (!node || typeof node !== 'object') continue
+
+        const data = node.data
+
+        // ✅ agents 배열이 있고, 길이가 1 이상일 때만
+        if (Array.isArray(data?.agents) && data.agents.length > 0) {
+          if (data.id != null) {
+            result.push(data.id)
+          }
+        }
+
+        // ✅ children 여부와 상관없이 재귀
+        if (Array.isArray(node.children) && node.children.length > 0) {
+          walk(node.children)
+        }
+      }
+    }
+
+    walk(nodes)
+    return result
+  }
+
+  const findAgentsInCategoryIds = useRef([])
+  findAgentsInCategoryIds.current = collectIdsWithAgents(categories)
+
   return (
     <Grid container direction='column' spacing={6}>
       <AlertTwc
@@ -451,6 +483,7 @@ function CounselCategory() {
                       <i className='tabler-plus' style={{ fontSize: '20px' }} />
                     </IconButton>
                   }
+                  findAgentsInCategoryIds={findAgentsInCategoryIds}
                 />
               </Grid>
 

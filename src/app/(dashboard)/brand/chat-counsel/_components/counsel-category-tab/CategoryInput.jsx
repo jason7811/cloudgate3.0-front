@@ -34,41 +34,6 @@ const CategoryInput = ({
     return findPath(categoryId, categoriesList)
   }
 
-  // 분류명 변경 시 categories 배열 업데이트
-  useEffect(() => {
-    if (selectedCategory && selectedCategory.data.uuid !== 'start-message' && categoryName !== undefined) {
-      // 인풋이 비어있으면 "새 카테고리"로 설정, 아니면 입력한 값으로 설정
-      const newName = categoryName === '' ? '새 카테고리' : categoryName
-      if (selectedCategory.data.name !== newName) {
-        onCategoriesUpdate?.(selectedCategory.data.uuid || selectedCategory.data.id, {
-          ...selectedCategory,
-          data: { ...selectedCategory.data, name: newName }
-        })
-      }
-    }
-  }, [
-    categoryName,
-    selectedCategory?.data.uuid,
-    selectedCategory?.data.id,
-    selectedCategory?.data.name,
-    onCategoriesUpdate
-  ])
-
-  // 분류 설명 변경 시 categories 배열 업데이트
-  useEffect(() => {
-    if (
-      selectedCategory &&
-      selectedCategory.data.uuid !== 'start-message' &&
-      categoryDescription !== undefined &&
-      selectedCategory.data.categoryDescription !== categoryDescription
-    ) {
-      onCategoriesUpdate?.(selectedCategory.data.uuid || selectedCategory?.data.id, {
-        ...selectedCategory,
-        data: { ...selectedCategory.data, categoryDescription: categoryDescription }
-      })
-    }
-  }, [categoryDescription, selectedCategory?.data.uuid, selectedCategory?.data.id, onCategoriesUpdate])
-
   if (!selectedCategory) {
     return null
   }
@@ -176,7 +141,17 @@ const CategoryInput = ({
             required
             fullWidth
             value={categoryName}
-            onChange={e => onCategoryNameChange?.(e.target.value)}
+            onChange={e => {
+              const categoryName = e.target.value
+              onCategoryNameChange?.(categoryName)
+              const newName = categoryName === '' ? '새 카테고리' : categoryName
+              if (selectedCategory.data.name !== newName) {
+                onCategoriesUpdate?.(selectedCategory.data.uuid || selectedCategory.data.id, {
+                  ...selectedCategory,
+                  data: { ...selectedCategory.data, name: newName }
+                })
+              }
+            }}
             maxLength={20}
             sx={{ flexShrink: 0 }}
             placeholder='분류명을 입력하세요.'
@@ -189,7 +164,16 @@ const CategoryInput = ({
                 fullWidth
                 multiline
                 value={categoryDescription}
-                onChange={e => onCategoryDescriptionChange?.(e.target.value)}
+                onChange={e => {
+                  const newCategoryDescription = e.target.value
+                  onCategoryDescriptionChange?.(newCategoryDescription)
+                  if (selectedCategory.data.categoryDescription !== newCategoryDescription) {
+                    onCategoriesUpdate?.(selectedCategory.data.uuid || selectedCategory?.data.id, {
+                      ...selectedCategory,
+                      data: { ...selectedCategory.data, categoryDescription: newCategoryDescription }
+                    })
+                  }
+                }}
                 maxLength={200}
                 placeholder='상담 분류에 대한 설명을 입력하세요.'
                 sx={{

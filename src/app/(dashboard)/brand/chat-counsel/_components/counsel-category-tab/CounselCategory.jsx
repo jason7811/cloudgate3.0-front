@@ -301,24 +301,23 @@ function CounselCategory() {
   }, [categories])
 
   const clickSaveButton = () => {
-    console.log('categories to save:', categories)
-    // api
-    //   .chatConsultManageApi()
-    //   .saveConsultCategories({
-    //     brandId,
-    //     sendData: {
-    //       useCounselingCategory: counselRegistration === 'used',
-    //       categoryInfos: categories
-    //     }
-    //   })
-    //   .then(() => {
-    //     setAlertMessage({ title: '', message: '상담 분류가 저장되었습니다.', useCancel: false })
-    //     setAlertOpen(true)
-    //   })
-    //   .catch(error => {
-    //     setAlertMessage({ title: '', message: error.message, process: 'error', useCancel: false })
-    //     setAlertOpen(true)
-    //   })
+    api
+      .chatConsultManageApi()
+      .saveConsultCategories({
+        brandId,
+        sendData: {
+          useCounselingCategory: counselRegistration === 'used',
+          categoryInfos: categories
+        }
+      })
+      .then(() => {
+        setAlertMessage({ title: '', message: '상담 분류가 저장되었습니다.', useCancel: false })
+        setAlertOpen(true)
+      })
+      .catch(error => {
+        setAlertMessage({ title: '', message: error.message, process: 'error', useCancel: false })
+        setAlertOpen(true)
+      })
   }
 
   return (

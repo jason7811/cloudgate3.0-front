@@ -114,9 +114,12 @@ function CounselCategory() {
     }
   }
 
+  const noNameCategoryList = useRef([])
+
   // 카테고리 추가 함수
   const handleAddCategory = (parentId = null) => {
     const newId = crypto.randomUUID()
+    noNameCategoryList.current.push(newId)
     const newCategory = {
       data: {
         uuid: newId,
@@ -183,6 +186,7 @@ function CounselCategory() {
   }
 
   const removeCategory = categoryId => {
+    noNameCategoryList.current = noNameCategoryList.current.filter(id => id !== categoryId)
     setCategories(prevCategories => {
       const cats = prevCategories || []
       const deleteCategory = (catsList, targetId) => {
@@ -322,6 +326,15 @@ function CounselCategory() {
   }
 
   const clickSaveButton = () => {
+    if (noNameCategoryList.current.length > 0) {
+      setAlertMessage({
+        title: '',
+        message: '작성하지 않은 상담 분류명이 존재합니다.\n상담 분류명 입력 후 다시 시도해주세요.',
+        useCancel: false
+      })
+      setAlertOpen(true)
+      return
+    }
     save()
   }
 
@@ -448,7 +461,18 @@ function CounselCategory() {
                 startMessage={startMessage}
                 onStartMessageChange={setStartMessage}
                 categoryName={categoryName}
-                onCategoryNameChange={setCategoryName}
+                onCategoryNameChange={value => {
+                  setCategoryName(value)
+                  if (value) {
+                    noNameCategoryList.current = noNameCategoryList.current.filter(
+                      id => id !== (selectedCategory.data.uuid || selectedCategory.data.id)
+                    )
+                  } else {
+                    if (!noNameCategoryList.current.includes(selectedCategory.data.uuid || selectedCategory.data.id)) {
+                      noNameCategoryList.current.push(selectedCategory.data.uuid || selectedCategory.data.id)
+                    }
+                  }
+                }}
                 categoryDescription={categoryDescription}
                 onCategoryDescriptionChange={setCategoryDescription}
                 onCategoriesUpdate={handleCategoryUpdate}

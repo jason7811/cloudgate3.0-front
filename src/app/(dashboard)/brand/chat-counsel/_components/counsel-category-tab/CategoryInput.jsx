@@ -193,11 +193,11 @@ const CategoryInput = ({
                   >
                     {beforeLastText.map((text, index) => {
                       return index === lastIndex ? (
-                        <Box component='span' sx={{ color: 'primary.main' }}>
+                        <Box component='span' sx={{ color: 'primary.main' }} key={index}>
                           &nbsp;{text}
                         </Box>
                       ) : (
-                        <span>&nbsp;{text}&nbsp;/</span>
+                        <span key={index}>&nbsp;{text}&nbsp;/</span>
                       )
                     })}
                   </Typography>

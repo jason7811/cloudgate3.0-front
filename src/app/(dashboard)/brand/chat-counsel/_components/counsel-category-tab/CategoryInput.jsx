@@ -131,6 +131,7 @@ const CategoryInput = ({
               value={startMessage}
               onChange={e => onStartMessageChange?.(e.target.value)}
               maxLength={200}
+              inputProps={{ maxLength: 200 }}
               placeholder='시작 메시지를 입력하세요.'
               sx={{
                 flex: 1,

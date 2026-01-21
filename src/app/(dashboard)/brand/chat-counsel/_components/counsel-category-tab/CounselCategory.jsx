@@ -226,21 +226,6 @@ function CounselCategory() {
     }
   }
 
-  const setRootCategoryDescription = value => {
-    if (!value) {
-      return
-    }
-    setCategories(list => {
-      return list.map(item => ({
-        ...item,
-        data: {
-          ...item.data,
-          categoryDescription: value
-        }
-      }))
-    })
-  }
-
   const handleCategorySelect = category => {
     setSelectedCategory(category)
     if (category.data.uuid === 'start-message') {
@@ -302,23 +287,24 @@ function CounselCategory() {
   }, [categories])
 
   const clickSaveButton = () => {
-    api
-      .chatConsultManageApi()
-      .saveConsultCategories({
-        brandId,
-        sendData: {
-          useCounselingCategory: counselRegistration === 'used',
-          categoryInfos: categories
-        }
-      })
-      .then(() => {
-        setAlertMessage({ title: '', message: '상담 분류가 저장되었습니다.', useCancel: false })
-        setAlertOpen(true)
-      })
-      .catch(error => {
-        setAlertMessage({ title: '', message: error.message, process: 'error', useCancel: false })
-        setAlertOpen(true)
-      })
+    console.log('categories to save:', categories)
+    // api
+    //   .chatConsultManageApi()
+    //   .saveConsultCategories({
+    //     brandId,
+    //     sendData: {
+    //       useCounselingCategory: counselRegistration === 'used',
+    //       categoryInfos: categories
+    //     }
+    //   })
+    //   .then(() => {
+    //     setAlertMessage({ title: '', message: '상담 분류가 저장되었습니다.', useCancel: false })
+    //     setAlertOpen(true)
+    //   })
+    //   .catch(error => {
+    //     setAlertMessage({ title: '', message: error.message, process: 'error', useCancel: false })
+    //     setAlertOpen(true)
+    //   })
   }
 
   return (
@@ -425,10 +411,7 @@ function CounselCategory() {
                 selectedCategory={selectedCategory}
                 categories={categories || []}
                 startMessage={startMessage}
-                onStartMessageChange={value => {
-                  setStartMessage(value)
-                  setRootCategoryDescription(value)
-                }}
+                onStartMessageChange={setStartMessage}
                 categoryName={categoryName}
                 onCategoryNameChange={setCategoryName}
                 categoryDescription={categoryDescription}

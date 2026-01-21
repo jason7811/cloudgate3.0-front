@@ -15,6 +15,7 @@ import { CONTENT_WIDTH } from '@brand/config/sizeConfig'
 import { CategoryTreeView } from '@/components/display/CategoryTree'
 import CategoryInput from './CategoryInput'
 import { SAMPLE_CATEGORIES } from '../shared/mockData'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 import api from '@/api/brandApi'
 
 function CounselCategory() {
@@ -30,6 +31,16 @@ function CounselCategory() {
   // 초기 데이터 저장 (변경사항 추적용)
   const [initialCategories, setInitialCategories] = useState()
   const [initialStartMessage, setInitialStartMessage] = useState('')
+
+  // Alert 관련 state 및 함수
+  const [alertOpen, setAlertOpen] = useState(false)
+  const [alertMessage, setAlertMessage] = useState({
+    title: '',
+    message: '',
+    process: '',
+    callback: null,
+    useCancel: false
+  })
 
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
@@ -243,6 +254,10 @@ function CounselCategory() {
         setCategories(result.categories)
         setInitialCategories(JSON.parse(JSON.stringify(result.categories)))
       })
+      .catch(error => {
+        setAlertMessage({ title: '', message: error.message, process: 'error', useCancel: false })
+        setAlertOpen(true)
+      })
 
     // 시작 메시지 자동 선택
     if (!selectedCategory) {
@@ -268,17 +283,44 @@ function CounselCategory() {
   }, [categories])
 
   const clickSaveButton = () => {
-    api.chatConsultManageApi().saveConsultCategories({
-      brandId,
-      sendData: {
-        useCounselingCategory: counselRegistration === 'used',
-        categoryInfos: categories
-      }
-    })
+    api
+      .chatConsultManageApi()
+      .saveConsultCategories({
+        brandId,
+        sendData: {
+          useCounselingCategory: counselRegistration === 'used',
+          categoryInfos: categories
+        }
+      })
+      .then(() => {
+        setAlertMessage({ title: '', message: '상담 분류가 저장되었습니다.', useCancel: false })
+        setAlertOpen(true)
+      })
+      .catch(error => {
+        setAlertMessage({ title: '', message: error.message, process: 'error', useCancel: false })
+        setAlertOpen(true)
+      })
   }
 
   return (
     <Grid container direction='column' spacing={6}>
+      <AlertTwc
+        title={alertMessage.title}
+        message={alertMessage.message}
+        isOpen={alertOpen}
+        useCancel={alertMessage.useCancel !== undefined ? alertMessage.useCancel : true}
+        setButton={{
+          name: '확인',
+          color: 'primary'
+        }}
+        callbackAlertEvent={event => {
+          if (event !== 'cancel' && alertMessage.callback) {
+            alertMessage.callback()
+          } else {
+            setAlertOpen(false)
+          }
+        }}
+      />
       <BaseTitleCard title='상담 분류 사용 유무'>
         <Grid size={{ xs: 12 }}>
           <RadioGroup

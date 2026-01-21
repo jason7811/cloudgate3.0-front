@@ -296,6 +296,19 @@ function CounselCategory() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categories])
 
+  const setRootCategoryDescription = value => {
+    setIsModified(true)
+    setCategories(list => {
+      return list.map(item => ({
+        ...item,
+        data: {
+          ...item.data,
+          categoryDescription: value
+        }
+      }))
+    })
+  }
+
   const save = () => {
     api
       .chatConsultManageApi()
@@ -492,7 +505,10 @@ function CounselCategory() {
                 selectedCategory={selectedCategory}
                 categories={categories || []}
                 startMessage={startMessage}
-                onStartMessageChange={setStartMessage}
+                onStartMessageChange={value => {
+                  setStartMessage(value)
+                  setRootCategoryDescription(value)
+                }}
                 categoryName={categoryName}
                 onCategoryNameChange={value => {
                   setCategoryName(value)

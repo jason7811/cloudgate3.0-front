@@ -20,6 +20,7 @@ import api from '@/api/brandApi'
 
 function CounselCategory() {
   const [counselRegistration, setCounselRegistration] = useState('unused')
+  const initCounselRegistration = useRef('unused')
   const [selectedCategory, setSelectedCategory] = useState(null)
   const [categoryName, setCategoryName] = useState('')
   const [categoryDescription, setCategoryDescription] = useState('')
@@ -27,6 +28,11 @@ function CounselCategory() {
 
   // 카테고리 데이터 state
   const [categories, setCategories] = useState([])
+  const [isModified, setIsModified] = useState(false)
+  const saveDisabled =
+    counselRegistration == 'used'
+      ? !(categories && categories.length > 0 && isModified)
+      : !(counselRegistration !== initCounselRegistration.current)
 
   // 초기 데이터 저장 (변경사항 추적용)
   const [initialCategories, setInitialCategories] = useState()
@@ -75,30 +81,9 @@ function CounselCategory() {
     return false
   }
 
-  // 데이터 변경사항이 있는지 확인하는 함수
-  const hasChanges = () => {
-    // 초기 데이터가 없으면 변경사항 없음
-    if (!initialCategories || !categories) {
-      return false
-    }
-
-    // 카테고리 데이터 변경 확인
-    const currentData = JSON.stringify(categories)
-    const initialData = JSON.stringify(initialCategories)
-    const categoriesChanged = currentData !== initialData
-
-    // 카테고리가 존재하는 경우 시작 메시지 변경도 확인
-    const hasCategories = categories && categories.length > 0
-    const startMessageChanged = hasCategories && startMessage !== initialStartMessage
-
-    return categoriesChanged || startMessageChanged
-  }
-
-  const isModified = useRef(false)
-
   // 카테고리 업데이트 핸들러
   const handleCategoryUpdate = (categoryId, updates) => {
-    isModified.current = true
+    setIsModified(true)
     setCategories(prevCategories => {
       const cats = prevCategories || []
       const updateCategory = (catsList, targetId) => {
@@ -272,6 +257,7 @@ function CounselCategory() {
       .then(res => {
         const result = res.data
         setCounselRegistration(result.useCounselingCategory ? 'used' : 'unused')
+        initCounselRegistration.current = result.useCounselingCategory ? 'used' : 'unused'
         setCategories(result.categories)
         setInitialCategories(JSON.parse(JSON.stringify(result.categories)))
         setStartMessage(
@@ -319,11 +305,13 @@ function CounselCategory() {
       .then(res => {
         const result = res.data
         setCounselRegistration(result.useCounselingCategory ? 'used' : 'unused')
+        initCounselRegistration.current = result.useCounselingCategory ? 'used' : 'unused'
         setCategories(result.categories)
         setInitialCategories(JSON.parse(JSON.stringify(result.categories)))
         setStartMessage(
           result.categories && result.categories.length > 0 ? result.categories[0].data.categoryDescription : ''
         )
+        setIsModified(false)
         setAlertMessage({ title: '', message: '상담 분류가 저장되었습니다.', useCancel: false })
         setAlertOpen(true)
       })
@@ -362,13 +350,13 @@ function CounselCategory() {
             name='counsel-category-use-group'
             value={counselRegistration}
             onChange={e => {
-              if (isModified.current && e.target.value === 'unused') {
+              if (isModified && e.target.value === 'unused') {
                 setAlertMessage({
                   title: '',
                   message: '수정된 내용이 초기화 됩니다.\n이동하시겠습니까?',
                   useCancel: true,
                   callback: () => {
-                    isModified.current = false
+                    setIsModified(false)
                     setCategories(initialCategories)
                     setCounselRegistration(e.target.value)
                     setAlertOpen(false)
@@ -470,7 +458,7 @@ function CounselCategory() {
         </BaseCard>
       )}
       <Box sx={{ display: 'flex', width: CONTENT_WIDTH, justifyContent: 'flex-end' }}>
-        <Button variant='contained' color='primary' onClick={clickSaveButton}>
+        <Button variant='contained' color='primary' onClick={clickSaveButton} disabled={saveDisabled}>
           저장
         </Button>
       </Box>

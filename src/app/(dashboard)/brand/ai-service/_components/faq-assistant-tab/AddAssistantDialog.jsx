@@ -1,6 +1,9 @@
 'use client'
 
 import { useCallback, useState, useRef } from 'react'
+import { Controller, useForm } from 'react-hook-form'
+
+/* MUI Imports */
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import Grid from '@mui/material/Grid2'
@@ -8,9 +11,12 @@ import Button from '@mui/material/Button'
 import DialogActions from '@mui/material/DialogActions'
 import Fade from '@mui/material/Fade'
 import Typography from '@mui/material/Typography'
-import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
+
+/* Core Components Imports */
 import CustomTextField from '@core/components/mui/TextField'
-import { Controller, useForm } from 'react-hook-form'
+
+/* Custom Components Imports */
+import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 
@@ -18,7 +24,7 @@ import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 import api from '@/api/brandApi'
 
 /* Utils Imports */
-import { makeExcelFileUrl } from '../faq-assistant-tab/shared/utils'
+import { makeExcelFileUrl } from '@/utils/download/downloadFile'
 
 const AddAssistantDialog = ({ isOpen, callbackClose, brandId, aiFaqAssistantData }) => {
   const defaultValues = {

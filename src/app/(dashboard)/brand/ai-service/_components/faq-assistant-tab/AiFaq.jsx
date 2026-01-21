@@ -23,6 +23,8 @@ import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import CustomTextField from '@core/components/mui/TextField'
 import RadioBox from '@/components/forms/RadioBox/RadioBox'
+import { useBrandName } from '@components/navigation/TitleHeader/hooks/useBrandName'
+import ChannelRadioBox from '@/app/(dashboard)/brand/channel/_components/ChannelRadioBox'
 
 /* brand API Imports */
 import api from '@/api/brandApi'
@@ -32,7 +34,7 @@ import { AI_FAQ_INFO_BOX_CONTENT } from '../faq-assistant-tab/shared/const'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 
 const AiFaq = () => {
-  const { control } = useForm({
+  const { setValue, getValues, control } = useForm({
     defaultValues: {
       brandName: ''
     }
@@ -40,10 +42,19 @@ const AiFaq = () => {
 
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
-  console.log('AiFaq brandId : ', brandId)
+
+  setValue('brandName', useBrandName(brandId))
+
+  console.log('!!!!!!!!! AiFaq brandName : ', getValues('brandName'))
 
   const [aiFaqAssistantData, setAiFaqAssistantData] = useState([])
   const [brandCustomOptionMap, setBrandCustomOptionMap] = useState({})
+
+  // 사용 설정 라디오 옵션 (공통)
+  const USE_OPTIONS = [
+    { value: 'used', label: '사용' },
+    { value: 'unused', label: '사용 안 함' }
+  ]
 
   useEffect(() => {
     let mounted = true
@@ -120,7 +131,6 @@ const AiFaq = () => {
     } catch (error) {
       console.error('어시스턴트 삭제 실패:', error)
       // 실패 안내 UI (toast, alert 등)
-      // setErrorDialogOpen(true)
     } finally {
       // 3. 모든 처리 이후 상태 정리
       setSelectedAssistantId(null)
@@ -244,24 +254,16 @@ const AiFaq = () => {
                 />
               </Grid>
               {/* 서비스 이용 */}
-              <Typography variant='h6'>서비스 이용</Typography>
-              <RadioGroup
-                name='counsel-registration-group'
+              <ChannelRadioBox
+                title='서비스 이용'
+                options={USE_OPTIONS}
                 value={useAssistant}
                 onChange={e => setUseAssistant(e.target.value)}
-                sx={{ display: 'block' }}
-              >
-                <Grid container columnSpacing={'24px'}>
-                  <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <RadioBox value='used' label='사용' control={<Radio />} />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <RadioBox value='unused' label='미사용' control={<Radio />} />
-                  </Grid>
-                </Grid>
-              </RadioGroup>
+              />
               {/* 어시스턴트 */}
-              <Typography variant='h6'>어시스턴트</Typography>
+              <Typography variant='h6' color={'text.primary'}>
+                어시스턴트
+              </Typography>
               <RadioGroup
                 name='counsel-registration-group'
                 value={useAssistant}

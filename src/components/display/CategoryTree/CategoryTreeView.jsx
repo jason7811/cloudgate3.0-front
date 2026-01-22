@@ -10,6 +10,7 @@ import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
 
 import CustomChip from '@/app/(dashboard)/brand/chat-counsel/_components/shared/CustomChip'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 
 /**
  * 범용 카테고리 트리 뷰 컴포넌트
@@ -43,7 +44,8 @@ function CategoryTreeView({
   maxDepth = 10,
   maxChildren = 10,
   categoryCounselorMapping = {},
-  showActionButtons = true
+  showActionButtons = true,
+  findAgentsInCategoryIds = []
 }) {
   const [openFolders, setOpenFolders] = useState(new Set())
   const [hoveredItem, setHoveredItem] = useState(null)
@@ -54,7 +56,7 @@ function CategoryTreeView({
     const collectIds = cats => {
       cats.forEach(cat => {
         if (cat.children && cat.children.length > 0) {
-          folderIds.push(cat.id)
+          folderIds.push(cat.data.uuid || cat.data.id)
           collectIds(cat.children)
         }
       })
@@ -82,18 +84,47 @@ function CategoryTreeView({
     })
   }
 
+  // Alert 관련 state 및 함수
+  const [alertOpen, setAlertOpen] = useState(false)
+  const [alertMessage, setAlertMessage] = useState({
+    title: '',
+    message: '',
+    process: '',
+    callback: null,
+    useCancel: false
+  })
+
   // 카테고리 추가 핸들러 래퍼 - 부모 폴더를 자동으로 열어줌
   const handleAddCategory = parentId => {
-    if (parentId) {
-      // 부모 폴더 열기
-      setOpenFolders(prev => new Set([...prev, parentId]))
+    if (findAgentsInCategoryIds.current.includes(parentId)) {
+      setAlertMessage({
+        title: '',
+        message:
+          '상담사가 배정된 분류에 하위 분류 생성 시\n배정 상담사가 해지되며, 상담 진행 중인 상담사 화면의 새로고침이 필요합니다.',
+        useCancel: true,
+        callback: () => {
+          setAlertOpen(false)
+          if (parentId) {
+            // 부모 폴더 열기
+            setOpenFolders(prev => new Set([...prev, parentId]))
+          }
+          onAddCategory?.(parentId)
+        }
+      })
+      setAlertOpen(true)
+      return
+    } else {
+      if (parentId) {
+        // 부모 폴더 열기
+        setOpenFolders(prev => new Set([...prev, parentId]))
+      }
+      onAddCategory?.(parentId)
     }
-    onAddCategory?.(parentId)
   }
 
   const isFolderOpen = categoryId => openFolders.has(categoryId)
   const hasChildren = category => category.children && category.children.length > 0
-  const hasParent = category => category.parent !== null && category.parent !== undefined
+  const hasParent = category => category.data.parent !== null && category.data.parent !== undefined
 
   // 카테고리 추가 가능 여부 확인
   const canAddCategory = (parentId, level) => {
@@ -111,7 +142,7 @@ function CategoryTreeView({
     // 부모 카테고리를 찾아서 하위 항목 개수 체크
     const findCategory = (cats, targetId) => {
       for (const cat of cats) {
-        if (cat.id === targetId) {
+        if (cat.data.uuid === targetId || cat.data.id === targetId) {
           return cat
         }
         if (cat.children && cat.children.length > 0) {
@@ -131,26 +162,30 @@ function CategoryTreeView({
 
   // 재귀적으로 카테고리를 렌더링하는 컴포넌트
   const CategoryItem = ({ category, level = 0 }) => {
-    const isOpen = isFolderOpen(category.id)
+    const isOpen = isFolderOpen(category.data.uuid || category.data.id)
     const hasChildrenItems = hasChildren(category)
     const hasParentItem = hasParent(category)
 
     // 뎁스 제한 체크
     const isDepthExceeded = level >= maxDepth
-    const canAddChild = !isDepthExceeded && canAddCategory(category.id, level + 1)
+    const canAddChild = !isDepthExceeded && canAddCategory(category.data.uuid || category.data.id, level + 1)
+
+    const isSelected = selectedCategory?.data.uuid
+      ? selectedCategory?.data.uuid === category.data.uuid
+      : selectedCategory?.data.id === category.data.id
 
     return (
       <Box>
         <ListItem disablePadding>
           <ListItemButton
-            selected={selectedCategory?.id === category.id}
-            onMouseEnter={() => setHoveredItem(category.id)}
+            selected={isSelected}
+            onMouseEnter={() => setHoveredItem(category.data.uuid || category.data.id)}
             onMouseLeave={() => setHoveredItem(null)}
             onClick={() => {
               onCategorySelect?.(category)
               // children이 있는 경우 폴더 토글도 함께 실행
               if (hasChildrenItems) {
-                toggleFolder(category.id)
+                toggleFolder(category.data.uuid || category.data.id)
               }
             }}
             sx={{
@@ -170,7 +205,7 @@ function CategoryTreeView({
               onClick={e => {
                 if (hasChildrenItems) {
                   e.stopPropagation()
-                  toggleFolder(category.id)
+                  toggleFolder(category.data.uuid || category.data.id)
                 }
               }}
             >
@@ -198,15 +233,14 @@ function CategoryTreeView({
                   sx={{
                     fontSize: '0.8125rem',
                     lineHeight: 1.53846154,
-                    fontWeight: selectedCategory?.id === category.id ? 500 : 400,
-                    color:
-                      category.name === '새 카테고리'
-                        ? 'var(--mui-palette-text-disabled) !important'
-                        : 'var(--mui-palette-text-primary) !important',
+                    fontWeight: isSelected ? 500 : 400,
+                    color: category.data.isNew
+                      ? 'var(--mui-palette-text-disabled) !important'
+                      : 'var(--mui-palette-text-primary) !important',
                     display: 'block'
                   }}
                 >
-                  {category.name}
+                  {category.data.isNew ? (category.data.name ? category.data.name : '새 카테고리') : category.data.name}
                 </Typography>
               }
               sx={{ flex: 1 }}
@@ -229,17 +263,18 @@ function CategoryTreeView({
                     size='small'
                     sx={{
                       p: 0.5,
-                      opacity: hoveredItem === category.id ? 1 : 0,
+                      opacity: hoveredItem === category.data.uuid || hoveredItem === category.data.id ? 1 : 0,
                       transition: 'opacity 0.2s',
-                      pointerEvents: hoveredItem === category.id ? 'auto' : 'none'
+                      pointerEvents:
+                        hoveredItem === category.data.uuid || hoveredItem === category.data.id ? 'auto' : 'none'
                     }}
                     onClick={e => {
                       e.stopPropagation()
-                      onDeleteCategory?.(category.id)
+                      onDeleteCategory?.(category.data.uuid || category.data.id)
                     }}
                   >
                     <i
-                      className={category.name === '새 카테고리' ? 'tabler-circle-x' : 'tabler-trash'}
+                      className={category.data.isNew ? 'tabler-circle-x' : 'tabler-trash'}
                       style={{ fontSize: '20px' }}
                     />
                   </IconButton>
@@ -247,14 +282,15 @@ function CategoryTreeView({
                     size='small'
                     sx={{
                       p: 0.5,
-                      opacity: hoveredItem === category.id ? 1 : 0,
+                      opacity: hoveredItem === category.data.uuid || hoveredItem === category.data.id ? 1 : 0,
                       transition: 'opacity 0.2s',
-                      pointerEvents: hoveredItem === category.id ? 'auto' : 'none'
+                      pointerEvents:
+                        hoveredItem === category.data.uuid || hoveredItem === category.data.id ? 'auto' : 'none'
                     }}
                     disabled={!canAddChild}
                     onClick={e => {
                       e.stopPropagation()
-                      handleAddCategory(category.id)
+                      handleAddCategory(category.data.uuid || category.data.id)
                     }}
                   >
                     <i className='tabler-plus' style={{ fontSize: '20px' }} />
@@ -263,7 +299,14 @@ function CategoryTreeView({
               ) : (
                 // 담당 상담사 수 칩 - 최하위 카테고리만 표시
                 !hasChildrenItems && (
-                  <CustomChip label={categoryCounselorMapping[category.id]?.length ?? 0} color='secondary.light' />
+                  <CustomChip
+                    label={
+                      (categoryCounselorMapping[category.data.uuid]?.length ||
+                        categoryCounselorMapping[category.data.id]?.length) ??
+                      0
+                    }
+                    color='secondary.light'
+                  />
                 )
               )}
             </Box>
@@ -273,7 +316,7 @@ function CategoryTreeView({
         {hasChildrenItems && isOpen && !isDepthExceeded && (
           <Box>
             {category.children.map(child => (
-              <CategoryItem key={child.id} category={child} level={level + 1} />
+              <CategoryItem key={child.data.uuid || child.data.id} category={child} level={level + 1} />
             ))}
           </Box>
         )}
@@ -290,6 +333,23 @@ function CategoryTreeView({
         overflow: 'hidden'
       }}
     >
+      <AlertTwc
+        title={alertMessage.title}
+        message={alertMessage.message}
+        isOpen={alertOpen}
+        useCancel={alertMessage.useCancel !== undefined ? alertMessage.useCancel : true}
+        setButton={{
+          name: '확인',
+          color: 'primary'
+        }}
+        callbackAlertEvent={event => {
+          if (event !== 'cancel' && alertMessage.callback) {
+            alertMessage.callback()
+          } else {
+            setAlertOpen(false)
+          }
+        }}
+      />
       {/* 헤더 */}
       {(onHeaderClick || headerTitle || headerAction) && (
         <Box
@@ -353,7 +413,7 @@ function CategoryTreeView({
         ) : (
           <List sx={{ p: 0 }}>
             {categories.map(category => (
-              <CategoryItem key={category.id} category={category} level={0} />
+              <CategoryItem key={category.data.uuid || category.data.id} category={category} level={0} />
             ))}
           </List>
         )}

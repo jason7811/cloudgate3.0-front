@@ -451,7 +451,7 @@ const SurveyRegister = () => {
           <Button variant='contained' color='primary' onClick={clickSaveButton}>
             저장
           </Button>
-          <Button variant='tonal'>미리보기</Button>
+          {/* <Button variant='tonal'>미리보기</Button> */}
         </Box>
       </Box>
     </Grid>

@@ -1,60 +1,74 @@
 // 샘플 카테고리 데이터
 export const SAMPLE_CATEGORIES = [
   {
-    id: 'category-1',
-    name: '상품 문의',
-    type: 'parent',
-    parent: null,
-    description: '상품에 대한 문의사항',
+    data: {
+      uuid: 'category-1',
+      name: '상품 문의',
+      type: 'parent',
+      parent: null,
+      categoryDescription: '상품에 대한 문의사항'
+    },
     children: [
       {
-        id: 'category-1-1',
-        name: '상품 정보',
-        type: 'child',
-        parent: 'category-1',
-        description: '상품의 상세 정보에 대한 문의',
+        data: {
+          uuid: 'category-1-1',
+          name: '상품 정보',
+          type: 'child',
+          parent: 'category-1',
+          categoryDescription: '상품의 상세 정보에 대한 문의'
+        },
         children: []
       },
       {
-        id: 'category-1-2',
-        name: '배송 문의',
-        type: 'child',
-        parent: 'category-1',
-        description: '배송 관련 문의사항',
+        data: {
+          uuid: 'category-1-2',
+          name: '배송 문의',
+          type: 'child',
+          parent: 'category-1',
+          categoryDescription: '배송 관련 문의사항'
+        },
         children: []
       }
     ]
   },
   {
-    id: 'category-2',
-    name: '환불/교환',
-    type: 'parent',
-    parent: null,
-    description: '환불 및 교환 관련 문의',
+    data: {
+      uuid: 'category-2',
+      name: '환불/교환',
+      type: 'parent',
+      parent: null,
+      categoryDescription: '환불 및 교환 관련 문의'
+    },
     children: [
       {
-        id: 'category-2-1',
-        name: '환불 신청',
-        type: 'child',
-        parent: 'category-2',
-        description: '환불 신청 관련 문의',
+        data: {
+          uuid: 'category-2-1',
+          name: '환불 신청',
+          type: 'child',
+          parent: 'category-2',
+          categoryDescription: '환불 신청 관련 문의'
+        },
         children: []
       }
     ]
   },
   {
-    id: 'category-3',
-    name: '상담 대기 메시지',
-    type: 'parent',
-    parent: null,
-    description: '상담 대기 메시지',
+    data: {
+      uuid: 'category-3',
+      name: '상담 대기 메시지',
+      type: 'parent',
+      parent: null,
+      categoryDescription: '상담 대기 메시지'
+    },
     children: [
       {
-        id: 'category-3-1',
-        name: '상담 대기 메시지',
-        type: 'child',
-        parent: 'category-3',
-        description: '상담 대기 메시지',
+        data: {
+          uuid: 'category-3-1',
+          name: '상담 대기 메시지',
+          type: 'child',
+          parent: 'category-3',
+          categoryDescription: '상담 대기 메시지'
+        },
         children: []
       }
     ]

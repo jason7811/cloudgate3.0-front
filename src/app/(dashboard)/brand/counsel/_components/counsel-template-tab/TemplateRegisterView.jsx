@@ -18,6 +18,7 @@ import TitleHeader from '@/components/navigation/TitleHeader/TitleHeader'
 import { DROPZONE_CONFIG_TEMPLATE_IMAGE } from '@/utils/dropzone/dropzoneConfigs'
 import { useDropzoneFile } from '@/utils/dropzone'
 import { useAlert } from '@/components/dialog/AlertTwc'
+import TemplatePreviewDialog from '../shared/TemplatePreviewDialog'
 
 function TemplateRegisterPage() {
   const tagInputRef = useRef(null) // 태그 input ref 추가
@@ -32,6 +33,7 @@ function TemplateRegisterPage() {
   const [tags, setTags] = useState([]) // 태그 배열로 변경
   const [tagInput, setTagInput] = useState('') // 태그 입력 필드
   const [inputWidth, setInputWidth] = useState(60) // 입력 필드 너비
+  const [previewOpen, setPreviewOpen] = useState(false) // 미리보기 모달 열기 여부
 
   // 이미지 업로드 관련
   const { files, dropzoneDisabled, getRootProps, getInputProps, handleRemoveFile } = useDropzoneFile({
@@ -97,6 +99,14 @@ function TemplateRegisterPage() {
       // 텍스트 템플릿인 경우 텍스트 내용 필수
       return hasTemplateName && templateContent.trim() !== ''
     }
+  }
+
+  const handlePreview = () => {
+    setPreviewOpen(true)
+  }
+
+  const handleClosePreview = () => {
+    setPreviewOpen(false)
   }
 
   return (
@@ -269,7 +279,7 @@ function TemplateRegisterPage() {
       </Grid>
 
       <Grid size={12} sx={{ width: CONTENT_WIDTH, display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-        <Button variant='tonal' color='primary' disabled={!isValid()}>
+        <Button variant='tonal' color='primary' disabled={!isValid()} onClick={handlePreview}>
           미리보기
         </Button>
         <Button
@@ -281,6 +291,20 @@ function TemplateRegisterPage() {
           저장
         </Button>
       </Grid>
+
+      {/* 미리보기 다이얼로그 */}
+      <TemplatePreviewDialog
+        open={previewOpen}
+        onClose={handleClosePreview}
+        templateData={{
+          templateName,
+          tags,
+          templateContent,
+          imageFiles: files,
+          imageTemplate,
+          displayStatus
+        }}
+      />
     </Grid>
   )
 }

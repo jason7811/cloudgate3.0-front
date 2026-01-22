@@ -17,6 +17,7 @@ import { mockCounselTemplateResponse } from '@/app/(dashboard)/brand/counsel/_co
 import RadioGroup from '@mui/material/RadioGroup'
 import Radio from '@mui/material/Radio'
 import { Chip } from '@mui/material'
+import TemplatePreviewDialog from '@/app/(dashboard)/brand/counsel/_components/shared/TemplatePreviewDialog'
 
 function TemplateEditPage() {
   const searchParams = useSearchParams()
@@ -35,7 +36,7 @@ function TemplateEditPage() {
   const [tags, setTags] = useState([]) // 태그 배열로 변경
   const [tagInput, setTagInput] = useState('') // 태그 입력 필드
   const [inputWidth, setInputWidth] = useState(60) // 입력 필드 너비
-
+  const [previewOpen, setPreviewOpen] = useState(false) // 미리보기 모달 열기 여부
   // 초기 데이터 로드
   useEffect(() => {
     if (brandId && templateId) {
@@ -160,6 +161,14 @@ function TemplateEditPage() {
     setImageTemplate(value)
   }
 
+  const handlePreview = () => {
+    setPreviewOpen(true)
+  }
+
+  const handleClosePreview = () => {
+    setPreviewOpen(false)
+  }
+
   return (
     <Grid container direction='column' rowSpacing={6}>
       <Grid size={12}>
@@ -169,7 +178,6 @@ function TemplateEditPage() {
           tooltipContent='템플릿 수정 시 내용과 사용 여부를 변경할 수 있습니다.'
         />
       </Grid>
-
       <Grid size={12}>
         <BaseCard>
           <BaseCardContent>
@@ -341,9 +349,8 @@ function TemplateEditPage() {
           </BaseCardContent>
         </BaseCard>
       </Grid>
-
       <Grid size={12} sx={{ width: CONTENT_WIDTH, display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-        <Button variant='tonal' color='primary' disabled={!hasChanges() || !isValid()}>
+        <Button variant='tonal' color='primary' disabled={!isValid()} onClick={handlePreview}>
           미리보기
         </Button>
         <Button
@@ -355,6 +362,11 @@ function TemplateEditPage() {
           저장
         </Button>
       </Grid>
+      <TemplatePreviewDialog
+        open={previewOpen}
+        onClose={handleClosePreview}
+        templateData={{ templateName, templateContent, imageFiles, imageTemplate }}
+      />
     </Grid>
   )
 }

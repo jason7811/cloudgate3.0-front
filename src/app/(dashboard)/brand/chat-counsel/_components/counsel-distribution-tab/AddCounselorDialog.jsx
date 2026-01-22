@@ -156,13 +156,19 @@ const CounselorPanel = ({
   )
 }
 
-const AddCounselorDialog = ({ isOpen, callbackClose, selectedCategory, assignedCounselors = [] }) => {
+const AddCounselorDialog = ({
+  isOpen,
+  callbackClose,
+  selectedCategory,
+  assignedCounselors = [],
+  availableAgents = []
+}) => {
   const [leftSearchValue, setLeftSearchValue] = useState('')
   const [rightSearchValue, setRightSearchValue] = useState('')
   const [selectedCounselors, setSelectedCounselors] = useState([...assignedCounselors])
 
   // 전체 상담사 중 이미 선택된 상담사 제외
-  const availableCounselors = COUNSELOR_LIST.filter(
+  const availableCounselors = availableAgents.filter(
     counselor => !selectedCounselors.some(selected => selected.id === counselor.id)
   )
 

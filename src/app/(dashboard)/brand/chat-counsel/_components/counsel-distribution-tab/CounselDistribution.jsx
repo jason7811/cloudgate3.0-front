@@ -28,6 +28,7 @@ function CounselDistribution() {
   const [startMessage, setStartMessage] = useState('')
 
   const [optionForm, setOptionForm] = useState(null)
+  const [availableAgents, setAvailableAgents] = useState([])
 
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
@@ -81,6 +82,7 @@ function CounselDistribution() {
       .then(res => {
         const result = res.data
         setCategories(result.categories)
+        setAvailableAgents(result.agents)
       })
       .catch(error => {
         setAlertMessage({ title: '', message: error.message, process: 'error', useCancel: false })
@@ -437,6 +439,7 @@ function CounselDistribution() {
                 selectedCategory={selectedCategory}
                 onCategorySelect={handleCategorySelect}
                 assignedCounselors={assignedCounselors}
+                availableAgents={availableAgents}
               />
             </Grid>
           </BaseCardContent>

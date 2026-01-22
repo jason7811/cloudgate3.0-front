@@ -36,7 +36,13 @@ const CounselorCard = ({ counselor }) => {
   )
 }
 
-const CounselorInput = ({ categories, selectedCategory, onCategorySelect, assignedCounselors = [] }) => {
+const CounselorInput = ({
+  categories,
+  selectedCategory,
+  onCategorySelect,
+  assignedCounselors = [],
+  availableAgents = []
+}) => {
   // 상위 카테고리인지 확인
   const isParentCategory = selectedCategory?.type === 'parent'
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -143,6 +149,7 @@ const CounselorInput = ({ categories, selectedCategory, onCategorySelect, assign
         callbackClose={handleCloseDialog}
         selectedCategory={selectedCategory}
         assignedCounselors={assignedCounselors}
+        availableAgents={availableAgents}
       />
     </Grid>
   )

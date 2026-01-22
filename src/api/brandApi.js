@@ -256,20 +256,21 @@ const api = {
         }),
       // AI FAQ 어시스턴트 - FAQ 삭제
       deleteAIFaq: data => authRequest.delete(`/api/v1/assistance-faq`, { params: data.sendData }),
-
       // AI FAQ 어시스턴트 - FAQ 수정
       editAIFaq: data => authRequest.post(`/api/v1/assistance-faq/${data.categoryId}`, data.sendData),
-
       // AI FAQ 어시스턴트 - FAQ 생성
       createAIFaq: (assistantId, data) =>
         authRequest.post(`/api/v1/assistance/${assistantId}/assistance-faq`, { params: data }),
+      // AI FAQ 어시스턴트 - 셈플엑셀 파일 다운로드
+      sampleFaqCategoryDownload: assistantId =>
+        authRequest.get(`/api/v1/assistance/${assistantId}/assistance-faqs/excel`),
 
       // AI FAQ 어시스턴트 - 카테고리 중복 조회 체크
       checkAIFaqCategoryDuplicate: data =>
-        authRequest.get('/api/ai/faq/categories/duplicate', { params: data.sendData }),
+        authRequest.get(`/api/v3/brands/${data.brandId}/faq-categories/duplication`, { params: data.sendData }),
 
-      createAIFaqCategory: data => authRequest.post('/api/ai/faq/categories', { params: data.sendData }),
-      deleteAIFaqCategories: data => authRequest.delete('/api/ai/faq/categories', { params: data.sendData }),
+      createAIFaqCategory: data => authRequest.post(`/api/ai/faq/categories'`, { params: data.sendData }),
+      deleteAIFaqCategories: data => authRequest.delete(`/api/ai/faq/categories`, { params: data.sendData }),
 
       // AI 챗봇 설정 조회/저장
       getAIChatbotSettings: data => authRequest.get(`/api/ai/chatbot/${data.brandId}/settings`),

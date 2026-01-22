@@ -257,7 +257,26 @@ function AiServiceEditPageContent() {
       } else if (data.id === 'addRow') {
         handleAddClick()
       } else if (data.id === 'sampleDownload') {
-        console.log('내보내기', data.selected)
+        console.log('내보내기 엑셀 다운로드', data.selected)
+        try {
+          api
+            .faqAssistantApi()
+            .sampleFaqCategoryDownload(assistantId)
+            .then(res => {
+              console.log('내보내기 엑셀 다운로드 성공  res ->', res)
+              // setDeleteSuccessAlertOpen(true)
+              // setReloadKey(prev => prev + 1)
+              let link = document.createElement('a')
+              if (res.data.url) {
+                link.href = res.data.url
+                link.target = '_self'
+                link.click()
+              }
+            })
+            .catch(err => console.log('내보내기 엑셀 다운로드 실패:', err))
+        } catch (error) {
+          console.log('내보내기 엑셀 다운로드 실패:', error)
+        }
       }
     },
     [isActive, handleAddClick]

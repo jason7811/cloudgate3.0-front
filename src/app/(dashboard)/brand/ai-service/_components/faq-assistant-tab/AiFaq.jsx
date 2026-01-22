@@ -86,11 +86,11 @@ const AiFaq = () => {
             setUseAssistant(true)
             setSelectedAssistantId(payload.brandCustomOptionMap.customOptionJson.useAssistanceId)
           } catch (e) {
-            console.error('faqAssistantApi: getAIFaqSettings failed ->', e)
+            console.log('faqAssistantApi: getAIFaqSettings failed ->', e)
           }
         }
       })
-      .catch(err => console.error('faqAssistantApi: getAIFaqSettings error ->', err))
+      .catch(err => console.log('faqAssistantApi: getAIFaqSettings error ->', err))
 
     return () => {
       mounted = false
@@ -129,9 +129,9 @@ const AiFaq = () => {
         .then(res => {
           setSuccessDialogOpen(true)
         })
-        .catch(err => console.error('어시스턴트 삭제 실패:', err))
+        .catch(err => console.log('어시스턴트 삭제 실패:', err))
     } catch (error) {
-      console.error('어시스턴트 삭제 실패:', error)
+      console.log('어시스턴트 삭제 실패:', error)
       // TODO: 실패 안내 UI (toast, alert 등)
     } finally {
       // setSelectedAssistantId(null)
@@ -191,7 +191,7 @@ const AiFaq = () => {
           console.log(e)
         }
       })
-      .catch(err => console.error('faqAssistantApi: getAIFaqSettings error ->', err))
+      .catch(err => console.log('faqAssistantApi: getAIFaqSettings error ->', err))
   }
 
   const hasData = aiFaqAssistantData && aiFaqAssistantData.length > 0

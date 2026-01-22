@@ -84,7 +84,7 @@ const AddAssistantDialog = ({ isOpen, callbackClose, brandId, aiFaqAssistantData
           console.log(e)
         }
       })
-      .catch(err => console.error('faqAssistantApi: getAIFaqSettings error ->', err))
+      .catch(err => console.log('faqAssistantApi: getAIFaqSettings error ->', err))
   }
 
   // Dialog 닫을 때 폼 및 파일 초기화
@@ -125,9 +125,9 @@ const AddAssistantDialog = ({ isOpen, callbackClose, brandId, aiFaqAssistantData
             setSuccessDialogOpen(true)
           }
         })
-        .catch(err => console.error('어시스턴트 삭제 실패:', err))
+        .catch(err => console.log('어시스턴트 삭제 실패:', err))
     } catch (error) {
-      console.error('어시스턴트 삭제 실패:', error)
+      console.log('어시스턴트 삭제 실패:', error)
 
       // 실패 안내 UI (toast, alert 등)
       // setErrorDialogOpen(true)

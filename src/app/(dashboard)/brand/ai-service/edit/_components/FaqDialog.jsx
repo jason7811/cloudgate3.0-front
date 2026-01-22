@@ -51,13 +51,25 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
   // 폼 초기화
   const initializeForm = useCallback(
     (data = null) => {
+      const categories = data?.categories ?? []
+      const [categoryName, subCategoryName, detailCategoryName] = getMakeCategoryNames(categories)
+
       const initialValues = {
+        // ID 값 (셀렉트 박스용)
         category: data?.category || '',
         subCategory: data?.subCategory || '',
         detailCategory: data?.detailCategory || '',
+
+        // 표시용 이름 (readOnly 모드)
+        categoryName,
+        subCategoryName,
+        detailCategoryName,
+
         question: data?.question || '',
-        answer: data?.answer || ''
+        answer: data?.answer || '',
+        faqId: data?.id || null
       }
+
       reset(initialValues)
     },
     [reset]
@@ -72,14 +84,19 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
 
   // 카테고리 이름 배열 가져오기 (읽기 전용 모드용)
   // const [categoryName, subCategoryName, detailCategoryName] = getCategoryNames(category, subCategory, detailCategory)
-  const categories = faqData?.categories || []
-  const [categoryName, subCategoryName, detailCategoryName] = getMakeCategoryNames(
-    categories[0],
-    categories[1],
-    categories[2]
-  )
 
-  // console.log('categoryName, subCategoryName, detailCategoryName', categoryName, subCategoryName, detailCategoryName)
+  const categories = faqData?.categories ?? []
+
+  // console.log('최상위에서 현재 전달해준 데이터 33333 faqData ==', faqData)
+  // console.log('최상위에서 현재 가지고 있는 33333 categories ==', categories)
+
+  const [categoryName, subCategoryName, detailCategoryName] = getMakeCategoryNames(categories)
+  console.log(
+    '@@@ categoryName, subCategoryName, detailCategoryName',
+    categoryName,
+    subCategoryName,
+    detailCategoryName
+  )
 
   const [categoryOptionsData, setCategoryOptionsData] = useState({
     category: [],
@@ -87,6 +104,7 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
     detailCategory: []
   })
 
+  console.log('#### 최상위에서 현재 전달해준 데이터 faqData ==', faqData)
   // console.log('최상위에서 현재 가지고 있는 categoryOptionsData ==', categoryOptionsData)
 
   // 오픈할때 대분류 카테고리 조회

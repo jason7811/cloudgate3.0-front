@@ -59,7 +59,7 @@ function AiServiceEditPageContent() {
       if (found) setBrandInfo(found)
       else setBrandInfo(null)
     } catch (err) {
-      console.error('Error finding brand by id:', err)
+      console.log('Error finding brand by id:', err)
       setBrandInfo(null)
     }
   }, [brandId, brandInfos])
@@ -94,13 +94,13 @@ function AiServiceEditPageContent() {
           setAiFaqAssistanceDetailData(assistanceList)
           setAiFaqDetailData(maybeBody?.faqs || {})
         } catch (e) {
-          console.error('getAIFaqDetails: getAIFaqDetails failed ->', e)
+          console.log('getAIFaqDetails: getAIFaqDetails failed ->', e)
         } finally {
           if (mounted) setIsLoading(false)
         }
       })
       .catch(err => {
-        console.error('getAIFaqDetails: getAIFaqDetails error ->', err)
+        console.log('getAIFaqDetails: getAIFaqDetails error ->', err)
         if (mounted) setIsLoading(false)
       })
 
@@ -167,9 +167,9 @@ function AiServiceEditPageContent() {
         .then(res => {
           // setSuccessDialogOpen(true)
         })
-        .catch(err => console.error('어시스턴트명 수정 실패:', err))
+        .catch(err => console.log('어시스턴트명 수정 실패:', err))
     } catch (error) {
-      console.error('어시스턴트명 수정 실패:', error)
+      console.log('어시스턴트명 수정 실패:', error)
       // TODO: 실패 안내 UI (toast, alert 등)
     } finally {
       // setSelectedAssistantId(null)
@@ -185,6 +185,7 @@ function AiServiceEditPageContent() {
   const [selectedIds, setSelectedIds] = useState([])
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
   const [deleteSuccessAlertOpen, setDeleteSuccessAlertOpen] = useState(false)
+  const [editSuccessAlertOpen, setEditSuccessAlertOpen] = useState(false)
 
   // 다이얼로그 열기 공통 핸들러
   const handleOpenDialog = useCallback(faq => {
@@ -230,9 +231,9 @@ function AiServiceEditPageContent() {
               setDeleteSuccessAlertOpen(true)
               setReloadKey(prev => prev + 1)
             })
-            .catch(err => console.error('FAQ 삭제 실패:', err))
+            .catch(err => console.log('FAQ 삭제 실패:', err))
         } catch (error) {
-          console.error('FAQ 삭제 실패:', error)
+          console.log('FAQ 삭제 실패:', error)
           // TODO: 실패 안내 UI (toast, alert 등)
         }
       }
@@ -250,9 +251,7 @@ function AiServiceEditPageContent() {
     (event, data) => {
       if (data.id === 'deleteRow') {
         if (data.selected && data.selected.length > 0 && !isActive) {
-          // 선택된 항목들을 selectedIds에 설정
           setSelectedIds(data.selected)
-          // 삭제 확인 모달 열기
           setDeleteAlertOpen(true)
         }
       } else if (data.id === 'addRow') {
@@ -264,21 +263,103 @@ function AiServiceEditPageContent() {
     [isActive, handleAddClick]
   )
 
+  const resolveCategoryId = data => {
+    if (data.detailCategory) return Number(data.detailCategory)
+    if (data.subCategory) return Number(data.subCategory)
+    if (data.category) return Number(data.category)
+    return null
+  }
+
   // FAQ 저장 핸들러
   const handleFaqSave = useCallback(
     data => {
       console.log('자식 컴포넌트에서 넘어온 데이터 data : ', data)
+      console.log('자식 컴포넌트에 전달한 선택 FAQ selectedFaq : ', selectedFaq)
+
+      // return
       if (selectedFaq) {
-        // 수정
+        // FAQ 수정
         console.log('FAQ 수정', data)
+
+        try {
+          // ✅ Vue2와 동일한 기준
+          // 가장 하위 depth의 선택된 카테고리 ID
+          const categoryId = resolveCategoryId(data)
+
+          const param = {
+            faqRequest: {
+              question: data.question,
+              answer: data.answer,
+              categoryId
+            },
+
+            categoryRequest: {
+              majorId: data.category ? Number(data.category) : null,
+              majorName: data.categoryName || null,
+
+              middleId: data.subCategory ? Number(data.subCategory) : null,
+              middleName: data.subCategoryName || null,
+
+              minorId: data.detailCategory ? Number(data.detailCategory) : null,
+              minorName: data.detailCategoryName || null
+            }
+          }
+
+          const Data = {
+            categoryId: selectedFaq.id, // FAQ ID
+            sendData: param
+          }
+
+          console.log('FAQ 수정 Data ->', Data)
+
+          api
+            .faqAssistantApi()
+            .editAIFaq(Data)
+            .then(() => {
+              setSelectedFaq(null)
+              setEditSuccessAlertOpen(true)
+              setReloadKey(prev => prev + 1)
+            })
+            .catch(err => {
+              console.error('FAQ 수정 실패:', err)
+            })
+        } catch (error) {
+          console.error('FAQ 수정 실패:', error)
+        }
       } else {
         // 등록
         console.log('FAQ 등록', data)
+
+        try {
+          const Data = {
+            sendData: {
+              assistanceFaqIds: selectedIds.join(',')
+            }
+          }
+
+          api
+            .faqAssistantApi()
+            .deleteAIFaq(Data)
+            .then(res => {
+              setSelectedIds([])
+              setDeleteSuccessAlertOpen(true)
+              setReloadKey(prev => prev + 1)
+            })
+            .catch(err => console.log('FAQ 등록 실패:', err))
+        } catch (error) {
+          console.log('FAQ 등록 실패:', error)
+          // TODO: 실패 안내 UI (toast, alert 등)
+        }
       }
       handleDialogClose()
     },
     [selectedFaq, handleDialogClose]
   )
+
+  // 삭제 성공 알림 닫기 핸들러
+  const handleEditSuccessAlertClose = useCallback(() => {
+    setEditSuccessAlertOpen(false)
+  }, [])
 
   // 테이블 헤더 정의
   const headCells = [
@@ -291,9 +372,8 @@ function AiServiceEditPageContent() {
       render: (value, row) => {
         // console.log('12341234category data돌면서 현재것 value : ', value)
         // console.log('12341234category row : ', row)
-
         const categories = row?.categories || []
-        const categoryPath = getMakeCategoryPath(categories[0], categories[1], categories[2])
+        const categoryPath = getMakeCategoryPath(categories)
         return (
           <Typography
             variant='body2'
@@ -460,6 +540,12 @@ function AiServiceEditPageContent() {
             message='FAQ가 삭제되었습니다.'
             isOpen={deleteSuccessAlertOpen}
             callbackAlertEvent={handleDeleteSuccessAlertClose}
+          />
+          <AlertTwc
+            message='수정되었습니다.'
+            isOpen={editSuccessAlertOpen}
+            useCancel={false}
+            callbackAlertEvent={handleEditSuccessAlertClose}
           />
         </Grid>
       </BaseCard>

@@ -252,6 +252,9 @@ const api = {
       // AI FAQ 어시스턴트 - FAQ 삭제
       deleteAIFaq: data => authRequest.delete(`/api/v1/assistance-faq`, { params: data.sendData }),
 
+      // AI FAQ 어시스턴트 - FAQ 수정
+      editAIFaq: data => authRequest.post(`/api/v1/assistance-faq/${data.categoryId}`, data.sendData),
+
       // AI FAQ 어시스턴트 - 카테고리 중복 조회 체크
       checkAIFaqCategoryDuplicate: data =>
         authRequest.get('/api/ai/faq/categories/duplicate', { params: data.sendData }),

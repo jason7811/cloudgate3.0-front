@@ -269,7 +269,7 @@ function TemplateRegisterPage() {
       </Grid>
 
       <Grid size={12} sx={{ width: CONTENT_WIDTH, display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-        <Button variant='tonal' color='primary'>
+        <Button variant='tonal' color='primary' disabled={!isValid()}>
           미리보기
         </Button>
         <Button

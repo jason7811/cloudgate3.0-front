@@ -48,6 +48,13 @@ const CounselorInput = ({
   // 상위 카테고리인지 확인
   const isParentCategory = selectedCategory?.type === 'parent'
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [searchValue, setSearchValue] = useState('')
+
+  const filteredCounselors = assignedCounselors.filter(
+    counselor =>
+      counselor.name.toLowerCase().includes(searchValue.toLowerCase()) ||
+      counselor.email.toLowerCase().includes(searchValue.toLowerCase())
+  )
 
   const handleOpenDialog = () => {
     setIsDialogOpen(true)
@@ -83,6 +90,8 @@ const CounselorInput = ({
           <CustomTextField
             fullWidth
             placeholder='멤버 이름 또는 ID로 검색하세요.'
+            value={searchValue}
+            onChange={e => setSearchValue(e.target.value)}
             InputProps={{
               startAdornment: (
                 <InputAdornment position='start'>
@@ -103,8 +112,8 @@ const CounselorInput = ({
             overflowY: 'auto'
           }}
         >
-          {assignedCounselors.length > 0 ? (
-            assignedCounselors.map(counselor => (
+          {filteredCounselors.length > 0 ? (
+            filteredCounselors.map(counselor => (
               <CounselorCard
                 key={counselor.id}
                 counselor={counselor}

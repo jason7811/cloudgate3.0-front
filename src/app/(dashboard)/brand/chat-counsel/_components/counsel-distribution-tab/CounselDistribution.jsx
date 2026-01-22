@@ -222,6 +222,15 @@ function CounselDistribution() {
     })
   }
 
+  const changeAssignedCounselors = value => {
+    const findIndex = mappingInfos.current.findIndex(v => v.categoryId === value.categoryId)
+    if (findIndex !== -1) {
+      mappingInfos.current[findIndex] = { ...mappingInfos.current[findIndex], agentIds: value.agentIds }
+    } else {
+      mappingInfos.current.push({ categoryId: value.categoryId, agentIds: value.agentIds })
+    }
+  }
+
   return (
     <Grid container direction='column' spacing={6}>
       <AlertTwc
@@ -453,6 +462,7 @@ function CounselDistribution() {
                 onCategorySelect={handleCategorySelect}
                 assignedCounselors={assignedCounselors}
                 availableAgents={availableAgents}
+                changeAssignedCounselors={changeAssignedCounselors}
               />
             </Grid>
           </BaseCardContent>

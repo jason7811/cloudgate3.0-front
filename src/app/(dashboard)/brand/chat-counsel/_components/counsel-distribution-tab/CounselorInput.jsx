@@ -41,7 +41,8 @@ const CounselorInput = ({
   selectedCategory,
   onCategorySelect,
   assignedCounselors = [],
-  availableAgents = []
+  availableAgents = [],
+  changeAssignedCounselors
 }) => {
   // 상위 카테고리인지 확인
   const isParentCategory = selectedCategory?.type === 'parent'
@@ -51,7 +52,8 @@ const CounselorInput = ({
     setIsDialogOpen(true)
   }
 
-  const handleCloseDialog = () => {
+  const handleCloseDialog = value => {
+    changeAssignedCounselors(value)
     setIsDialogOpen(false)
   }
 

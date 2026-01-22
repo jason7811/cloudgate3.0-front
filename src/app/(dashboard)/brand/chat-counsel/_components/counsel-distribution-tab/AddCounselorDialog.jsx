@@ -181,9 +181,7 @@ const AddCounselorDialog = ({
   }
 
   const handleSave = () => {
-    // TODO: 선택된 상담사들을 저장하는 로직
-    console.log('선택된 상담사:', selectedCounselors)
-    callbackClose()
+    callbackClose({ categoryId: selectedCategory.data.id, agentIds: selectedCounselors.map(c => c.id) })
   }
 
   const handleClose = () => {

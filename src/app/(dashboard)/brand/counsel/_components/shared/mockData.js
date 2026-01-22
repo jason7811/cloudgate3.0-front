@@ -9,8 +9,7 @@ export const mockCounselTemplateResponse = {
       id: 1001,
       question:
         '재고 문의 템플릿 재고 문의 템플릿 재고 문의 템플릿 재고 문의 템플릿 재고 문의 템플릿 재고 문의 템플릿 ',
-      answer:
-        '안녕하세요. 문의하신 상품의 재고는 현재 충분히 보유하고 있습니다.\n즉시 주문 가능하오니 편하신 시간에 주문 부탁드립니다.\n감사합니다.',
+      answer: ['https://i.ibb.co/WvVwNMzq/2x.png', 'https://i.ibb.co/kssJWRTk/2.jpg'],
       displayStatus: true,
       type: 'IMAGE',
       tags: '재고,문의',

@@ -10,6 +10,7 @@ import Switch from '@mui/material/Switch'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import { BaseCard, BaseCardContent } from '@/@brand/components'
 import CustomTextField from '@/@core/components/mui/TextField'
+import FileUploadBox from '@/components/inputs/FileUploader/FileUploadBox'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 import TitleHeader from '@/components/navigation/TitleHeader/TitleHeader'
 import { mockCounselTemplateResponse } from '@/app/(dashboard)/brand/counsel/_components/shared/mockData'
@@ -30,6 +31,7 @@ function TemplateEditPage() {
   const [templateContent, setTemplateContent] = useState('')
   const [displayStatus, setDisplayStatus] = useState('N')
   const [imageTemplate, setImageTemplate] = useState('N') // 이미지 템플릿 사용 여부
+  const [imageFiles, setImageFiles] = useState([]) // 이미지 파일들 (읽기 전용)
   const [tags, setTags] = useState([]) // 태그 배열로 변경
   const [tagInput, setTagInput] = useState('') // 태그 입력 필드
   const [inputWidth, setInputWidth] = useState(60) // 입력 필드 너비
@@ -41,11 +43,12 @@ function TemplateEditPage() {
       const template = list.find(item => item.id === Number(templateId))
 
       if (template) {
+        const isImageType = template.type === 'IMAGE'
         const initialData = {
           templateName: template.question,
-          templateContent: template.answer,
+          templateContent: isImageType ? '' : template.answer,
           displayStatus: template.displayStatus,
-          imageTemplate: template.type === 'IMAGE' ? 'Y' : 'N',
+          imageTemplate: isImageType ? 'Y' : 'N',
           tags: template.tags
             ? template.tags
                 .split(',')
@@ -59,6 +62,22 @@ function TemplateEditPage() {
         setDisplayStatus(initialData.displayStatus)
         setImageTemplate(initialData.imageTemplate)
         setTags(initialData.tags)
+
+        // 이미지 템플릿인 경우 이미지 URL을 파일 객체로 변환
+        if (isImageType && Array.isArray(template.answer)) {
+          const imageFileObjects = template.answer.map(url => {
+            const filename = url.split('/').pop() || 'image.jpg'
+            // URL 기반 가상 파일 객체 생성
+            return {
+              name: filename,
+              size: 0, // 실제 크기는 알 수 없음
+              type: 'image/jpeg',
+              url: url, // 실제 URL 저장
+              preview: url // 미리보기용
+            }
+          })
+          setImageFiles(imageFileObjects)
+        }
 
         // 초기 데이터 저장
         if (!initialDataRef.current) {
@@ -127,7 +146,14 @@ function TemplateEditPage() {
 
   // 필수 값 확인
   const isValid = () => {
-    return templateName.trim() !== '' && templateContent.trim() !== ''
+    const hasTemplateName = templateName.trim() !== ''
+    if (imageTemplate === 'Y') {
+      // 이미지 템플릿인 경우 이미지 파일 필수
+      return hasTemplateName && imageFiles.length > 0
+    } else {
+      // 텍스트 템플릿인 경우 텍스트 내용 필수
+      return hasTemplateName && templateContent.trim() !== ''
+    }
   }
 
   const handleImageTemplateChange = value => {
@@ -178,25 +204,61 @@ function TemplateEditPage() {
                     sx={{ display: 'flex', flexDirection: 'row', gap: 2 }}
                     onChange={event => handleImageTemplateChange(event.target.value)}
                   >
-                    <FormControlLabel value='Y' control={<Radio />} label='사용' sx={{ whiteSpace: 'nowrap' }} />
-                    <FormControlLabel value='N' control={<Radio />} label='사용 안 함' sx={{ whiteSpace: 'nowrap' }} />
+                    <FormControlLabel
+                      value='Y'
+                      control={<Radio />}
+                      label='사용'
+                      sx={{ whiteSpace: 'nowrap' }}
+                      disabled
+                    />
+                    <FormControlLabel
+                      value='N'
+                      control={<Radio />}
+                      label='사용 안 함'
+                      sx={{ whiteSpace: 'nowrap' }}
+                      disabled
+                    />
                   </RadioGroup>
                 </Box>
               </Grid>
 
-              {/* 템플릿 내용 */}
+              {/* 템플릿 내용 - 조건부 렌더링 */}
               <Grid size={12}>
-                <CustomTextField
-                  labelText='템플릿 내용'
-                  value={templateContent}
-                  onChange={e => setTemplateContent(e.target.value)}
-                  placeholder='템플릿 내용을 입력하세요'
-                  fullWidth
-                  multiline
-                  rows={8}
-                  required
-                  maxLength={1000}
-                />
+                {imageTemplate === 'Y' ? (
+                  // 이미지 템플릿 - 읽기 전용 표시
+                  <Box>
+                    <Typography color='text.primary' variant='InputLabel' sx={{ mb: 1 }}>
+                      이미지 <span style={{ color: 'var(--mui-palette-error-main)' }}>*</span>
+                    </Typography>
+                    <Box border={1} borderColor='customColors.inputBorder' borderRadius={1}>
+                      <FileUploadBox
+                        files={imageFiles}
+                        onRemoveFile={() => {}}
+                        dropzoneDisabled={true}
+                        getRootProps={() => ({})}
+                        getInputProps={() => ({})}
+                        defaultText={{
+                          title: '등록된 이미지',
+                          description: '이미지 템플릿은 수정할 수 없습니다.'
+                        }}
+                        readOnly={true}
+                      />
+                    </Box>
+                  </Box>
+                ) : (
+                  // 텍스트 템플릿
+                  <CustomTextField
+                    labelText='템플릿 내용'
+                    value={templateContent}
+                    onChange={e => setTemplateContent(e.target.value)}
+                    placeholder='템플릿 내용을 입력하세요'
+                    fullWidth
+                    multiline
+                    rows={8}
+                    required
+                    maxLength={1000}
+                  />
+                )}
               </Grid>
 
               {/* 태그 */}
@@ -281,7 +343,7 @@ function TemplateEditPage() {
       </Grid>
 
       <Grid size={12} sx={{ width: CONTENT_WIDTH, display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-        <Button variant='tonal' color='primary'>
+        <Button variant='tonal' color='primary' disabled={!hasChanges() || !isValid()}>
           미리보기
         </Button>
         <Button

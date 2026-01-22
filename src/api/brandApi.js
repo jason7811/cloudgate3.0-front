@@ -246,22 +246,16 @@ const api = {
 
       // AI FAQ 어시스턴트 - 어시스턴트명 저장
       saveAIAssistantName: data => authRequest.patch(`/api/v1/assistance/${data.assistantId}`, data.sendData),
-
       // AI FAQ 어시스턴트 - 질문유형조회
       getAIFaqCategories: data =>
         authRequest.get(`/api/v3/brands/${data.brandId}/faq-categories`, { params: data.sendData }),
+
+      // AI FAQ 어시스턴트 - 카테고리 중복 조회 체크
       checkAIFaqCategoryDuplicate: data =>
         authRequest.get('/api/ai/faq/categories/duplicate', { params: data.sendData }),
+
       createAIFaqCategory: data => authRequest.post('/api/ai/faq/categories', { params: data.sendData }),
       deleteAIFaqCategories: data => authRequest.delete('/api/ai/faq/categories', { params: data.sendData }),
-
-      // AI FAQ 어시스턴트 - 설정값 저장
-      saveAIFaqSettings: data =>
-        authRequest.post(`/api/ai/assistant/${data.brandId}/settings`, { params: data.sendData }),
-      // AI FAQ 어시스턴트 - 등록 FAQ 목록 조회
-      getAIFaqList: data => authRequest.get('/api/ai/faq', { params: data.sendData }),
-
-      // AI FAQ 어시스턴트 - FAQ 카테고리 조회 / 중복 조회 / 등록 / 삭제
 
       // AI 챗봇 설정 조회/저장
       getAIChatbotSettings: data => authRequest.get(`/api/ai/chatbot/${data.brandId}/settings`),

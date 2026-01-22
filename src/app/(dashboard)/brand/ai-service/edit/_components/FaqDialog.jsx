@@ -18,13 +18,16 @@ import InfoBox from '@/@brand/components/InfoBox'
 import { CategorySelect } from '@components/forms/CategorySelector'
 import FaqInputSection from './FaqInputSection'
 import CustomTextField from '@/@core/components/mui/TextField'
-import { getCategoryNames } from '@/utils/formatters/categoryFormatters'
+import { getCategoryNames, getMakeCategoryNames } from '@/utils/formatters/categoryFormatters'
+
+/* brand API Imports */
+import api from '@/api/brandApi'
 
 /* Constants */
 import { FAQ_DIALOG_INFO_BOX_CONTENT } from '@/app/(dashboard)/brand/ai-service/_components/lib/const'
 import { faqSchema, DEFAULT_FORM_VALUES } from './const'
 
-const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly = false }) => {
+const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly = false, brandId }) => {
   const isEdit = !!faqData
 
   // useFaqForm 로직 통합
@@ -68,7 +71,127 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
   }, [isOpen, faqData, initializeForm])
 
   // 카테고리 이름 배열 가져오기 (읽기 전용 모드용)
-  const [categoryName, subCategoryName, detailCategoryName] = getCategoryNames(category, subCategory, detailCategory)
+  // const [categoryName, subCategoryName, detailCategoryName] = getCategoryNames(category, subCategory, detailCategory)
+  const categories = faqData?.categories || []
+  const [categoryName, subCategoryName, detailCategoryName] = getMakeCategoryNames(
+    categories[0],
+    categories[1],
+    categories[2]
+  )
+
+  console.log('categoryName, subCategoryName, detailCategoryName', categoryName, subCategoryName, detailCategoryName)
+
+  const [categoryOptionsData, setCategoryOptionsData] = useState({
+    category: [],
+    subCategory: [],
+    detailCategory: []
+  })
+
+  console.log('최상위에서 현재 가지고 있는 categoryOptionsData ==', categoryOptionsData)
+
+  // 오픈할때 카테고리 조회
+  useEffect(() => {
+    if (!isOpen || isReadOnly) return
+
+    api
+      .faqAssistantApi()
+      .getAIFaqCategories({
+        brandId: brandId,
+        sendData: {}
+      })
+      .then(res => {
+        const list = res?.data ?? []
+        setCategoryOptionsData({
+          category: list,
+          subCategory: [],
+          detailCategory: []
+        })
+      })
+  }, [isOpen, isReadOnly])
+
+  // 대분류 선택 시: 중분류 조회
+  useEffect(() => {
+    if (!category || isReadOnly) return
+
+    api
+      .faqAssistantApi()
+      .getAIFaqCategories({
+        brandId: brandId,
+        sendData: {
+          majorId: Number(category)
+        }
+      })
+      .then(res => {
+        const list = res?.data ?? []
+        setCategoryOptionsData(prev => ({
+          ...prev,
+          subCategory: list,
+          detailCategory: []
+        }))
+
+        setValue('subCategory', '')
+        setValue('detailCategory', '')
+      })
+  }, [category, isReadOnly, setValue])
+
+  // 중분류 선택 시: 소분류 조회
+  useEffect(() => {
+    if (!category || !subCategory || isReadOnly) return
+
+    api
+      .faqAssistantApi()
+      .getAIFaqCategories({
+        brandId: brandId,
+        sendData: {
+          majorId: Number(category),
+          middleId: Number(subCategory)
+        }
+      })
+      .then(res => {
+        const list = res?.data ?? []
+        setCategoryOptionsData(prev => ({
+          ...prev,
+          detailCategory: list
+        }))
+
+        setValue('detailCategory', '')
+      })
+  }, [subCategory, category, isReadOnly, setValue])
+
+  // 수정 화면(isEdit) 진입 시 초기 카테고리 로딩 (중요)
+  useEffect(() => {
+    if (!isEdit || !faqData || isReadOnly) return
+
+    const initCategories = async () => {
+      const majors = await api.faqAssistantApi().getAIFaqCategories({ brandId: brandId, sendData: {} })
+      const middles = await api.faqAssistantApi().getAIFaqCategories({
+        brandId: brandId,
+        sendData: { majorId: faqData.category }
+      })
+      const details = await api.faqAssistantApi().getAIFaqCategories({
+        brandId: brandId,
+        sendData: {
+          majorId: faqData.category,
+          middleId: faqData.subCategory
+        }
+      })
+
+      setCategoryOptionsData({
+        category: majors?.data ?? [],
+        subCategory: middles?.data ?? [],
+        detailCategory: details?.data ?? []
+      })
+    }
+
+    initCategories()
+  }, [isEdit, faqData, isReadOnly])
+  // 전달될 카테고리 데이터
+
+  //   externalCategoryOptionsData = {
+  //   category: Array<{ id: string, name: string }>,
+  //   subCategory: Array<{ id: string, name: string }>,
+  //   detailCategory: Array<{ id: string, name: string }>
+  // }
 
   // Dialog 닫을 때 폼 초기화
   const handleClose = useCallback(
@@ -114,7 +237,13 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
           )}
 
           {!isReadOnly ? (
-            <CategorySelect control={control} setValue={setValue} showAddForm={true} />
+            <CategorySelect
+              control={control}
+              setValue={setValue}
+              categoryOptionsData={categoryOptionsData}
+              showAddForm={true}
+              disabled={isReadOnly}
+            />
           ) : (
             <Grid
               size={12}

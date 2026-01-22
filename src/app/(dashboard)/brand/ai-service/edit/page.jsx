@@ -39,7 +39,7 @@ function AiServiceEditPageContent() {
   const brandId = searchParams.get('brandId')
   const assistantIdRaw = searchParams.get('assistantId')
   const assistantId = assistantIdRaw ? Number(assistantIdRaw) : null
-  const useAssistanceId = searchParams.get('useAssistanceId')
+  // const useAssistanceId = searchParams.get('useAssistanceId')
 
   // console.log('@@@@AiServiceEditPageContent  brandId : ', brandId)
   // console.log('@@@@AiServiceEditPageContent  assistantId : ', assistantId)
@@ -108,8 +108,8 @@ function AiServiceEditPageContent() {
   }, [assistantId])
 
   // API로부터 받은 어시스턴트 상세 목록과 FAQ 상세 데이터
-  console.log('AiServiceEditPageContent aiFaqAssistanceDetailData : ', aiFaqAssistanceDetailData)
-  console.log('AiServiceEditPageContent aiFaqDetailData : ', aiFaqDetailData)
+  // console.log('AiServiceEditPageContent aiFaqAssistanceDetailData : ', aiFaqAssistanceDetailData)
+  // console.log('AiServiceEditPageContent aiFaqDetailData : ', aiFaqDetailData)
 
   const [assistant, setAssistant] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -220,6 +220,7 @@ function AiServiceEditPageContent() {
 
   // 다이얼로그 열기 공통 핸들러
   const handleOpenDialog = useCallback(faq => {
+    console.log('!!! 다이얼로그 열기 공통 핸들러. faq ->', faq)
     setSelectedFaq(faq)
     setIsDialogOpen(true)
   }, [])
@@ -462,6 +463,7 @@ function AiServiceEditPageContent() {
             onSave={handleFaqSave}
             isReadOnly={isActive}
             channel={selectedFaq}
+            brandId={brandId}
           />
           <AlertTwc
             message='정말로 삭제하시겠습니까?'

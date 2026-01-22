@@ -249,6 +249,8 @@ const api = {
       // AI FAQ 어시스턴트 - 질문유형조회
       getAIFaqCategories: data =>
         authRequest.get(`/api/v3/brands/${data.brandId}/faq-categories`, { params: data.sendData }),
+      // AI FAQ 어시스턴트 - FAQ 삭제
+      deleteAIFaq: data => authRequest.delete(`/api/v1/assistance-faq`, { params: data.sendData }),
 
       // AI FAQ 어시스턴트 - 카테고리 중복 조회 체크
       checkAIFaqCategoryDuplicate: data =>

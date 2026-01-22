@@ -79,7 +79,7 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
     categories[2]
   )
 
-  console.log('categoryName, subCategoryName, detailCategoryName', categoryName, subCategoryName, detailCategoryName)
+  // console.log('categoryName, subCategoryName, detailCategoryName', categoryName, subCategoryName, detailCategoryName)
 
   const [categoryOptionsData, setCategoryOptionsData] = useState({
     category: [],
@@ -87,9 +87,9 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
     detailCategory: []
   })
 
-  console.log('최상위에서 현재 가지고 있는 categoryOptionsData ==', categoryOptionsData)
+  // console.log('최상위에서 현재 가지고 있는 categoryOptionsData ==', categoryOptionsData)
 
-  // 오픈할때 카테고리 조회
+  // 오픈할때 대분류 카테고리 조회
   useEffect(() => {
     if (!isOpen || isReadOnly) return
 
@@ -185,13 +185,6 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
 
     initCategories()
   }, [isEdit, faqData, isReadOnly])
-  // 전달될 카테고리 데이터
-
-  //   externalCategoryOptionsData = {
-  //   category: Array<{ id: string, name: string }>,
-  //   subCategory: Array<{ id: string, name: string }>,
-  //   detailCategory: Array<{ id: string, name: string }>
-  // }
 
   // Dialog 닫을 때 폼 초기화
   const handleClose = useCallback(
@@ -209,7 +202,7 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
   // 등록/수정 핸들러
   const onSubmit = useCallback(
     data => {
-      console.log('저장', data)
+      console.log('등록/수정 핸들러  저장  data 부모로 넘기는 데이터 ==>', data)
       onSave?.(data)
       handleDirectClose()
     },

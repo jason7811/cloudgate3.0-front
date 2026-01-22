@@ -49,6 +49,8 @@ function AiServiceEditPageContent() {
   const [aiFaqDetailData, setAiFaqDetailData] = useState({})
   const [brandInfo, setBrandInfo] = useState(null)
 
+  const [reloadKey, setReloadKey] = useState(0)
+
   const brandInfos = useSelector(state => state.workplaceSlice?.authority?.brandInfos ?? [])
 
   useEffect(() => {
@@ -105,7 +107,7 @@ function AiServiceEditPageContent() {
     return () => {
       mounted = false
     }
-  }, [assistantId])
+  }, [assistantId, reloadKey])
 
   // API로부터 받은 어시스턴트 상세 목록과 FAQ 상세 데이터
   // console.log('AiServiceEditPageContent aiFaqAssistanceDetailData : ', aiFaqAssistanceDetailData)
@@ -136,7 +138,6 @@ function AiServiceEditPageContent() {
   const isActive =
     brandInfo?.customOptions?.find(b => b.definitionName === 'ASSISTANCE')?.customOptionJson.useAssistanceId ===
     assistantId
-
   // console.log('isActive : ', isActive)
 
   // 어시스턴트가 API로부터 로드되면 form에 값을 채움
@@ -150,29 +151,8 @@ function AiServiceEditPageContent() {
     }
   }, [assistantId, aiFaqAssistanceDetailData, reset])
 
-  // 어시스턴트 데이터 로드
-  // useEffect(() => {
-  //   if (!assistantId) {
-  //     setIsLoading(false)
-  //     return
-  //   }
-
-  //   const foundAssistant = aiFaqAssistantData.find(a => a.id === assistantId)
-  //   if (foundAssistant) {
-  //     setAssistant(foundAssistant)
-  //     reset({
-  //       name: foundAssistant.name,
-  //       description: foundAssistant.description || ''
-  //     })
-  //   }
-  //   setIsLoading(false)
-  // }, [assistantId, reset, aiFaqAssistantData])
-
   // 저장 핸들러
   const onSubmit = data => {
-    console.log('어시스턴트명 저장 data ->', data)
-    // TODO: API 호출로 저장
-
     try {
       const Data = {
         assistantId: assistantId,
@@ -197,19 +177,7 @@ function AiServiceEditPageContent() {
   }
 
   // * FAQ 테이블 로직 * //
-  // const faqs = assistant?.faqs || []
-  const faqs = aiFaqDetailData?.data || []
-  const sortedFaqs = faqs // 이미정렬된 데이터
-  // console.log('!!!AiServiceEditPageContent sortedFaqs : ', sortedFaqs)
-
-  // createdAt 기준 최신순 정렬
-  // const sortedFaqs = useMemo(() => {
-  //   return [...faqs].sort((a, b) => {
-  //     const dateA = new Date(a.createDate || a.modifyDate || 0)
-  //     const dateB = new Date(b.createDate || b.modifyDate || 0)
-  //     return dateB - dateA // 최신순 (내림차순)
-  //   })
-  // }, [faqs])
+  const sortedFaqs = aiFaqDetailData?.data || []
 
   // FAQ 다이얼로그 상태 관리
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -245,12 +213,28 @@ function AiServiceEditPageContent() {
   const handleDeleteConfirm = useCallback(
     buttonName => {
       setDeleteAlertOpen(false)
+
       if (buttonName === 'ok') {
-        // TODO: FAQ 삭제 로직 추가
-        console.log('FAQ 삭제', selectedIds)
-        setSelectedIds([])
-        // 삭제 완료 alert 표시
-        setDeleteSuccessAlertOpen(true)
+        try {
+          const Data = {
+            sendData: {
+              assistanceFaqIds: selectedIds.join(',')
+            }
+          }
+
+          api
+            .faqAssistantApi()
+            .deleteAIFaq(Data)
+            .then(res => {
+              setSelectedIds([])
+              setDeleteSuccessAlertOpen(true)
+              setReloadKey(prev => prev + 1)
+            })
+            .catch(err => console.error('FAQ 삭제 실패:', err))
+        } catch (error) {
+          console.error('FAQ 삭제 실패:', error)
+          // TODO: 실패 안내 UI (toast, alert 등)
+        }
       }
     },
     [selectedIds]
@@ -283,6 +267,7 @@ function AiServiceEditPageContent() {
   // FAQ 저장 핸들러
   const handleFaqSave = useCallback(
     data => {
+      console.log('자식 컴포넌트에서 넘어온 데이터 data : ', data)
       if (selectedFaq) {
         // 수정
         console.log('FAQ 수정', data)

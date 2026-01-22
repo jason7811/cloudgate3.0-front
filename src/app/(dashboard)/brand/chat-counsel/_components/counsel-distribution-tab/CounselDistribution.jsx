@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import { BaseCard, BaseCardContent } from '@/@brand/components'
@@ -10,10 +11,13 @@ import InputAdornment from '@mui/material/InputAdornment'
 import Tooltip from '@mui/material/Tooltip'
 import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
 import { SelectTwc } from '@/components/forms/SelectTwc'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 import { CategoryTreeView } from '@/components/display/CategoryTree'
 import { SAMPLE_CATEGORIES, COUNSELOR_LIST, CATEGORY_COUNSELOR_MAPPING } from '../shared/mockData'
 import CounselorInput from './CounselorInput'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
+import api from '@/api/brandApi'
+
 // 배분 방식 선택 목록
 const DISTRIBUTION_METHOD_LIST = [
   { id: 'counselor picks', name: '상담사 Pick' },
@@ -31,9 +35,24 @@ function CounselDistribution() {
   const [selectedCounselor, setSelectedCounselor] = useState('counselor picks')
   const [selectedAutoMethod, setSelectedAutoMethod] = useState('sequential')
 
-  const [categories, setCategories] = useState()
+  const [categories, setCategories] = useState([])
   const [selectedCategory, setSelectedCategory] = useState(null)
   const [startMessage, setStartMessage] = useState('')
+
+  const [optionForm, setOptionForm] = useState(null)
+
+  const searchParams = useSearchParams()
+  const brandId = searchParams.get('brandId')
+
+  // Alert 관련 state 및 함수
+  const [alertOpen, setAlertOpen] = useState(false)
+  const [alertMessage, setAlertMessage] = useState({
+    title: '',
+    message: '',
+    process: '',
+    callback: null,
+    useCancel: false
+  })
 
   // 선택된 카테고리에 해당하는 상담사 목록 가져오기
   const getCounselorsForCategory = categoryId => {
@@ -53,6 +72,31 @@ function CounselDistribution() {
       setStartMessage(category.startMessage || '')
     }
   }
+
+  useEffect(() => {
+    api
+      .counselManageApi()
+      .getDistributionForm()
+      .then(res => {
+        setOptionForm(res.data)
+      })
+      .catch(error => {
+        setAlertMessage({ title: '', message: error.message, process: 'error', useCancel: false })
+        setAlertOpen(true)
+      })
+
+    api
+      .counselManageApi()
+      .getDistributionSettings({ brandId: brandId })
+      .then(res => {
+        const result = res.data
+        setCategories(result.categories)
+      })
+      .catch(error => {
+        setAlertMessage({ title: '', message: error.message, process: 'error', useCancel: false })
+        setAlertOpen(true)
+      })
+  }, [])
 
   // 카테고리 추가 함수
   const handleAddCategory = (parentId = null) => {
@@ -153,6 +197,23 @@ function CounselDistribution() {
 
   return (
     <Grid container direction='column' spacing={6}>
+      <AlertTwc
+        title={alertMessage.title}
+        message={alertMessage.message}
+        isOpen={alertOpen}
+        useCancel={alertMessage.useCancel !== undefined ? alertMessage.useCancel : true}
+        setButton={{
+          name: '확인',
+          color: 'primary'
+        }}
+        callbackAlertEvent={event => {
+          if (event !== 'cancel' && alertMessage.callback) {
+            alertMessage.callback()
+          } else {
+            setAlertOpen(false)
+          }
+        }}
+      />
       <Grid size={12}>
         <BaseCard>
           <BaseCardContent>

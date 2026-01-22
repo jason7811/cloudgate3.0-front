@@ -18,22 +18,10 @@ import CounselorInput from './CounselorInput'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 import api from '@/api/brandApi'
 
-// 배분 방식 선택 목록
-const DISTRIBUTION_METHOD_LIST = [
-  { id: 'counselor picks', name: '상담사 Pick' },
-  { id: 'category based', name: '분류별 상담' }
-]
-
-// 자동 배분 방식 목록 데이터
-const AUTO_DISTRIBUTION_METHODS = [
-  { id: 'sequential', name: '상담 순차별' },
-  { id: 'category based auto', name: '분류별 상담' }
-]
-
 function CounselDistribution() {
   const [distributionType, setDistributionType] = useState('manual')
-  const [selectedCounselor, setSelectedCounselor] = useState('counselor picks')
-  const [selectedAutoMethod, setSelectedAutoMethod] = useState('sequential')
+  const [selectedCounselor, setSelectedCounselor] = useState('AGENT_PICK')
+  const [selectedAutoMethod, setSelectedAutoMethod] = useState('SEQUENTIALLY_ASSIGNMENT')
 
   const [categories, setCategories] = useState([])
   const [selectedCategory, setSelectedCategory] = useState(null)
@@ -195,6 +183,21 @@ function CounselDistribution() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categories])
 
+  const manualList = optionForm
+    ? optionForm
+        .find(v => v.type === 'MANUAL')
+        ?.options.map(v => {
+          return { id: v.value, name: v.name }
+        }) || []
+    : []
+  const autoList = optionForm
+    ? optionForm
+        .find(v => v.type === 'AUTO')
+        ?.options.map(v => {
+          return { id: v.value, name: v.name }
+        }) || []
+    : []
+
   return (
     <Grid container direction='column' spacing={6}>
       <AlertTwc
@@ -260,7 +263,7 @@ function CounselDistribution() {
                         listData={{
                           id: 'counselor',
                           label: '',
-                          data: DISTRIBUTION_METHOD_LIST
+                          data: manualList
                         }}
                         value={selectedCounselor}
                         callbackData={data => setSelectedCounselor(data.counselor || '')}
@@ -272,7 +275,7 @@ function CounselDistribution() {
                                 title={
                                   <img
                                     src={
-                                      selectedCounselor === 'counselor picks'
+                                      selectedCounselor === 'AGENT_PICK'
                                         ? '/images/tooltip/img_distribution_01.png'
                                         : '/images/tooltip/img_distribution_02.png'
                                     }
@@ -337,7 +340,7 @@ function CounselDistribution() {
                         listData={{
                           id: 'autoMethod',
                           label: '',
-                          data: AUTO_DISTRIBUTION_METHODS
+                          data: autoList
                         }}
                         value={selectedAutoMethod}
                         callbackData={data => setSelectedAutoMethod(data.autoMethod || '')}
@@ -349,7 +352,7 @@ function CounselDistribution() {
                                 title={
                                   <img
                                     src={
-                                      selectedAutoMethod === 'sequential'
+                                      selectedAutoMethod === 'SEQUENTIALLY_ASSIGNMENT'
                                         ? '/images/tooltip/img_distribution_03.png'
                                         : '/images/tooltip/img_distribution_04.png'
                                     }

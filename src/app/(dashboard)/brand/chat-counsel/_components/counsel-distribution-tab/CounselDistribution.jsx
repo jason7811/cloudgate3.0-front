@@ -84,6 +84,13 @@ function CounselDistribution() {
         const result = res.data
         setCategories(result.categories)
         setAvailableAgents(result.agents)
+        setDistributionType(result.distributionOption.type === 'MANUAL' ? 'manual' : 'auto')
+        setSelectedCounselor(
+          result.distributionOption.type === 'MANUAL' ? result.distributionOption.option : 'AGENT_PICK'
+        )
+        setSelectedAutoMethod(
+          result.distributionOption.type === 'AUTO' ? result.distributionOption.option : 'SEQUENTIALLY_ASSIGNMENT'
+        )
       })
       .catch(error => {
         setAlertMessage({ title: '', message: error.message, process: 'error', useCancel: false })
@@ -237,13 +244,27 @@ function CounselDistribution() {
   const mappingInfos = useRef([]) //[{ categoryId: 11459, agentIds: [4245] }]
 
   const clickSaveButton = () => {
-    api.counselManageApi().saveDistributionSettings({
-      brandId: brandId,
-      sendData: {
-        distributionOption: distributionType === 'manual' ? selectedCounselor : selectedAutoMethod,
-        mappingInfos: mappingInfos.current
-      }
-    })
+    api
+      .counselManageApi()
+      .saveDistributionSettings({
+        brandId: brandId,
+        sendData: {
+          distributionOption: distributionType === 'manual' ? selectedCounselor : selectedAutoMethod,
+          mappingInfos: mappingInfos.current
+        }
+      })
+      .then(res => {
+        const result = res.data
+        setCategories(result.categories)
+        setAvailableAgents(result.agents)
+        setDistributionType(result.distributionOption.type === 'MANUAL' ? 'manual' : 'auto')
+        setSelectedCounselor(
+          result.distributionOption.type === 'MANUAL' ? result.distributionOption.option : 'AGENT_PICK'
+        )
+        setSelectedAutoMethod(
+          result.distributionOption.type === 'AUTO' ? result.distributionOption.option : 'SEQUENTIALLY_ASSIGNMENT'
+        )
+      })
   }
 
   const changeAssignedCounselors = value => {

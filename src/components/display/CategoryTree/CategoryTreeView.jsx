@@ -97,23 +97,21 @@ function CategoryTreeView({
   // 카테고리 추가 핸들러 래퍼 - 부모 폴더를 자동으로 열어줌
   const handleAddCategory = parentId => {
     if (findAgentsInCategoryIds.current.includes(parentId)) {
-      if (!alertOpen) {
-        setAlertMessage({
-          title: '',
-          message:
-            '상담사가 배정된 분류에 하위 분류 생성 시\n배정 상담사가 해지되며, 상담 진행 중인 상담사 화면의 새로고침이 필요합니다.',
-          useCancel: true,
-          callback: () => {
-            setAlertOpen(false)
-            if (parentId) {
-              // 부모 폴더 열기
-              setOpenFolders(prev => new Set([...prev, parentId]))
-            }
-            onAddCategory?.(parentId)
+      setAlertMessage({
+        title: '',
+        message:
+          '상담사가 배정된 분류에 하위 분류 생성 시\n배정 상담사가 해지되며, 상담 진행 중인 상담사 화면의 새로고침이 필요합니다.',
+        useCancel: true,
+        callback: () => {
+          setAlertOpen(false)
+          if (parentId) {
+            // 부모 폴더 열기
+            setOpenFolders(prev => new Set([...prev, parentId]))
           }
-        })
-        setAlertOpen(true)
-      }
+          onAddCategory?.(parentId)
+        }
+      })
+      setAlertOpen(true)
       return
     } else {
       if (parentId) {
@@ -242,7 +240,7 @@ function CategoryTreeView({
                     display: 'block'
                   }}
                 >
-                  {!category.data.isNew ? category.data.name : '새 카테고리'}
+                  {category.data.isNew ? (category.data.name ? category.data.name : '새 카테고리') : category.data.name}
                 </Typography>
               }
               sx={{ flex: 1 }}

@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { useSearchParams } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import { BaseCard, BaseCardContent } from '@/@brand/components'
@@ -10,58 +11,135 @@ import InputAdornment from '@mui/material/InputAdornment'
 import Tooltip from '@mui/material/Tooltip'
 import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
 import { SelectTwc } from '@/components/forms/SelectTwc'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 import { CategoryTreeView } from '@/components/display/CategoryTree'
 import { SAMPLE_CATEGORIES, COUNSELOR_LIST, CATEGORY_COUNSELOR_MAPPING } from '../shared/mockData'
 import CounselorInput from './CounselorInput'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
-// 배분 방식 선택 목록
-const DISTRIBUTION_METHOD_LIST = [
-  { id: 'counselor picks', name: '상담사 Pick' },
-  { id: 'category based', name: '분류별 상담' }
-]
-
-// 자동 배분 방식 목록 데이터
-const AUTO_DISTRIBUTION_METHODS = [
-  { id: 'sequential', name: '상담 순차별' },
-  { id: 'category based auto', name: '분류별 상담' }
-]
+import api from '@/api/brandApi'
+import select from '@/@core/theme/overrides/select'
 
 function CounselDistribution() {
   const [distributionType, setDistributionType] = useState('manual')
-  const [selectedCounselor, setSelectedCounselor] = useState('counselor picks')
-  const [selectedAutoMethod, setSelectedAutoMethod] = useState('sequential')
+  const [selectedCounselor, setSelectedCounselor] = useState('AGENT_PICK')
+  const [selectedAutoMethod, setSelectedAutoMethod] = useState('SEQUENTIALLY_ASSIGNMENT')
 
-  const [categories, setCategories] = useState()
+  const [categories, setCategories] = useState([])
   const [selectedCategory, setSelectedCategory] = useState(null)
   const [startMessage, setStartMessage] = useState('')
 
+  const [optionForm, setOptionForm] = useState(null)
+  const [availableAgents, setAvailableAgents] = useState([])
+
+  const searchParams = useSearchParams()
+  const brandId = searchParams.get('brandId')
+
+  // Alert 관련 state 및 함수
+  const [alertOpen, setAlertOpen] = useState(false)
+  const [alertMessage, setAlertMessage] = useState({
+    title: '',
+    message: '',
+    process: '',
+    callback: null,
+    useCancel: false
+  })
+
   // 선택된 카테고리에 해당하는 상담사 목록 가져오기
   const getCounselorsForCategory = categoryId => {
-    if (!categoryId || !CATEGORY_COUNSELOR_MAPPING[categoryId]) {
+    if (!categoryId) {
       return []
     }
-    const counselorIds = CATEGORY_COUNSELOR_MAPPING[categoryId]
-    return COUNSELOR_LIST.filter(counselor => counselorIds.includes(counselor.id))
+    return selectedCategory.data.agents
   }
 
-  const assignedCounselors = selectedCategory?.id ? getCounselorsForCategory(selectedCategory.id) : []
+  const assignedCounselors =
+    selectedCategory?.data.uuid || selectedCategory?.data.id
+      ? getCounselorsForCategory(selectedCategory.data.uuid || selectedCategory.data.id)
+      : []
 
   // 카테고리 선택 핸들러
   const handleCategorySelect = category => {
     setSelectedCategory(category)
-    if (category.id === 'start-message') {
+    if (category.data.uuid === 'start-message') {
       setStartMessage(category.startMessage || '')
+    }
+  }
+
+  useEffect(() => {
+    api
+      .counselManageApi()
+      .getDistributionForm()
+      .then(res => {
+        setOptionForm(res.data)
+      })
+      .catch(error => {
+        setAlertMessage({ title: '', message: error.message, process: 'error', useCancel: false })
+        setAlertOpen(true)
+      })
+
+    api
+      .counselManageApi()
+      .getDistributionSettings({ brandId: brandId })
+      .then(res => {
+        const result = res.data
+        setCategories(result.categories)
+        setAvailableAgents(result.agents)
+        setDistributionType(result.distributionOption.type === 'MANUAL' ? 'manual' : 'auto')
+        setSelectedCounselor(
+          result.distributionOption.type === 'MANUAL' ? result.distributionOption.option : 'AGENT_PICK'
+        )
+        setSelectedAutoMethod(
+          result.distributionOption.type === 'AUTO' ? result.distributionOption.option : 'SEQUENTIALLY_ASSIGNMENT'
+        )
+      })
+      .catch(error => {
+        setAlertMessage({ title: '', message: error.message, process: 'error', useCancel: false })
+        setAlertOpen(true)
+      })
+  }, [])
+
+  // 카테고리 업데이트 핸들러
+  const handleCategoryUpdate = (categoryId, updates) => {
+    setCategories(prevCategories => {
+      const cats = prevCategories || []
+      const updateCategory = (catsList, targetId) => {
+        return catsList.map(cat => {
+          if (cat.data.uuid === targetId || cat.data.id === targetId) {
+            return {
+              ...cat,
+              ...updates
+            }
+          }
+          if (cat.children && cat.children.length > 0) {
+            return {
+              ...cat,
+              children: updateCategory(cat.children, targetId)
+            }
+          }
+          return cat
+        })
+      }
+      return updateCategory(cats, categoryId)
+    })
+    // selectedCategory도 업데이트
+    if (selectedCategory?.data.uuid === categoryId || selectedCategory?.data.id === categoryId) {
+      setSelectedCategory(prev => ({
+        ...prev,
+        ...updates
+      }))
     }
   }
 
   // 카테고리 추가 함수
   const handleAddCategory = (parentId = null) => {
-    const newId = `category-${Date.now()}`
+    const newId = crypto.randomUUID()
     const newCategory = {
-      id: newId,
-      name: '새 카테고리',
-      type: parentId ? 'child' : 'parent',
-      parent: parentId,
+      data: {
+        uuid: newId,
+        name: '새 카테고리',
+        type: parentId ? 'child' : 'parent',
+        parent: parentId
+      },
       children: []
     }
 
@@ -70,7 +148,7 @@ function CounselDistribution() {
         const cats = prevCategories || []
         const updateCategory = (catsList, targetId) => {
           return catsList.map(cat => {
-            if (cat.id === targetId) {
+            if (cat.data.uuid === targetId || cat.data.id === targetId) {
               return {
                 ...cat,
                 children: [...(cat.children || []), newCategory]
@@ -93,9 +171,12 @@ function CounselDistribution() {
         return [
           ...prevCategories,
           {
-            ...newCategory,
-            type: 'parent',
-            parent: null
+            data: {
+              ...newCategory.data,
+              type: 'parent',
+              parent: null
+            },
+            children: []
           }
         ]
       })
@@ -108,7 +189,7 @@ function CounselDistribution() {
       const cats = prevCategories || []
       const deleteCategory = (catsList, targetId) => {
         return catsList
-          .filter(cat => cat.id !== targetId)
+          .filter(cat => cat.data.uuid !== targetId && cat.data.id !== targetId)
           .map(cat => {
             if (cat.children && cat.children.length > 0) {
               return {
@@ -122,23 +203,17 @@ function CounselDistribution() {
       return deleteCategory(cats, categoryId)
     })
 
-    if (selectedCategory?.id === categoryId) {
+    if (selectedCategory?.data.uuid === categoryId) {
       const startMessageCategory = {
-        id: 'start-message',
-        name: '시작 메시지',
-        startMessage: startMessage
+        data: {
+          uuid: 'start-message',
+          name: '시작 메시지',
+          startMessage: startMessage
+        }
       }
       handleCategorySelect(startMessageCategory)
     }
   }
-
-  // 초기 로드 시 샘플 데이터 설정
-  useEffect(() => {
-    if (categories === undefined) {
-      setCategories(SAMPLE_CATEGORIES)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   // 카테고리가 로드되고 선택된 카테고리가 없으면 첫 번째 분류 선택
   useEffect(() => {
@@ -151,8 +226,105 @@ function CounselDistribution() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categories])
 
+  const manualList = optionForm
+    ? optionForm
+        .find(v => v.type === 'MANUAL')
+        ?.options.map(v => {
+          return { id: v.value, name: v.name }
+        }) || []
+    : []
+  const autoList = optionForm
+    ? optionForm
+        .find(v => v.type === 'AUTO')
+        ?.options.map(v => {
+          return { id: v.value, name: v.name }
+        }) || []
+    : []
+
+  const mappingInfos = useRef([]) //[{ categoryId: 11459, agentIds: [4245] }]
+
+  const clickSaveButton = () => {
+    api
+      .counselManageApi()
+      .saveDistributionSettings({
+        brandId: brandId,
+        sendData: {
+          distributionOption: distributionType === 'manual' ? selectedCounselor : selectedAutoMethod,
+          mappingInfos: mappingInfos.current
+        }
+      })
+      .then(res => {
+        const result = res.data
+        setCategories(result.categories)
+        setAvailableAgents(result.agents)
+        setDistributionType(result.distributionOption.type === 'MANUAL' ? 'manual' : 'auto')
+        setSelectedCounselor(
+          result.distributionOption.type === 'MANUAL' ? result.distributionOption.option : 'AGENT_PICK'
+        )
+        setSelectedAutoMethod(
+          result.distributionOption.type === 'AUTO' ? result.distributionOption.option : 'SEQUENTIALLY_ASSIGNMENT'
+        )
+      })
+  }
+
+  const changeAssignedCounselors = value => {
+    const findIndex = mappingInfos.current.findIndex(v => v.categoryId === value.categoryId)
+    if (findIndex !== -1) {
+      mappingInfos.current[findIndex] = { ...mappingInfos.current[findIndex], agentIds: value.agentIds }
+    } else {
+      mappingInfos.current.push({ categoryId: value.categoryId, agentIds: value.agentIds })
+    }
+
+    handleCategoryUpdate(value.categoryId, {
+      data: {
+        ...selectedCategory.data,
+        agents: availableAgents.filter(agent => value.agentIds.includes(agent.id))
+      }
+    })
+  }
+
+  const deleteAssignedCounselor = counselor => {
+    const updatedAgentIds = assignedCounselors.filter(agent => agent.id !== counselor.id).map(agent => agent.id)
+
+    const findIndex = mappingInfos.current.findIndex(
+      v => v.categoryId === selectedCategory.data.uuid || selectedCategory.data.id
+    )
+    if (findIndex !== -1) {
+      mappingInfos.current[findIndex] = { ...mappingInfos.current[findIndex], agentIds: updatedAgentIds }
+    } else {
+      mappingInfos.current.push({
+        categoryId: selectedCategory.data.uuid || selectedCategory.data.id,
+        agentIds: updatedAgentIds
+      })
+    }
+
+    handleCategoryUpdate(selectedCategory.data.uuid || selectedCategory.data.id, {
+      data: {
+        ...selectedCategory.data,
+        agents: availableAgents.filter(agent => updatedAgentIds.includes(agent.id))
+      }
+    })
+  }
+
   return (
     <Grid container direction='column' spacing={6}>
+      <AlertTwc
+        title={alertMessage.title}
+        message={alertMessage.message}
+        isOpen={alertOpen}
+        useCancel={alertMessage.useCancel !== undefined ? alertMessage.useCancel : true}
+        setButton={{
+          name: '확인',
+          color: 'primary'
+        }}
+        callbackAlertEvent={event => {
+          if (event !== 'cancel' && alertMessage.callback) {
+            alertMessage.callback()
+          } else {
+            setAlertOpen(false)
+          }
+        }}
+      />
       <Grid size={12}>
         <BaseCard>
           <BaseCardContent>
@@ -199,7 +371,7 @@ function CounselDistribution() {
                         listData={{
                           id: 'counselor',
                           label: '',
-                          data: DISTRIBUTION_METHOD_LIST
+                          data: manualList
                         }}
                         value={selectedCounselor}
                         callbackData={data => setSelectedCounselor(data.counselor || '')}
@@ -211,7 +383,7 @@ function CounselDistribution() {
                                 title={
                                   <img
                                     src={
-                                      selectedCounselor === 'counselor picks'
+                                      selectedCounselor === 'AGENT_PICK'
                                         ? '/images/tooltip/img_distribution_01.png'
                                         : '/images/tooltip/img_distribution_02.png'
                                     }
@@ -276,7 +448,7 @@ function CounselDistribution() {
                         listData={{
                           id: 'autoMethod',
                           label: '',
-                          data: AUTO_DISTRIBUTION_METHODS
+                          data: autoList
                         }}
                         value={selectedAutoMethod}
                         callbackData={data => setSelectedAutoMethod(data.autoMethod || '')}
@@ -288,7 +460,7 @@ function CounselDistribution() {
                                 title={
                                   <img
                                     src={
-                                      selectedAutoMethod === 'sequential'
+                                      selectedAutoMethod === 'SEQUENTIALLY_ASSIGNMENT'
                                         ? '/images/tooltip/img_distribution_03.png'
                                         : '/images/tooltip/img_distribution_04.png'
                                     }
@@ -322,8 +494,8 @@ function CounselDistribution() {
           </BaseCardContent>
         </BaseCard>
       </Grid>
-      {((distributionType === 'manual' && selectedCounselor === 'category based') ||
-        (distributionType === 'auto' && selectedAutoMethod === 'category based auto')) && (
+      {((distributionType === 'manual' && selectedCounselor === 'CATEGORY_ASSIGNMENT') ||
+        (distributionType === 'auto' && selectedAutoMethod === 'CATEGORY_AUTO_ASSIGNMENT')) && (
         <BaseCard sx={{ height: '580px' }}>
           <BaseCardContent
             sx={{
@@ -356,7 +528,6 @@ function CounselDistribution() {
                     </Typography>
                   }
                   headerHeight={62}
-                  categoryCounselorMapping={CATEGORY_COUNSELOR_MAPPING}
                   showActionButtons={false}
                 />
               </Grid>
@@ -365,13 +536,21 @@ function CounselDistribution() {
                 selectedCategory={selectedCategory}
                 onCategorySelect={handleCategorySelect}
                 assignedCounselors={assignedCounselors}
+                availableAgents={availableAgents}
+                changeAssignedCounselors={changeAssignedCounselors}
+                deleteAssignedCounselor={deleteAssignedCounselor}
               />
             </Grid>
           </BaseCardContent>
         </BaseCard>
       )}
       <Grid size={12} sx={{ width: CONTENT_WIDTH, display: 'flex', justifyContent: 'flex-end' }}>
-        <Button variant='contained' color='primary' sx={{ width: 'fit-content', alignSelf: 'flex-end' }}>
+        <Button
+          variant='contained'
+          color='primary'
+          sx={{ width: 'fit-content', alignSelf: 'flex-end' }}
+          onClick={clickSaveButton}
+        >
           저장
         </Button>
       </Grid>

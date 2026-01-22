@@ -162,9 +162,9 @@ const api = {
   counselManageApi() {
     return {
       // 상담 배분 - 설정 조회/저장
-      getDistributionSettings: data => authRequest.get(`/api/counsel/${data.brandId}/distribution-settings`),
-      saveDistributionSettings: data =>
-        authRequest.patch(`/api/counsel/${data.brandId}/distribution-settings`, { params: data.sendData }),
+      getDistributionForm: () => authRequest.get(`/api/v1/form/distribution`),
+      getDistributionSettings: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/categories`),
+      saveDistributionSettings: data => authRequest.patch(`/api/v3/brands/${data.brandId}/distribution`, data.sendData),
 
       // 상담유형 - 브랜드 정보 조회
       getConsultTypeBrandInfo: data => authRequest.get(`/api/counsel/${data.brandId}/types/brand-info`),

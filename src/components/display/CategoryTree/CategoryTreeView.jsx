@@ -27,7 +27,6 @@ import { AlertTwc } from '@/components/dialog/AlertTwc'
  * @param {number} props.maxRootCategories - 최상위 카테고리 최대 개수 (기본값: 50)
  * @param {number} props.maxDepth - 하위 분류 최대 뎁스 (기본값: 10)
  * @param {number} props.maxChildren - 각 카테고리의 최대 하위 항목 개수 (기본값: 10)
- * @param {Object} props.categoryCounselorMapping - 카테고리별 상담사 할당 매핑 { categoryId: [counselorIds] }
  * @param {boolean} props.showActionButtons - 추가/삭제 버튼 표시 여부 (기본값: true)
  */
 function CategoryTreeView({
@@ -43,7 +42,6 @@ function CategoryTreeView({
   maxRootCategories = 50,
   maxDepth = 10,
   maxChildren = 10,
-  categoryCounselorMapping = {},
   showActionButtons = true,
   findAgentsInCategoryIds = []
 }) {
@@ -298,16 +296,7 @@ function CategoryTreeView({
                 </>
               ) : (
                 // 담당 상담사 수 칩 - 최하위 카테고리만 표시
-                !hasChildrenItems && (
-                  <CustomChip
-                    label={
-                      (categoryCounselorMapping[category.data.uuid]?.length ||
-                        categoryCounselorMapping[category.data.id]?.length) ??
-                      0
-                    }
-                    color='secondary.light'
-                  />
-                )
+                !hasChildrenItems && <CustomChip label={category.data.agents?.length || 0} color='secondary.light' />
               )}
             </Box>
           </ListItemButton>

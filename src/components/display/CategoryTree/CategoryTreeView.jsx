@@ -9,7 +9,6 @@ import ListItemButton from '@mui/material/ListItemButton'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
 
-import CustomChip from '@/app/(dashboard)/brand/chat-counsel/_components/shared/CustomChip'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
 import UserCustomChip from '@/app/(dashboard)/brand/chat-counsel/_components/shared/UserCustomChip'
 import LockedCustomChip from '@/app/(dashboard)/brand/counsel/_components/shared/LockedCustomChip'

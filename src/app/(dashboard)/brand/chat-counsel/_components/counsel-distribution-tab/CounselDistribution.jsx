@@ -48,15 +48,18 @@ function CounselDistribution() {
       return []
     }
     const counselorIds = CATEGORY_COUNSELOR_MAPPING[categoryId]
-    return COUNSELOR_LIST.filter(counselor => counselorIds.includes(counselor.id))
+    return COUNSELOR_LIST.filter(counselor => counselorIds.includes(counselor.data.uuid || counselor.data.id))
   }
 
-  const assignedCounselors = selectedCategory?.id ? getCounselorsForCategory(selectedCategory.id) : []
+  const assignedCounselors =
+    selectedCategory?.data.uuid || selectedCategory?.data.id
+      ? getCounselorsForCategory(selectedCategory.data.uuid || selectedCategory.data.id)
+      : []
 
   // 카테고리 선택 핸들러
   const handleCategorySelect = category => {
     setSelectedCategory(category)
-    if (category.id === 'start-message') {
+    if (category.data.uuid === 'start-message') {
       setStartMessage(category.startMessage || '')
     }
   }
@@ -88,12 +91,14 @@ function CounselDistribution() {
 
   // 카테고리 추가 함수
   const handleAddCategory = (parentId = null) => {
-    const newId = `category-${Date.now()}`
+    const newId = crypto.randomUUID()
     const newCategory = {
-      id: newId,
-      name: '새 카테고리',
-      type: parentId ? 'child' : 'parent',
-      parent: parentId,
+      data: {
+        uuid: newId,
+        name: '새 카테고리',
+        type: parentId ? 'child' : 'parent',
+        parent: parentId
+      },
       children: []
     }
 
@@ -102,7 +107,7 @@ function CounselDistribution() {
         const cats = prevCategories || []
         const updateCategory = (catsList, targetId) => {
           return catsList.map(cat => {
-            if (cat.id === targetId) {
+            if (cat.data.uuid === targetId || cat.data.id === targetId) {
               return {
                 ...cat,
                 children: [...(cat.children || []), newCategory]
@@ -125,9 +130,12 @@ function CounselDistribution() {
         return [
           ...prevCategories,
           {
-            ...newCategory,
-            type: 'parent',
-            parent: null
+            data: {
+              ...newCategory.data,
+              type: 'parent',
+              parent: null
+            },
+            children: []
           }
         ]
       })
@@ -140,7 +148,7 @@ function CounselDistribution() {
       const cats = prevCategories || []
       const deleteCategory = (catsList, targetId) => {
         return catsList
-          .filter(cat => cat.id !== targetId)
+          .filter(cat => cat.data.uuid !== targetId && cat.data.id !== targetId)
           .map(cat => {
             if (cat.children && cat.children.length > 0) {
               return {
@@ -154,11 +162,13 @@ function CounselDistribution() {
       return deleteCategory(cats, categoryId)
     })
 
-    if (selectedCategory?.id === categoryId) {
+    if (selectedCategory?.data.uuid === categoryId) {
       const startMessageCategory = {
-        id: 'start-message',
-        name: '시작 메시지',
-        startMessage: startMessage
+        data: {
+          uuid: 'start-message',
+          name: '시작 메시지',
+          startMessage: startMessage
+        }
       }
       handleCategorySelect(startMessageCategory)
     }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
@@ -17,6 +17,7 @@ import { SAMPLE_CATEGORIES, COUNSELOR_LIST, CATEGORY_COUNSELOR_MAPPING } from '.
 import CounselorInput from './CounselorInput'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 import api from '@/api/brandApi'
+import select from '@/@core/theme/overrides/select'
 
 function CounselDistribution() {
   const [distributionType, setDistributionType] = useState('manual')
@@ -208,6 +209,18 @@ function CounselDistribution() {
           return { id: v.value, name: v.name }
         }) || []
     : []
+
+  const mappingInfos = useRef([]) //[{ categoryId: 11459, agentIds: [4245] }]
+
+  const clickSaveButton = () => {
+    api.counselManageApi().saveDistributionSettings({
+      brandId: brandId,
+      sendData: {
+        distributionOption: distributionType === 'manual' ? selectedCounselor : selectedAutoMethod,
+        mappingInfos: mappingInfos.current
+      }
+    })
+  }
 
   return (
     <Grid container direction='column' spacing={6}>
@@ -446,7 +459,12 @@ function CounselDistribution() {
         </BaseCard>
       )}
       <Grid size={12} sx={{ width: CONTENT_WIDTH, display: 'flex', justifyContent: 'flex-end' }}>
-        <Button variant='contained' color='primary' sx={{ width: 'fit-content', alignSelf: 'flex-end' }}>
+        <Button
+          variant='contained'
+          color='primary'
+          sx={{ width: 'fit-content', alignSelf: 'flex-end' }}
+          onClick={clickSaveButton}
+        >
           저장
         </Button>
       </Grid>

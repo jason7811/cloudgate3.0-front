@@ -91,6 +91,38 @@ function CounselDistribution() {
       })
   }, [])
 
+  // 카테고리 업데이트 핸들러
+  const handleCategoryUpdate = (categoryId, updates) => {
+    setCategories(prevCategories => {
+      const cats = prevCategories || []
+      const updateCategory = (catsList, targetId) => {
+        return catsList.map(cat => {
+          if (cat.data.uuid === targetId || cat.data.id === targetId) {
+            return {
+              ...cat,
+              ...updates
+            }
+          }
+          if (cat.children && cat.children.length > 0) {
+            return {
+              ...cat,
+              children: updateCategory(cat.children, targetId)
+            }
+          }
+          return cat
+        })
+      }
+      return updateCategory(cats, categoryId)
+    })
+    // selectedCategory도 업데이트
+    if (selectedCategory?.data.uuid === categoryId || selectedCategory?.data.id === categoryId) {
+      setSelectedCategory(prev => ({
+        ...prev,
+        ...updates
+      }))
+    }
+  }
+
   // 카테고리 추가 함수
   const handleAddCategory = (parentId = null) => {
     const newId = crypto.randomUUID()
@@ -221,6 +253,13 @@ function CounselDistribution() {
     } else {
       mappingInfos.current.push({ categoryId: value.categoryId, agentIds: value.agentIds })
     }
+
+    handleCategoryUpdate(value.categoryId, {
+      data: {
+        ...selectedCategory.data,
+        agents: availableAgents.filter(agent => value.agentIds.includes(agent.id))
+      }
+    })
   }
 
   return (

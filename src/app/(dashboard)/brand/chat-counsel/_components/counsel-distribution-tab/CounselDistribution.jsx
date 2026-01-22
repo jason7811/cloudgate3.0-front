@@ -176,14 +176,6 @@ function CounselDistribution() {
     }
   }
 
-  // 초기 로드 시 샘플 데이터 설정
-  useEffect(() => {
-    if (categories === undefined) {
-      setCategories(SAMPLE_CATEGORIES)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
   // 카테고리가 로드되고 선택된 카테고리가 없으면 첫 번째 분류 선택
   useEffect(() => {
     if (categories && categories.length > 0 && !selectedCategory) {

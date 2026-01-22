@@ -386,8 +386,8 @@ function CounselDistribution() {
           </BaseCardContent>
         </BaseCard>
       </Grid>
-      {((distributionType === 'manual' && selectedCounselor === 'category based') ||
-        (distributionType === 'auto' && selectedAutoMethod === 'category based auto')) && (
+      {((distributionType === 'manual' && selectedCounselor === 'CATEGORY_ASSIGNMENT') ||
+        (distributionType === 'auto' && selectedAutoMethod === 'CATEGORY_AUTO_ASSIGNMENT')) && (
         <BaseCard sx={{ height: '580px' }}>
           <BaseCardContent
             sx={{

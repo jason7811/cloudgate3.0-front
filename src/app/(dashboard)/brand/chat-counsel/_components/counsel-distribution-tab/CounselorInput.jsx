@@ -53,7 +53,9 @@ const CounselorInput = ({
   }
 
   const handleCloseDialog = value => {
-    changeAssignedCounselors(value)
+    if (value) {
+      changeAssignedCounselors(value)
+    }
     setIsDialogOpen(false)
   }
 

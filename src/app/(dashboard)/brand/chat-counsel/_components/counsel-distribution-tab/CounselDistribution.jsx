@@ -262,6 +262,29 @@ function CounselDistribution() {
     })
   }
 
+  const deleteAssignedCounselor = counselor => {
+    const updatedAgentIds = assignedCounselors.filter(agent => agent.id !== counselor.id).map(agent => agent.id)
+
+    const findIndex = mappingInfos.current.findIndex(
+      v => v.categoryId === selectedCategory.data.uuid || selectedCategory.data.id
+    )
+    if (findIndex !== -1) {
+      mappingInfos.current[findIndex] = { ...mappingInfos.current[findIndex], agentIds: updatedAgentIds }
+    } else {
+      mappingInfos.current.push({
+        categoryId: selectedCategory.data.uuid || selectedCategory.data.id,
+        agentIds: updatedAgentIds
+      })
+    }
+
+    handleCategoryUpdate(selectedCategory.data.uuid || selectedCategory.data.id, {
+      data: {
+        ...selectedCategory.data,
+        agents: availableAgents.filter(agent => updatedAgentIds.includes(agent.id))
+      }
+    })
+  }
+
   return (
     <Grid container direction='column' spacing={6}>
       <AlertTwc
@@ -494,6 +517,7 @@ function CounselDistribution() {
                 assignedCounselors={assignedCounselors}
                 availableAgents={availableAgents}
                 changeAssignedCounselors={changeAssignedCounselors}
+                deleteAssignedCounselor={deleteAssignedCounselor}
               />
             </Grid>
           </BaseCardContent>

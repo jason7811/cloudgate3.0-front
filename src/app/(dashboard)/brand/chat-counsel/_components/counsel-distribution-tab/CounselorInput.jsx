@@ -9,7 +9,7 @@ import { COUNSELOR_LIST } from '../shared/mockData'
 import { Button, IconButton } from '@mui/material'
 import AddCounselorDialog from './AddCounselorDialog'
 
-const CounselorCard = ({ counselor }) => {
+const CounselorCard = ({ counselor, deleteAssignedCounselor }) => {
   return (
     <Box
       sx={{
@@ -29,7 +29,7 @@ const CounselorCard = ({ counselor }) => {
           {counselor.email}
         </Typography>
       </Box>
-      <IconButton size='small' onClick={() => console.log('삭제:', counselor.id)}>
+      <IconButton size='small' onClick={() => deleteAssignedCounselor(counselor)}>
         <i className='tabler-trash' style={{ fontSize: '20px', color: 'secondary.main' }} />
       </IconButton>
     </Box>
@@ -42,7 +42,8 @@ const CounselorInput = ({
   onCategorySelect,
   assignedCounselors = [],
   availableAgents = [],
-  changeAssignedCounselors
+  changeAssignedCounselors,
+  deleteAssignedCounselor
 }) => {
   // 상위 카테고리인지 확인
   const isParentCategory = selectedCategory?.type === 'parent'
@@ -103,7 +104,13 @@ const CounselorInput = ({
           }}
         >
           {assignedCounselors.length > 0 ? (
-            assignedCounselors.map(counselor => <CounselorCard key={counselor.id} counselor={counselor} />)
+            assignedCounselors.map(counselor => (
+              <CounselorCard
+                key={counselor.id}
+                counselor={counselor}
+                deleteAssignedCounselor={deleteAssignedCounselor}
+              />
+            ))
           ) : (
             <Box
               sx={{

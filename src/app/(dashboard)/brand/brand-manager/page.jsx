@@ -1,8 +1,11 @@
 'use client'
 
 import { Suspense } from 'react'
+
 import { useSearchParams } from 'next/navigation'
+
 import Grid from '@mui/material/Grid2'
+
 import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 import BaseSetting from './_components/BaseSetting'
 import CounselNotice from './_components/CounselNotice'

@@ -31,7 +31,9 @@ export const getMyMenu = createAsyncThunk(
       })
 
       const res = rs.data
+
       localStorage.setItem('agent-authority', JSON.stringify(res))
+
       return res
     } catch (e) {
       if (typeof catchCallback === 'function') {
@@ -39,6 +41,7 @@ export const getMyMenu = createAsyncThunk(
           catchCallback()
         } catch (_) {}
       }
+
       return rejectWithValue(e)
     }
   }
@@ -57,6 +60,7 @@ const workplaceSlice = createSlice({
     setBrandInfoByIdAndKey(state, action) {
       const { key, brandId, value } = action.payload
       const idx = state.authority.brandInfos.findIndex(brand => brand.id === brandId)
+
       if (idx === -1) return
       state.authority.brandInfos[idx][key] = value
     }

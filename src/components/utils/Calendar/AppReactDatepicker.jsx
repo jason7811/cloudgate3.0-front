@@ -549,11 +549,14 @@ const AppReactDatepicker = props => {
     return date => {
       if (!date) return []
       const targetDate = new Date(date)
+
       targetDate.setHours(0, 0, 0, 0)
 
       return calendarStore.filteredEvents.filter(event => {
         const eventDate = new Date(event.start)
+
         eventDate.setHours(0, 0, 0, 0)
+
         return eventDate.getTime() === targetDate.getTime()
       })
     }
@@ -564,6 +567,7 @@ const AppReactDatepicker = props => {
     if (onDayClick) {
       onDayClick(date)
     }
+
     if (rest.onChange) {
       rest.onChange(date)
     }
@@ -586,8 +590,10 @@ const AppReactDatepicker = props => {
     // 선택된 날짜 확인
     if (calendarStore.selectedDate) {
       const selectedDate = new Date(calendarStore.selectedDate)
+
       selectedDate.setHours(0, 0, 0, 0)
       const targetDate = new Date(date)
+
       targetDate.setHours(0, 0, 0, 0)
 
       if (selectedDate.getTime() === targetDate.getTime()) {

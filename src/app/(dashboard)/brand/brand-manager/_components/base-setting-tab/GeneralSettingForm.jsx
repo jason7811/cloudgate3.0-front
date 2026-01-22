@@ -1,15 +1,21 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+
 import { useSearchParams } from 'next/navigation'
+
 import { Controller, useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
+
+import Grid from '@mui/material/Grid2'
+import Box from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
+import Button from '@mui/material/Button'
+
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 import { useBrandName } from '@/components/navigation/TitleHeader/hooks/useBrandName'
 
 /* MUI Imports */
-import Grid from '@mui/material/Grid2'
-import Button from '@mui/material/Button'
 
 /* Core Components Imports */
 import CustomTextField from '@core/components/mui/TextField'
@@ -26,6 +32,8 @@ const GeneralSettingForm = () => {
   const brandName = useBrandName(brandId)
   const [uploadedFile, setUploadedFile] = useState(null)
   const fileInputRef = useRef(null)
+  const [profileImage, setProfileImage] = useState(null)
+  const profileImageInputRef = useRef(null)
 
   const {
     control,
@@ -48,6 +56,7 @@ const GeneralSettingForm = () => {
   })
 
   const ticketId = watch('ticketId')
+  const storeIntroduction = watch('storeIntroduction')
 
   // 브랜드명 자동 입력
   useEffect(() => {
@@ -58,6 +67,7 @@ const GeneralSettingForm = () => {
 
   const handleFileChange = event => {
     const file = event.target.files?.[0]
+
     if (file) {
       setUploadedFile(file)
     }
@@ -65,9 +75,42 @@ const GeneralSettingForm = () => {
 
   const handleRemoveFile = () => {
     setUploadedFile(null)
+
     // input 요소의 value를 리셋하여 같은 파일을 다시 선택할 수 있도록 함
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
+    }
+  }
+
+  const handleProfileImageChange = event => {
+    const file = event.target.files?.[0]
+
+    if (file) {
+      // 파일 크기 체크 (2MB)
+      if (file.size > 2 * 1024 * 1024) {
+        alert('파일 크기는 2MB를 초과할 수 없습니다.')
+
+        return
+      }
+
+      // 파일 타입 체크
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png']
+
+      if (!allowedTypes.includes(file.type)) {
+        alert('JPG, PNG, JPEG 파일만 업로드 가능합니다.')
+
+        return
+      }
+
+      setProfileImage(file)
+    }
+  }
+
+  const handleRemoveProfileImage = () => {
+    setProfileImage(null)
+
+    if (profileImageInputRef.current) {
+      profileImageInputRef.current.value = ''
     }
   }
 
@@ -200,25 +243,124 @@ const GeneralSettingForm = () => {
           />
         </Grid>
 
-        {/* 지점 소개 */}
+        {/* 지점 소개 & 프로필 이미지 */}
         <Grid size={{ xs: 12 }}>
-          <Controller
-            name='storeIntroduction'
-            control={control}
-            render={({ field }) => (
-              <CustomTextField
-                {...field}
-                fullWidth
-                labelText='지점 소개'
-                placeholder='지점 소개를 입력하세요.'
-                multiline
-                maxLength={200}
-                rows={4}
-                value={field.value || ''}
-                inputProps={{ maxLength: 200 }}
+          <Grid container spacing={6} sx={{ alignItems: 'flex-end' }}>
+            {/* 지점 소개 */}
+            <Grid size={6}>
+              <Controller
+                name='storeIntroduction'
+                control={control}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    fullWidth
+                    labelText='지점 소개'
+                    placeholder='지점 소개를 입력하세요.'
+                    multiline
+                    maxLength={200}
+                    rows={4}
+                    value={field.value || ''}
+                    inputProps={{ maxLength: 200 }}
+                  />
+                )}
               />
-            )}
-          />
+            </Grid>
+
+            {/* 프로필 이미지 */}
+            <Grid size={6}>
+              <Typography variant='InputLabel' color='text.primary' component='div' sx={{ mb: 1 }}>
+                프로필 이미지{' '}
+                <Box component='span' sx={{ color: 'text.disabled' }}>
+                  (
+                </Box>
+                <Box component='span' sx={{ color: 'primary.main' }}>
+                  {profileImage ? (profileImage.size / (1024 * 1024)).toFixed(1) : '0'}MB
+                </Box>
+                <Box component='span' sx={{ color: 'text.disabled' }}>
+                  /2MB)
+                </Box>
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                {/* 왼쪽: 이미지 미리보기 */}
+                <Box
+                  sx={{
+                    width: '100px',
+                    height: '100px',
+                    border: '1px solid',
+                    borderColor: 'customColors.inputBorder',
+                    borderRadius: 1,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    overflow: 'hidden',
+                    backgroundColor: 'action.hover',
+                    flexShrink: 0
+                  }}
+                >
+                  {profileImage ? (
+                    <img
+                      src={URL.createObjectURL(profileImage)}
+                      alt='프로필 이미지'
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover'
+                      }}
+                    />
+                  ) : (
+                    <i className='tabler-photo' style={{ fontSize: '20px', color: 'text.disabled' }} />
+                  )}
+                </Box>
+
+                {/* 오른쪽: 정보 및 버튼 */}
+                <Box
+                  sx={{
+                    flex: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '16px'
+                  }}
+                >
+                  <Box>
+                    <Typography variant='body2' color='text.secondary'>
+                      최소 사이즈 : 150x150
+                    </Typography>
+                    <Typography variant='body2' color='text.secondary'>
+                      이미지 확장자 : JPG, PNG, JPEG
+                    </Typography>
+                  </Box>
+
+                  <Box sx={{ display: 'flex', gap: '10px' }}>
+                    <Button
+                      variant='contained'
+                      color='primary'
+                      size='small'
+                      onClick={() => profileImageInputRef.current?.click()}
+                    >
+                      파일 업로드
+                    </Button>
+                    <Button
+                      variant='tonal'
+                      color='secondary'
+                      size='small'
+                      onClick={handleRemoveProfileImage}
+                      disabled={!profileImage}
+                    >
+                      초기화
+                    </Button>
+                    <input
+                      ref={profileImageInputRef}
+                      type='file'
+                      accept='image/jpeg,image/jpg,image/png'
+                      onChange={handleProfileImageChange}
+                      style={{ display: 'none' }}
+                    />
+                  </Box>
+                </Box>
+              </Box>
+            </Grid>
+          </Grid>
         </Grid>
       </BaseTitleCard>
     </Grid>

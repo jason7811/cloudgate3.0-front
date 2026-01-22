@@ -1,7 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+
 import Button from '@mui/material/Button'
+
 import api from '@/api'
 
 export default function DashboardPage() {
@@ -9,8 +11,10 @@ export default function DashboardPage() {
 
   const handleMenusClick = async () => {
     setLoading(true)
+
     try {
       const menusResponse = await api.auth().menus()
+
       console.log('=== Menus API 응답 ===')
       console.log('Menus 데이터:', menusResponse.data)
     } catch (error) {

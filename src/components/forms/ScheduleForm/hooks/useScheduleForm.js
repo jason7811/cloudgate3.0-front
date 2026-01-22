@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
+
 import { SCHEDULE_ITEM } from '@/app/(dashboard)/brand/brand-manager/_components/shared'
 
 export const useScheduleForm = (initialSchedules = null) => {
@@ -20,6 +21,7 @@ export const useScheduleForm = (initialSchedules = null) => {
   // 이미 사용된 요일들을 계산
   const usedDays = useMemo(() => {
     const allUsedDays = new Set()
+
     schedules.forEach(schedule => {
       if (schedule.days) {
         schedule.days.split(',').forEach(day => {
@@ -27,6 +29,7 @@ export const useScheduleForm = (initialSchedules = null) => {
         })
       }
     })
+
     return Array.from(allUsedDays)
   }, [schedules])
 
@@ -44,6 +47,7 @@ export const useScheduleForm = (initialSchedules = null) => {
   const handleAddSchedule = () => {
     setSchedules(prev => {
       const newId = Math.max(...prev.map(s => s.id), 0) + 1
+
       return [
         ...prev,
         {
@@ -82,6 +86,7 @@ export const useScheduleForm = (initialSchedules = null) => {
   const handle24HoursToggle = (scheduleId, checked) => {
     setSchedules(prev => {
       const targetSchedule = prev.find(s => s.id === scheduleId)
+
       return prev.map(s =>
         s.id === scheduleId
           ? {

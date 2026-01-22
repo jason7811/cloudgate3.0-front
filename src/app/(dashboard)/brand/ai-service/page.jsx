@@ -1,8 +1,11 @@
 'use client'
 
 import { Suspense } from 'react'
+
 import { useSearchParams } from 'next/navigation'
+
 import Grid from '@mui/material/Grid2'
+
 import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 import { AiFaq, AiChatbot } from './_components'
 import { AI_SERVICE_TAB_TITLE } from './_components/lib/const'

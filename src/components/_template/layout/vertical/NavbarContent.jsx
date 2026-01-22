@@ -1,8 +1,10 @@
 'use client'
 
 // Third-party Imports
-import classnames from 'classnames'
 import { useState } from 'react'
+
+import classnames from 'classnames'
+
 // MUI Imports
 import IconButton from '@mui/material/IconButton'
 

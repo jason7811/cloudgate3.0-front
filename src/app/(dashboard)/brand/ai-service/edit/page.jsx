@@ -1,12 +1,15 @@
 'use client'
 
 import { Suspense, useState, useEffect, useMemo, useCallback } from 'react'
+
 import { useSearchParams } from 'next/navigation'
+
 import { Controller, useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 import Grid from '@mui/material/Grid2'
 import { Button, Typography, Box } from '@mui/material'
+
 import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 import { getAiFaqAssistantData } from '../_components/lib/mockData'
 import { BaseCard, BaseCardContent } from '@brand/components'
@@ -61,10 +64,12 @@ function AiServiceEditPageContent() {
   useEffect(() => {
     if (!assistantId) {
       setIsLoading(false)
+
       return
     }
 
     const foundAssistant = aiFaqAssistantData.find(a => a.id === assistantId)
+
     if (foundAssistant) {
       setAssistant(foundAssistant)
       reset({
@@ -72,12 +77,14 @@ function AiServiceEditPageContent() {
         description: foundAssistant.description || ''
       })
     }
+
     setIsLoading(false)
   }, [assistantId, reset, aiFaqAssistantData])
 
   // 저장 핸들러
   const onSubmit = data => {
     console.log('저장', data)
+
     // TODO: API 호출로 저장
   }
 
@@ -89,6 +96,7 @@ function AiServiceEditPageContent() {
     return [...faqs].sort((a, b) => {
       const dateA = new Date(a.createdAt || a.updatedAt || 0)
       const dateB = new Date(b.createdAt || b.updatedAt || 0)
+
       return dateB - dateA // 최신순 (내림차순)
     })
   }, [faqs])
@@ -126,10 +134,12 @@ function AiServiceEditPageContent() {
   const handleDeleteConfirm = useCallback(
     buttonName => {
       setDeleteAlertOpen(false)
+
       if (buttonName === 'ok') {
         // TODO: FAQ 삭제 로직 추가
         console.log('FAQ 삭제', selectedIds)
         setSelectedIds([])
+
         // 삭제 완료 alert 표시
         setDeleteSuccessAlertOpen(true)
       }
@@ -149,13 +159,13 @@ function AiServiceEditPageContent() {
         if (data.selected && data.selected.length > 0 && !isActive) {
           // 선택된 항목들을 selectedIds에 설정
           setSelectedIds(data.selected)
+
           // 삭제 확인 모달 열기
           setDeleteAlertOpen(true)
         }
       } else if (data.id === 'addRow') {
         handleAddClick()
-      }
-      else if (data.id === 'sampleDownload') {
+      } else if (data.id === 'sampleDownload') {
         console.log('내보내기', data.selected)
       }
     },
@@ -172,6 +182,7 @@ function AiServiceEditPageContent() {
         // 등록
         console.log('FAQ 등록', data)
       }
+
       handleDialogClose()
     },
     [selectedFaq, handleDialogClose]
@@ -187,6 +198,7 @@ function AiServiceEditPageContent() {
       width: '230px',
       render: (value, row) => {
         const categoryPath = getCategoryPath(row.category, row.subCategory, row.detailCategory)
+
         return (
           <Typography
             variant='body2'
@@ -210,8 +222,7 @@ function AiServiceEditPageContent() {
       id: 'question',
       label: '질문',
       align: 'center',
-      cellAlign: 'left',
-     
+      cellAlign: 'left'
     },
     {
       id: 'adoptionCount',
@@ -230,7 +241,7 @@ function AiServiceEditPageContent() {
       align: 'center',
       width: '130px',
       type: 'date',
-      dateFormat: 'vertical'
+      dateLayout: 'vertical'
     }
   ]
 

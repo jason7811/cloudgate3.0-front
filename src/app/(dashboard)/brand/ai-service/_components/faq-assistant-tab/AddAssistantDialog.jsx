@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useState, useRef } from 'react'
+
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import Grid from '@mui/material/Grid2'
@@ -8,9 +9,11 @@ import Button from '@mui/material/Button'
 import DialogActions from '@mui/material/DialogActions'
 import Fade from '@mui/material/Fade'
 import Typography from '@mui/material/Typography'
+
+import { Controller, useForm } from 'react-hook-form'
+
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import CustomTextField from '@core/components/mui/TextField'
-import { Controller, useForm } from 'react-hook-form'
 import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
 
 const AddAssistantDialog = ({ isOpen, callbackClose }) => {
@@ -34,6 +37,7 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
   // 파일 변경 핸들러
   const handleFileChange = event => {
     const file = event.target.files?.[0]
+
     if (file) {
       setUploadedFile(file)
     }
@@ -42,6 +46,7 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
   // 파일 제거 핸들러
   const handleRemoveFile = () => {
     setUploadedFile(null)
+
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
     }
@@ -58,9 +63,11 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
     (event, reason) => {
       reset(defaultValues)
       setUploadedFile(null)
+
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }
+
       callbackClose?.()
     },
     [reset, defaultValues, callbackClose]
@@ -69,6 +76,7 @@ const AddAssistantDialog = ({ isOpen, callbackClose }) => {
   // 등록 핸들러
   const onSubmit = data => {
     console.log('등록', data, uploadedFile)
+
     // TODO: 등록 로직 구현
     handleClose()
   }

@@ -22,6 +22,7 @@ const FileUploadChip = ({
       // 기본 다운로드 동작
       const url = URL.createObjectURL(uploadedFile)
       const link = document.createElement('a')
+
       link.href = url
       link.download = uploadedFile.name
       document.body.appendChild(link)

@@ -48,17 +48,20 @@ export const detailCategoryOptions = {
     { id: 'airpurifier', name: '공기청정기' },
     { id: 'ricecooker', name: '전기밥솥' }
   ],
+
   // 생활용품
   daily: [
     { id: 'cleaning', name: '청소용품' },
     { id: 'diet', name: '다이어트' },
     { id: 'health', name: '건강용품' }
   ],
+
   // 가구
   furniture: [
     { id: 'bed', name: '침대' },
     { id: 'sofa', name: '소파' }
   ],
+
   // 디지털
   digital: [
     { id: 'laptop', name: '노트북' },
@@ -66,18 +69,21 @@ export const detailCategoryOptions = {
     { id: 'smartphone', name: '스마트폰' },
     { id: 'earphone', name: '이어폰' }
   ],
+
   // 결제
   payment: [
     { id: 'method', name: '결제 방법' },
     { id: 'discount', name: '할인' },
     { id: 'installment', name: '할부' }
   ],
+
   // 주문
   order: [
     { id: 'cancel', name: '주문 취소' },
     { id: 'change', name: '주문 변경' },
     { id: 'confirm', name: '주문 확인' }
   ],
+
   // 배송 안내
   info: [
     { id: 'schedule', name: '배송 일정' },
@@ -87,18 +93,21 @@ export const detailCategoryOptions = {
     { id: 'region', name: '배송 지역' },
     { id: 'time', name: '배송 시간' }
   ],
+
   // 반품
   return: [
     { id: 'procedure', name: '반품 절차' },
     { id: 'cost', name: '반품 비용' },
     { id: 'deadline', name: '반품 기한' }
   ],
+
   // 교환
   exchange: [
     { id: 'procedure', name: '교환 절차' },
     { id: 'deadline', name: '교환 기한' },
     { id: 'cost', name: '교환 비용' }
   ],
+
   // 수리
   repair: [
     { id: 'request', name: 'A/S 신청' },
@@ -107,6 +116,7 @@ export const detailCategoryOptions = {
     { id: 'visit', name: '방문 수리' },
     { id: 'duration', name: '수리 기간' }
   ],
+
   // 보증
   warranty: [{ id: 'period', name: '보증 기간' }]
 }

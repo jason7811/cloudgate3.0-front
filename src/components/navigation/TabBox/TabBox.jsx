@@ -87,11 +87,13 @@ const TabBox = props => {
    */
   const handleChangeTab = (event, value) => {
     const selectedTab = tabList.find(tab => tab.value === value)
+
     // children이 없는 일반 탭인 경우만 바로 변경
     if (!selectedTab?.children || selectedTab.children.length === 0) {
       if (externalActiveTab === undefined) {
         setInternalActiveTab(value)
       }
+
       callbackEvent({ callbackType: 'tab', data: value })
     }
   }
@@ -106,6 +108,7 @@ const TabBox = props => {
     if (item?.children && item.children.length > 0) {
       event.preventDefault()
       event.stopPropagation()
+
       // 클릭된 Tab 요소를 anchor로 사용 (드롭다운이 이 위치에서 열림)
       setMenuAnchor(event.currentTarget)
       setSelectedTabIndex(index)
@@ -130,6 +133,7 @@ const TabBox = props => {
     if (externalActiveTab === undefined) {
       setInternalActiveTab(childValue)
     }
+
     callbackEvent({ callbackType: 'tab', data: childValue })
     handleMenuClose()
   }
@@ -150,8 +154,10 @@ const TabBox = props => {
     if (selectedTabIndex !== null) {
       return tabList[selectedTabIndex].value
     }
+
     // activeTab이 children의 value인 경우 부모 탭의 value 사용
     const parentTab = tabList.find(tab => tab.children?.some(child => child.value === activeTab))
+
     return parentTab ? parentTab.value : activeTab
   })()
 

@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+
 import { useSearchParams } from 'next/navigation'
+
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Radio from '@mui/material/Radio'
@@ -10,9 +12,11 @@ import FormControl from '@mui/material/FormControl'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import FormGroup from '@mui/material/FormGroup'
 import Checkbox from '@mui/material/Checkbox'
-import CustomTextField from '@/@core/components/mui/TextField'
+
 import Divider from '@mui/material/Divider'
 import Button from '@mui/material/Button'
+
+import CustomTextField from '@/@core/components/mui/TextField'
 import { SURVEY_MOCK_DATA } from '@/app/(dashboard)/brand/survey/_components/shared/mockData'
 import { formatDate, getImageSrc } from './_components/utils'
 import { SurveyPreviewCard } from './_components/styles'

@@ -9,8 +9,10 @@ export const formatDate = dateString => {
     const year = date.getFullYear()
     const month = date.getMonth() + 1
     const day = date.getDate()
+
     return `${year}-${month}-${day}`
   }
+
   return dateString
 }
 
@@ -23,6 +25,7 @@ export const getWeekday = dateString => {
   const [year, month, day] = dateString.split('-').map(Number)
   const date = new Date(year, month - 1, day)
   const weekdays = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일']
+
   return weekdays[date.getDay()]
 }
 
@@ -42,6 +45,7 @@ export const formatMonthYear = date => {
  */
 export const formatTime = timeString => {
   if (!timeString) return ''
+
   return timeString
 }
 
@@ -52,10 +56,13 @@ export const formatTime = timeString => {
  */
 export const isPastDate = dateString => {
   const today = new Date()
+
   today.setHours(0, 0, 0, 0)
   const [year, month, day] = dateString.split('-').map(Number)
   const eventDate = new Date(year, month - 1, day)
+
   eventDate.setHours(0, 0, 0, 0)
+
   return eventDate < today
 }
 
@@ -66,18 +73,23 @@ export const isPastDate = dateString => {
  */
 export const groupEventsByDate = events => {
   const grouped = {}
+
   events.forEach(event => {
     const eventDate = new Date(event.start)
+
     eventDate.setHours(0, 0, 0, 0)
     const year = eventDate.getFullYear()
     const month = String(eventDate.getMonth() + 1).padStart(2, '0')
     const day = String(eventDate.getDate()).padStart(2, '0')
     const dateKey = `${year}-${month}-${day}`
+
     if (!grouped[dateKey]) {
       grouped[dateKey] = []
     }
+
     grouped[dateKey].push(event)
   })
+
   return grouped
 }
 
@@ -90,6 +102,7 @@ export const groupEventsByDate = events => {
 export const filterEventsByMonth = (events, currentMonth) => {
   return events.filter(event => {
     const eventDate = new Date(event.start)
+
     return eventDate.getFullYear() === currentMonth.getFullYear() && eventDate.getMonth() === currentMonth.getMonth()
   })
 }
@@ -102,4 +115,3 @@ export const filterEventsByMonth = (events, currentMonth) => {
 export const sortDateKeys = groupedEvents => {
   return Object.keys(groupedEvents).sort()
 }
-

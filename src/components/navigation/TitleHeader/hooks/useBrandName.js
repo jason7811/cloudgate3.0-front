@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+
 import { useSelector } from 'react-redux'
 
 /**
@@ -15,6 +16,7 @@ export const useBrandName = brandId => {
   useEffect(() => {
     if (!brandId) {
       setBrandName(null)
+
       return
     }
 
@@ -22,6 +24,7 @@ export const useBrandName = brandId => {
 
     try {
       const found = brandInfos.find(b => b.id === brandId)
+
       console.log('useBrandName: found brand ->', found)
       setBrandName(found ? found.name : null)
     } catch (err) {

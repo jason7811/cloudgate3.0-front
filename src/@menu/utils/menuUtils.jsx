@@ -30,9 +30,11 @@ export const confirmUrlInChildren = (children, url) => {
 
     if (component && component.props.href) {
       const componentHref = component.props.href
+
       if (exactMatch === false) {
         // If exactMatch is false, use activeUrl if provided, otherwise use href
         const urlToMatch = activeUrl || componentHref
+
         return url.includes(urlToMatch)
       } else {
         // If exactMatch is true or undefined, check for exact match or url starts with href
@@ -44,6 +46,7 @@ export const confirmUrlInChildren = (children, url) => {
       if (exactMatch === false) {
         // If exactMatch is false, use activeUrl if provided, otherwise use href
         const urlToMatch = activeUrl || href
+
         return url.includes(urlToMatch)
       } else {
         // If exactMatch is true or undefined, check for exact match or url starts with href

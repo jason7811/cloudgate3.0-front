@@ -94,8 +94,10 @@ export const COUNSELOR_LIST = [
 export const CATEGORY_COUNSELOR_MAPPING = {
   // 상품 정보 카테고리
   'category-1-1': ['counselor-1', 'counselor-2', 'counselor-3'],
+
   // 배송 문의 카테고리
   'category-1-2': ['counselor-2', 'counselor-4', 'counselor-5'],
+
   // 환불 신청 카테고리
   'category-2-1': ['counselor-1', 'counselor-6', 'counselor-7', 'counselor-8']
 }

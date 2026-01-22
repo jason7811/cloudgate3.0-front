@@ -1,9 +1,8 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+
 import { useEditorState } from '@tiptap/react'
-import { useNoticeEditor } from '@/components/inputs/TextEditor'
-import { useAlert } from '@/components/dialog/AlertTwc'
 
 /* MUI Imports */
 import Dialog from '@mui/material/Dialog'
@@ -21,13 +20,9 @@ import Divider from '@mui/material/Divider'
 /* Tiptap Imports */
 import { EditorContent } from '@tiptap/react'
 
-/* Core Components Imports */
-import CustomTextField from '@core/components/mui/TextField'
-
-/* Custom Components Imports */
-import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
-import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
+import { useAlert } from '@/components/dialog/AlertTwc'
 import {
+  useNoticeEditor,
   EditorToolbar,
   ImageUploadPopover,
   LinkPopover,
@@ -36,12 +31,20 @@ import {
   editorContentStyles
 } from '@/components/inputs/TextEditor'
 
+/* Core Components Imports */
+import CustomTextField from '@core/components/mui/TextField'
+
+/* Custom Components Imports */
+import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
+import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
+
 /* Constants */
 import { CATEGORY_OPTIONS } from '@/app/(dashboard)/brand/brand-manager/_components/shared'
 
 const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
   // useNoticeDialog 로직 통합
   const isCreateMode = mode === 'create'
+
   const [formData, setFormData] = useState({
     category: '공지',
     title: '',
@@ -81,6 +84,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
         isPinned: false,
         isExposed: true // 시스템 공지사항에 노출 기본값 on
       })
+
       // 에디터도 초기화
       if (editor) {
         editor.commands.setContent('')
@@ -99,6 +103,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
 
   // 이미지 업로드 핸들러
   const handleOpenImagePopover = () => imageUploadRef.current?.openFileDialog()
+
   const handleInsertImage = useCallback(
     imageSrc => {
       if (imageSrc && editor) {
@@ -122,6 +127,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
   // 폼 핸들러
   const handleChange = field => event => {
     const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value
+
     setFormData(prev => ({ ...prev, [field]: value }))
   }
 
@@ -130,6 +136,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
     event => {
       if (!editor) return
       const isInsideEditor = event.target.closest('.ProseMirror')
+
       if (!isInsideEditor) {
         event.preventDefault()
         editor.chain().focus('end').run()
@@ -146,9 +153,11 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
 
   const handleConfirmAlertClose = buttonName => {
     confirmAlert.closeAlert()
+
     if (buttonName === 'ok') {
       // 실제 저장 로직
       console.log('저장할 데이터:', formData)
+
       // 완료 알림 표시 (초기화 시 설정한 메시지 사용)
       successAlert.showAlert(successAlert.alertMessage)
     }
@@ -156,6 +165,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
 
   const handleAlertClose = buttonName => {
     successAlert.closeAlert()
+
     if (buttonName === 'ok') {
       // onClose는 컴포넌트에서 처리
     }
@@ -167,6 +177,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
     editor,
     selector: ctx => {
       if (!ctx.editor) return ''
+
       try {
         return ctx.editor.getText().trim()
       } catch {

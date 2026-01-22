@@ -23,17 +23,20 @@ export const getBrandPathLabels = (segments, params, brandName, tabParam, tabBox
 
   // 나머지 경로 매핑
   const routeSegment = segments[1] // /brand/[route]
+
   if (routeSegment && tabBoxData) {
     const tabItem = tabBoxData.find(tab => tab.route === routeSegment)
+
     if (tabItem) {
       labels.push(tabItem.label)
 
-      // 뎁스 4 처리: [route]/edit?tab=ai%20faq&assistantId=n 패턴
-      // segments[2]이 'edit'이고 tabParam이 있는 경우
+      // segments[2]이 'edit' 또는 'register'인지 확인
       const hasEditSegment = segments[2] === 'edit'
+      const hasRegisterSegment = segments[2] === 'register'
 
-      if (hasEditSegment && tabParam && tabItem.children) {
-        // tabParam으로 뎁스 3 children 찾기
+      // 1. AI Service Edit 처리: /brand/ai-service/edit?tab=ai%20faq&assistantId=n
+      if (routeSegment === 'ai-service' && hasEditSegment && tabParam && tabItem.children) {
+        // tabParam으로 뎁스 3 children 찾기 (ai faq)
         const childItem = tabItem.children.find(child => child.value === tabParam)
 
         if (childItem) {
@@ -43,22 +46,63 @@ export const getBrandPathLabels = (segments, params, brandName, tabParam, tabBox
           // 뎁스 4: action 라벨 추가
           if (childItem.children) {
             const actionItem = childItem.children.find(action => action.route === 'edit' || action.value === 'edit')
+
             if (actionItem) {
               labels.push(actionItem.label)
             }
           }
         }
       }
-      // 쿼리 파라미터에서 children 탭 확인 (뎁스 3)
+
+      // 2. Counsel Edit 처리: /brand/counsel/edit?tab=counsel+type&brandId=n&counselId=n
+      else if (routeSegment === 'counsel' && hasEditSegment && tabParam && tabItem.children) {
+        // tabParam으로 뎁스 3 children 찾기 (counsel type, counsel template)
+        const childItem = tabItem.children.find(child => child.value === tabParam)
+
+        if (childItem) {
+          // 뎁스 3: children 라벨 추가
+          labels.push(childItem.label)
+
+          // 뎁스 4: edit 라벨 추가
+          if (tabParam === 'counsel type') {
+            labels.push('상담 유형 수정')
+          } else if (tabParam === 'counsel template') {
+            labels.push('상담 템플릿 수정')
+          }
+        }
+      }
+
+      // 3. Counsel Register 처리: /brand/counsel/register?tab=counsel+type
+      else if (routeSegment === 'counsel' && hasRegisterSegment && tabParam && tabItem.children) {
+        // tabParam으로 뎁스 3 children 찾기
+        const childItem = tabItem.children.find(child => child.value === tabParam)
+
+        if (childItem) {
+          // 뎁스 3: children 라벨 추가
+          labels.push(childItem.label)
+
+          // 뎁스 4: register 라벨 추가
+          if (tabParam === 'counsel type') {
+            labels.push('상담 유형 등록')
+          } else if (tabParam === 'counsel template') {
+            labels.push('상담 템플릿 등록')
+          }
+        }
+      }
+
+      // 4. 기타 쿼리 파라미터에서 children 탭 확인 (뎁스 3)
       else if (tabParam && tabItem.children) {
         const childItem = tabItem.children.find(child => child.value === tabParam)
+
         if (childItem) {
           labels.push(childItem.label)
         }
       }
-      // 쿼리 파라미터가 없고 URL 세그먼트에 children 정보가 있는 경우
+
+      // 5. 쿼리 파라미터가 없고 URL 세그먼트에 children 정보가 있는 경우
       else if (!tabParam && tabItem.children && segments[2]) {
         const childItem = tabItem.children.find(child => child.value === segments[2] || child.route === segments[2])
+
         if (childItem) {
           labels.push(childItem.label)
         }

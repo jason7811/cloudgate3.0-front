@@ -22,12 +22,15 @@ const isAllowedUri = (url, ctx) => {
     if (!ctx.defaultValidate(parsedUrl.href)) return false
 
     const protocol = parsedUrl.protocol.replace(':', '')
+
     if (DISALLOWED_PROTOCOLS.includes(protocol)) return false
 
     const allowedProtocols = ctx.protocols.map(p => (typeof p === 'string' ? p : p.scheme))
+
     if (!allowedProtocols.includes(protocol)) return false
 
     const domain = parsedUrl.hostname
+
     if (DISALLOWED_DOMAINS.includes(domain)) return false
 
     return true
@@ -41,6 +44,7 @@ const shouldAutoLink = url => {
   try {
     const parsedUrl = url.includes(':') ? new URL(url) : new URL(`https://${url}`)
     const domain = parsedUrl.hostname
+
     return !DISALLOWED_AUTOLINK_DOMAINS.includes(domain)
   } catch {
     return false

@@ -2,6 +2,7 @@
 
 import { Box, Typography, IconButton } from '@mui/material'
 import { Controller } from 'react-hook-form'
+
 import CustomTextField from '@/@core/components/mui/TextField'
 
 const PhoneNumberInputSection = ({
@@ -23,8 +24,10 @@ const PhoneNumberInputSection = ({
     const showAddButton = isLast && canAdd && !disabled
 
     let count = 0
+
     if (showDeleteButton) count++
     if (showAddButton) count++
+
     return count
   }
 
@@ -36,6 +39,7 @@ const PhoneNumberInputSection = ({
         // 최대 버튼 개수 계산
         const maxButtonCount = field.value.reduce((max, _, index) => {
           const buttonCount = getButtonCount(index, field.value.length, maxCount, disabled)
+
           return Math.max(max, buttonCount)
         }, 0)
 
@@ -60,6 +64,7 @@ const PhoneNumberInputSection = ({
                     value={number || ''}
                     onChange={e => {
                       const newNumbers = [...field.value]
+
                       newNumbers[index] = e.target.value
                       field.onChange(newNumbers)
                     }}
@@ -74,6 +79,7 @@ const PhoneNumberInputSection = ({
                       <IconButton
                         onClick={() => {
                           const newNumbers = field.value.filter((_, i) => i !== index)
+
                           field.onChange(newNumbers)
                         }}
                       >

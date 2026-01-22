@@ -46,57 +46,7 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
 
   const category = watch('category')
   const subCategory = watch('subCategory')
-  const detailCategory = watch('detailCategory')
-
-  // 폼 초기화
-  const initializeForm = useCallback(
-    (data = null) => {
-      const categories = data?.categories ?? []
-      const [categoryName, subCategoryName, detailCategoryName] = getMakeCategoryNames(categories)
-
-      const initialValues = {
-        // ID 값 (셀렉트 박스용)
-        category: data?.category || '',
-        subCategory: data?.subCategory || '',
-        detailCategory: data?.detailCategory || '',
-
-        // 표시용 이름 (readOnly 모드)
-        categoryName,
-        subCategoryName,
-        detailCategoryName,
-
-        question: data?.question || '',
-        answer: data?.answer || '',
-        faqId: data?.id || null
-      }
-
-      reset(initialValues)
-    },
-    [reset]
-  )
-
-  // 다이얼로그가 열릴 때 폼 초기화
-  useEffect(() => {
-    if (isOpen) {
-      initializeForm(faqData)
-    }
-  }, [isOpen, faqData, initializeForm])
-
-  // 카테고리 이름 배열 가져오기 (읽기 전용 모드용)
-  // const [categoryName, subCategoryName, detailCategoryName] = getCategoryNames(category, subCategory, detailCategory)
-
-  const categories = faqData?.categories ?? []
-
-  // console.log('최상위에서 현재 전달해준 데이터 33333 faqData ==', faqData)
-  // console.log('최상위에서 현재 가지고 있는 33333 categories ==', categories)
-
-  const [categoryName, subCategoryName, detailCategoryName] = getMakeCategoryNames(categories)
-  console.log(
-    '@@@ categoryName, subCategoryName, detailCategoryName',
-    categoryName,
-    subCategoryName,
-    detailCategoryName
-  )
+  // const detailCategory = watch('detailCategory')
 
   const [categoryOptionsData, setCategoryOptionsData] = useState({
     category: [],
@@ -104,128 +54,143 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
     detailCategory: []
   })
 
-  console.log('#### 최상위에서 현재 전달해준 데이터 faqData ==', faqData)
-  // console.log('최상위에서 현재 가지고 있는 categoryOptionsData ==', categoryOptionsData)
+  // 폼 초기화
+  const initializeForm = useCallback(
+    (data = null) => {
+      const categories = data?.categories ?? []
+      const [categoryName, subCategoryName, detailCategoryName] = getMakeCategoryNames(categories)
 
-  // 오픈할때 대분류 카테고리 조회
+      reset({
+        category: data?.category || '',
+        subCategory: data?.subCategory || '',
+        detailCategory: data?.detailCategory || '',
+
+        categoryName,
+        subCategoryName,
+        detailCategoryName,
+
+        question: data?.question || '',
+        answer: data?.answer || '',
+        faqId: data?.id || null
+      })
+    },
+    [reset]
+  )
+
+  // 다이얼로그가 열릴 때 폼 초기화
   useEffect(() => {
-    if (!isOpen || isReadOnly) return
+    if (!isOpen) return
+    if (!isEdit) {
+      reset(DEFAULT_FORM_VALUES)
+    }
+  }, [isOpen, isEdit, reset])
+
+  /* ------------------------------
+   * 수정 화면: 카테고리 옵션 → 폼 초기화 순서 보장
+   * ------------------------------ */
+  useEffect(() => {
+    if (!isOpen || !isEdit || !faqData || isReadOnly) return
+
+    const initEditForm = async () => {
+      /**
+       * ✅ 중요 포인트
+       * 1. 카테고리 옵션을 먼저 모두 로딩
+       * 2. 그 다음 reset() 실행
+       * → 그래야 Select가 선택값을 정상 인식
+       */
+      const majorId = faqData.category ? Number(faqData.category) : undefined
+      const middleId = faqData.subCategory ? Number(faqData.subCategory) : undefined
+
+      const [majorRes, middleRes, detailRes] = await Promise.all([
+        api.faqAssistantApi().getAIFaqCategories({ brandId }),
+        majorId ? api.faqAssistantApi().getAIFaqCategories({ brandId, majorId }) : Promise.resolve({ data: [] }),
+        majorId && middleId
+          ? api.faqAssistantApi().getAIFaqCategories({
+              brandId,
+              majorId,
+              middleId
+            })
+          : Promise.resolve({ data: [] })
+      ])
+
+      setCategoryOptionsData({
+        category: majorRes?.data ?? [],
+        subCategory: middleRes?.data ?? [],
+        detailCategory: detailRes?.data ?? []
+      })
+
+      // ⚠️ 옵션 세팅 이후에만 reset
+      initializeForm(faqData)
+    }
+
+    initEditForm()
+  }, [isOpen, isEdit, faqData, isReadOnly, brandId, initializeForm])
+
+  /* ------------------------------
+   * 대분류 선택 시 중분류 조회
+   * ------------------------------ */
+  useEffect(() => {
+    if (!isOpen || !category || isReadOnly) return
+
+    const majorId = Number(category)
+    if (Number.isNaN(majorId)) return
 
     api
       .faqAssistantApi()
-      .getAIFaqCategories({
-        brandId: brandId,
-        sendData: {}
-      })
+      .getAIFaqCategories({ brandId, majorId })
       .then(res => {
-        const list = res?.data ?? []
-        setCategoryOptionsData({
-          category: list,
-          subCategory: [],
-          detailCategory: []
-        })
-      })
-  }, [isOpen, isReadOnly])
-
-  // 대분류 선택 시: 중분류 조회
-  useEffect(() => {
-    if (!category || isReadOnly) return
-
-    api
-      .faqAssistantApi()
-      .getAIFaqCategories({
-        brandId: brandId,
-        sendData: {
-          majorId: Number(category)
-        }
-      })
-      .then(res => {
-        const list = res?.data ?? []
         setCategoryOptionsData(prev => ({
           ...prev,
-          subCategory: list,
+          subCategory: res?.data ?? [],
           detailCategory: []
         }))
-
         setValue('subCategory', '')
         setValue('detailCategory', '')
       })
-  }, [category, isReadOnly, setValue])
+  }, [category, isOpen, isReadOnly, brandId, setValue])
 
-  // 중분류 선택 시: 소분류 조회
+  /* ------------------------------
+   * 중분류 선택 시 소분류 조회
+   * ------------------------------ */
   useEffect(() => {
-    if (!category || !subCategory || isReadOnly) return
+    if (!isOpen || !category || !subCategory || isReadOnly) return
+
+    const majorId = Number(category)
+    const middleId = Number(subCategory)
+    if (Number.isNaN(majorId) || Number.isNaN(middleId)) return
 
     api
       .faqAssistantApi()
-      .getAIFaqCategories({
-        brandId: brandId,
-        sendData: {
-          majorId: Number(category),
-          middleId: Number(subCategory)
-        }
-      })
+      .getAIFaqCategories({ brandId, majorId, middleId })
       .then(res => {
-        const list = res?.data ?? []
         setCategoryOptionsData(prev => ({
           ...prev,
-          detailCategory: list
+          detailCategory: res?.data ?? []
         }))
-
         setValue('detailCategory', '')
       })
-  }, [subCategory, category, isReadOnly, setValue])
-
-  // 수정 화면(isEdit) 진입 시 초기 카테고리 로딩 (중요)
-  useEffect(() => {
-    if (!isEdit || !faqData || isReadOnly) return
-
-    const initCategories = async () => {
-      const majors = await api.faqAssistantApi().getAIFaqCategories({ brandId: brandId, sendData: {} })
-      const middles = await api.faqAssistantApi().getAIFaqCategories({
-        brandId: brandId,
-        sendData: { majorId: faqData.category }
-      })
-      const details = await api.faqAssistantApi().getAIFaqCategories({
-        brandId: brandId,
-        sendData: {
-          majorId: faqData.category,
-          middleId: faqData.subCategory
-        }
-      })
-
-      setCategoryOptionsData({
-        category: majors?.data ?? [],
-        subCategory: middles?.data ?? [],
-        detailCategory: details?.data ?? []
-      })
-    }
-
-    initCategories()
-  }, [isEdit, faqData, isReadOnly])
+  }, [category, subCategory, isOpen, isReadOnly, brandId, setValue])
 
   // Dialog 닫을 때 폼 초기화
-  const handleClose = useCallback(
-    (event, reason) => {
-      callbackClose?.()
-    },
-    [callbackClose]
-  )
-
-  // 직접 닫기 함수 (버튼 클릭 등)
-  const handleDirectClose = useCallback(() => {
+  const handleClose = useCallback(() => {
     callbackClose?.()
   }, [callbackClose])
 
   // 등록/수정 핸들러
   const onSubmit = useCallback(
     data => {
-      console.log('등록/수정 핸들러  저장  data 부모로 넘기는 데이터 ==>', data)
+      // console.log('등록/수정 핸들러  저장  data 부모로 넘기는 데이터 ==>', data)
       onSave?.(data)
-      handleDirectClose()
+      handleClose()
     },
-    [onSave, handleDirectClose]
+    [onSave, handleClose]
   )
+
+  const categories = faqData?.categories ?? []
+  const [categoryName, subCategoryName, detailCategoryName] = getMakeCategoryNames(categories)
+
+  // console.log('#### 최상위에서 현재 전달해준 데이터 faqData ==', faqData)
+  // console.log('최상위에서 현재 가지고 있는 categoryOptionsData ==', categoryOptionsData)
 
   return (
     <Dialog
@@ -236,6 +201,7 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
       TransitionComponent={Fade}
     >
       <CustomDialogTitle title={isEdit ? 'FAQ 수정' : 'FAQ 등록'} />
+
       <DialogContent sx={{ px: 11, pb: 6, textAlign: 'left' }}>
         <Grid container spacing={4} sx={{ display: 'flex', flexDirection: 'column' }}>
           {!isReadOnly && (
@@ -283,10 +249,10 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
         </Grid>
       </DialogContent>
       <DialogActions sx={{ justifyContent: 'center', px: 11, pb: 6, textAlign: 'center' }}>
-        <Button variant='tonal' color='secondary' onClick={handleDirectClose}>
+        <Button variant='tonal' color='secondary' onClick={handleClose}>
           취소
         </Button>
-        <Button variant='contained' color='primary' onClick={isReadOnly ? handleDirectClose : handleSubmit(onSubmit)}>
+        <Button variant='contained' color='primary' onClick={isReadOnly ? handleClose : handleSubmit(onSubmit)}>
           {isReadOnly ? '확인' : isEdit ? '수정' : '등록'}
         </Button>
       </DialogActions>

@@ -247,13 +247,22 @@ const api = {
       // AI FAQ 어시스턴트 - 어시스턴트명 저장
       saveAIAssistantName: data => authRequest.patch(`/api/v1/assistance/${data.assistantId}`, data.sendData),
       // AI FAQ 어시스턴트 - 질문유형조회
-      getAIFaqCategories: data =>
-        authRequest.get(`/api/v3/brands/${data.brandId}/faq-categories`, { params: data.sendData }),
+      getAIFaqCategories: ({ brandId, majorId, middleId }) =>
+        authRequest.get(`/api/v3/brands/${brandId}/faq-categories`, {
+          params: {
+            ...(majorId !== undefined && { majorId: Number(majorId) }),
+            ...(middleId !== undefined && { middleId: Number(middleId) })
+          }
+        }),
       // AI FAQ 어시스턴트 - FAQ 삭제
       deleteAIFaq: data => authRequest.delete(`/api/v1/assistance-faq`, { params: data.sendData }),
 
       // AI FAQ 어시스턴트 - FAQ 수정
       editAIFaq: data => authRequest.post(`/api/v1/assistance-faq/${data.categoryId}`, data.sendData),
+
+      // AI FAQ 어시스턴트 - FAQ 생성
+      createAIFaq: (assistantId, data) =>
+        authRequest.post(`/api/v1/assistance/${assistantId}/assistance-faq`, { params: data }),
 
       // AI FAQ 어시스턴트 - 카테고리 중복 조회 체크
       checkAIFaqCategoryDuplicate: data =>

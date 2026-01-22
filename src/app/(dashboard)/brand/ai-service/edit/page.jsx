@@ -273,8 +273,8 @@ function AiServiceEditPageContent() {
   // FAQ 저장 핸들러
   const handleFaqSave = useCallback(
     data => {
-      console.log('자식 컴포넌트에서 넘어온 데이터 data : ', data)
-      console.log('자식 컴포넌트에 전달한 선택 FAQ selectedFaq : ', selectedFaq)
+      // console.log('자식 컴포넌트에서 넘어온 데이터 data : ', data)
+      // console.log('자식 컴포넌트에 전달한 선택 FAQ selectedFaq : ', selectedFaq)
 
       // return
       if (selectedFaq) {
@@ -282,7 +282,6 @@ function AiServiceEditPageContent() {
         console.log('FAQ 수정', data)
 
         try {
-          // ✅ Vue2와 동일한 기준
           // 가장 하위 depth의 선택된 카테고리 ID
           const categoryId = resolveCategoryId(data)
 
@@ -296,10 +295,8 @@ function AiServiceEditPageContent() {
             categoryRequest: {
               majorId: data.category ? Number(data.category) : null,
               majorName: data.categoryName || null,
-
               middleId: data.subCategory ? Number(data.subCategory) : null,
               middleName: data.subCategoryName || null,
-
               minorId: data.detailCategory ? Number(data.detailCategory) : null,
               minorName: data.detailCategoryName || null
             }
@@ -331,15 +328,28 @@ function AiServiceEditPageContent() {
         console.log('FAQ 등록', data)
 
         try {
+          const categoryId = resolveCategoryId(data)
+
           const Data = {
-            sendData: {
-              assistanceFaqIds: selectedIds.join(',')
+            faqRequest: {
+              question: data.question,
+              answer: data.answer,
+              categoryId
+            },
+
+            categoryRequest: {
+              majorId: data.category ? Number(data.category) : null,
+              majorName: data.categoryName || null,
+              middleId: data.subCategory ? Number(data.subCategory) : null,
+              middleName: data.subCategoryName || null,
+              minorId: data.detailCategory ? Number(data.detailCategory) : null,
+              minorName: data.detailCategoryName || null
             }
           }
 
           api
             .faqAssistantApi()
-            .deleteAIFaq(Data)
+            .createAIFaq(assistantId, Data)
             .then(res => {
               setSelectedIds([])
               setDeleteSuccessAlertOpen(true)

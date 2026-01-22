@@ -44,11 +44,10 @@ function CounselDistribution() {
 
   // 선택된 카테고리에 해당하는 상담사 목록 가져오기
   const getCounselorsForCategory = categoryId => {
-    if (!categoryId || !CATEGORY_COUNSELOR_MAPPING[categoryId]) {
+    if (!categoryId) {
       return []
     }
-    const counselorIds = CATEGORY_COUNSELOR_MAPPING[categoryId]
-    return COUNSELOR_LIST.filter(counselor => counselorIds.includes(counselor.data.uuid || counselor.data.id))
+    return selectedCategory.data.agents
   }
 
   const assignedCounselors =
@@ -430,7 +429,6 @@ function CounselDistribution() {
                     </Typography>
                   }
                   headerHeight={62}
-                  categoryCounselorMapping={CATEGORY_COUNSELOR_MAPPING}
                   showActionButtons={false}
                 />
               </Grid>

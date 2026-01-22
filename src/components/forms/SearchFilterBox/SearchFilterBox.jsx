@@ -107,7 +107,20 @@ const SearchFilterBox = ({
           initData[id] = ''
           break
         case 'datePreset':
-          initData[id] = { startDate: null, endDate: null, selectedPreset: null }
+          // useAll이 true인 경우 전체를 기본값으로 설정
+          initData[id] = {
+            startDate: null,
+            endDate: null,
+            selectedPreset: item.useAll === true ? 'all' : null
+          }
+          break
+        case 'date':
+          // useAll이 true인 경우 전체를 기본값으로 설정
+          initData[id] = {
+            startDate: null,
+            endDate: null,
+            selectedPreset: item.useAll === true ? 'all' : null
+          }
           break
         case 'multiSelect':
           initData[id] = []
@@ -478,7 +491,7 @@ const SearchFilterBox = ({
         )}
 
         {/* 날짜 프리셋 선택기 */}
-        {item.type === 'datePreset' && (
+        {(item.type === 'datePreset' || item.type === 'date') && (
           <DatePresetSelector
             startDate={searchData[item.id]?.startDate}
             endDate={searchData[item.id]?.endDate}
@@ -488,6 +501,8 @@ const SearchFilterBox = ({
             label={item.label || '검색 기간'}
             defaultPreset={item.defaultPreset !== false}
             useAll={item.useAll === true}
+            dateLayout={item.dateLayout}
+            timeFormat={item.timeFormat}
           />
         )}
 
@@ -540,7 +555,7 @@ const SearchFilterBox = ({
   return (
     <BaseCard width={width}>
       <BaseCardContent>
-        <Grid container spacing={4}>
+        <Grid container spacing={4} sx={{ alignItems: 'flex-end' }}>
           {/* 기본 필터 영역 */}
           {searchList.filter(item => !item.expandable).map(item => renderFilter(item))}
 

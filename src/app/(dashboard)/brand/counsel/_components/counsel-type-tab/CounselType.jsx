@@ -19,7 +19,7 @@ function CounselType() {
   const brandId = searchParams.get('brandId')
   const router = useRouter()
 
-  // * 상담 유형 데이터를 ('대분류 > 중분류 > 소분류') 형태로 변환
+  // * api response 데이터를 테이블 형식으로 변환
   const initialTableData = useMemo(() => {
     const list = mockCounselCategoryResponse?.[brandId] ?? []
 
@@ -64,6 +64,7 @@ function CounselType() {
       const counselTitlePath = path.map(item => item.counselTitle).join(' > ')
       const counselIdPath = path.map(item => item.counselId)
 
+      // * 최종 변환 형태
       return {
         id: `${counselIdPath.join('-')}`, // 고유 ID 생성
         num: idx + 1,
@@ -256,12 +257,12 @@ function CounselType() {
 
   const handleRowClick = row => {
     // edit 페이지로 이동
-    router.push(`/brand/counsel/edit/?brandId=${brandId}&counselId=${row.counselId}&tab=counsel+type`)
+    router.push(`/brand/counsel/edit?brandId=${brandId}&counselId=${row.counselId}&tab=counsel+type`)
   }
 
   const handleButtonEvent = (event, { id, selected }) => {
     if (id === 'addRow') {
-      router.push(`/brand/counsel/register/?brandId=${brandId}&tab=counsel+type`)
+      router.push(`/brand/counsel/register?brandId=${brandId}&tab=counsel+type`)
     } else if (id === 'deleteRow') {
       if (selected.length === 0) return
       setDeleteAlertOpen(true)

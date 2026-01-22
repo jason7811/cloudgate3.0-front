@@ -297,22 +297,6 @@ const EventList = ({ handleAddEventSidebarToggle }) => {
         )}
       </Box>
 
-      {/* 저장 버튼 박스 - 하단 고정 */}
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'flex-end',
-          p: 6,
-          paddingRight: 0,
-          borderTop: `1px solid ${theme.palette.divider}`,
-          flexShrink: 0
-        }}
-      >
-        <Button variant='contained' color='primary' onClick={handleSave}>
-          저장
-        </Button>
-      </Box>
-
       {/* 삭제 확인 다이얼로그 */}
       <AlertTwc
         title='휴무/근무일'

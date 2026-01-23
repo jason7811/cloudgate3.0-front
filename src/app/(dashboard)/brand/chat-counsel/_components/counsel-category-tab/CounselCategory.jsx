@@ -54,7 +54,7 @@ function CounselCategory() {
   // 카테고리 찾기 헬퍼 함수 (재귀)
   const findCategoryById = (categoriesList, id) => {
     for (const category of categoriesList) {
-      if (category.data.uuid === id || category.data.id === id) {
+      if (category?.data?.uuid === id || category?.data?.id === id) {
         return { category, parentList: categoriesList }
       }
 
@@ -73,7 +73,7 @@ function CounselCategory() {
     if (!categoriesList || categoriesList.length === 0) return false
 
     for (const category of categoriesList) {
-      if (category.data.isNew) {
+      if (category?.data?.isNew) {
         return true
       }
 
@@ -268,12 +268,12 @@ function CounselCategory() {
 
   const handleCategorySelect = category => {
     setSelectedCategory(category)
-    if (category.data.uuid === 'start-message') {
+    if (category?.data?.uuid === 'start-message') {
       // 시작 메시지인 경우
-      setStartMessage(category.data.startMessage || '')
+      setStartMessage(category?.data?.startMessage || '')
     } else {
-      setCategoryName(category.data.name)
-      setCategoryDescription(category.data.categoryDescription || '')
+      setCategoryName(category?.data?.name)
+      setCategoryDescription(category?.data?.categoryDescription || '')
     }
   }
 

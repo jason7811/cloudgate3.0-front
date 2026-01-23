@@ -58,7 +58,8 @@ const collectAllFolderIds = categories => {
   const traverse = cats => {
     cats.forEach(cat => {
       if (cat.children?.length > 0) {
-        folderIds.push(cat.id)
+        const categoryId = cat?.data?.uuid || cat?.data?.id || cat.id
+        folderIds.push(categoryId)
         traverse(cat.children)
       }
     })
@@ -107,7 +108,12 @@ const getDepthPrefix = level => DEPTH_PREFIX_MAP[level + 1] || ''
 /**
  * 삭제 버튼 아이콘 결정 (기본 카테고리명이면 X, 아니면 휴지통)
  */
-const getDeleteIcon = name => (isDefaultCategoryName(name) ? 'tabler-circle-x' : 'tabler-trash')
+const getDeleteIcon = (name, category) => {
+  if (isDefaultCategoryName(name) || category?.data?.isNew) {
+    return 'tabler-circle-x'
+  }
+  return 'tabler-trash'
+}
 
 // ============================================================================
 // Props 타입 정의 (JSDoc)
@@ -153,11 +159,13 @@ const CategoryItem = ({
   categoryName = '분류'
 }) => {
   // 상태 체크
-  const isOpen = openFolders.has(category.id)
-  const isSelected = selectedCategory?.id === category.id
+  const categoryId = category.data?.uuid || category.data?.id || category.id
+  const selectedCategoryId = selectedCategory?.data?.uuid || selectedCategory?.data?.id || selectedCategory?.id
+  const isOpen = openFolders.has(categoryId)
+  const isSelected = selectedCategoryId === categoryId
   const hasChildrenItems = category.children?.length > 0
   const hasParentItem = category.parent !== null && category.parent !== undefined
-  const isHovered = hoveredItem === category.id
+  const isHovered = hoveredItem === categoryId
   const hasCounselor = category.hasCounselor ?? false
   const isUsed = category.isUsed ?? false
   const hasUsedChild = hasUsedDescendant(category)
@@ -167,33 +175,35 @@ const CategoryItem = ({
   const canShowAddButton = level < STYLE_VALUES.MAX_DEPTH_FOR_ADD_BUTTON
 
   // 텍스트 표시 로직
-  const depthPrefix = showDepthPrefix && !isDefaultCategoryName(category.name) ? getDepthPrefix(level) : ''
-  const isPlaceholderName = isDefaultCategoryName(category.name)
+  const name = category?.data?.name || category.name
+  const depthPrefix =
+    showDepthPrefix && !isDefaultCategoryName(name) && !category?.data?.isNew ? getDepthPrefix(level) : ''
+  const isPlaceholderName = isDefaultCategoryName(name) || category?.data?.isNew
 
   // 이벤트 핸들러
   const handleClick = () => {
     onCategorySelect?.(category)
 
     if (hasChildrenItems) {
-      onToggleFolder(category.id)
+      onToggleFolder(categoryId)
     }
   }
 
   const handleIconClick = e => {
     if (hasChildrenItems) {
       e.stopPropagation()
-      onToggleFolder(category.id)
+      onToggleFolder(categoryId)
     }
   }
 
   const handleDelete = e => {
     e.stopPropagation()
-    onDeleteCategory?.(category.id)
+    onDeleteCategory?.(categoryId)
   }
 
   const handleAdd = e => {
     e.stopPropagation()
-    onAddCategory?.(category.id)
+    onAddCategory?.(categoryId)
   }
 
   return (
@@ -201,7 +211,7 @@ const CategoryItem = ({
       <ListItem disablePadding>
         <ListItemButton
           selected={isSelected}
-          onMouseEnter={() => onHover(category.id)}
+          onMouseEnter={() => onHover(categoryId)}
           onMouseLeave={() => onHover(null)}
           onClick={handleClick}
           sx={{
@@ -227,7 +237,8 @@ const CategoryItem = ({
 
           {/* 텍스트 영역 */}
           <CategoryItemText
-            name={category.name}
+            category={category}
+            name={name}
             depthPrefix={depthPrefix}
             isPlaceholder={isPlaceholderName}
             isSelected={isSelected}
@@ -256,7 +267,7 @@ const CategoryItem = ({
         <Box>
           {category.children.map(child => (
             <CategoryItem
-              key={child.id}
+              key={child?.data?.uuid || child?.data?.id || child.id}
               category={child}
               level={level + 1}
               selectedCategory={selectedCategory}
@@ -313,7 +324,7 @@ const CategoryItemIcon = ({ hasParent, hasChildren, isOpen, isActive, onClick })
   </ListItemIcon>
 )
 
-const CategoryItemText = ({ name, depthPrefix, isPlaceholder, isSelected, isActive }) => (
+const CategoryItemText = ({ name, depthPrefix, isPlaceholder, isSelected, isActive, category }) => (
   <ListItemText
     primary={
       <Typography
@@ -344,7 +355,7 @@ const CategoryItemText = ({ name, depthPrefix, isPlaceholder, isSelected, isActi
               : 'var(--mui-palette-text-primary) !important'
           }}
         >
-          {name}
+          {category?.data?.isNew ? (name ? name : '새 카테고리') : name}
         </Box>
       </Typography>
     }
@@ -371,6 +382,8 @@ const CategoryItemActions = ({
     transition: 'opacity 0.2s',
     pointerEvents: isHovered ? 'auto' : 'none'
   }
+
+  const name = category?.data?.name || category.name
 
   return (
     <Box
@@ -403,7 +416,7 @@ const CategoryItemActions = ({
               {/* 삭제 버튼 - 자식 중에 isUsed가 있으면 렌더링 안 함 */}
               {!hasUsedChild && (
                 <IconButton size='small' sx={buttonStyle} onClick={onDelete}>
-                  <i className={getDeleteIcon(category.name)} style={{ fontSize: ICON_SIZES.ACTION }} />
+                  <i className={getDeleteIcon(name, category)} style={{ fontSize: ICON_SIZES.ACTION }} />
                 </IconButton>
               )}
 
@@ -461,7 +474,7 @@ function CategoryTreeView({
     const collectIds = cats => {
       cats.forEach(cat => {
         if (cat.children && cat.children.length > 0) {
-          folderIds.push(cat.data.uuid || cat.data.id)
+          folderIds.push(cat?.data?.uuid || cat?.data?.id || cat.id)
           collectIds(cat.children)
         }
       })
@@ -536,7 +549,7 @@ function CategoryTreeView({
 
   const isFolderOpen = categoryId => openFolders.has(categoryId)
   const hasChildren = category => category.children && category.children.length > 0
-  const hasParent = category => category.data.parent !== null && category.data.parent !== undefined
+  const hasParent = category => category?.data?.parent !== null && category?.data?.parent !== undefined
 
   const canAddCategory = (parentId, level) => {
     // 최상위 카테고리 추가
@@ -648,13 +661,17 @@ function CategoryTreeView({
                     fontSize: '0.8125rem',
                     lineHeight: 1.53846154,
                     fontWeight: isSelected ? 500 : 400,
-                    color: category.data.isNew
+                    color: category?.data?.isNew
                       ? 'var(--mui-palette-text-disabled) !important'
                       : 'var(--mui-palette-text-primary) !important',
                     display: 'block'
                   }}
                 >
-                  {category.data.isNew ? (category.data.name ? category.data.name : '새 카테고리') : category.data.name}
+                  {category?.data?.isNew
+                    ? category?.data?.name
+                      ? category?.data?.name
+                      : '새 카테고리'
+                    : category?.data?.name}
                 </Typography>
               }
               sx={{ flex: 1 }}
@@ -697,7 +714,7 @@ function CategoryTreeView({
                     }}
                   >
                     <i
-                      className={category.data.isNew ? 'tabler-circle-x' : 'tabler-trash'}
+                      className={category?.data?.isNew ? 'tabler-circle-x' : 'tabler-trash'}
                       style={{ fontSize: '20px' }}
                     />
                   </IconButton>
@@ -730,7 +747,7 @@ function CategoryTreeView({
                 </>
               ) : (
                 // 담당 상담사 수 칩 - 최하위 카테고리만 표시
-                !hasChildrenItems && <CustomChip label={category.data.agents?.length || 0} color='secondary.light' />
+                !hasChildrenItems && <CustomChip label={category?.data?.agents?.length || 0} color='secondary.light' />
               )}
             </Box>
           </ListItemButton>
@@ -739,7 +756,7 @@ function CategoryTreeView({
         {hasChildrenItems && isOpen && !isDepthExceeded && (
           <Box>
             {category.children.map(child => (
-              <CategoryItem key={child.data.uuid || child.data.id} category={child} level={level + 1} />
+              <CategoryItem key={child?.data?.uuid || child?.data?.id} category={child} level={level + 1} />
             ))}
           </Box>
         )}

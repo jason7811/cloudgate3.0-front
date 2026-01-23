@@ -281,11 +281,13 @@ const SubMenu = (props, ref) => {
 
         if (hrefParts.length > 1) {
           const searchParamsFromHref = new URLSearchParams(hrefParts[1])
+
           hrefBrandId = searchParamsFromHref.get('brandId')
         }
 
         if (exactMatch === false) {
           const urlToMatch = activeUrl || hrefPath
+
           if (hrefBrandId) {
             if (pathname.includes(urlToMatch) && currentBrandId === hrefBrandId) {
               return true

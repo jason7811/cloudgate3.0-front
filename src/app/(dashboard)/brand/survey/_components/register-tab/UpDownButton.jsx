@@ -12,20 +12,24 @@ const UpDownButton = ({ icon, direction, itemId, items, onItemsChange }) => {
     if (!items || !onItemsChange || !itemId) return
 
     const currentIndex = items.findIndex(item => item.id === itemId)
+
     if (currentIndex === -1) return
 
     // 위로 이동
     if (direction === 'up' && currentIndex > 0) {
       const newItems = [...items]
       const temp = newItems[currentIndex]
+
       newItems[currentIndex] = newItems[currentIndex - 1]
       newItems[currentIndex - 1] = temp
       onItemsChange(newItems)
     }
+
     // 아래로 이동
     else if (direction === 'down' && currentIndex < items.length - 1) {
       const newItems = [...items]
       const temp = newItems[currentIndex]
+
       newItems[currentIndex] = newItems[currentIndex + 1]
       newItems[currentIndex + 1] = temp
       onItemsChange(newItems)

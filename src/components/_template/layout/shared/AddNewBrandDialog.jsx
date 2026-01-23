@@ -9,12 +9,15 @@ import Grid from '@mui/material/Grid2'
 import Button from '@mui/material/Button'
 import DialogActions from '@mui/material/DialogActions'
 import Fade from '@mui/material/Fade'
+
+import { Controller, useForm } from 'react-hook-form'
+
+import { yupResolver } from '@hookform/resolvers/yup'
+
 import CustomDialogTitle from '../../../dialog/BaseDialog/CustomDialogTitle'
 import CustomTextField from '@core/components/mui/TextField'
-import { Controller, useForm } from 'react-hook-form'
 import themeConfig from '@configs/themeConfig'
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
-import { yupResolver } from '@hookform/resolvers/yup'
 
 const AddNewBrandDialog = ({ isOpen, callbackClose }) => {
   const defaultValues = {

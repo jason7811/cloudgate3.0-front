@@ -21,6 +21,7 @@ import { Controller, useForm } from 'react-hook-form'
 
 // Store & Actions Imports
 import { useDispatch, useSelector } from 'react-redux'
+
 import { useAlert } from '@/components/dialog/AlertTwc'
 
 // Utils & Components
@@ -266,6 +267,7 @@ const ProfileInfoDialog = ({ isOpen, callbackClose }) => {
   const handleVerifyCode = useCallback(() => {
     // TODO: 실제 인증번호 검증 API 호출
     console.log('인증번호 검증')
+
     // 검증 성공 시 처리 로직
   }, [])
 

@@ -1,9 +1,11 @@
 'use client'
 
 import { Suspense } from 'react'
+
 import Link from 'next/link'
 
 import { Controller } from 'react-hook-form'
+
 // MUI
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
@@ -150,6 +152,7 @@ function LoginCardContent() {
               // 중복 로그인 처리: onConfirm 콜백 실행
               alertMessage.onConfirm()
             }
+
             closeAlert()
           }}
         />

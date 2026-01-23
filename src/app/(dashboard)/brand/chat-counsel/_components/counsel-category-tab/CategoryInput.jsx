@@ -1,10 +1,11 @@
-import { useEffect } from 'react'
+import { useState, useRef } from 'react'
 
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Grid from '@mui/material/Grid2'
 
 import CustomTextField from '@/@core/components/mui/TextField'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 
 const CategoryInput = ({
   selectedCategory,
@@ -17,45 +18,73 @@ const CategoryInput = ({
   onCategoryDescriptionChange,
   onCategoriesUpdate
 }) => {
+  // Alert 관련 state 및 함수
+  const [alertOpen, setAlertOpen] = useState(false)
+  const [alertMessage, setAlertMessage] = useState({
+    title: '',
+    message: '',
+    process: '',
+    callback: null,
+    useCancel: false
+  })
+
+  const isChangedCategoryName = useRef(false)
+
+  const changeCategoryName = e => {
+    const categoryName = e.target.value
+    if (!isChangedCategoryName.current) {
+      setAlertMessage({
+        title: '',
+        message:
+          '분류명 수정 또는 삭제 시\n상담 진행 중인 상담사 화면의 새로고침이 필요하며,\n상담 통계의 집계 정보도 함께 변경됩니다.',
+        useCancel: true,
+        callback: () => {
+          isChangedCategoryName.current = true
+          setAlertOpen(false)
+          onCategoryNameChange?.(categoryName)
+          const newName = categoryName
+          if (selectedCategory.data.name !== newName) {
+            onCategoriesUpdate?.(selectedCategory.data.uuid || selectedCategory.data.id, {
+              ...selectedCategory,
+              data: { ...selectedCategory.data, name: newName }
+            })
+          }
+        }
+      })
+      setAlertOpen(true)
+    } else {
+      isChangedCategoryName.current = true
+      onCategoryNameChange?.(categoryName)
+      const newName = categoryName
+      if (selectedCategory.data.name !== newName) {
+        onCategoriesUpdate?.(selectedCategory.data.uuid || selectedCategory.data.id, {
+          ...selectedCategory,
+          data: { ...selectedCategory.data, name: newName }
+        })
+      }
+    }
+  }
+
   // 카테고리의 브레드크럼 경로를 찾는 함수 (재귀)
   const getCategoryBreadcrumb = (categoryId, categoriesList) => {
     const findPath = (id, cats, path = []) => {
       for (const cat of cats) {
-        if (cat.id === id) {
+        if (cat.data.uuid === id || cat.data.id === id) {
           return [...path, cat]
         }
+
         if (cat.children && cat.children.length > 0) {
           const found = findPath(id, cat.children, [...path, cat])
+
           if (found) return found
         }
       }
+
       return null
     }
+
     return findPath(categoryId, categoriesList)
   }
-
-  // 분류명 변경 시 categories 배열 업데이트
-  useEffect(() => {
-    if (selectedCategory && selectedCategory.id !== 'start-message' && categoryName !== undefined) {
-      // 인풋이 비어있으면 "새 카테고리"로 설정, 아니면 입력한 값으로 설정
-      const newName = categoryName === '' ? '새 카테고리' : categoryName
-      if (selectedCategory.name !== newName) {
-        onCategoriesUpdate?.(selectedCategory.id, { name: newName })
-      }
-    }
-  }, [categoryName, selectedCategory?.id, selectedCategory?.name, onCategoriesUpdate])
-
-  // 분류 설명 변경 시 categories 배열 업데이트
-  useEffect(() => {
-    if (
-      selectedCategory &&
-      selectedCategory.id !== 'start-message' &&
-      categoryDescription !== undefined &&
-      selectedCategory.description !== categoryDescription
-    ) {
-      onCategoriesUpdate?.(selectedCategory.id, { description: categoryDescription })
-    }
-  }, [categoryDescription, selectedCategory?.id, onCategoriesUpdate])
 
   if (!selectedCategory) {
     return null
@@ -71,8 +100,25 @@ const CategoryInput = ({
         p: 4
       }}
     >
+      <AlertTwc
+        title={alertMessage.title}
+        message={alertMessage.message}
+        isOpen={alertOpen}
+        useCancel={alertMessage.useCancel !== undefined ? alertMessage.useCancel : true}
+        setButton={{
+          name: '확인',
+          color: 'primary'
+        }}
+        callbackAlertEvent={event => {
+          if (event !== 'cancel' && alertMessage.callback) {
+            alertMessage.callback()
+          } else {
+            setAlertOpen(false)
+          }
+        }}
+      />
       {/* 시작 메시지인 경우 */}
-      {selectedCategory.id === 'start-message' ? (
+      {selectedCategory.data.uuid === 'start-message' ? (
         <Box
           sx={{
             display: 'flex',
@@ -89,6 +135,7 @@ const CategoryInput = ({
               value={startMessage}
               onChange={e => onStartMessageChange?.(e.target.value)}
               maxLength={200}
+              inputProps={{ maxLength: 200 }}
               placeholder='시작 메시지를 입력하세요.'
               sx={{
                 flex: 1,
@@ -106,6 +153,7 @@ const CategoryInput = ({
           </Box>
         </Box>
       ) : (
+
         /* 일반 카테고리인 경우 */
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, height: '100%' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
@@ -128,17 +176,22 @@ const CategoryInput = ({
               }}
             >
               {(() => {
-                const breadcrumb = getCategoryBreadcrumb(selectedCategory.id, categories)
+                const breadcrumb = getCategoryBreadcrumb(
+                  selectedCategory.data.uuid || selectedCategory.data.id,
+                  categories
+                )
+
                 if (!breadcrumb || breadcrumb.length === 0) return null
 
                 // breadcrumb을 문자열로 합치기
+                const lastIndex = breadcrumb.length - 1
                 const lastCategoryName = breadcrumb[breadcrumb.length - 1]?.name || ''
+
                 const beforeLastText =
-                  breadcrumb.length > 1
-                    ? breadcrumb
-                        .slice(0, -1)
-                        .map(cat => cat.name)
-                        .join(' / ') + ' / '
+                  breadcrumb.length > 0
+                    ? breadcrumb.map(cat => {
+                        return !cat.data.isNew ? cat.data.name : '새 카테고리'
+                      })
                     : ''
 
                 return (
@@ -147,10 +200,15 @@ const CategoryInput = ({
                     color='text.secondary'
                     sx={{ wordBreak: 'break-all', overflowWrap: 'anywhere' }}
                   >
-                    {beforeLastText}
-                    <Box component='span' sx={{ color: 'primary.main' }}>
-                      {lastCategoryName}
-                    </Box>
+                    {beforeLastText.map((text, index) => {
+                      return index === lastIndex ? (
+                        <Box component='span' sx={{ color: 'primary.main' }} key={index}>
+                          &nbsp;{text}
+                        </Box>
+                      ) : (
+                        <span key={index}>&nbsp;{text}&nbsp;/</span>
+                      )
+                    })}
                   </Typography>
                 )
               })()}
@@ -161,8 +219,9 @@ const CategoryInput = ({
             required
             fullWidth
             value={categoryName}
-            onChange={e => onCategoryNameChange?.(e.target.value)}
+            onChange={changeCategoryName}
             maxLength={20}
+            inputProps={{ maxLength: 20 }}
             sx={{ flexShrink: 0 }}
             placeholder='분류명을 입력하세요.'
           />
@@ -174,8 +233,18 @@ const CategoryInput = ({
                 fullWidth
                 multiline
                 value={categoryDescription}
-                onChange={e => onCategoryDescriptionChange?.(e.target.value)}
+                onChange={e => {
+                  const newCategoryDescription = e.target.value
+                  onCategoryDescriptionChange?.(newCategoryDescription)
+                  if (selectedCategory.data.categoryDescription !== newCategoryDescription) {
+                    onCategoriesUpdate?.(selectedCategory.data.uuid || selectedCategory?.data.id, {
+                      ...selectedCategory,
+                      data: { ...selectedCategory.data, categoryDescription: newCategoryDescription }
+                    })
+                  }
+                }}
                 maxLength={200}
+                inputProps={{ maxLength: 200 }}
                 placeholder='상담 분류에 대한 설명을 입력하세요.'
                 sx={{
                   flex: 1,

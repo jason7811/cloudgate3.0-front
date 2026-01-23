@@ -2,11 +2,12 @@
 
 // React Imports
 import { useEffect, useRef } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
 
 // Next Imports
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+
+import { useDispatch, useSelector } from 'react-redux'
 
 // MUI Imports
 import { styled, useColorScheme, useTheme } from '@mui/material/styles'
@@ -111,6 +112,7 @@ const Navigation = props => {
   // 클라이언트에서 워크플레이스 정보 받아와 스토어에 저장
   useEffect(() => {
     let mounted = true
+
     api
       .getWorkplaceInfo()
       .getWorkplaceInfoData()

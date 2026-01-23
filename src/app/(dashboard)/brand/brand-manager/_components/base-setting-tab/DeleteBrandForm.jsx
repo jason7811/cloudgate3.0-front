@@ -1,12 +1,15 @@
 'use client'
 
 import { useState } from 'react'
+
 import { useSearchParams } from 'next/navigation'
-import BaseTitleCard from '@/@brand/components/BaseTitleCard'
+
 import Grid from '@mui/material/Grid2'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
+
+import BaseTitleCard from '@/@brand/components/BaseTitleCard'
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 import { useBrandName } from '@components/navigation/TitleHeader/hooks/useBrandName'
 
@@ -23,6 +26,7 @@ const DeleteBrandForm = () => {
 
   const handleConfirmDialogClose = buttonName => {
     setConfirmDialogOpen(false)
+
     if (buttonName === 'ok') {
       // 실제 삭제 로직 수행
       console.log('지점 삭제:', brandName)

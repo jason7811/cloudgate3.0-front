@@ -3,8 +3,10 @@
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import CustomTextField from '@/@core/components/mui/TextField'
+
 import { Typography } from '@mui/material'
+
+import CustomTextField from '@/@core/components/mui/TextField'
 import { KAKAO_COUNSEL_CONNECT_STATUS_COMMENT } from '../../const'
 import { getCategoryNames } from '@/utils/formatters/categoryFormatters'
 
@@ -18,6 +20,7 @@ const LinkedView = ({ channel, statusText, onUnlink }) => {
     channel?.subCategory,
     channel?.detailCategory
   )
+
   return (
     <Grid container spacing={4}>
       <Grid size={12}>

@@ -150,6 +150,7 @@ const verticalMenuData = (brands = []) => {
         }
       ]
     },
+
     // 브랜드가 있을 때만 브랜드 섹션 표시
     ...(brandMenuItems.length > 0
       ? [

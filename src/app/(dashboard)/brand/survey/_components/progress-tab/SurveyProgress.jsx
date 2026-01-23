@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+
 import { useSearchParams, useRouter } from 'next/navigation'
 
 /* MUI Imports */
@@ -40,6 +41,7 @@ const SurveyProgress = () => {
       .then(response => {
         const data = response.data
         const option = data.surveyCustomOption
+
         setUseSurvey(option.USE_SURVEY)
       })
   }, [])

@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+
 import { useDropzone } from 'react-dropzone'
+
 import { DROPZONE_ERROR_MESSAGES } from './dropzoneConfigs'
 
 /**
@@ -58,7 +60,20 @@ export const useDropzoneFile = ({ config, showAlert }) => {
   const { getRootProps, getInputProps } = useDropzone({
     ...config,
     onDrop: acceptedFiles => {
-      setFiles(acceptedFiles.map(file => Object.assign(file)))
+      setFiles(prevFiles => {
+        // 중복 파일명 체크
+        const existingFileNames = prevFiles.map(file => file.name)
+        const duplicateFiles = acceptedFiles.filter(file => existingFileNames.includes(file.name))
+
+        if (duplicateFiles.length > 0) {
+          // 중복되지 않은 파일만 추가
+          const newFiles = acceptedFiles.filter(file => !existingFileNames.includes(file.name))
+
+          return [...prevFiles, ...newFiles.map(file => Object.assign(file))]
+        }
+
+        return [...prevFiles, ...acceptedFiles.map(file => Object.assign(file))]
+      })
     },
     onDropRejected: handleDropRejected
   })

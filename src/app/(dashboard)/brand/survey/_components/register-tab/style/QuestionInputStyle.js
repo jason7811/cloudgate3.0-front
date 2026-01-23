@@ -24,4 +24,3 @@ export const QuestionInputStyle = {
     my: '16px'
   }
 }
-

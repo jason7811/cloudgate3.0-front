@@ -1,8 +1,10 @@
 'use client'
 
 import { useState, useMemo, useCallback } from 'react'
+
 import Grid from '@mui/material/Grid2'
 import { Controller, useWatch } from 'react-hook-form'
+
 import { SelectTwc } from '@/components/forms/SelectTwc'
 import {
   NEW_CATEGORY_VALUE,
@@ -53,6 +55,7 @@ const CategorySelect = ({
   const [newCategoryInput, setNewCategoryInput] = useState('')
   const [categoryType, setCategoryType] = useState(null)
   const [isDuplicateChecked, setIsDuplicateChecked] = useState(false)
+
   const [dynamicOptions, setDynamicOptions] = useState({
     category: [],
     subCategory: {},
@@ -82,8 +85,10 @@ const CategorySelect = ({
       // 신규 추가 옵션 포함 여부에 따라 반환
       if (allowNewCategory) {
         const newOption = newOptionMap[type]
+
         return [newOption, ...dynamicList, ...filteredBaseOptions]
       }
+
       return [...dynamicList, ...filteredBaseOptions]
     },
     [newOptionMap, allowNewCategory]
@@ -138,8 +143,10 @@ const CategorySelect = ({
         setValue(type, '', { shouldValidate: false })
       } else if (value) {
         setCategoryType(null)
+
         // 하위 카테고리 초기화
         const resetFn = resetChildCategories[type]
+
         if (resetFn) resetFn()
       }
     },
@@ -154,6 +161,7 @@ const CategorySelect = ({
         return false
       }
     }
+
     // 중분류를 신규등록한 경우 → 소분류 추가 시 중복체크 불필요
     if (categoryType === 'detailCategory') {
       if (
@@ -163,6 +171,7 @@ const CategorySelect = ({
         return false
       }
     }
+
     // 그 외의 경우 중복체크 필요
     return true
   }, [categoryType, category, subCategory, dynamicOptions])
@@ -172,6 +181,7 @@ const CategorySelect = ({
     if (!newCategoryInput.trim()) {
       return
     }
+
     // TODO: 실제 중복 체크 API 호출
     console.log('중복 체크', newCategoryInput, categoryType)
     setIsDuplicateChecked(true)
@@ -182,6 +192,7 @@ const CategorySelect = ({
     if (!newCategoryInput.trim() || !categoryType) {
       return
     }
+
     // 중복체크가 필요한 경우에만 체크
     if (isDuplicateCheckRequired && !isDuplicateChecked) {
       return
@@ -216,6 +227,7 @@ const CategorySelect = ({
 
     // 해당 타입의 업데이트 로직 실행
     const updateStrategy = updateStrategies[categoryType]
+
     if (updateStrategy) {
       updateStrategy()
     }
@@ -252,7 +264,9 @@ const CategorySelect = ({
               callbackData={data => {
                 if (disabled) return
                 const selectedValue = data.category || ''
+
                 field.onChange(selectedValue)
+
                 if (selectedValue === NEW_CATEGORY_VALUE) {
                   // 대분류 신규 추가 선택 시 중분류, 소분류 초기화
                   setValue('subCategory', '', { shouldValidate: false })
@@ -291,7 +305,9 @@ const CategorySelect = ({
               callbackData={data => {
                 if (disabled) return
                 const selectedValue = data.subCategory || ''
+
                 field.onChange(selectedValue)
+
                 if (selectedValue === NEW_SUB_CATEGORY_VALUE) {
                   handleCategoryChange('subCategory', selectedValue, NEW_SUB_CATEGORY_VALUE)
                 } else if (selectedValue) {
@@ -322,7 +338,9 @@ const CategorySelect = ({
               callbackData={data => {
                 if (disabled) return
                 const selectedValue = data.detailCategory || ''
+
                 field.onChange(selectedValue)
+
                 if (selectedValue === NEW_DETAIL_CATEGORY_VALUE) {
                   setCategoryType('detailCategory')
                   setValue('detailCategory', '', { shouldValidate: false })

@@ -6,9 +6,11 @@ import { styled } from '@mui/material'
 // children이 있으면 children을 렌더링
 const StyledRadioBoxBase = props => {
   const { control, children, ...otherProps } = props
+
   if (control) {
     return <FormControlLabel {...props} />
   }
+
   // children이 있으면 children을 렌더링, 없으면 빈 Box
   return <Box {...otherProps}>{children}</Box>
 }
@@ -36,6 +38,7 @@ const StyledRadioBox = styled(StyledRadioBoxBase, {
   '&:hover': {
     borderColor: checked || focus ? theme.palette.primary.main : theme.palette.text.disabled
   },
+
   // Radio 컴포넌트의 기본 마진 제거 및 상단 정렬
   '& .MuiRadio-root': {
     margin: 0,

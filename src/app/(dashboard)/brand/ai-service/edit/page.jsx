@@ -1,7 +1,9 @@
 'use client'
 
 import { Suspense, useState, useEffect, useMemo, useCallback } from 'react'
+
 import { useSearchParams } from 'next/navigation'
+
 import { Controller, useForm } from 'react-hook-form'
 import { useSelector } from 'react-redux'
 
@@ -380,6 +382,7 @@ function AiServiceEditPageContent() {
           // TODO: 실패 안내 UI (toast, alert 등)
         }
       }
+
       handleDialogClose()
     },
     [selectedFaq, handleDialogClose]
@@ -445,7 +448,7 @@ function AiServiceEditPageContent() {
       align: 'center',
       width: '130px',
       type: 'date',
-      dateFormat: 'vertical'
+      dateLayout: 'vertical'
     }
   ]
 

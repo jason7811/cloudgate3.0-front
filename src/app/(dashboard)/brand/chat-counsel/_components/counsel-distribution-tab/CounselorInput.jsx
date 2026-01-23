@@ -1,15 +1,20 @@
 import { useState } from 'react'
+
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import CustomTextField from '@/@core/components/mui/TextField'
+
 import InputAdornment from '@mui/material/InputAdornment'
-import CustomChip from '../shared/CustomChip'
-import { COUNSELOR_LIST } from '../shared/mockData'
+
 import { Button, IconButton } from '@mui/material'
+
+import CustomTextField from '@/@core/components/mui/TextField'
+import CustomChip from '../shared/UserCustomChip'
+import { COUNSELOR_LIST } from '../shared/mockData'
+
 import AddCounselorDialog from './AddCounselorDialog'
 
-const CounselorCard = ({ counselor }) => {
+const CounselorCard = ({ counselor, deleteAssignedCounselor }) => {
   return (
     <Box
       sx={{
@@ -29,14 +34,22 @@ const CounselorCard = ({ counselor }) => {
           {counselor.email}
         </Typography>
       </Box>
-      <IconButton size='small' onClick={() => console.log('삭제:', counselor.id)}>
+      <IconButton size='small' onClick={() => deleteAssignedCounselor(counselor)}>
         <i className='tabler-trash' style={{ fontSize: '20px', color: 'secondary.main' }} />
       </IconButton>
     </Box>
   )
 }
 
-const CounselorInput = ({ categories, selectedCategory, onCategorySelect, assignedCounselors = [] }) => {
+const CounselorInput = ({
+  categories,
+  selectedCategory,
+  onCategorySelect,
+  assignedCounselors = [],
+  availableAgents = [],
+  changeAssignedCounselors,
+  deleteAssignedCounselor
+}) => {
   // 상위 카테고리인지 확인
   const isParentCategory = selectedCategory?.type === 'parent'
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -45,7 +58,10 @@ const CounselorInput = ({ categories, selectedCategory, onCategorySelect, assign
     setIsDialogOpen(true)
   }
 
-  const handleCloseDialog = () => {
+  const handleCloseDialog = value => {
+    if (value) {
+      changeAssignedCounselors(value)
+    }
     setIsDialogOpen(false)
   }
 
@@ -93,7 +109,13 @@ const CounselorInput = ({ categories, selectedCategory, onCategorySelect, assign
           }}
         >
           {assignedCounselors.length > 0 ? (
-            assignedCounselors.map(counselor => <CounselorCard key={counselor.id} counselor={counselor} />)
+            assignedCounselors.map(counselor => (
+              <CounselorCard
+                key={counselor.id}
+                counselor={counselor}
+                deleteAssignedCounselor={deleteAssignedCounselor}
+              />
+            ))
           ) : (
             <Box
               sx={{
@@ -143,8 +165,10 @@ const CounselorInput = ({ categories, selectedCategory, onCategorySelect, assign
         callbackClose={handleCloseDialog}
         selectedCategory={selectedCategory}
         assignedCounselors={assignedCounselors}
+        availableAgents={availableAgents}
       />
     </Grid>
   )
 }
+
 export default CounselorInput

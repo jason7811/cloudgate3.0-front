@@ -51,6 +51,7 @@ const AddAssistantDialog = ({ isOpen, callbackClose, brandId, aiFaqAssistantData
   // 파일 변경 핸들러
   const handleFileChange = event => {
     const file = event.target.files?.[0]
+
     if (file) {
       setUploadedFile(file)
       console.log('업로드된 파일:', file)
@@ -60,6 +61,7 @@ const AddAssistantDialog = ({ isOpen, callbackClose, brandId, aiFaqAssistantData
   // 파일 제거 핸들러
   const handleRemoveFile = () => {
     setUploadedFile(null)
+
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
     }
@@ -92,6 +94,7 @@ const AddAssistantDialog = ({ isOpen, callbackClose, brandId, aiFaqAssistantData
     (event, reason) => {
       reset(defaultValues)
       setUploadedFile(null)
+
       if (fileInputRef.current) {
         fileInputRef.current.value = ''
       }

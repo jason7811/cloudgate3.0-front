@@ -3,8 +3,10 @@ export const getByteLength = str => {
   if (!str) return 0
 
   let byteLength = 0
+
   for (let i = 0; i < str.length; i++) {
     const char = str.charAt(i)
+
     // 한글, 한자 등 (유니코드 범위: 0xAC00-0xD7A3, 0x4E00-0x9FFF 등)
     if (/[ㄱ-ㅎ|ㅏ-ㅣ|가-힣|一-龥]/.test(char)) {
       byteLength += 2
@@ -20,6 +22,7 @@ export const getByteLength = str => {
 // 날짜 포맷팅 (YYYY.MM.DD)
 export const formatDate = dateString => {
   const date = new Date(dateString)
+
   return date.toLocaleDateString('ko-KR', {
     year: 'numeric',
     month: '2-digit',
@@ -70,6 +73,7 @@ export const filterSurveys = (surveys, filterType) => {
       return surveysWithActualStatus.sort((a, b) => {
         if (a.actualStatus === 'in-progress' && b.actualStatus !== 'in-progress') return -1
         if (a.actualStatus !== 'in-progress' && b.actualStatus === 'in-progress') return 1
+
         return new Date(b.startDate) - new Date(a.startDate)
       })
     case 'in-progress': // 진행

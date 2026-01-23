@@ -1,4 +1,5 @@
 import { Box } from '@mui/material'
+
 import { BaseCard, BaseCardContent } from '@brand/components'
 import { StatusBadge } from './StatusBadge'
 import { ItemInfo } from './ItemInfo'

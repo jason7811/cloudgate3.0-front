@@ -9,18 +9,21 @@ import {
  */
 export const getCategoryName = id => {
   const found = categoryOptions.find(opt => opt.id === id)
+
   return found?.name || id
 }
 
 export const getSubCategoryName = (categoryId, subCategoryId) => {
   const subOptions = subCategoryOptions[categoryId] || []
   const found = subOptions.find(opt => opt.id === subCategoryId)
+
   return found?.name || subCategoryId
 }
 
 export const getDetailCategoryName = (subCategoryId, detailCategoryId) => {
   const detailOptions = detailCategoryOptions[subCategoryId] || []
   const found = detailOptions.find(opt => opt.id === detailCategoryId)
+
   return found?.name || detailCategoryId
 }
 
@@ -34,8 +37,10 @@ export const getDetailCategoryName = (subCategoryId, detailCategoryId) => {
 export const getCategoryNames = (categoryId, subCategoryId, detailCategoryId) => {
   const categoryName = categoryId ? getCategoryName(categoryId) : ''
   const subCategoryName = categoryId && subCategoryId ? getSubCategoryName(categoryId, subCategoryId) : ''
+
   const detailCategoryName =
     subCategoryId && detailCategoryId ? getDetailCategoryName(subCategoryId, detailCategoryId) : ''
+
   return [categoryName, subCategoryName, detailCategoryName]
 }
 
@@ -44,6 +49,7 @@ export const getCategoryNames = (categoryId, subCategoryId, detailCategoryId) =>
  */
 export const getCategoryPath = (category, subCategory, detailCategory) => {
   const [categoryName, subCategoryName, detailCategoryName] = getCategoryNames(category, subCategory, detailCategory)
+
   return [categoryName, subCategoryName, detailCategoryName].filter(Boolean).join(' > ')
 }
 

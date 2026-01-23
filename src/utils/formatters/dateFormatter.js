@@ -36,6 +36,7 @@ const dateTimeToObject = dateTimeString => {
     // 문자열 형식인 경우 (예: '2024-01-09 11:30:15')
     if (typeof dateTimeString === 'string' && dateTimeString.includes(' ')) {
       const [date, time] = dateTimeString.split(' ')
+
       return { date, time }
     }
 
@@ -50,6 +51,7 @@ const dateTimeToObject = dateTimeString => {
     return { date, time }
   } catch (error) {
     console.error('Date conversion error:', error)
+
     return { date: null, time: null }
   }
 }

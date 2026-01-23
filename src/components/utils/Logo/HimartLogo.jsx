@@ -1,5 +1,6 @@
 'use client'
 import React from 'react'
+
 import Image from 'next/image'
 
 /**
@@ -29,14 +30,17 @@ export default function HimartLogo({ width, height, gap = 8, className = '' }) {
 
   if (hasHeight) {
     const heightValue = typeof height === 'number' ? height : parseFloat(height)
+
     symbolHeight = typeof height === 'number' ? `${height}px` : height
     logoHeight = `${(heightValue * LOGO_ORIGINAL_HEIGHT) / SYMBOL_ORIGINAL_HEIGHT}px`
     symbolWidth = 'auto'
     logoWidth = 'auto'
   } else if (hasWidth) {
     const widthValue = typeof width === 'number' ? width : parseFloat(width)
+
     // width 모드: 전체 너비에서 심볼과 로고의 원본 비율로 분배
     const totalOriginalWidth = SYMBOL_ORIGINAL_WIDTH + LOGO_ORIGINAL_WIDTH
+
     symbolWidth = `${(widthValue * SYMBOL_ORIGINAL_WIDTH) / totalOriginalWidth}px`
     logoWidth = `${(widthValue * LOGO_ORIGINAL_WIDTH) / totalOriginalWidth}px`
     symbolHeight = 'auto'

@@ -1,26 +1,30 @@
 'use client'
 
 import { useState, useCallback, useMemo, useEffect } from 'react'
-
 import { useSearchParams } from 'next/navigation'
 
+/* MUI Components */
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 
+/* Custom Components */
 import { BaseCard, BaseCardContent } from '@brand/components'
 import { CustomTable } from '@/components/display/CustomTable'
 import { SearchFilterBox } from '@/components/forms/SearchFilterBox'
 import NoticeDialog from './counsel-notice-tab/NoticeDialog'
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
-import { getTableData } from '@/app/(dashboard)/brand/brand-manager/_components/shared/mockData'
+// import { getTableData } from '@/app/(dashboard)/brand/brand-manager/_components/shared/mockData'
+
+/* brand API Imports */
+import api from '@/api/brandApi'
 
 function CounselNotice() {
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
 
   // useCounselNotice 로직 통합
-  const tableData = useMemo(() => getTableData(brandId), [brandId])
+  // const tableData = useMemo(() => getTableData(brandId), [brandId])
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedRow, setSelectedRow] = useState(null)
@@ -30,14 +34,9 @@ function CounselNotice() {
   const [deleteSuccessAlertOpen, setDeleteSuccessAlertOpen] = useState(false)
 
   // 검색 관련 상태
-  const [filteredData, setFilteredData] = useState(tableData)
+  const [tableData, setTableData] = useState([]) // 원본 데이터
+  const [filteredData, setFilteredData] = useState([])
   const [hasSearched, setHasSearched] = useState(false) // 검색 실행 여부
-
-  // tableData가 변경되면 filteredData도 업데이트
-  useEffect(() => {
-    setFilteredData(tableData)
-    setHasSearched(false)
-  }, [tableData])
 
   // 검색 필터 리스트 정의
   const searchList = useMemo(
@@ -53,6 +52,39 @@ function CounselNotice() {
     ],
     []
   )
+
+  useEffect(() => {
+    let mounted = true
+
+    const Data = {
+      sendData: {
+        brandId: brandId,
+        page: 1,
+        size: 15,
+        title: ''
+      }
+    }
+
+    api
+      .brandManagement()
+      .searchConsultationNotices(Data)
+      .then(res => {
+        console.log('CounselNotice: 설문조사 목록 검색 res ->', res)
+        if (!mounted) return
+        const payload = res?.data?.data ?? res?.data ?? res
+
+        if (payload) {
+          setTableData(payload)
+          setFilteredData(payload)
+          setHasSearched(false)
+        }
+      })
+      .catch(err => console.log('CounselNotice: 설문조사 목록 검색 error ->', err))
+
+    return () => {
+      mounted = false
+    }
+  }, [brandId])
 
   const handleDialogClose = () => {
     setIsDialogOpen(false)
@@ -98,7 +130,6 @@ function CounselNotice() {
         // 검색어가 없으면 전체 데이터 표시
         setFilteredData(tableData)
         setHasSearched(false)
-
         return
       }
 
@@ -106,12 +137,9 @@ function CounselNotice() {
       setHasSearched(true)
 
       // 제목에서만 검색
-      const filtered = tableData.filter(item => {
-        return item.title?.toLowerCase().includes(keyword)
-      })
+      const filtered = tableData.filter(item => item.title?.toLowerCase().includes(keyword))
 
       setFilteredData(filtered)
-
       // 실제 API 호출 여기서 처리
     },
     [tableData]
@@ -125,6 +153,7 @@ function CounselNotice() {
 
   // 행 클릭 핸들러 (모달 열기 등 동작)
   const handleRowClick = row => {
+    console.log('행 클릭', row)
     setSelectedRow(row)
     setDialogMode('edit')
     setIsDialogOpen(true)
@@ -138,10 +167,10 @@ function CounselNotice() {
       label: '제목',
       align: 'center',
       cellAlign: 'left',
-      showPinnedIcon: true
+      showPinnedIcon: 'true'
     },
     {
-      id: 'registeredDate',
+      id: 'createDate',
       label: '등록일',
       align: 'center',
       width: '180px',
@@ -150,11 +179,11 @@ function CounselNotice() {
       dateLayout: 'horizontal'
     },
     {
-      id: 'isExposed',
+      id: 'status',
       label: '노출여부',
       align: 'center',
       width: '120px',
-      render: value => (value ? '노출' : '비노출')
+      render: value => (value === 'SHOW' ? '노출' : '비노출')
     }
   ]
 

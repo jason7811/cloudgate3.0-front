@@ -359,8 +359,8 @@ export default function CustomTable({
     let sortedData = [...data]
 
     // isPinned이 true인 항목들을 먼저 분리 (정렬 제외)
-    const pinnedItems = sortedData.filter(item => item.isPinned === true)
-    const unpinnedItems = sortedData.filter(item => !item.isPinned || item.isPinned === false)
+    const pinnedItems = sortedData.filter(item => item.isPin === true)
+    const unpinnedItems = sortedData.filter(item => !item.isPin || item.isPin === false)
 
     // 일반 항목들만 정렬 적용 (고정된 항목은 정렬 제외)
     if (orderBy && sortableColumns.includes(orderBy)) {
@@ -385,7 +385,7 @@ export default function CustomTable({
   }, [data, order, orderBy, page, rowsPerPage, headCells])
 
   // 페이지네이션 계산 (고정된 항목을 제외한 일반 항목들만 계산)
-  const pinnedCount = useMemo(() => data.filter(item => item.isPinned === true).length, [data])
+  const pinnedCount = useMemo(() => data.filter(item => item.isPin === true).length, [data])
   const unpinnedCount = data.length - pinnedCount
   const availableRowsPerPage = Math.max(1, rowsPerPage - pinnedCount)
   const totalPages = Math.ceil(unpinnedCount / availableRowsPerPage) || 1
@@ -489,10 +489,12 @@ export default function CustomTable({
                       } else {
                         cellContent = cellValue
                       }
+                      console.log('!!!!!cellContent -> row ->', row)
+                      console.log('!!!!!cellContent -> headCell ->', headCell)
 
                       const isFirstCell = cellIndex === 0
-                      const isPinned = row.isPinned === true
-                      const showPinnedIcon = headCell.showPinnedIcon === true
+                      const isPin = !!row.isPin
+                      const showPinnedIcon = headCell.showPinnedIcon === 'true'
 
                       return (
                         <TableCell
@@ -513,7 +515,7 @@ export default function CustomTable({
                             ...(headCell.cellMargin && { margin: headCell.cellMargin })
                           }}
                         >
-                          {showPinnedIcon && isPinned ? (
+                          {showPinnedIcon && isPin ? (
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                               <i className='tabler-pin' style={{ fontSize: '20px' }} />
                               {cellContent}

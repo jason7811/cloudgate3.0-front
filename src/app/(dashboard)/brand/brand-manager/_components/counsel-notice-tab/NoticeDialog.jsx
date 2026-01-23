@@ -49,7 +49,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
     category: '공지',
     title: '',
     content: '',
-    isPinned: false,
+    isPin: false,
     isExposed: true // 시스템 공지사항에 노출 기본값 on
   })
 
@@ -81,7 +81,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
         category: '공지',
         title: '',
         content: '',
-        isPinned: false,
+        isPin: false,
         isExposed: true // 시스템 공지사항에 노출 기본값 on
       })
 
@@ -95,7 +95,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
         category: data.category || '공지',
         title: data.title || '',
         content: data.content || '',
-        isPinned: data.isPinned || false,
+        isPin: data.isPin || false,
         isExposed: data.isExposed || false
       })
     }
@@ -220,7 +220,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
             </CustomTextField>
             <FormGroup sx={{ alignSelf: 'flex-end' }}>
               <FormControlLabel
-                control={<Switch checked={formData.isPinned} onChange={handleChange('isPinned')} />}
+                control={<Switch checked={formData.isPin} onChange={handleChange('isPin')} />}
                 label='상단 고정'
                 sx={{ whiteSpace: 'nowrap', marginRight: 0, marginBottom: 0.5 }}
               />

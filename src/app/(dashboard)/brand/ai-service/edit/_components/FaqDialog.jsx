@@ -1,7 +1,6 @@
 'use client'
 
-import { useState, useCallback, useMemo, useEffect } from 'react'
-
+import { useRef, useState, useCallback, useMemo, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 
@@ -30,6 +29,7 @@ import { faqSchema, DEFAULT_FORM_VALUES } from './const'
 
 const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly = false, brandId }) => {
   const isEdit = !!faqData
+  const isInitializingRef = useRef(false)
 
   // useFaqForm 로직 통합
   const {
@@ -47,28 +47,36 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
 
   const category = watch('category')
   const subCategory = watch('subCategory')
-  // const detailCategory = watch('detailCategory')
+  // const minorCategory = watch('minorCategory')
 
   const [categoryOptionsData, setCategoryOptionsData] = useState({
     category: [],
     subCategory: [],
-    detailCategory: []
+    minorCategory: []
   })
 
   // 폼 초기화
   const initializeForm = useCallback(
     (data = null) => {
       const categories = data?.categories ?? []
-      const [categoryName, subCategoryName, detailCategoryName] = getMakeCategoryNames(categories)
+      const [majorCategoryName, middleCategoryName, minorCategoryName] = getMakeCategoryNames(categories)
+
+      const majorCategory = categories.find(c => c.depth === 1)
+      const middleCategory = categories.find(c => c.depth === 2)
+      const minorCategory = categories.find(c => c.depth === 3)
+
+      const majorId = majorCategory ? String(majorCategory.id) : ''
+      const middleId = middleCategory ? String(middleCategory.id) : ''
+      const minorId = minorCategory ? String(minorCategory.id) : ''
 
       reset({
-        category: data?.category || '',
-        subCategory: data?.subCategory || '',
-        detailCategory: data?.detailCategory || '',
+        category: majorId,
+        subCategory: middleId,
+        minorCategory: minorId,
 
-        categoryName,
-        subCategoryName,
-        detailCategoryName,
+        majorCategoryName,
+        middleCategoryName,
+        minorCategoryName,
 
         question: data?.question || '',
         answer: data?.answer || '',
@@ -83,6 +91,7 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
     if (!isOpen) return
     if (!isEdit) {
       reset(DEFAULT_FORM_VALUES)
+      setCategoryOptionsData({ category: [], subCategory: [], minorCategory: [] })
     }
   }, [isOpen, isEdit, reset])
 
@@ -93,38 +102,59 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
     if (!isOpen || !isEdit || !faqData || isReadOnly) return
 
     const initEditForm = async () => {
-      const majorId = faqData.category ? Number(faqData.category) : undefined
-      const middleId = faqData.subCategory ? Number(faqData.subCategory) : undefined
+      isInitializingRef.current = true
 
-      const [majorRes, middleRes, detailRes] = await Promise.all([
-        api.faqAssistantApi().getAIFaqCategories({ brandId }),
-        majorId ? api.faqAssistantApi().getAIFaqCategories({ brandId, majorId }) : Promise.resolve({ data: [] }),
-        majorId && middleId
-          ? api.faqAssistantApi().getAIFaqCategories({
-              brandId,
-              majorId,
-              middleId
-            })
-          : Promise.resolve({ data: [] })
-      ])
+      const categories = faqData.categories ?? []
 
-      setCategoryOptionsData({
-        category: majorRes?.data ?? [],
-        subCategory: middleRes?.data ?? [],
-        detailCategory: detailRes?.data ?? []
-      })
+      const majorCategory = categories.find(c => c.depth === 1)
+      const middleCategory = categories.find(c => c.depth === 2)
+      const minorCategory = categories.find(c => c.depth === 3)
 
-      // 옵션 세팅 이후에만 reset
-      initializeForm(faqData)
+      const majorId = majorCategory ? String(majorCategory.id) : ''
+      const middleId = middleCategory ? String(middleCategory.id) : ''
+      const minorId = minorCategory ? String(minorCategory.id) : ''
+
+      console.log('majorId =>', majorId, 'middleId =>', middleId, 'minorId =>', minorId)
+
+      // 1️⃣ 대분류
+      const majorRes = await api.faqAssistantApi().getAIFaqCategories({ brandId })
+      setCategoryOptionsData(prev => ({ ...prev, category: majorRes?.data ?? [] }))
+      setValue('category', majorId)
+
+      // 2️⃣ 중분류
+      if (majorId) {
+        const middleRes = await api.faqAssistantApi().getAIFaqCategories({ brandId, majorId: Number(majorId) })
+        setCategoryOptionsData(prev => ({ ...prev, subCategory: middleRes?.data ?? [] }))
+        setValue('subCategory', middleId)
+      }
+
+      // 3️⃣ 소분류
+      if (majorId && middleId) {
+        const minorRes = await api.faqAssistantApi().getAIFaqCategories({
+          brandId,
+          majorId: Number(majorId),
+          middleId: Number(middleId)
+        })
+        setCategoryOptionsData(prev => ({ ...prev, minorCategory: minorRes?.data ?? [] }))
+        setValue('minorCategory', minorId)
+      }
+
+      // 4️⃣ 나머지 필드
+      setValue('question', faqData.question)
+      setValue('answer', faqData.answer)
+      setValue('faqId', faqData.id)
+
+      isInitializingRef.current = false
     }
 
     initEditForm()
-  }, [isOpen, isEdit, faqData, isReadOnly, brandId, initializeForm])
+  }, [isOpen, isEdit, faqData, isReadOnly, brandId, setValue])
 
   /* ------------------------------
    * 대분류 선택 시 중분류 조회
    * ------------------------------ */
   useEffect(() => {
+    if (isInitializingRef.current) return
     if (!isOpen || !category || isReadOnly) return
 
     const majorId = Number(category)
@@ -137,10 +167,10 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
         setCategoryOptionsData(prev => ({
           ...prev,
           subCategory: res?.data ?? [],
-          detailCategory: []
+          minorCategory: []
         }))
         setValue('subCategory', '')
-        setValue('detailCategory', '')
+        setValue('minorCategory', '')
       })
   }, [category, isOpen, isReadOnly, brandId, setValue])
 
@@ -148,6 +178,7 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
    * 중분류 선택 시 소분류 조회
    * ------------------------------ */
   useEffect(() => {
+    if (isInitializingRef.current) return
     if (!isOpen || !category || !subCategory || isReadOnly) return
 
     const majorId = Number(category)
@@ -160,9 +191,9 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
       .then(res => {
         setCategoryOptionsData(prev => ({
           ...prev,
-          detailCategory: res?.data ?? []
+          minorCategory: res?.data ?? []
         }))
-        setValue('detailCategory', '')
+        setValue('minorCategory', '')
       })
   }, [category, subCategory, isOpen, isReadOnly, brandId, setValue])
 
@@ -182,7 +213,7 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
   )
 
   const categories = faqData?.categories ?? []
-  const [categoryName, subCategoryName, detailCategoryName] = getMakeCategoryNames(categories)
+  const [majorCategoryName, middleCategoryName, minorCategoryName] = getMakeCategoryNames(categories)
 
   // console.log('#### 최상위에서 현재 전달해준 데이터 faqData ==', faqData)
   // console.log('최상위에서 현재 가지고 있는 categoryOptionsData ==', categoryOptionsData)
@@ -224,15 +255,25 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
               sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-end' }}
             >
               <Grid size={4}>
-                <CustomTextField required value={categoryName} labelText='대분류' inputProps={{ readOnly: true }} />
-              </Grid>
-              <Grid size={4}>
-                <CustomTextField required value={subCategoryName} labelText='중분류' inputProps={{ readOnly: true }} />
+                <CustomTextField
+                  required
+                  value={majorCategoryName}
+                  labelText='대분류'
+                  inputProps={{ readOnly: true }}
+                />
               </Grid>
               <Grid size={4}>
                 <CustomTextField
                   required
-                  value={detailCategoryName}
+                  value={middleCategoryName}
+                  labelText='중분류'
+                  inputProps={{ readOnly: true }}
+                />
+              </Grid>
+              <Grid size={4}>
+                <CustomTextField
+                  required
+                  value={minorCategoryName}
                   labelText='소분류'
                   inputProps={{ readOnly: true }}
                 />

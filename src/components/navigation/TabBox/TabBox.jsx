@@ -65,7 +65,7 @@ const TabList = styled(MuiTabList)(({ theme }) => ({
  * 5. 드롭다운 메뉴의 가로 크기는 260px로 고정됩니다
  */
 const TabBox = props => {
-  const { tabList, callbackEvent, activeTab: externalActiveTab, sx } = props
+  const { tabList = [], callbackEvent, activeTab: externalActiveTab, sx } = props
 
   // 현재 활성화된 탭의 value (children의 value일 수도 있음)
   // externalActiveTab이 제공되면 외부에서 제어, 그렇지 않으면 내부 상태 사용
@@ -86,7 +86,7 @@ const TabBox = props => {
    * - children이 있는 탭인 경우: handleTabClick에서 드롭다운 처리
    */
   const handleChangeTab = (event, value) => {
-    const selectedTab = tabList.find(tab => tab.value === value)
+    const selectedTab = tabList.find(tab => tab?.value === value)
 
     // children이 없는 일반 탭인 경우만 바로 변경
     if (!selectedTab?.children || selectedTab.children.length === 0) {
@@ -94,7 +94,7 @@ const TabBox = props => {
         setInternalActiveTab(value)
       }
 
-      callbackEvent({ callbackType: 'tab', data: value })
+      callbackEvent?.({ callbackType: 'tab', data: value })
     }
   }
 
@@ -134,12 +134,12 @@ const TabBox = props => {
       setInternalActiveTab(childValue)
     }
 
-    callbackEvent({ callbackType: 'tab', data: childValue })
+    callbackEvent?.({ callbackType: 'tab', data: childValue })
     handleMenuClose()
   }
 
   // 드롭다운이 열린 탭 정보
-  const selectedTab = selectedTabIndex !== null ? tabList[selectedTabIndex] : null
+  const selectedTab = selectedTabIndex !== null && tabList[selectedTabIndex] ? tabList[selectedTabIndex] : null
 
   /**
    * TabContext의 value 계산
@@ -151,12 +151,12 @@ const TabBox = props => {
    */
   const tabContextValue = (() => {
     // 드롭다운이 열려있는 경우 해당 탭의 value 사용 (드롭다운이 열린 탭을 선택된 UI로 표시)
-    if (selectedTabIndex !== null) {
+    if (selectedTabIndex !== null && tabList[selectedTabIndex]) {
       return tabList[selectedTabIndex].value
     }
 
     // activeTab이 children의 value인 경우 부모 탭의 value 사용
-    const parentTab = tabList.find(tab => tab.children?.some(child => child.value === activeTab))
+    const parentTab = tabList.find(tab => tab?.children?.some(child => child.value === activeTab))
 
     return parentTab ? parentTab.value : activeTab
   })()

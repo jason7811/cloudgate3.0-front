@@ -444,7 +444,7 @@ function CategoryTreeView({
   maxDepth = 10,
   maxChildren = 10,
   showActionButtons = true,
-  findAgentsInCategoryIds = [],
+  findAgentsInCategoryIds = { current: [] },
   showDepthPrefix = false,
   categoryName = '상담 분류가'
 }) {
@@ -573,30 +573,33 @@ function CategoryTreeView({
 
   // 재귀적으로 카테고리를 렌더링하는 컴포넌트
   const CategoryItem = ({ category, level = 0 }) => {
-    const isOpen = isFolderOpen(category.data.uuid || category.data.id)
+    const isOpen = isFolderOpen(category.data?.uuid || category.data?.id || category.id)
     const hasChildrenItems = hasChildren(category)
     const hasParentItem = hasParent(category)
 
     // 뎁스 제한 체크
     const isDepthExceeded = level >= maxDepth
-    const canAddChild = !isDepthExceeded && canAddCategory(category.data.uuid || category.data.id, level + 1)
+    const canAddChild =
+      !isDepthExceeded && canAddCategory(category.data?.uuid || category.data?.id || category.id, level + 1)
 
-    const isSelected = selectedCategory?.data.uuid
-      ? selectedCategory?.data.uuid === category.data.uuid
-      : selectedCategory?.data.id === category.data.id
+    const isSelected = selectedCategory?.data?.uuid
+      ? selectedCategory?.data?.uuid === category?.data?.uuid
+      : selectedCategory?.data?.id
+        ? selectedCategory?.data?.id === category?.data?.id
+        : selectedCategory?.id === category.id
 
     return (
       <Box>
         <ListItem disablePadding>
           <ListItemButton
             selected={isSelected}
-            onMouseEnter={() => setHoveredItem(category.data.uuid || category.data.id)}
+            onMouseEnter={() => setHoveredItem(category?.data?.uuid || category?.data?.id || category.id)}
             onMouseLeave={() => setHoveredItem(null)}
             onClick={() => {
               onCategorySelect?.(category)
               // children이 있는 경우 폴더 토글도 함께 실행
               if (hasChildrenItems) {
-                toggleFolder(category.data.uuid || category.data.id)
+                toggleFolder(category?.data?.uuid || category?.data?.id || category.id)
               }
             }}
             sx={{
@@ -616,7 +619,7 @@ function CategoryTreeView({
               onClick={e => {
                 if (hasChildrenItems) {
                   e.stopPropagation()
-                  toggleFolder(category.data.uuid || category.data.id)
+                  toggleFolder(category?.data?.uuid || category?.data?.id || category.id)
                 }
               }}
             >
@@ -674,14 +677,23 @@ function CategoryTreeView({
                     size='small'
                     sx={{
                       p: 0.5,
-                      opacity: hoveredItem === category.data.uuid || hoveredItem === category.data.id ? 1 : 0,
+                      opacity:
+                        hoveredItem === category?.data?.uuid ||
+                        hoveredItem === category?.data?.id ||
+                        hoveredItem === category.id
+                          ? 1
+                          : 0,
                       transition: 'opacity 0.2s',
                       pointerEvents:
-                        hoveredItem === category.data.uuid || hoveredItem === category.data.id ? 'auto' : 'none'
+                        hoveredItem === category?.data?.uuid ||
+                        hoveredItem === category?.data?.id ||
+                        hoveredItem === category.id
+                          ? 'auto'
+                          : 'none'
                     }}
                     onClick={e => {
                       e.stopPropagation()
-                      onDeleteCategory?.(category.data.uuid || category.data.id)
+                      onDeleteCategory?.(category?.data?.uuid || category?.data?.id || category.id)
                     }}
                   >
                     <i
@@ -693,15 +705,24 @@ function CategoryTreeView({
                     size='small'
                     sx={{
                       p: 0.5,
-                      opacity: hoveredItem === category.data.uuid || hoveredItem === category.data.id ? 1 : 0,
+                      opacity:
+                        hoveredItem === category?.data?.uuid ||
+                        hoveredItem === category?.data?.id ||
+                        hoveredItem === category.id
+                          ? 1
+                          : 0,
                       transition: 'opacity 0.2s',
                       pointerEvents:
-                        hoveredItem === category.data.uuid || hoveredItem === category.data.id ? 'auto' : 'none'
+                        hoveredItem === category?.data?.uuid ||
+                        hoveredItem === category?.data?.id ||
+                        hoveredItem === category.id
+                          ? 'auto'
+                          : 'none'
                     }}
                     disabled={!canAddChild}
                     onClick={e => {
                       e.stopPropagation()
-                      handleAddCategory(category.data.uuid || category.data.id)
+                      handleAddCategory(category?.data?.uuid || category?.data?.id || category.id)
                     }}
                   >
                     <i className='tabler-plus' style={{ fontSize: '20px' }} />
@@ -862,7 +883,7 @@ const CategoryTreeContent = ({
       <List sx={{ p: 0 }}>
         {categories.map(category => (
           <CategoryItem
-            key={category.data.uuid || category.data.id}
+            key={category?.data?.uuid || category?.data?.id || category.id}
             category={category}
             level={0}
             selectedCategory={selectedCategory}

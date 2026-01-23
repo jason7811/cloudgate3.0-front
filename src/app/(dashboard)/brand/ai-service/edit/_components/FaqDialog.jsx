@@ -92,12 +92,6 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
     if (!isOpen || !isEdit || !faqData || isReadOnly) return
 
     const initEditForm = async () => {
-      /**
-       * ✅ 중요 포인트
-       * 1. 카테고리 옵션을 먼저 모두 로딩
-       * 2. 그 다음 reset() 실행
-       * → 그래야 Select가 선택값을 정상 인식
-       */
       const majorId = faqData.category ? Number(faqData.category) : undefined
       const middleId = faqData.subCategory ? Number(faqData.subCategory) : undefined
 
@@ -119,7 +113,7 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
         detailCategory: detailRes?.data ?? []
       })
 
-      // ⚠️ 옵션 세팅 이후에만 reset
+      // 옵션 세팅 이후에만 reset
       initializeForm(faqData)
     }
 

@@ -9,7 +9,8 @@ import { Box, Typography } from '@mui/material'
  * @param {number|string} width - 정보 영역 너비 (optional, 기본값: '640px')
  * @param {object} sx - 추가 스타일 (optional)
  */
-export const ItemInfo = ({ title, subtitle, metaItems = [], width = '640px', sx = {} }) => {
+export const ItemInfo = ({ title, subtitle, hasButtons, metaItems = [], width = '640px', sx = {} }) => {
+  console.log('ItemInfo hasButtons : ', hasButtons)
   return (
     <Box sx={{ width, flex: 1, display: 'flex', flexDirection: 'column', gap: 2, ...sx }}>
       {/* 제목 */}

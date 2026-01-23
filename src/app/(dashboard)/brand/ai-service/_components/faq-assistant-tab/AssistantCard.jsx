@@ -9,18 +9,33 @@ import { Box, Typography } from '@mui/material'
 import { ItemCard } from '@/components/cards/ItemCard'
 
 /* Constants Imports */
-import { ASSISTANT_STATUS_LABELS } from '@/app/(dashboard)/brand/ai-service/_components/faq-assistant-tab/shared/const'
-import { AssistantStatusStyles } from '@/app/(dashboard)/brand/ai-service/_components/faq-assistant-tab/shared/styles'
+import { ASSISTANT_STATUS_LABELS } from '../faq-assistant-tab/shared/const'
+import { AssistantStatusStyles } from '../faq-assistant-tab/shared/styles'
 
 /**
  * 어시스턴트 카드 컴포넌트
  */
-export const AssistantCard = ({ assistant, onDelete }) => {
-  const { id, name, description, status, faqs } = assistant
-  const isSyncing = status === 'syncing'
+export const AssistantCard = ({ assistant, brandCustomOptionMap, onDelete }) => {
+  const { id, name, description, faqCount } = assistant
+  const { customOptionJson } = brandCustomOptionMap
+
+  // TODO: 라이터 전환한 화면에서 데이터를 공유받기위해 redux 활용필요
+  const isSyncing = customOptionJson.useAssistanceId && id === customOptionJson.uploadAssistanceId ? true : false
+  const status =
+    customOptionJson.useAssistanceId && id === customOptionJson.useAssistanceId
+      ? 'active'
+      : customOptionJson.useAssistanceId && id === customOptionJson.uploadAssistanceId
+        ? 'syncing'
+        : 'inactive'
   const searchParams = useSearchParams()
+
   const router = useRouter()
   const brandId = searchParams.get('brandId')
+  // const useAssistanceId = customOptionJson.useAssistanceId
+
+  // console.log('AssistantCard id : ', id)
+  // console.log('AssistantCard name : ', name)
+  // console.log('AssistantCard useAssistanceId : ', useAssistanceId)
 
   const handleEdit = () => {
     router.push(`/brand/ai-service/edit?brandId=${brandId}&assistantId=${id}&tab=ai%20faq`)
@@ -65,7 +80,7 @@ export const AssistantCard = ({ assistant, onDelete }) => {
         등록된 FAQ
       </Typography>
       <Typography variant='h6' component='span' color='text.primary' sx={{ textAlign: 'right' }}>
-        {faqs?.length || 0}개
+        {faqCount || 0}개
       </Typography>
     </Box>
   )

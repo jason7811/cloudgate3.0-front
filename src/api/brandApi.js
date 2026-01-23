@@ -259,24 +259,49 @@ const api = {
   // AI FAQ 어시스턴트
   faqAssistantApi() {
     return {
-      // AI FAQ 어시스턴트 - 설정값 저장
-      saveAIFaqSettings: data =>
-        authRequest.post(`/api/ai/assistant/${data.brandId}/settings`, { params: data.sendData }),
+      // AI 어시스턴트 - 설정값 조회
+      getAIFaqSettings: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/assistance-settings`),
+      // AI 어시스턴트 - FAQ 상세 항목 조회
+      getAIFaqDetails: data =>
+        authRequest.get(`/api/v1/assistance/${data.assistantId}/assistance-faqs`, { params: data.sendData }),
+      // AI 어시스턴트 신규 등록
+      createAIFaqAssistant: (brandId, formData) =>
+        authMultiPartRequest.post(`/api/v3/brands/${brandId}/assistance/bulk`, formData),
+      // AI 어시스턴트 삭제
+      deleteAIFaqAssistants: data => authRequest.delete(`/api/v1/assistance/${data.assistantId}`),
+      // AI 어시스턴트 - 셈플엑셀 파일 다운로드
+      sampleFaqDownload: () => authMultiPartRequest.get('api/v1/assistance/assistance-faq/excel-sample'),
+      // AI 어시스턴트 - 어시스턴트 설정 저장
+      saveAIAssistantSettings: (customOptionId, data) =>
+        authRequest.patch(`/api/v1/brand-custom-options/${customOptionId}`, data),
 
-      // AI FAQ 어시스턴트 - 등록 FAQ 목록 조회
-      getAIFaqList: data => authRequest.get('/api/ai/faq', { params: data.sendData }),
+      // AI FAQ 어시스턴트 - 어시스턴트명 저장
+      saveAIAssistantName: data => authRequest.patch(`/api/v1/assistance/${data.assistantId}`, data.sendData),
+      // AI FAQ 어시스턴트 - 질문유형조회
+      getAIFaqCategories: ({ brandId, majorId, middleId }) =>
+        authRequest.get(`/api/v3/brands/${brandId}/faq-categories`, {
+          params: {
+            ...(majorId !== undefined && { majorId: Number(majorId) }),
+            ...(middleId !== undefined && { middleId: Number(middleId) })
+          }
+        }),
+      // AI FAQ 어시스턴트 - FAQ 삭제
+      deleteAIFaq: data => authRequest.delete(`/api/v1/assistance-faq`, { params: data.sendData }),
+      // AI FAQ 어시스턴트 - FAQ 수정
+      editAIFaq: data => authRequest.post(`/api/v1/assistance-faq/${data.categoryId}`, data.sendData),
+      // AI FAQ 어시스턴트 - FAQ 생성
+      createAIFaq: (assistantId, data) =>
+        authRequest.post(`/api/v1/assistance/${assistantId}/assistance-faq`, { params: data }),
+      // AI FAQ 어시스턴트 - 셈플엑셀 파일 다운로드
+      sampleFaqCategoryDownload: assistantId =>
+        authRequest.get(`/api/v1/assistance/${assistantId}/assistance-faqs/excel`),
 
-      // AI FAQ 어시스턴트 - FAQ 카테고리 조회 / 중복 조회 / 등록 / 삭제
-      getAIFaqCategories: data => authRequest.get('/api/ai/faq/categories', { params: data.sendData }),
+      // AI FAQ 어시스턴트 - 카테고리 중복 조회 체크
       checkAIFaqCategoryDuplicate: data =>
-        authRequest.get('/api/ai/faq/categories/duplicate', { params: data.sendData }),
-      createAIFaqCategory: data => authRequest.post('/api/ai/faq/categories', { params: data.sendData }),
-      deleteAIFaqCategories: data => authRequest.delete('/api/ai/faq/categories', { params: data.sendData }),
+        authRequest.get(`/api/v3/brands/${data.brandId}/faq-categories/duplication`, { params: data.sendData }),
 
-      // AI FAQ 어시스턴트 - 어시스턴트 명 수정 / 삭제
-      updateAssistantName: data =>
-        authRequest.patch(`/api/ai/assistant/${data.assistantId}`, { params: data.sendData }),
-      deleteAssistants: data => authRequest.delete('/api/ai/assistant', { params: data.sendData }),
+      createAIFaqCategory: data => authRequest.post(`/api/ai/faq/categories'`, { params: data.sendData }),
+      deleteAIFaqCategories: data => authRequest.delete(`/api/ai/faq/categories`, { params: data.sendData }),
 
       // AI 챗봇 설정 조회/저장
       getAIChatbotSettings: data => authRequest.get(`/api/ai/chatbot/${data.brandId}/settings`),

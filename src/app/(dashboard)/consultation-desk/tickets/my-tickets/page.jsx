@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useCallback, useEffect, useMemo } from 'react'
+
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -14,7 +15,7 @@ import { mockTicketData } from '../_components/mockData'
 import { SearchFilterBox } from '@/components/forms/SearchFilterBox'
 import { createTableColumns } from '../_components/tableColumns'
 import {
-  branchList,
+  brandList,
   channelList,
   ticketStatusList,
   priorityList,
@@ -39,12 +40,11 @@ export default function MyTicketsPage() {
 
     return [
       {
-        id: 'branchName',
+        id: 'brandName',
         type: 'autocomplete',
-        data: branchList,
+        data: brandList,
         label: '지점명',
-        placeholder: '전체 지점',
-        allOption: { id: 'all', name: '전체 지점' },
+        useAll: true,
         breakpoints: { size: 6 },
         defaultValue: 'all'
       },
@@ -74,6 +74,7 @@ export default function MyTicketsPage() {
         showSearchIcon: true,
         breakpoints: { size: 6 }
       },
+
       // 확장 필터 (더보기)
       {
         id: 'channels',
@@ -81,6 +82,7 @@ export default function MyTicketsPage() {
         data: channelList,
         label: '인입 채널',
         isRow: true,
+        useAll: true,
         expandable: true,
         breakpoints: { size: 6 }
       },
@@ -104,58 +106,26 @@ export default function MyTicketsPage() {
       },
       {
         id: 'tag',
-        type: 'select',
+        type: 'multiSelect',
         data: tagList,
         label: '태그 검색',
         placeholder: '태그를 검색하세요.',
-        useAll: true,
         expandable: true,
         breakpoints: { size: 6 }
       },
       {
         id: 'consultationType',
-        type: 'custom',
+        type: 'autocompleteSwitch',
+        label: '상담유형',
+        placeholder: '상담 유형 전체 검색하세요.',
+        data: consultationTypeList,
         expandable: true,
-        breakpoints: { size: 6 },
-        render: (value, allSearchData, updateSearchData) => {
-          return (
-            <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-end' }}>
-              <Box sx={{ flex: 1 }}>
-                <CustomAutocomplete
-                  options={consultationTypeList}
-                  getOptionLabel={option => option.name || ''}
-                  value={value ? consultationTypeList.find(item => item.id === value) || null : null}
-                  onChange={(event, newValue) => {
-                    updateSearchData({
-                      consultationType: newValue ? newValue.id : ''
-                    })
-                  }}
-                  renderInput={params => (
-                    <CustomTextField {...params} label='상담유형' placeholder='상담 유형 전체 검색하세요.' />
-                  )}
-                  filterOptions={(options, { inputValue }) => {
-                    if (!inputValue) return options
-                    const searchLower = inputValue.toLowerCase()
-                    return options.filter(option => option.name?.toLowerCase().includes(searchLower))
-                  }}
-                  isOptionEqualToValue={(option, value) => option.id === value?.id}
-                  disableClearable
-                />
-              </Box>
-              <Button
-                color='secondary'
-                variant='outlined'
-                size='small'
-                sx={{ minWidth: '40px', width: '38px', height: '38px', p: 0, borderRadius: '6px' }}
-              >
-                <i
-                  className='tabler-arrows-left-right'
-                  style={{ fontSize: '16px', color: 'var(--mui-palette-secondary-main)' }}
-                />
-              </Button>
-            </Box>
-          )
-        }
+        selects: [
+          { id: 'consultationTypeL', label: '상담 유형', placeholder: '대분류', data: consultationTypeList },
+          { id: 'consultationTypeM', placeholder: '중분류', data: consultationTypeList },
+          { id: 'consultationTypeS', placeholder: '소분류', data: consultationTypeList }
+        ],
+        breakpoints: { size: 6 }
       },
       {
         id: 'assigneeGroup',
@@ -199,6 +169,7 @@ export default function MyTicketsPage() {
                   filterOptions={(options, { inputValue }) => {
                     if (!inputValue) return options
                     const searchLower = inputValue.toLowerCase()
+
                     return options.filter(option => option.name?.toLowerCase().includes(searchLower))
                   }}
                   isOptionEqualToValue={(option, value) => option.id === value?.id}
@@ -219,6 +190,7 @@ export default function MyTicketsPage() {
       { id: 'addRow' },
       { id: 'applyAll', name: '일괄적용', useSelNum: true },
       { id: 'mergeTickets', name: '병합', useSelNum: true }
+
       // { id: 'mergeTickets2', icon: 'tabler-plus', name: '아이콘' }
     ]
   }, [])
@@ -243,6 +215,7 @@ export default function MyTicketsPage() {
     }
 
     setSearchData(flattenedData)
+
     // TODO: 실제 검색 API 호출
     console.log('검색 실행:', flattenedData)
   }, [])
@@ -250,6 +223,7 @@ export default function MyTicketsPage() {
   // search 콜백 이벤트 핸들러
   const handleSearchEvent = useCallback(({ callbackType, data }) => {
     console.log('검색 콜백 이벤트:', callbackType, data)
+
     // 필요시 추가 로직 처리
     if (callbackType === 'searchValue') {
       // 특정 필터 변경 시 추가 처리 가능
@@ -264,12 +238,14 @@ export default function MyTicketsPage() {
   // 테이블 행 클릭 핸들러
   const handleRowClick = useCallback(row => {
     console.log('행 클릭:', row)
+
     // TODO: 티켓 상세 페이지로 이동 또는 모달 열기
   }, [])
 
   // table 콜백 이벤트 핸들러
   const handleButtonEvent = useCallback((event, data) => {
     console.log('버튼 콜백 이벤트:', data)
+
     if (data.id === 'deleteRow') {
       if (data.selected.length > 0) {
       } else {
@@ -279,8 +255,8 @@ export default function MyTicketsPage() {
     } else if (data.id === 'mergeTickets') {
     }
   }, [])
-  
-    // 선택 변경 핸들러
+
+  // 선택 변경 핸들러
   // const handleSelectedChange = useCallback(selected => {
   //   setSelectedIds(selected)
   // }, [])
@@ -298,7 +274,7 @@ export default function MyTicketsPage() {
   //     // TODO: 삭제 확인 모달 및 삭제 API 호출
   //   }
   // }, [selectedIds])
-  
+
   return (
     <Grid container rowSpacing={6}>
       <Grid size={12}>
@@ -323,6 +299,7 @@ export default function MyTicketsPage() {
                 buttonList={buttonList}
                 onRowClick={handleRowClick}
                 onButtonEvent={handleButtonEvent}
+
                 // onSelectedChange={handleSelectedChange}
                 // onAddClick={handleAddClick}
                 // onDeleteClick={handleDeleteClick}

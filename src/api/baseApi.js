@@ -15,6 +15,7 @@ const LOGIN_ERROR_CODES = [
   'IS_NOT_LOGIN_PAGE',
   'UNAUTHORIZED_ACCESS_IP',
   'INVALID_OTP_REQUEST',
+
   // TODO : 아래부터 연동 작업 필요
   'NEED_OTP_AUTHENTICATION',
   'NEED_OTP_EMAIL_CONFIRM',
@@ -92,6 +93,7 @@ const clearTokens = () => {
 const handleLogout = async () => {
   try {
     const { default: api } = await import('./api')
+
     await api.auth().logout({})
   } catch (error) {
     // 로그아웃 API 실패해도 무시
@@ -152,6 +154,7 @@ noAuthRequest.interceptors.request.use(config => {
 
   if (isRefreshApi) {
     const refreshToken = secureLocalStorage.getItem('refreshToken')
+
     if (refreshToken) {
       config.headers.token = refreshToken
     }
@@ -181,6 +184,7 @@ const setupAuthToken = instance => {
     if (token) {
       // Authorization 헤더에 Bearer 토큰 형식으로 포함
       config.headers.Authorization = `Bearer ${token}`
+
       // 기존 token 헤더도 유지 (하위 호환성)
       config.headers.token = token
     } else {
@@ -206,6 +210,7 @@ const handleSuccessResponse = response => {
   // code가 2000이 아니면 에러로 처리
   if (response.data?.code && response.data.code !== 2000) {
     const error = new Error(response.data.msg)
+
     error.response = {
       data: response.data,
       status: response.status,
@@ -213,6 +218,7 @@ const handleSuccessResponse = response => {
       headers: response.headers,
       config: response.config
     }
+
     return Promise.reject(error)
   }
 
@@ -291,6 +297,7 @@ const handleErrorResponse = error => {
       if (status === 403 && token) {
         clearTokens()
         redirectToLogin()
+
         return Promise.reject(error)
       }
 
@@ -302,6 +309,7 @@ const handleErrorResponse = error => {
     return Promise.reject(error)
   } catch (e) {
     console.error('Interceptor error:', e)
+
     return Promise.reject(error)
   }
 }

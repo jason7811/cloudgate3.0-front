@@ -304,7 +304,7 @@ const CustomTextField = forwardRef((props, ref) => {
             {customLabel}
           </Box>
         )}
-        
+
         {/* Input + Action 영역 */}
         <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-end', width: '100%' }}>
           <TextFieldStyled
@@ -322,9 +322,7 @@ const CustomTextField = forwardRef((props, ref) => {
               inputLabel: { ...slotProps?.inputLabel, shrink: true }
             }}
           />
-          <Box sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
-            {action}
-          </Box>
+          <Box sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}>{action}</Box>
         </Box>
 
         {/* HelperText 영역 (에러 메시지) */}

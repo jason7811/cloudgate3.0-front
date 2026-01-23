@@ -18,6 +18,7 @@ const QuestionTypeSelector = ({ surveyType, replyRequired, onSurveyTypeChange, o
   // 설문조사 유형 선택 핸들러
   const handleSelectCallback = data => {
     const value = data[SURVEY_TYPE_OPTIONS.id] || ''
+
     onSurveyTypeChange(value)
   }
 

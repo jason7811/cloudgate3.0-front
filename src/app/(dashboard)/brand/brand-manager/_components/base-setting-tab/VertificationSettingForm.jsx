@@ -1,14 +1,16 @@
 'use client'
 
-import BaseTitleCard from '@/@brand/components/BaseTitleCard'
-import { RadioGroup, Switch } from '@mui/material'
-import RadioBox from '@/components/forms/RadioBox/RadioBox'
-import { Radio } from '@mui/material'
 import { useState } from 'react'
+
+import { Radio, RadioGroup, Switch } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+
+import RadioBox from '@/components/forms/RadioBox/RadioBox'
+
+import BaseTitleCard from '@/@brand/components/BaseTitleCard'
 import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
 import { VERIFICATION_SETTING_TOOLTIP_CONTENTS } from '@/app/(dashboard)/brand/brand-manager/_components/shared'

@@ -1,8 +1,7 @@
 'use client'
-import { Box } from '@mui/material'
+import { Box, Radio, RadioGroup } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import Typography from '@mui/material/Typography'
-import { Radio, RadioGroup } from '@mui/material'
 
 import RadioBox from '@/components/forms/RadioBox/RadioBox'
 

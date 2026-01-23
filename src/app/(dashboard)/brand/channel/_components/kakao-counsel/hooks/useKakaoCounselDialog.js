@@ -1,8 +1,10 @@
 'use client'
 
 import { useState, useMemo, useCallback } from 'react'
+
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
+
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 import {
   categoryOptions,
@@ -83,6 +85,7 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose }) => {
   // 버튼 활성화 조건
   const isTokenSendEnabled =
     !isTokenSent && Boolean(kakaoCounselChannelId?.trim()) && Boolean(kakaoCounselChannelPhoneNumber?.trim())
+
   const isLinkEnabled = isTokenSent && Boolean(category) && Boolean(subCategory) && Boolean(detailCategory)
 
   // 연동 상태 텍스트
@@ -115,20 +118,25 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose }) => {
     // 상태
     isLinkSuccessAlertOpen,
     statusText,
+
     // 폼
     control,
     handleSubmit,
     setValue,
     errors,
+
     // 폼 값
     category,
     subCategory,
+
     // 카테고리
     categoryManagement,
     filteredCategoryOptionsData,
+
     // 버튼 활성화
     isTokenSendEnabled,
     isLinkEnabled,
+
     // 핸들러
     handleTokenSend,
     handleCategoryChange,

@@ -2,6 +2,7 @@
 
 // React Imports
 import { useState, useMemo } from 'react'
+
 import { useSelector, useDispatch } from 'react-redux'
 
 // MUI Imports
@@ -15,6 +16,7 @@ import ListItemButton from '@mui/material/ListItemButton'
 import Checkbox from '@mui/material/Checkbox'
 import Divider from '@mui/material/Divider'
 import { useTheme } from '@mui/material/styles'
+
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 import NoContentCard from '@/components/cards/NoContentCard/NoContentCard'
 
@@ -70,6 +72,7 @@ const EventList = ({ handleAddEventSidebarToggle }) => {
   const handleMonthChange = direction => {
     const monthOffset = direction === 'prev' ? -1 : 1
     const newMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + monthOffset, 1)
+
     dispatch(setCurrentMonth(newMonth))
     setSelectedEventIds([])
   }
@@ -85,6 +88,7 @@ const EventList = ({ handleAddEventSidebarToggle }) => {
 
   const handleDeleteConfirm = buttonName => {
     setDeleteConfirmOpen(false)
+
     if (buttonName === 'ok') {
       selectedEventIds.forEach(eventId => {
         dispatch(deleteEvent(eventId))
@@ -107,6 +111,7 @@ const EventList = ({ handleAddEventSidebarToggle }) => {
     }
 
     const eventDate = new Date(event.start)
+
     eventDate.setHours(0, 0, 0, 0)
     dispatch(selectedDate(eventDate))
     dispatch(selectedEvent(event))
@@ -116,6 +121,7 @@ const EventList = ({ handleAddEventSidebarToggle }) => {
   // 체크박스 선택 핸들러 (날짜별 전체 선택/해제)
   const handleDateCheckboxChange = dateKey => {
     const allSelected = groupedEvents[dateKey].every(event => selectedEventIds.includes(event.id))
+
     if (allSelected) {
       // 모두 선택되어 있으면 모두 해제
       setSelectedEventIds(prev => prev.filter(id => !groupedEvents[dateKey].some(event => event.id === id)))
@@ -124,6 +130,7 @@ const EventList = ({ handleAddEventSidebarToggle }) => {
       const newIds = groupedEvents[dateKey]
         .filter(event => !selectedEventIds.includes(event.id) && !isPastDate(dateKey))
         .map(event => event.id)
+
       setSelectedEventIds(prev => [...prev, ...newIds])
     }
   }
@@ -288,22 +295,6 @@ const EventList = ({ handleAddEventSidebarToggle }) => {
             ))}
           </List>
         )}
-      </Box>
-
-      {/* 저장 버튼 박스 - 하단 고정 */}
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'flex-end',
-          p: 6,
-          paddingRight: 0,
-          borderTop: `1px solid ${theme.palette.divider}`,
-          flexShrink: 0
-        }}
-      >
-        <Button variant='contained' color='primary' onClick={handleSave}>
-          저장
-        </Button>
       </Box>
 
       {/* 삭제 확인 다이얼로그 */}

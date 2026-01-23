@@ -17,6 +17,7 @@ const SubjectiveAnswer = ({ value, onChange }) => {
   // 최대 길이 제한 핸들러
   const handleChange = e => {
     const newValue = e.target.value
+
     if (newValue.length <= SUBJECTIVE_ANSWER_MAX_LENGTH) {
       onChange(e)
     }

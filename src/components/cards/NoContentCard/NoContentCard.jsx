@@ -1,7 +1,9 @@
-import Grid from '@mui/material/Grid2'
 import React from 'react'
+
+import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+
 import { BaseCard, BaseCardContent } from '@/@brand/components'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 

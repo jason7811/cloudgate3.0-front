@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+
 import { BrandLayoutWrapper } from '@brand/components'
 
 const layout = ({ children }) => {

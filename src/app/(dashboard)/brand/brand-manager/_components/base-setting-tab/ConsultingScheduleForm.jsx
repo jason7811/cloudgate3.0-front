@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { generateTimeOptions } from '@/utils/formatters'
 
 /* MUI Imports */
 import Grid from '@mui/material/Grid2'
@@ -9,6 +8,8 @@ import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
 import { Radio, FormGroup, FormControlLabel, Switch } from '@mui/material'
 import RadioGroup from '@mui/material/RadioGroup'
+
+import { generateTimeOptions } from '@/utils/formatters'
 
 /* Core Components Imports */
 import CustomTextField from '@core/components/mui/TextField'

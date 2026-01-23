@@ -105,7 +105,9 @@ const AddEventDialog = props => {
     } else {
       // 날짜가 선택되지 않았으면 오늘 날짜로 설정
       const today = new Date()
+
       today.setHours(0, 0, 0, 0)
+
       const initialData = {
         date: calendarStore.selectedDate || today,
         calendar: '근무일',
@@ -113,6 +115,7 @@ const AddEventDialog = props => {
         endTime: '18:00',
         content: ''
       }
+
       setValue('content', '')
       setValues(initialData)
       setInitialValues(initialData)
@@ -130,6 +133,7 @@ const AddEventDialog = props => {
   const onSubmit = data => {
     // 날짜가 없으면 오늘 날짜로 설정
     const eventDate = values.date || new Date()
+
     eventDate.setHours(0, 0, 0, 0)
 
     const modifiedEvent = {
@@ -179,6 +183,7 @@ const AddEventDialog = props => {
 
   const handleEndTimeChange = time => {
     setValues({ ...values, endTime: time })
+
     // 종료 시간 선택 시 메뉴 자동 닫기
     handleTimeMenuClose()
   }

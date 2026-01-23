@@ -96,19 +96,20 @@ const MenuItem = (props, ref) => {
       let hrefBrandId = null
       const hrefParts = href.split('?')
       const hrefPath = hrefParts[0]
-      
+
       if (hrefParts.length > 1) {
         const searchParamsFromHref = new URLSearchParams(hrefParts[1])
+
         hrefBrandId = searchParamsFromHref.get('brandId')
       }
-      
+
       const currentBrandId = searchParams.get('brandId')
 
       // Check if the current url matches any of the children urls
       if (exactMatch === false) {
         // If exactMatch is false, use activeUrl if provided, otherwise use href path
         const urlToMatch = activeUrl || hrefPath
-        
+
         // For brand menu items with brandId, check both pathname and brandId match
         if (hrefBrandId) {
           setActive(pathname.includes(urlToMatch) && currentBrandId === hrefBrandId)
@@ -118,7 +119,7 @@ const MenuItem = (props, ref) => {
       } else {
         // If exactMatch is true or undefined, check for exact match or pathname starts with href
         // This allows parent menus to be active when on child routes
-        
+
         // For brand menu items with brandId, check both pathname and brandId match
         if (hrefBrandId) {
           setActive((pathname === hrefPath || pathname.startsWith(hrefPath + '/')) && currentBrandId === hrefBrandId)

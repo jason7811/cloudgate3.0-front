@@ -1,10 +1,12 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+
 import Popover from '@mui/material/Popover'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
+
 import CustomTextField from '@core/components/mui/TextField'
 
 const LinkPopover = ({ open, anchorEl, onClose, editor, initialUrl = '' }) => {
@@ -13,6 +15,7 @@ const LinkPopover = ({ open, anchorEl, onClose, editor, initialUrl = '' }) => {
   useEffect(() => {
     if (open) {
       const currentUrl = initialUrl || editor?.getAttributes('link').href || ''
+
       setUrl(currentUrl)
     }
   }, [open, initialUrl, editor])
@@ -30,11 +33,13 @@ const LinkPopover = ({ open, anchorEl, onClose, editor, initialUrl = '' }) => {
     if (!trimmedUrl) {
       editor.chain().focus().extendMarkRange('link').unsetLink().run()
       handleClose()
+
       return
     }
 
     try {
       const finalUrl = trimmedUrl.includes('://') ? trimmedUrl : `https://${trimmedUrl}`
+
       editor.chain().focus().extendMarkRange('link').setLink({ href: finalUrl }).run()
       handleClose()
     } catch (e) {

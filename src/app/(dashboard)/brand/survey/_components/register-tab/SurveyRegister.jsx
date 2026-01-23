@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+
 import { useSearchParams, useRouter } from 'next/navigation'
+
 import { Controller, useForm } from 'react-hook-form'
 
 /* MUI Components */
@@ -11,6 +13,8 @@ import Grid from '@mui/material/Grid2'
 import Button from '@mui/material/Button'
 
 /* Custom Components */
+import { format } from 'date-fns'
+
 import { BaseCard, BaseCardContent } from '@brand/components'
 import AddBoxButton from '@brand/components/AddBoxButton'
 import SurveyQuestionItem from './SurveyQuestionItem'
@@ -27,7 +31,6 @@ import { SURVEY_TITLE_MAX_LENGTH } from '@/app/(dashboard)/brand/survey/_compone
 /* Utils */
 import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'
 import { useDropzoneFile } from '@/utils/dropzone'
-import { format } from 'date-fns'
 
 /* API */
 import api from '@/api/brandApi'
@@ -36,6 +39,7 @@ const SurveyRegister = () => {
   const [surveyItems, setSurveyItems] = useState([
     { id: 1, templateType: 'RADIO', mandatory: false, title: '', buttons: [] }
   ])
+
   const { showAlert } = useAlert()
   const [startDate, setStartDate] = useState(null)
   const [endDate, setEndDate] = useState(null)
@@ -69,12 +73,14 @@ const SurveyRegister = () => {
         })
         .then(res => {
           const result = res.data
+
           if (result.code !== 0) throw result.message
           setStartDate(format(result.data.startDate, 'yyyy-MM-dd'))
           setEndDate(format(result.data.endDate, 'yyyy-MM-dd'))
           setValue('surveyTitle', result.data.surveyName)
           setSurveyContent(result.data.surveyContent)
           const imgURL = result.data.surveyImage
+
           setSurveyImage(imgURL)
           setSurveyItems(
             result.data.surveyTemplates.map(v => {
@@ -84,12 +90,14 @@ const SurveyRegister = () => {
               }
             })
           )
+
           if (imgURL && imgURL.length) {
             fetch(result.data.surveyImage).then(res => {
               res.blob().then(blob => {
                 const newFile = new File([blob], '', {
                   type: blob.type
                 })
+
                 setFiles([newFile])
               })
             })
@@ -109,6 +117,7 @@ const SurveyRegister = () => {
   useEffect(() => {
     if (files && files.length === 1) {
       const formData = new FormData()
+
       formData.append('file', files[0])
       formData.append('loginId', 'login_id')
       api
@@ -119,6 +128,7 @@ const SurveyRegister = () => {
         })
         .then(res => {
           const result = res.data
+
           if (result.code !== 0) throw result.message
           setSurveyImage(result.data.imageUrl)
         })
@@ -131,12 +141,14 @@ const SurveyRegister = () => {
 
   // 오늘 날짜 (시간 제거)
   const today = new Date()
+
   today.setHours(0, 0, 0, 0)
 
   // 설문 항목 추가
   const handleAddSurveyItem = () => {
     setSurveyItems(prev => {
       const newId = Math.max(...prev.map(item => item.id), 0) + 1
+
       return [...prev, { id: newId, templateType: 'RADIO', mandatory: false, title: '', buttons: [] }]
     })
   }
@@ -149,6 +161,7 @@ const SurveyRegister = () => {
         return prev.filter(item => item.id !== surveyItemId)
       } else {
         showAlert('최소 1개 이상의 질문이 필요합니다.', 'warning')
+
         return prev
       }
     })
@@ -162,15 +175,18 @@ const SurveyRegister = () => {
       } else {
         setEndDate(null)
       }
+
       return
     }
 
     // 오늘 이전 날짜 선택 시
     const selectedDate = new Date(date)
+
     selectedDate.setHours(0, 0, 0, 0)
 
     if (selectedDate < today) {
       showAlert('설문조사 기간은 오늘 이후의 날짜로만 설정할 수 있습니다.', 'warning')
+
       return
     }
 
@@ -178,25 +194,31 @@ const SurveyRegister = () => {
       // 종료일이 설정되어 있고, 시작일이 종료일보다 큰 경우
       if (endDate) {
         const endDateObj = new Date(endDate)
+
         endDateObj.setHours(0, 0, 0, 0)
 
         if (selectedDate > endDateObj) {
           showAlert('시작일은 종료일보다 클 수 없습니다.', 'warning')
+
           return
         }
       }
+
       setStartDate(format(date, 'yyyy-MM-dd'))
     } else {
       // 시작일이 설정되어 있고, 종료일이 시작일보다 작은 경우
       if (startDate) {
         const startDateObj = new Date(startDate)
+
         startDateObj.setHours(0, 0, 0, 0)
 
         if (selectedDate < startDateObj) {
           showAlert('종료일은 시작일보다 작을 수 없습니다.', 'warning')
+
           return
         }
       }
+
       setEndDate(format(date, 'yyyy-MM-dd'))
     }
   }
@@ -208,7 +230,9 @@ const SurveyRegister = () => {
   const updateSurveyItemById = (id, data) => {
     setSurveyItems(prev => {
       const findIndex = prev.findIndex(v => v.id === id)
+
       prev[findIndex] = { ...prev[findIndex], ...data }
+
       return [...prev]
     })
   }
@@ -245,6 +269,7 @@ const SurveyRegister = () => {
       surveyItems.filter(v => !v.title || v.buttons.filter(v => !v.value).length).length
     ) {
       setSaveFieldError(true)
+
       return
     }
 
@@ -276,6 +301,7 @@ const SurveyRegister = () => {
           })
           .then(res => {
             const result = res.data
+
             if (result.code !== 0) throw result.message
           })
           .catch(error => {
@@ -378,6 +404,7 @@ const SurveyRegister = () => {
             render={({ field }) => {
               const handleChange = e => {
                 const newValue = e.target.value
+
                 // 최대 길이 제한
                 if (newValue.length <= SURVEY_TITLE_MAX_LENGTH) {
                   field.onChange(e)

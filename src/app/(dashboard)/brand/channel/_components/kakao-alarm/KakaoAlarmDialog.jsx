@@ -2,6 +2,7 @@
 
 // React Imports
 import { useState, useEffect } from 'react'
+
 import { useForm, Controller } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 
@@ -32,12 +33,14 @@ const KakaoAlarmDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   const getInitialSearchId = () => {
     if (isLinked && channel?.kakaoAlarmChannelId) return channel.kakaoAlarmChannelId
     if (status === 'rejected' && channel?.kakaoAlarmChannelId) return channel.kakaoAlarmChannelId
+
     return ''
   }
 
   const getInitialPhoneNumber = () => {
     if (isLinked && channel?.kakaoAlarmChannelPhoneNumber) return channel.kakaoAlarmChannelPhoneNumber
     if (status === 'rejected' && channel?.kakaoAlarmChannelPhoneNumber) return channel.kakaoAlarmChannelPhoneNumber
+
     return ''
   }
 
@@ -82,6 +85,7 @@ const KakaoAlarmDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   // 연동 버튼 활성화 여부
   const isSubmitEnabled = () => {
     if (isLinked) return true // 연동 완료 상태에서는 항상 활성화
+
     return isValid
   }
 
@@ -89,11 +93,13 @@ const KakaoAlarmDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
     if (isLinked) return '연동 완료'
     if (status === 'pending') return '연동 요청 중'
     if (status === 'rejected') return '반려 (사유: 채널 ID를 잘못 입력 하셨습니다. 수정 후 재신청 해주세요.)'
+
     return '연동 전'
   }
 
   const onSubmit = data => {
     console.log('연동 요청:', data)
+
     // 연동 신청 완료 알림창 먼저 표시
     setIsLinkSuccessAlertOpen(true)
   }
@@ -106,6 +112,7 @@ const KakaoAlarmDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   // 첫 번째 알림창 콜백 (확인/취소)
   const handleUnlinkConfirmAlert = buttonName => {
     setIsUnlinkConfirmAlertOpen(false)
+
     if (buttonName === 'ok') {
       // 확인 버튼 클릭 시 두 번째 알림창 열기
       setIsUnlinkSuccessAlertOpen(true)
@@ -115,8 +122,10 @@ const KakaoAlarmDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   // 두 번째 알림창 콜백 (확인)
   const handleUnlinkSuccessAlert = () => {
     setIsUnlinkSuccessAlertOpen(false)
+
     // TODO: 연동 해지 API 호출
     const formData = getValues()
+
     console.log('연동 해지:', formData)
     onClose()
   }

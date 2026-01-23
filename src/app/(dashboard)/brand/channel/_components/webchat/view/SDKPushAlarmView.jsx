@@ -62,6 +62,7 @@ const SDKPushAlarmView = ({ onValidationChange }) => {
 
   const handleFirebaseKeyFileChange = event => {
     setFirebaseKeyFile(event.target.checked)
+
     // 체크 해제 시 업로드된 파일만 제거 (확장 상태는 유지)
     if (!event.target.checked) {
       setUploadedFile(null)
@@ -76,6 +77,7 @@ const SDKPushAlarmView = ({ onValidationChange }) => {
 
   const handleFileChange = event => {
     const file = event.target.files?.[0]
+
     if (file) {
       setUploadedFile(file)
     }
@@ -83,6 +85,7 @@ const SDKPushAlarmView = ({ onValidationChange }) => {
 
   const handleRemoveFile = () => {
     setUploadedFile(null)
+
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
     }

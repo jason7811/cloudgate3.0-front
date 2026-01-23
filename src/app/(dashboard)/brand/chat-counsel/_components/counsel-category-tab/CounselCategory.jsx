@@ -57,27 +57,33 @@ function CounselCategory() {
       if (category.data.uuid === id || category.data.id === id) {
         return { category, parentList: categoriesList }
       }
+
       if (category.children && category.children.length > 0) {
         const found = findCategoryById(category.children, id)
+
         if (found) return found
       }
     }
+
     return null
   }
 
   // "새 카테고리"가 있는지 확인하는 함수 (재귀)
   const hasNewCategory = categoriesList => {
     if (!categoriesList || categoriesList.length === 0) return false
+
     for (const category of categoriesList) {
       if (category.data.isNew) {
         return true
       }
+
       if (category.children && category.children.length > 0) {
         if (hasNewCategory(category.children)) {
           return true
         }
       }
     }
+
     return false
   }
 
@@ -86,6 +92,7 @@ function CounselCategory() {
     setIsModified(true)
     setCategories(prevCategories => {
       const cats = prevCategories || []
+
       const updateCategory = (catsList, targetId) => {
         return catsList.map(cat => {
           if (cat.data.uuid === targetId || cat.data.id === targetId) {
@@ -94,17 +101,21 @@ function CounselCategory() {
               ...updates
             }
           }
+
           if (cat.children && cat.children.length > 0) {
             return {
               ...cat,
               children: updateCategory(cat.children, targetId)
             }
           }
+
           return cat
         })
       }
+
       return updateCategory(cats, categoryId)
     })
+
     // selectedCategory도 업데이트
     if (selectedCategory?.data.uuid === categoryId || selectedCategory?.data.id === categoryId) {
       setSelectedCategory(prev => ({
@@ -136,6 +147,7 @@ function CounselCategory() {
       // 하위 카테고리 추가
       setCategories(prevCategories => {
         const cats = prevCategories || []
+
         const updateCategory = (catsList, targetId) => {
           return catsList.map(cat => {
             if (cat.data.uuid === targetId || cat.data.id === targetId) {
@@ -143,28 +155,35 @@ function CounselCategory() {
                 ...cat,
                 children: [...(cat.children || []), newCategory]
               }
+
               return updated
             }
+
             if (cat.children && cat.children.length > 0) {
               return {
                 ...cat,
                 children: updateCategory(cat.children, targetId)
               }
             }
+
             return cat
           })
         }
+
         const updated = updateCategory(cats, parentId)
+
         // 상태 업데이트 후 새 카테고리 선택
         setTimeout(() => {
           handleCategorySelect(newCategory)
         }, 0)
+
         return updated
       })
     } else {
       // 최상위 카테고리 추가
       setCategories(prev => {
         const prevCategories = prev || []
+
         const updated = [
           ...prevCategories,
           {
@@ -176,10 +195,12 @@ function CounselCategory() {
             children: []
           }
         ]
+
         // 상태 업데이트 후 새 카테고리 선택
         setTimeout(() => {
           handleCategorySelect(newCategory)
         }, 0)
+
         return updated
       })
     }
@@ -189,6 +210,7 @@ function CounselCategory() {
     noNameCategoryList.current = noNameCategoryList.current.filter(id => id !== categoryId)
     setCategories(prevCategories => {
       const cats = prevCategories || []
+
       const deleteCategory = (catsList, targetId) => {
         return catsList
           .filter(cat => cat.data.uuid !== targetId && cat.data.id !== targetId)
@@ -199,9 +221,11 @@ function CounselCategory() {
                 children: deleteCategory(cat.children, targetId)
               }
             }
+
             return cat
           })
       }
+
       return deleteCategory(cats, categoryId)
     })
 
@@ -282,6 +306,7 @@ function CounselCategory() {
           startMessage: startMessage
         }
       }
+
       setSelectedCategory(startMessageCategory)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -27,8 +27,10 @@ export const GenerateVerticalMenu = ({ menuData }) => {
       // Check if the current item is a sub menu
       if (subMenuItem.children) {
         const { children, icon, ...rest } = subMenuItem
+
         // 아이콘이 없을 때도 공간을 유지하기 위해 빈 아이콘 요소 전달 (level에 따라 크기 설정)
         const iconSize = level === 0 ? '1.375rem' : '0.75rem'
+
         const Icon = icon ? (
           <i className={icon} />
         ) : (
@@ -57,13 +59,14 @@ export const GenerateVerticalMenu = ({ menuData }) => {
 
       // Localize the href
       const href = rest.href
+
       // 브랜드 메뉴 아이템인지 확인 (href가 /brand로 시작하는 경우)
       const isBrandMenuItem = href && href.startsWith('/brand')
 
       // 아이콘 처리
       const iconSize = level === 0 ? '1.375rem' : '0.75rem'
       let Icon = null
-      
+
       if (icon) {
         // 일반 아이콘이 있는 경우
         Icon = <i className={icon} />
@@ -82,6 +85,7 @@ export const GenerateVerticalMenu = ({ menuData }) => {
           />
         )
       }
+
       // 브랜드 메뉴 아이템인 경우 Icon은 null로 유지 (공백 없음)
 
       return (
@@ -107,6 +111,7 @@ export const GenerateHorizontalMenu = ({ menuData }) => {
       // Check if the current item is a sub menu
       if (subMenuItem.children) {
         const { children, icon, ...rest } = subMenuItem
+
         // 아이콘이 없을 때도 공간을 유지하기 위해 빈 아이콘 요소 전달
         const Icon = icon ? <i className={icon} /> : <i className='' style={{ visibility: 'hidden' }} />
 
@@ -123,6 +128,7 @@ export const GenerateHorizontalMenu = ({ menuData }) => {
 
       // Localize the href
       const href = rest.href
+
       // 아이콘이 없을 때도 공간을 유지하기 위해 빈 아이콘 요소 전달
       const Icon = icon ? <i className={icon} /> : <i className='' style={{ visibility: 'hidden' }} />
 

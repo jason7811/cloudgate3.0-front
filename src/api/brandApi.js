@@ -9,34 +9,46 @@ const api = {
     return {
       // 브랜드 생성
       createBrand: data => authRequest.post(`api/v1/work-places/${data.workplaceId}/brands`, { params: data.sendData }),
+
       // 기본 설정값 저장(패치)
       saveBrandSettings: data => authRequest.patch(`/api/v3/brands/${data.brandId}`, { params: data.sendData }),
+
       // 파일 업로드
       fileUpload: data => authMultiPartRequest.post('/api/external/fileUpload', { params: data.formData }),
+
       // 상담 운영 일정 저장
       saveConsultationSchedule: data =>
         authRequest.patch(`/api/v3/brands/${data.brandId}/schedule-managements`, { params: data.sendData }),
+
       // 휴무/근무일 관리 저장
       saveWorkdayManagement: data =>
         authRequest.patch(`/api/v1/service/brands/${data.brandId}/working-schedules`, { params: data.sendData }),
+
       // 상담 대기 안내 설정 저장
       saveWaitNoticeSettings: data =>
         authRequest.patch(`/api/v3/brands/${data.brandId}/waiting-count-message`, { params: data.sendData }),
+
       // 고객 본인 인증 설정 저장
       saveCustomerAuthSettings: data =>
         authRequest.patch(`/api/v1/brand-custom-options/${data.brandCustomOptionMapId}`, { params: data.sendData }),
+
       // 상담 공지 검색 (목록)
       searchConsultationNotices: data => authRequest.get('/api/notice', { params: data.sendData }),
+
       // 상담 공지 등록
       createConsultationNotice: data => authRequest.post('/api/brand/addBrandNotice', { params: data.sendData }),
+
       // 상담 공지 수정
       updateConsultationNotice: data => authRequest.post('/api/notice/editNotice', { params: data.sendData }),
+
       // 상담 공지 단일항목 조회
       getConsultationNotice: data => authRequest.get(`/api/notice/${data.id}`),
+
       // 상담 공지 삭제
       deleteConsultationNotice: data => authRequest.delete('/api/notice', { params: data.sendData })
     }
   },
+
   // 채널연동
   channelLinkApi() {
     return {
@@ -108,6 +120,7 @@ const api = {
         authRequest.post(`/api/channel/sms/${data.brandId}/connect`, { params: data.sendData }),
       requestSmsDisconnect: data =>
         authRequest.post(`/api/channel/sms/${data.brandId}/disconnect`, { params: data.sendData }),
+
       // 콜 설정 - 연동 신청 / KT 콜 내선번호 조회
       requestCallConnect: data =>
         authRequest.post(`/api/channel/call/${data.brandId}/connect`, { params: data.sendData }),
@@ -128,29 +141,36 @@ const api = {
         authRequest.get(`/gateway/v2/ticket/statistics/brand/${data.brandId}/incoming/excel`, { params: data.sendData })
     }
   },
+
   // 채팅상담관리 - 자동메시지, 상담분류
   chatConsultManageApi() {
     return {
       // 챗봇 시나리오 목록 조회
       getChatbotScenarios: data => authRequest.get(`/api/chatbot/${data.brandId}/scenarios`),
+
       // 상담 버튼 설치 - 지원 채널 조회
       getSupportedChannelsForButton: data => authRequest.get(`/api/chat/buttons/${data.brandId}/supported-channels`),
+
       // 자동 메시지 - 내용 조회/저장/수정
       getAutoMessages: data => authRequest.get(`/api/chat/${data.brandId}/auto-messages`),
       createAutoMessage: data => authRequest.post(`/api/chat/${data.brandId}/auto-messages`, { params: data.sendData }),
       updateAutoMessage: (data, messageId, params) =>
         authRequest.patch(`/api/chat/${data.brandId}/auto-messages/${messageId}`, { params: data.sendData }),
+
       // 상담분류 - 설정 카테고리 조회/저장
       getConsultCategories: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/categories`),
       saveConsultCategories: data => authRequest.post(`/api/v3/brands/${data.brandId}/categories`, data.sendData),
+
       // 챗봇 시나리오 - 지원 채널 조회 (별도 엔드포인트)
       getChatbotSupportedChannels: data => authRequest.get(`/api/chatbot/${data.brandId}/supported-channels`),
+
       // 금칙어 - 목록 조회 / 커스텀 사용 조회 / 추가/수정 / 삭제
       getBannedWords: data => authRequest.get(`/api/chat/${data.brandId}/banned-words`),
       getBannedWordCustomUsage: data => authRequest.get(`/api/chat/${data.brandId}/banned-words/custom-usage`),
       upsertBannedWord: data => authRequest.post(`/api/chat/${data.brandId}/banned-words`, { params: data.sendData }),
       deleteBannedWords: data =>
         authRequest.delete(`/api/chat/${data.brandId}/banned-words`, { params: data.sendData }),
+
       // 기존 통계(유지) - 들어오는 통계 조회
       getList: data =>
         authRequest.get(`/gateway/v2/ticket/statistics/brand/${data.brandId}/incoming`, { params: data }),
@@ -158,6 +178,7 @@ const api = {
         authRequest.get(`/gateway/v2/ticket/statistics/brand/${data.brandId}/incoming/excel`, { params: data })
     }
   },
+
   // 상담관리 - 상담배분, 상담유형, 상담템플릿
   counselManageApi() {
     return {
@@ -197,33 +218,44 @@ const api = {
         authRequest.get(`/gateway/v2/ticket/statistics/brand/${data.brandId}/incoming/excel`, { params: data.sendData })
     }
   },
+
   // 설문조사관리 - 설문조사등록, 설문조사설정, 설문조사 진행상태
   surveyManageApi() {
     return {
       // 설문조사 설정 불러오기
       getSurveySettings: data =>
         authRequest.get(`/api/v1/service/brands/${data.brandId}/survey-settings`, { params: data.sendData }),
+
       // 설문조사 설정 저장하기
       saveSurveySettings: data => authRequest.post(`/api/brand/customOption/survey/update`, data.sendData),
+
       // 설문조사 진행상태 리스트 불러오기
       getSurveyProgressList: data => authRequest.get(`/api/survey/fetchSurveyListPaging`, { params: data.sendData }),
+
       // 설문조사 설문진행 상태인지 체크
       getCheckReserved: data => authRequest.get(`/api/survey/checkReserved`, { params: data.sendData }),
+
       // 상태 업데이트
       postUpdateSurveyState: data => authRequest.post(`/api/survey/updateSurveyState`, data.sendData),
+
       // 설문조사 상세 조회
       getFetchSurvey: data => authRequest.get(`/api/survey/fetch`, { params: data.sendData }),
+
       // 설문조사 등록
       postCreateSurvey: data => authRequest.post(`/api/survey/create/${data.brandId}`, data.sendData),
+
       // 설문조사 수정
       postUpdateSurvey: data => authRequest.post(`/api/survey/update/${data.brandId}`, data.sendData),
+
       // 설문조사 등록 시 파일 업로드
       fileUpload: data => authMultiPartRequest.post(`/api/external/fileUpload`, data.sendData),
+
       // 브랜드의 설문조사 관련 옵션 조회 (설문조사 설정 불러오기 아닌 다른 거 사용하는 이유: vue 프로젝트 코드 동일하게 하고자)
       getSurveyOptionByBrand: data =>
         authRequest.get(`/api/external/survey/fetchBrandSurveyOption`, { params: data.sendData })
     }
   },
+
   // AI FAQ 어시스턴트
   faqAssistantApi() {
     return {

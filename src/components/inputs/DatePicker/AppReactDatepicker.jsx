@@ -503,7 +503,7 @@ const StyledReactDatePicker = styled(Box)(({ theme }) => {
 
 const AppReactDatepicker = props => {
   // Props
-  const { boxProps, locale = ko, formatMonthYear, renderCustomHeader, ...rest } = props
+  const { boxProps, locale = ko, formatMonthYear, renderCustomHeader, customInput, ...rest } = props
 
   // 기본 월/년도 포맷: yyyy-MM
   const defaultFormatMonthYear = date => format(date, 'yyyy-MM', { locale })
@@ -590,6 +590,7 @@ const AppReactDatepicker = props => {
         locale={locale}
         formatMonthYear={formatMonthYear !== undefined ? formatMonthYear : defaultFormatMonthYear}
         renderCustomHeader={renderCustomHeader !== undefined ? renderCustomHeader : defaultRenderCustomHeader}
+        customInput={customInput}
         {...rest}
       />
     </StyledReactDatePicker>

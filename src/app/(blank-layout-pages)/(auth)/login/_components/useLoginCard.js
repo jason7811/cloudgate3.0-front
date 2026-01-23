@@ -1,10 +1,11 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useForm } from 'react-hook-form'
-import { useSelector } from 'react-redux'
+
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useDispatch } from 'react-redux'
+
+import { useForm } from 'react-hook-form'
+import { useSelector, useDispatch } from 'react-redux'
 
 import { yupResolver } from '@hookform/resolvers/yup'
 
@@ -43,6 +44,7 @@ export default function useLoginCard() {
     mode: 'onBlur', // onBlur 시점에 유효성 검사 실행
     resolver: yupResolver(loginSchema) // yup 스키마를 통한 유효성 검사
   })
+
   // 폼 제어 객체 및 상태
   const {
     control,
@@ -77,9 +79,10 @@ export default function useLoginCard() {
       // 3) menus API 호출 및 콘솔 로그
       try {
         const menusResponse = await api.auth().menus()
+
         console.log('=== 로그인 후 Menus API 호출 성공 ===')
         console.log('Menus 데이터:', menusResponse.data)
-        
+
         // Vue와 동일하게 localStorage에 저장
         if (typeof window !== 'undefined' && menusResponse.data) {
           try {
@@ -131,32 +134,38 @@ export default function useLoginCard() {
         // NEED_OTP_AUTHENTICATION: type에 따라 EmailStep2 또는 AuthyStep2로 이동
         if (errorCode === 'NEED_OTP_AUTHENTICATION') {
           const otpType = otpData.type || 'EMAIL'
+
           if (otpType === 'EMAIL') {
             router.push('/otp/email?step=2')
           } else if (otpType === 'AUTHY') {
             router.push('/otp/authy?step=1')
           }
+
           return
         }
 
         // NEED_OTP_EMAIL_CONFIRM: EmailStep1로 이동
         if (errorCode === 'NEED_OTP_EMAIL_CONFIRM') {
           router.push('/otp/email?step=1')
+
           return
         }
 
         // NEED_OTP_AUTHY_RESISTER: AuthyStep1로 이동
         if (errorCode === 'NEED_OTP_AUTHY_RESISTER') {
           router.push('/otp/authy?step=1')
+
           return
         }
       }
 
       // 에러 코드를 숫자로 변환
       let code = errorCode
+
       if (code && typeof code === 'string' && !isNaN(code)) {
         code = parseInt(code, 10)
       }
+
       if (!code && code !== 0) {
         code = undefined
       }
@@ -189,6 +198,7 @@ export default function useLoginCard() {
             try {
               // 1. forceLogin API 호출
               let forceLoginResponse
+
               if (tokenKey) {
                 forceLoginResponse = await api.auth().forceLogin({
                   loginId: id,
@@ -219,9 +229,10 @@ export default function useLoginCard() {
                 // 5. menus API 호출 및 콘솔 로그
                 try {
                   const menusResponse = await api.auth().menus()
+
                   console.log('=== (중복 로그인) 로그인 후 Menus API 호출 성공 ===')
                   console.log('Menus 데이터:', menusResponse.data)
-                  
+
                   // Vue와 동일하게 localStorage에 저장
                   if (typeof window !== 'undefined' && menusResponse.data) {
                     try {
@@ -244,15 +255,18 @@ export default function useLoginCard() {
 
                 router.replace(redirectURL)
               }
+
               // forceLogin 실패 (아이디/비밀번호 오류 등)
               else if (forceLoginCode === -1 || forceLoginCode === 'FAIL_TO_LOGIN') {
                 const failMessage = getErrorMessage('login', 'FAIL_TO_LOGIN')
+
                 showAlert({
                   title: failMessage.title || '로그인 실패',
                   message: failMessage.message || '아이디나 비밀번호가 틀렸습니다.',
                   process: failMessage.process || ''
                 })
               }
+
               // 기타 forceLogin 실패
               else {
                 showAlert({
@@ -268,11 +282,13 @@ export default function useLoginCard() {
               const retryErrorCode = retryErrorData.code || retryResponseData.code || retryResponseData.errorCode
 
               let retryCode = retryErrorCode
+
               if (retryCode && typeof retryCode === 'string' && !isNaN(retryCode)) {
                 retryCode = parseInt(retryCode, 10)
               }
 
               const retryErrorMessage = getErrorMessage('login', retryCode)
+
               showAlert({
                 title: retryErrorMessage.title || '로그인 실패',
                 message: retryErrorMessage.message || '강제 로그인에 실패했습니다.',
@@ -281,7 +297,9 @@ export default function useLoginCard() {
             }
           }
         }
+
         showAlert(alertData)
+
         return
       }
 
@@ -293,6 +311,7 @@ export default function useLoginCard() {
         message: errorMessage.message,
         process: errorMessage.process || ''
       }
+
       showAlert(alertData)
     }
 
@@ -313,6 +332,7 @@ export default function useLoginCard() {
   useEffect(() => {
     if (authState === 'expired') {
       const errorMessage = getErrorMessage('default', 4001) // 세션 만료 에러 코드
+
       showAlert({
         title: errorMessage.title,
         message: errorMessage.message,

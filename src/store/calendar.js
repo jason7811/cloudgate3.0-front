@@ -7,6 +7,7 @@ import { events } from '@/components/utils/Calendar/data'
 // 데이터를 FullCalendar 형식으로 변환하는 함수
 const convertToFullCalendarFormat = eventData => {
   const eventDate = new Date(eventData.date)
+
   eventDate.setHours(0, 0, 0, 0)
 
   const calendarType = eventData.workType === '근무' ? '근무일' : '휴무일'
@@ -50,6 +51,7 @@ const filterEventsUsingCheckbox = (events, selectedCalendars) => {
   if (selectedCalendars.includes('전체')) {
     return events
   }
+
   // 선택된 캘린더 타입에 맞는 이벤트만 필터링
   return events.filter(event => selectedCalendars.includes(event.extendedProps?.calendar))
 }
@@ -63,6 +65,7 @@ export const calendarSlice = createSlice({
     },
     addEvent: (state, action) => {
       const newEvent = { ...action.payload, id: `${parseInt(state.events[state.events.length - 1]?.id ?? '0') + 1}` }
+
       state.events.push(newEvent)
       state.filteredEvents = filterEventsUsingCheckbox(state.events, state.selectedCalendars)
     },
@@ -117,13 +120,16 @@ export const calendarSlice = createSlice({
 
         if (index !== -1) {
           state.selectedCalendars.splice(index, 1)
+
           // "전체"가 선택되어 있으면 제거
           const allIndex = state.selectedCalendars.indexOf('전체')
+
           if (allIndex !== -1) {
             state.selectedCalendars.splice(allIndex, 1)
           }
         } else {
           state.selectedCalendars.push(label)
+
           // 모든 필터가 선택되면 "전체"도 추가
           if (state.selectedCalendars.includes('근무일') && state.selectedCalendars.includes('휴무일')) {
             state.selectedCalendars.push('전체')

@@ -1,10 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+
 import { useDispatch, useSelector } from 'react-redux'
 
 /* MUI Imports */
-import Grid from '@mui/material/Grid2'
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
 
@@ -28,23 +28,22 @@ const WorkScheduleForm = () => {
           </Typography>
         </Box>
       </BaseCardContent>
-      <Box sx={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        <Grid container spacing={0} sx={{ flex: 1, minHeight: 0 }}>
-          <Grid
-            size={4}
-            sx={{
-              width: 'auto',
-              borderRight: '1px solid var(--border-color)',
-              display: 'flex',
-              flexDirection: 'column'
-            }}
-          >
-            <CalendarWrapper handleAddEventSidebarToggle={() => setAddEventSidebarOpen(!addEventSidebarOpen)} />
-          </Grid>
-          <Grid size={8} sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-            <EventList handleAddEventSidebarToggle={() => setAddEventSidebarOpen(!addEventSidebarOpen)} />
-          </Grid>
-        </Grid>
+      <Box sx={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'row' }}>
+        <Box
+          sx={{
+            width: '300px',
+            flexShrink: 0,
+            borderRight: '1px solid var(--border-color)',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden'
+          }}
+        >
+          <CalendarWrapper handleAddEventSidebarToggle={() => setAddEventSidebarOpen(!addEventSidebarOpen)} />
+        </Box>
+        <Box sx={{ flex: '1', display: 'flex', flexDirection: 'column', height: '100%' }}>
+          <EventList handleAddEventSidebarToggle={() => setAddEventSidebarOpen(!addEventSidebarOpen)} />
+        </Box>
       </Box>
 
       <AddEventDialog

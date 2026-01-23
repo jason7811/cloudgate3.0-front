@@ -19,4 +19,5 @@ export const BaseCardContent = ({ children, sx, ...props }) => {
     </CardContent>
   )
 }
+
 export default BaseCardContent

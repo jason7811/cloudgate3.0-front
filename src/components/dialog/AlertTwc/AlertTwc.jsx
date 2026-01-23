@@ -27,6 +27,7 @@ const AlertTwc = props => {
     if (reason === 'backdropClick' || reason === 'escapeKeyDown') {
       return
     }
+
     // 다른 방법으로 닫을 때는 콜백 호출
     callbackAlertEvent?.('cancel')
   }
@@ -34,6 +35,7 @@ const AlertTwc = props => {
   // 버튼 클릭 핸들러 (버튼 name 전달하고 다이얼로그 닫기)
   const buttonClickHandler = event => {
     const buttonName = event.currentTarget.name
+
     callbackAlertEvent?.(buttonName) // 콜백 호출 (버튼 이름 전달)
   }
 

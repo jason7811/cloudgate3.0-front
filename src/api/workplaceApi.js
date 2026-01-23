@@ -20,6 +20,7 @@ const api = {
       getTags: data => authRequest.get(`/gateway/v3/tickets/brands/${data.brandId}/tags`, { params: data.sendData })
     }
   },
+
   // 상담 분석 - 티켓 분석 - 티켓 통계
   ticketStats() {
     return {
@@ -29,6 +30,7 @@ const api = {
         authRequest.get(`/gateway/v2/ticket/statistics/brand/${data.brandId}/incoming/excel`, { params: data.sendData })
     }
   },
+
   // 상담 분석 - 상담 분석 - 상담 현황
   consultationStatus() {
     return {
@@ -37,6 +39,7 @@ const api = {
       getAgentsByBrand: data => authRequest.get(`/api/v3/brands/${data.brandId}/agents`, { params: data.sendData })
     }
   },
+
   // 상담 분석 - 상담 분석 - 상담 통계
   consultationStats() {
     return {
@@ -54,6 +57,7 @@ const api = {
       getListFromCallIncoming: data => authRequest.get(`/api/v2/statistics/call-incoming`, { params: data.sendData })
     }
   },
+
   // 상담 분석 - 상담 분석 - 메시지 분석
   messageAnalysis() {
     return {
@@ -63,6 +67,7 @@ const api = {
       getAgentsByBrand: data => authRequest.get(`/api/v3/brands/${data.brandId}/agents`, { params: data.sendData })
     }
   },
+
   // 상담 분석 - 상담 분석 - 성과 분석
   performanceAnalysis() {
     return {
@@ -72,6 +77,7 @@ const api = {
       getList: data => authRequest.get(`/api/indicator/daily/chatroom/leadtime`, { params: data.sendData })
     }
   },
+
   // 상담 분석 - 설문조사 분석 - 설문조사 통계
   surveyStats() {
     return {
@@ -82,12 +88,14 @@ const api = {
       getList: data => authRequest.get(`/api/survey/statistics/list`, { params: data.sendData })
     }
   },
+
   // 상담 분석 - 리포트 분석 - 데이터 리포트
   dataReport() {
     return {
       getDetail: data => authRequest.get(`/api/v1/data-reports/brand/${data.id}`, { params: data.sendData })
     }
   },
+
   // 상담 분석 - 리포트 분석 - 상담 이슈 관리
   consultationIssue() {
     return {

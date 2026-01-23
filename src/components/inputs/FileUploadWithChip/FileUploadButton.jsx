@@ -15,15 +15,7 @@ const FileUploadButton = ({
   ...props
 }) => {
   return (
-    <Button
-      variant={variant}
-      color={color}
-      component='label'
-      size={size}
-      disabled={disabled}
-      sx={sx}
-      {...props}
-    >
+    <Button variant={variant} color={color} component='label' size={size} disabled={disabled} sx={sx} {...props}>
       {label}
       <input ref={fileInputRef} type='file' hidden accept={accept} onChange={onFileChange} disabled={disabled} />
     </Button>
@@ -31,4 +23,3 @@ const FileUploadButton = ({
 }
 
 export default FileUploadButton
-

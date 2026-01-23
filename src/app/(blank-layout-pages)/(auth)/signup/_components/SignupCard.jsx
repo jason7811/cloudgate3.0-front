@@ -1,18 +1,18 @@
 'use client'
 
 import { useState } from 'react'
+
 import { Controller, useForm } from 'react-hook-form'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
 import Grid from '@mui/material/Grid2'
-import { Box } from '@mui/material'
+import { Box, Link } from '@mui/material'
 
 // Components
 import CustomTextField from '@core/components/mui/TextField'
 import PasswordField from '@/app/(blank-layout-pages)/(auth)/_components/shared/PasswordField'
 import { SignupAuthCard, AuthCardContent } from '@/app/(blank-layout-pages)/(auth)/_components/shared'
 import { CheckboxTwc } from '@/components/forms/Checkbox'
-import { Link } from '@mui/material'
 
 export default function SignupCard({
   mode: initialMode = 'owner',
@@ -78,6 +78,7 @@ export default function SignupCard({
         ? ['allAgree', ...individualTermsKeys] // 체크: 모두 선택
         : [] // 해제: 모두 해제
     }
+
     // 개별 약관 클릭
     else {
       const individualSelected = selectedArray.filter(key => individualTermsKeys.includes(key))
@@ -120,6 +121,7 @@ export default function SignupCard({
           {/* 워크플레이스명/이메일 + 아이디 */}
           <Grid size={{ xs: 12 }} container spacing={6} sx={{ flexGrow: 2 }}>
             {isInviteMode ? (
+
               // 초대받은 계정: 워크플레이스명 + 이메일 (disabled 상태)
               <>
                 <Grid size={{ xs: 12, md: 6 }}>
@@ -156,6 +158,7 @@ export default function SignupCard({
                 </Grid>
               </>
             ) : (
+
               // 소유자 버전: 워크플레이스명
               <Grid size={{ xs: 12, md: 6 }}>
                 <Controller

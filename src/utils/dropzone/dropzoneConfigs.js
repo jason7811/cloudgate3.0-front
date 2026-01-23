@@ -35,6 +35,16 @@ export const DROPZONE_CONFIG_IMAGE = {
   }
 }
 
+// 상담 템플릿용 이미지 - jpg, jpeg, png, gif만 (tiff 제외)
+export const DROPZONE_CONFIG_TEMPLATE_IMAGE = {
+  type: 'TEMPLATE_IMAGE',
+  accept: {
+    'image/jpeg': ['.jpg', '.jpeg'],
+    'image/png': ['.png'],
+    'image/gif': ['.gif']
+  }
+}
+
 /**
  * 에러 메시지 템플릿
  */
@@ -55,6 +65,11 @@ export const DROPZONE_ERROR_MESSAGES = {
     title: '이미지 업로드 실패',
     fileTooLarge: '업로드 가능한 이미지의 최대 용량은 10MB입니다.\n10MB 이하의 이미지로 다시 업로드해 주세요.',
     invalidType: '지원하지 않는 이미지 형식입니다. 지원되는 형식은 jpg, jpeg, gif, tiff, png입니다.',
+    unknown: '알 수 없는 오류로 업로드에 실패했습니다.'
+  },
+  TEMPLATE_IMAGE: {
+    title: '이미지 업로드 실패',
+    invalidType: '지원하지 않는 이미지 형식입니다. 지원되는 형식은 JPG, PNG, JPEG, GIF입니다.',
     unknown: '알 수 없는 오류로 업로드에 실패했습니다.'
   }
 }

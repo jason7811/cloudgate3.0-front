@@ -1,10 +1,13 @@
 'use client'
 
 import { useState, useCallback, useMemo, useEffect } from 'react'
+
 import { useSearchParams } from 'next/navigation'
+
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+
 import { BaseCard, BaseCardContent } from '@brand/components'
 import { CustomTable } from '@/components/display/CustomTable'
 import { SearchFilterBox } from '@/components/forms/SearchFilterBox'
@@ -71,9 +74,11 @@ function CounselNotice() {
 
   const handleDeleteConfirm = buttonName => {
     setDeleteAlertOpen(false)
+
     if (buttonName === 'ok') {
       // TODO: 삭제 로직 추가
       setSelectedIds([])
+
       // 삭제 완료 alert 표시
       setDeleteSuccessAlertOpen(true)
     }
@@ -93,6 +98,7 @@ function CounselNotice() {
         // 검색어가 없으면 전체 데이터 표시
         setFilteredData(tableData)
         setHasSearched(false)
+
         return
       }
 
@@ -141,7 +147,7 @@ function CounselNotice() {
       width: '180px',
       sortable: true, // 정렬 가능
       type: 'date',
-      dateFormat: 'horizontal'
+      dateLayout: 'horizontal'
     },
     {
       id: 'isExposed',
@@ -154,10 +160,12 @@ function CounselNotice() {
 
   const handleButtonEvent = useCallback((event, data) => {
     console.log('버튼 콜백 이벤트:', data)
+
     if (data.id === 'deleteRow') {
       if (data.selected && data.selected.length > 0) {
         // 선택된 항목들을 selectedIds에 설정
         setSelectedIds(data.selected)
+
         // 삭제 확인 모달 열기
         setDeleteAlertOpen(true)
       }
@@ -182,13 +190,10 @@ function CounselNotice() {
             title='공지사항 목록'
             data={filteredData}
             headCells={headCells}
-            buttonList={[
-              { id: 'deleteRow'},
-              { id: 'addRow'},
-            ]}
+            buttonList={[{ id: 'deleteRow' }, { id: 'addRow' }]}
             onRowClick={handleRowClick}
             onButtonEvent={handleButtonEvent}
-            isActionActive={isDialogOpen}   // 모달 열림 여부 체크 (해당 상태에 따라서 테이블 셀 배경 색상 적용/해제)
+            isActionActive={isDialogOpen} // 모달 열림 여부 체크 (해당 상태에 따라서 테이블 셀 배경 색상 적용/해제)
             emptyMessage={
               hasSearched && filteredData.length === 0
                 ? '검색 결과가 없습니다.\n다른 키워드로 검색해보세요.'

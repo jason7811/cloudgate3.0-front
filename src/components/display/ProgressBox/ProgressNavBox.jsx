@@ -1,7 +1,8 @@
 'use client'
 
-import { Box, Typography } from '@mui/material'
 import { useRouter } from 'next/navigation'
+
+import { Box, Typography } from '@mui/material'
 
 /**
  * ProgressNavBox - 네비게이션 박스 컴포넌트

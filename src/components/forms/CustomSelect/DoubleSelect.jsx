@@ -5,12 +5,14 @@ import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
+
 import CustomTextField from '@/@core/components/mui/TextField'
 
 // 시간 문자열을 분 단위로 변환하는 헬퍼 함수
 const timeToMinutes = timeString => {
   if (!timeString) return 0
   const [hours, minutes] = timeString.split(':').map(Number)
+
   return hours * 60 + minutes
 }
 
@@ -77,6 +79,7 @@ const DoubleSelect = forwardRef(
       if (startValue && isTimeBefore(newEndValue, startValue)) {
         return // 시작 시간보다 빠른 시간은 선택 불가
       }
+
       onEndChange(newEndValue)
     }
 
@@ -209,6 +212,7 @@ const DoubleSelect = forwardRef(
               >
                 {options.map(option => {
                   const isDisabled = startValue && isTimeBefore(option.value, startValue)
+
                   return (
                     <MenuItem
                       key={`end-${option.value}`}

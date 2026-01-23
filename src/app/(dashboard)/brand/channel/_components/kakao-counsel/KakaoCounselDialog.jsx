@@ -28,20 +28,25 @@ const KakaoCounselDialog = ({ isOpen, onClose, isLinked, channel }) => {
     // 상태
     statusText,
     isLinkSuccessAlertOpen,
+
     // 폼
     control,
     handleSubmit,
     setValue,
     errors,
+
     // 폼 값
     category,
     subCategory,
+
     // 카테고리
     categoryManagement,
     filteredCategoryOptionsData,
+
     // 버튼 활성화
     isTokenSendEnabled,
     isLinkEnabled,
+
     // 핸들러
     handleTokenSend,
     handleCategoryChange,

@@ -8,14 +8,14 @@ import Grid from '@mui/material/Grid2'
 import Card from '@mui/material/Card'
 import TabPanel from '@mui/lab/TabPanel'
 import TabContext from '@mui/lab/TabContext'
-import Typography from '@mui/material/Typography'
 import InputAdornment from '@mui/material/InputAdornment'
 import StatusTabBox from '@/app/(dashboard)/consultation-desk/chat/_components/left-menu/ui/StatusTabBox'
 import { SelectTwc } from '@/components/forms/SelectTwc'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Button from '@mui/material/Button'
-import BrandSelectCustom from './ui/BrandSelectCustom'
 import ChatCard from './ui/ChatCard'
+import LeftMenuHeader from './ui/LeftMenuHeader'
+import FilterMenuCustom from '../shared/FilterMenuCustom'
 
 import AppReactDatepicker from '@/components/inputs/DatePicker/AppReactDatepicker'
 import { mockChatData } from '@/app/(dashboard)/consultation-desk/chat/_components/shared/mockData'
@@ -31,7 +31,10 @@ const LeftMenu = () => {
   // 검색 필터 선택
   const [searchFilterSelectValue, setSearchFilterSelectValue] = useState('userKey')
 
-  // 검색어 입력
+  // 검색어 입력 (임시)
+  const [searchInputValue, setSearchInputValue] = useState('')
+
+  // 실제 검색에 사용되는 검색어
   const [searchValue, setSearchValue] = useState('')
 
   // 날짜 범위 선택 - 기본값: 오늘부터 1개월 전까지
@@ -53,17 +56,11 @@ const LeftMenu = () => {
   // 날짜 선택기 영역 열림/닫힘 상태
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
 
-  const brandInfosFromStore = useSelector(state => state.workplaceSlice?.authority?.brandInfos ?? null)
+  // 필터 메뉴 상태
+  const [filterMenuAnchorEl, setFilterMenuAnchorEl] = useState(null)
+  const isFilterMenuOpen = Boolean(filterMenuAnchorEl)
 
-  // 지점 선택 옵션
-  const branchSelectOptions = [
-    { id: 'assigned', name: '할당' },
-    { id: 'consulting', name: '상담중' },
-    { id: 'pending', name: '보류' },
-    { id: 'followup', name: '후처리' },
-    { id: 'completed', name: '완료' },
-    { id: 'transferred', name: '이관' }
-  ]
+  const brandInfosFromStore = useSelector(state => state.workplaceSlice?.authority?.brandInfos ?? null)
 
   // 검색 필터 선택 옵션
   const searchFilterSelectOptions = [
@@ -74,16 +71,36 @@ const LeftMenu = () => {
     { id: 'contact', name: '연락처' }
   ]
 
+  // 필터 메뉴 옵션
+  const filterMenuOptions = [
+    { id: 'waiting', name: '대기중' },
+    { id: 'assign', name: '할당중' },
+    { id: 'active', name: '상담중' },
+    { id: 'hold', name: '보류중' },
+    { id: 'summary_waiting', name: '후처리' },
+    { id: 'completed', name: '상담 완료' },
+    { id: 'take_over_room', name: '상담 이관' }
+  ]
+
+  // 필터 선택 값 - 기본값: 전체 선택
+  const defaultFilterSelectValue = useMemo(() => {
+    return filterMenuOptions.map(option => String(option.id))
+  }, [])
+
+  // 필터 선택 값
+  const [filterSelectValue, setFilterSelectValue] = useState(defaultFilterSelectValue)
+
   // 상태별 카운트 계산
   const statusCounts = useMemo(() => {
     const counts = {
       all: mockChatData.data.length,
       ASSIGN: 0,
       ACTIVE: 0,
-      WAITING: 0,
+      HOLD: 0,
       SUMMARY_WAITING: 0,
       COMPLETED: 0,
-      TAKE_OVER_ROOM: 0
+      TAKE_OVER_ROOM: 0,
+      WAITING: 0
     }
 
     mockChatData.data.forEach(chat => {
@@ -101,19 +118,144 @@ const LeftMenu = () => {
     { value: 'all', label: '전체', count: statusCounts.all },
     { value: 'ASSIGN', label: '할당', count: statusCounts.ASSIGN },
     { value: 'ACTIVE', label: '상담중', count: statusCounts.ACTIVE, badge: statusCounts.ACTIVE > 0 },
-    { value: 'WAITING', label: '보류', count: statusCounts.WAITING },
+    { value: 'HOLD', label: '보류', count: statusCounts.HOLD },
     { value: 'SUMMARY_WAITING', label: '후처리', count: statusCounts.SUMMARY_WAITING },
     { value: 'COMPLETED', label: '완료', count: statusCounts.COMPLETED },
     { value: 'TAKE_OVER_ROOM', label: '이관', count: statusCounts.TAKE_OVER_ROOM }
   ]
 
+  // 검색 실행 함수
+  //* 상담 내용 검색은 어떤 필드에서 검색해야 할지 모르겠어서 우선 lastMessageInfo에서 검색하도록 구현함.
+  const performSearch = (chatList, searchFilter, searchTerm) => {
+    if (!searchTerm || searchTerm.trim() === '') {
+      return chatList
+    }
+
+    const searchTermLower = searchTerm.toLowerCase().trim()
+
+    return chatList.filter(chat => {
+      switch (searchFilter) {
+        case 'userKey':
+          return chat.customer?.userKey?.toLowerCase().includes(searchTermLower) || false
+        case 'name':
+          return chat.customer?.name?.toLowerCase().includes(searchTermLower) || false
+        case 'content':
+          return chat.lastMessageInfo?.content?.toLowerCase().includes(searchTermLower) || false
+        case 'counselor':
+          const agentName = chat.afterAgent?.name || chat.agent?.name || ''
+          return agentName.toLowerCase().includes(searchTermLower)
+        case 'contact':
+          return chat.customer?.phoneNumber?.includes(searchTerm) || false
+        default:
+          return true
+      }
+    })
+  }
+
+  // 날짜 범위 필터링 함수
+  const filterByDateRange = (chatList, startDate, endDate) => {
+    if (!startDate || !endDate) {
+      return chatList
+    }
+
+    // 시작 날짜의 시작 시간 (00:00:00)
+    const startDateTime = new Date(startDate)
+    startDateTime.setHours(0, 0, 0, 0)
+
+    // 종료 날짜의 끝 시간 (23:59:59)
+    const endDateTime = new Date(endDate)
+    endDateTime.setHours(23, 59, 59, 999)
+
+    return chatList.filter(chat => {
+      // createDate 또는 requestTime을 기준으로 필터링
+      const chatDateStr = chat.createDate || chat.requestTime
+      if (!chatDateStr) {
+        return false
+      }
+
+      // 문자열 날짜를 Date 객체로 변환
+      let chatDate
+      if (typeof chatDateStr === 'string') {
+        // 'YYYY-MM-DD HH:mm:ss' 형식을 파싱
+        chatDate = new Date(chatDateStr.replace(' ', 'T'))
+      } else {
+        chatDate = new Date(chatDateStr)
+      }
+
+      // 날짜가 유효한지 확인
+      if (isNaN(chatDate.getTime())) {
+        return false
+      }
+
+      // 날짜 범위 내에 있는지 확인 (날짜만 비교, 시간은 무시)
+      const chatDateOnly = new Date(chatDate.getFullYear(), chatDate.getMonth(), chatDate.getDate())
+      const startDateOnly = new Date(startDateTime.getFullYear(), startDateTime.getMonth(), startDateTime.getDate())
+      const endDateOnly = new Date(endDateTime.getFullYear(), endDateTime.getMonth(), endDateTime.getDate())
+
+      return chatDateOnly >= startDateOnly && chatDateOnly <= endDateOnly
+    })
+  }
+
+  // 필터 메뉴 필터링 함수
+  const filterByStatusFilter = (chatList, filterValues) => {
+    // 필터가 없거나 전체 해제된 경우 빈 배열 반환
+    if (!filterValues || filterValues.length === 0) {
+      return []
+    }
+
+    // 전체 선택된 경우 모든 데이터 반환
+    if (filterValues.length === filterMenuOptions.length) {
+      return chatList
+    }
+
+    // 필터 id를 실제 상태 값으로 매핑
+    const statusMap = {
+      waiting: 'WAITING',
+      assign: 'ASSIGN',
+      active: 'ACTIVE',
+      hold: 'HOLD',
+      summary_waiting: 'SUMMARY_WAITING',
+      completed: 'COMPLETED',
+      take_over_room: 'TAKE_OVER_ROOM'
+    }
+
+    // 선택된 필터에 해당하는 상태 값들
+    const selectedStatuses = filterValues
+      .map(filterId => statusMap[filterId])
+      .filter(status => status !== null && status !== undefined)
+
+    // 선택된 상태에 해당하는 채팅만 필터링
+    return chatList.filter(chat => selectedStatuses.includes(chat.status))
+  }
+
   // 탭별 필터링된 채팅 리스트
   const filteredChatList = useMemo(() => {
-    if (statusTabValue === 'all') {
-      return mockChatData.data
+    let result = mockChatData.data
+
+    // 상태 탭 필터링
+    if (statusTabValue !== 'all') {
+      // 전체 탭이 아닐 때는 WAITING 상태 제외
+      result = result.filter(chat => chat.status === statusTabValue && chat.status !== 'WAITING')
     }
-    return mockChatData.data.filter(chat => chat.status === statusTabValue)
-  }, [statusTabValue])
+    // 전체 탭일 때는 모든 상태 포함 (WAITING 포함)
+
+    // 날짜 범위 필터링
+    if (startDateRange && endDateRange) {
+      result = filterByDateRange(result, startDateRange, endDateRange)
+    }
+
+    // 필터 메뉴 필터링
+    if (filterSelectValue) {
+      result = filterByStatusFilter(result, filterSelectValue)
+    }
+
+    // 검색 필터링
+    if (searchValue && searchValue.trim() !== '') {
+      result = performSearch(result, searchFilterSelectValue, searchValue)
+    }
+
+    return result
+  }, [statusTabValue, searchValue, searchFilterSelectValue, startDateRange, endDateRange, filterSelectValue])
 
   // 지점 선택 변경 핸들러
   const handleBranchSelectChange = data => {
@@ -144,12 +286,24 @@ const LeftMenu = () => {
 
   // 검색어 입력 변경 핸들러
   const handleSearchValueChange = event => {
-    setSearchValue(event.target.value)
+    setSearchInputValue(event.target.value)
   }
 
-  // 검색 버튼 클릭 핸들러
-  const handleSearchButtonClick = () => {
-    console.log(searchValue)
+  // 엔터 키 입력 핸들러
+  const handleSearchKeyPress = event => {
+    if (event.key === 'Enter') {
+      // 엔터를 눌렀을 때 실제 검색어로 설정하여 검색 실행
+      setSearchValue(searchInputValue)
+    }
+  }
+
+  // 검색 버튼 클릭 핸들러 (리프레시 버튼)
+  const handleRefreshButtonClick = () => {
+    // 검색어 초기화
+    setSearchInputValue('')
+    setSearchValue('')
+    // 검색 필터는 기본값으로 유지 (userKey)
+    // 상태 탭은 현재 선택된 값 유지
   }
 
   // 날짜 범위 변경 핸들러
@@ -157,6 +311,14 @@ const LeftMenu = () => {
     const [start, end] = dates
     setStartDateRange(start)
     setEndDateRange(end)
+
+    // 시작 날짜와 종료 날짜가 모두 선택되었을 때 로그 출력 및 필터링 실행
+    if (start && end) {
+      console.log('선택된 시작 날짜:', formatDate(start))
+      console.log('선택된 종료 날짜:', formatDate(end))
+      console.log('검색 실행:', { startDate: start, endDate: end })
+      // 필터링은 filteredChatList useMemo에서 자동으로 처리됨
+    }
   }
 
   // 날짜 포맷팅 함수
@@ -168,62 +330,35 @@ const LeftMenu = () => {
     return `${year}-${month}-${day}`
   }
 
+  // 필터 메뉴 열기/닫기 핸들러
+  const handleFilterMenuClick = event => {
+    setFilterMenuAnchorEl(event.currentTarget)
+  }
+
+  const handleFilterMenuClose = () => {
+    setFilterMenuAnchorEl(null)
+  }
+
+  // 필터 선택 변경 핸들러
+  const handleFilterSelectChange = data => {
+    if (data && data.filter) {
+      const newValue = Array.isArray(data.filter) ? data.filter : []
+      setFilterSelectValue(newValue)
+      console.log('필터 선택:', newValue)
+      // 필터링은 filteredChatList useMemo에서 자동으로 처리됨
+    }
+  }
+
   return (
     <Card sx={{ width: '360px', height: '100%' }}>
       <Grid container>
         <Grid size={12}>
-          <Box
-            borderBottom={1}
-            borderColor='divider'
-            sx={{
-              width: '100%',
-              display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'center',
-              alignItems: 'center',
-              gap: '8px',
-              p: '12px',
-              py: '16px'
-            }}
-          >
-            <Box sx={{ flexShrink: 0, width: '180px' }}>
-              <BrandSelectCustom
-                listData={{
-                  id: 'select',
-                  data: brandInfosFromStore
-                }}
-                value={branchSelectValue}
-                useAll={true}
-                callbackData={handleBranchSelectChange}
-              />
-            </Box>
-
-            <Box
-              sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: '4px' }}
-            >
-              <Button variant='contained' color='success' size='small' sx={{ width: '80px' }}>
-                톡상담
-              </Button>
-              <Button
-                color='secondary'
-                variant='tonal'
-                size='small'
-                onClick={handleSearchButtonClick}
-                sx={{ minWidth: '30px', width: '30px', height: '30px', p: 0, borderRadius: '6px' }}
-              >
-                <i className='tabler-clock' style={{ fontSize: '20px', color: 'var(--mui-palette-secondary-main)' }} />
-              </Button>
-              <Button
-                color='secondary'
-                variant='tonal'
-                size='small'
-                onClick={handleSearchButtonClick}
-                sx={{ minWidth: '30px', width: '30px', height: '30px', p: 0, borderRadius: '6px' }}
-              >
-                <i className='tabler-dots' style={{ fontSize: '20px', color: 'var(--mui-palette-secondary-main)' }} />
-              </Button>
-            </Box>
-          </Box>
+          <LeftMenuHeader
+            brandInfosFromStore={brandInfosFromStore}
+            branchSelectValue={branchSelectValue}
+            onBranchSelectChange={handleBranchSelectChange}
+            onActionButtonClick={handleRefreshButtonClick}
+          />
           <Box sx={{ display: 'flex', flexDirection: 'column' }}>
             <TabContext value={statusTabValue}>
               <Box
@@ -280,8 +415,9 @@ const LeftMenu = () => {
                     >
                       <CustomTextField
                         placeholder='검색어 입력'
-                        value={searchValue}
+                        value={searchInputValue}
                         onChange={handleSearchValueChange}
+                        onKeyPress={handleSearchKeyPress}
                         fullWidth
                         InputProps={{
                           startAdornment: (
@@ -296,7 +432,7 @@ const LeftMenu = () => {
                       color='secondary'
                       variant='outlined'
                       size='small'
-                      onClick={handleSearchButtonClick}
+                      onClick={handleRefreshButtonClick}
                       sx={{ minWidth: '30px', width: '30px', height: '30px', p: 0, borderRadius: '6px' }}
                     >
                       <i
@@ -326,7 +462,7 @@ const LeftMenu = () => {
                           endDate={endDateRange}
                           selected={startDateRange}
                           startDate={startDateRange}
-                          shouldCloseOnSelect={false}
+                          shouldCloseOnSelect={true}
                           id='date-range-picker-months'
                           onChange={handleOnChangeRange}
                           dateFormat='yyyy-MM-dd'
@@ -347,7 +483,9 @@ const LeftMenu = () => {
                         color='secondary'
                         variant='outlined'
                         size='small'
-                        onClick={handleSearchButtonClick}
+                        onClick={() => {
+                          // 날짜 선택기는 이미 열려있으므로 추가 동작 없음
+                        }}
                         sx={{ minWidth: '30px', width: '30px', height: '30px', p: 0, borderRadius: '6px' }}
                       >
                         <i
@@ -359,7 +497,7 @@ const LeftMenu = () => {
                         color='secondary'
                         variant='outlined'
                         size='small'
-                        onClick={handleSearchButtonClick}
+                        onClick={handleFilterMenuClick}
                         sx={{ minWidth: '30px', width: '30px', height: '30px', p: 0, borderRadius: '6px' }}
                       >
                         <i
@@ -367,6 +505,18 @@ const LeftMenu = () => {
                           style={{ fontSize: '20px', color: 'var(--mui-palette-secondary-main)' }}
                         />
                       </Button>
+                      <FilterMenuCustom
+                        listData={{
+                          id: 'filter',
+                          data: filterMenuOptions
+                        }}
+                        value={filterSelectValue}
+                        useAll={true}
+                        anchorEl={filterMenuAnchorEl}
+                        open={isFilterMenuOpen}
+                        onClose={handleFilterMenuClose}
+                        callbackData={handleFilterSelectChange}
+                      />
                     </Box>
                   )}
                   {/* 토글 버튼 */}
@@ -388,62 +538,16 @@ const LeftMenu = () => {
                   </Box>
                 </Box>
               </Box>
-              <TabPanel value='all'>
-                <Box sx={{ display: 'flex', flexDirection: 'column', py: '10px', px: '12px' }}>
-                  {filteredChatList.map(chat => {
-                    const chatListItem = mapChatToListItem(chat)
-                    return <ChatCard key={chatListItem.id} data={chatListItem} />
-                  })}
-                </Box>
-              </TabPanel>
-              <TabPanel value='ASSIGN'>
-                <Box sx={{ display: 'flex', flexDirection: 'column', py: '10px', px: '12px' }}>
-                  {filteredChatList.map(chat => {
-                    const chatListItem = mapChatToListItem(chat)
-                    return <ChatCard key={chatListItem.id} data={chatListItem} />
-                  })}
-                </Box>
-              </TabPanel>
-              <TabPanel value='ACTIVE'>
-                <Box sx={{ display: 'flex', flexDirection: 'column', py: '10px', px: '12px' }}>
-                  {filteredChatList.map(chat => {
-                    const chatListItem = mapChatToListItem(chat)
-                    return <ChatCard key={chatListItem.id} data={chatListItem} />
-                  })}
-                </Box>
-              </TabPanel>
-              <TabPanel value='WAITING'>
-                <Box sx={{ display: 'flex', flexDirection: 'column', py: '10px', px: '12px' }}>
-                  {filteredChatList.map(chat => {
-                    const chatListItem = mapChatToListItem(chat)
-                    return <ChatCard key={chatListItem.id} data={chatListItem} />
-                  })}
-                </Box>
-              </TabPanel>
-              <TabPanel value='SUMMARY_WAITING'>
-                <Box sx={{ display: 'flex', flexDirection: 'column', py: '10px', px: '12px' }}>
-                  {filteredChatList.map(chat => {
-                    const chatListItem = mapChatToListItem(chat)
-                    return <ChatCard key={chatListItem.id} data={chatListItem} />
-                  })}
-                </Box>
-              </TabPanel>
-              <TabPanel value='COMPLETED'>
-                <Box sx={{ display: 'flex', flexDirection: 'column', py: '10px', px: '12px' }}>
-                  {filteredChatList.map(chat => {
-                    const chatListItem = mapChatToListItem(chat)
-                    return <ChatCard key={chatListItem.id} data={chatListItem} />
-                  })}
-                </Box>
-              </TabPanel>
-              <TabPanel value='TAKE_OVER_ROOM'>
-                <Box sx={{ display: 'flex', flexDirection: 'column', py: '10px', px: '12px' }}>
-                  {filteredChatList.map(chat => {
-                    const chatListItem = mapChatToListItem(chat)
-                    return <ChatCard key={chatListItem.id} data={chatListItem} />
-                  })}
-                </Box>
-              </TabPanel>
+              {statusTabList.map(tab => (
+                <TabPanel key={tab.value} value={tab.value}>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', py: '10px', px: '12px' }}>
+                    {filteredChatList.map(chat => {
+                      const chatListItem = mapChatToListItem(chat)
+                      return <ChatCard key={chatListItem.id} data={chatListItem} />
+                    })}
+                  </Box>
+                </TabPanel>
+              ))}
             </TabContext>
           </Box>
         </Grid>

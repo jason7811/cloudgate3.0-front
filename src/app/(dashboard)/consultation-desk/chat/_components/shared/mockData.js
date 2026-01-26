@@ -6,12 +6,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'EAT_OUT',
         createBy: 'user1',
-        createDate: 20210304144755,
+        createDate: 20251215000000,
         email: 'cloudgate@thewc.co.kr',
         id: 1,
         loginId: 'agent123',
         modifyBy: 'user1',
-        modifyDate: 20210304144755,
+        modifyDate: 20251216071113,
         name: '강슬기',
         ticketAgentId: 1066,
         workingStatus: 'EAT_OUT'
@@ -19,12 +19,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'EAT_OUT',
         createBy: 'user1',
-        createDate: 20210304144755,
+        createDate: 20251217142226,
         email: 'cloudgate@thewc.co.kr',
         id: 1,
         loginId: 'agent123',
         modifyBy: 'user1',
-        modifyDate: 20210304144755,
+        modifyDate: 20251218213339,
         name: '강슬기',
         ticketAgentId: 1066,
         workingStatus: 'EAT_OUT'
@@ -34,12 +34,12 @@ export const mockChatData = {
           beforeAgent: {
             callWorkingStatus: 'EAT_OUT',
             createBy: 'user1',
-            createDate: 20210304144755,
+            createDate: 20251219044452,
             email: 'cloudgate@thewc.co.kr',
             id: 1,
             loginId: 'agent123',
             modifyBy: 'user1',
-            modifyDate: 20210304144755,
+            modifyDate: 20251220115505,
             name: '강슬기',
             ticketAgentId: 1066,
             workingStatus: 'EAT_OUT'
@@ -53,7 +53,7 @@ export const mockChatData = {
             displayName: 'category displayname',
             displayStatus: 'SHOW',
             id: 1,
-            modifyDate: '2021-06-15 13:51:00',
+            modifyDate: '2025-12-15 00:00:00',
             name: '배송조회',
             ordering: 1,
             subCategories: [
@@ -65,14 +65,14 @@ export const mockChatData = {
                 combination: true,
                 displayStatus: 'SHOW',
                 id: 1,
-                modifyDate: '2021-06-15 13:51:00',
+                modifyDate: '2025-12-16 07:11:13',
                 name: '배송조회',
                 ordering: 1
               }
             ]
           },
           chatRoomId: 0,
-          createDate: '2026-01-26T02:28:45.707Z',
+          createDate: '2025-12-15T00:00:00.000Z',
           customer: {
             birth: 'string',
             customerAuthenticationStatus: 'AUTHENTICATION_NOT_STARTED',
@@ -88,13 +88,13 @@ export const mockChatData = {
             },
             userKey: 'dsafdsfsd'
           },
-          endTime: '2026-01-26T02:28:45.707Z',
+          endTime: '2025-12-16T07:11:13.000Z',
           moduleChannel: {
             channelName: 'NAVER_TALK',
             channelStatus: 'ENABLE',
             channelStatusType: 'WAITING_APPROVAL',
             createBy: 'user1',
-            createDate: 20210304144755,
+            createDate: 20251221180618,
             data: {
               number1: '021231234',
               number2: '',
@@ -103,11 +103,11 @@ export const mockChatData = {
             dataJson: 'string',
             id: 1,
             modifyBy: 'user1',
-            modifyDate: 20210304144755,
+            modifyDate: 20251222011731,
             refusalMemo: '파일이 부적절 합니다.'
           },
-          requestTime: '2026-01-26T02:28:45.707Z',
-          startTime: '2026-01-26T02:28:45.707Z',
+          requestTime: '2025-12-17T14:22:26.000Z',
+          startTime: '2025-12-18T21:33:39.000Z',
           status: 'ACTIVE',
           ticketDispId: 'string'
         }
@@ -115,12 +115,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'EAT_OUT',
         createBy: 'user1',
-        createDate: 20210304144755,
+        createDate: 20251223082844,
         email: 'cloudgate@thewc.co.kr',
         id: 1,
         loginId: 'agent123',
         modifyBy: 'user1',
-        modifyDate: 20210304144755,
+        modifyDate: 20251224153957,
         name: '강슬기',
         ticketAgentId: 1066,
         workingStatus: 'EAT_OUT'
@@ -156,7 +156,7 @@ export const mockChatData = {
         displayName: '마지막 상담유형',
         displayStatus: 'SHOW',
         id: 1,
-        modifyDate: '2021-06-15 13:51:00',
+        modifyDate: '2025-12-17 14:22:26',
         name: '배송조회',
         ordering: 1,
         subCategories: [
@@ -168,14 +168,14 @@ export const mockChatData = {
             combination: true,
             displayStatus: 'SHOW',
             id: 1,
-            modifyDate: '2021-06-15 13:51:00',
+            modifyDate: '2025-12-18 21:33:39',
             name: '배송조회',
             ordering: 1
           }
         ]
       },
       chatRoomId: 1,
-      createDate: '2022-11-14 00:00:00',
+      createDate: '2025-12-19 04:44:52',
       customer: {
         birth: '1990-01-01',
         customerAuthenticationStatus: 'AUTHENTICATION_NOT_STARTED',
@@ -191,12 +191,12 @@ export const mockChatData = {
         },
         userKey: 'dsafdsfsd'
       },
-      endTime: '2022-11-14 00:00:00',
+      endTime: '2025-12-20 11:55:05',
       iconUrl: 'https://aws.test.io',
       lastMessageInfo: {
         content: '안녕하세요. 문의드립니다. 안녕하세요 문의드립니다. 안녕하세요 문의드립니다 안녕하세요 문의드립니다.',
         createBy: 'customer1',
-        createDate: '2026-01-26T02:28:45.707Z',
+        createDate: '2025-12-19T04:44:52.000Z',
         gnbs: [
           {
             text: '닫기',
@@ -207,7 +207,7 @@ export const mockChatData = {
         messageId: 'msg001',
         messageType: 'ASSIGN',
         modifyBy: 'customer1',
-        modifyDate: '2026-01-26T02:28:45.707Z',
+        modifyDate: '2025-12-20T11:55:05.000Z',
         senderId: 0,
         senderName: '김땡땡',
         senderType: 'AGENT'
@@ -217,7 +217,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'WAITING_APPROVAL',
         createBy: 'user1',
-        createDate: 20210304144755,
+        createDate: 20251225225010,
         data: {
           number1: '021231234',
           number2: '',
@@ -226,12 +226,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 1,
         modifyBy: 'user1',
-        modifyDate: 20210304144755,
+        modifyDate: 20251226050123,
         refusalMemo: '파일이 부적절 합니다.'
       },
       newMessage: true,
-      requestTime: '2022-11-14 00:00:00',
-      startTime: '2022-11-14 00:00:00',
+      requestTime: '2025-12-21 18:06:18',
+      startTime: '2025-12-22 01:17:31',
       status: 'ASSIGN',
       takeOverMemo: '이관 메시지',
       ticketDispId: '#TWC_1',
@@ -247,12 +247,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user2',
-        createDate: 20210305120000,
+        createDate: 20251227121236,
         email: 'agent2@thewc.co.kr',
         id: 2,
         loginId: 'agent456',
         modifyBy: 'user2',
-        modifyDate: 20210305120000,
+        modifyDate: 20251228192349,
         name: '이영희',
         ticketAgentId: 1067,
         workingStatus: 'WORKING'
@@ -260,12 +260,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user2',
-        createDate: 20210305120000,
+        createDate: 20251229023402,
         email: 'agent2@thewc.co.kr',
         id: 2,
         loginId: 'agent456',
         modifyBy: 'user2',
-        modifyDate: 20210305120000,
+        modifyDate: 20251230094515,
         name: '이영희',
         ticketAgentId: 1067,
         workingStatus: 'WORKING'
@@ -274,12 +274,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user2',
-        createDate: 20210305120000,
+        createDate: 20251231165628,
         email: 'agent2@thewc.co.kr',
         id: 2,
         loginId: 'agent456',
         modifyBy: 'user2',
-        modifyDate: 20210305120000,
+        modifyDate: 20260101230741,
         name: '이영희',
         ticketAgentId: 1067,
         workingStatus: 'WORKING'
@@ -315,7 +315,7 @@ export const mockChatData = {
         displayName: '반품/교환',
         displayStatus: 'SHOW',
         id: 2,
-        modifyDate: '2021-06-16 10:30:00',
+        modifyDate: '2025-12-23 08:28:44',
         name: '반품교환',
         ordering: 2,
         subCategories: [
@@ -327,14 +327,14 @@ export const mockChatData = {
             combination: false,
             displayStatus: 'SHOW',
             id: 2,
-            modifyDate: '2021-06-16 10:30:00',
+            modifyDate: '2025-12-24 15:39:57',
             name: '반품',
             ordering: 1
           }
         ]
       },
       chatRoomId: 2,
-      createDate: '2022-11-15 10:30:00',
+      createDate: '2025-12-25 22:50:10',
       customer: {
         birth: '1985-05-15',
         customerAuthenticationStatus: 'AUTHENTICATED',
@@ -350,18 +350,18 @@ export const mockChatData = {
         },
         userKey: 'userkey002'
       },
-      endTime: '2022-11-15 11:00:00',
+      endTime: '2025-12-26 05:01:23',
       iconUrl: 'https://aws.test.io/icon2',
       lastMessageInfo: {
         content: '반품 신청하고 싶습니다.',
         createBy: 'customer2',
-        createDate: '2026-01-26T03:15:30.707Z',
+        createDate: '2025-12-21T18:06:18.000Z',
         gnbs: [],
         id: 1,
         messageId: 'msg002',
         messageType: 'MESSAGE',
         modifyBy: 'customer2',
-        modifyDate: '2026-01-26T03:15:30.707Z',
+        modifyDate: '2025-12-22T01:17:31.000Z',
         senderId: 2,
         senderName: '박민수',
         senderType: 'CUSTOMER'
@@ -371,7 +371,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'APPROVED',
         createBy: 'user2',
-        createDate: 20210305120000,
+        createDate: 20260102061854,
         data: {
           number1: '021234567',
           number2: '010',
@@ -380,12 +380,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 2,
         modifyBy: 'user2',
-        modifyDate: 20210305120000,
+        modifyDate: 20260103132907,
         refusalMemo: ''
       },
       newMessage: false,
-      requestTime: '2022-11-15 10:30:00',
-      startTime: '2022-11-15 10:30:00',
+      requestTime: '2025-12-27 12:12:36',
+      startTime: '2025-12-28 19:23:49',
       status: 'ASSIGN',
       takeOverMemo: '',
       ticketDispId: '#TWC_2',
@@ -401,12 +401,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'BREAK',
         createBy: 'user3',
-        createDate: 20210306140000,
+        createDate: 20260104204020,
         email: 'agent3@thewc.co.kr',
         id: 3,
         loginId: 'agent789',
         modifyBy: 'user3',
-        modifyDate: 20210306140000,
+        modifyDate: 20260105035133,
         name: '최지훈',
         ticketAgentId: 1068,
         workingStatus: 'BREAK'
@@ -414,12 +414,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'BREAK',
         createBy: 'user3',
-        createDate: 20210306140000,
+        createDate: 20260106100246,
         email: 'agent3@thewc.co.kr',
         id: 3,
         loginId: 'agent789',
         modifyBy: 'user3',
-        modifyDate: 20210306140000,
+        modifyDate: 20260107171359,
         name: '최지훈',
         ticketAgentId: 1068,
         workingStatus: 'BREAK'
@@ -428,12 +428,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'BREAK',
         createBy: 'user3',
-        createDate: 20210306140000,
+        createDate: 20260108002412,
         email: 'agent3@thewc.co.kr',
         id: 3,
         loginId: 'agent789',
         modifyBy: 'user3',
-        modifyDate: 20210306140000,
+        modifyDate: 20260109073525,
         name: '최지훈',
         ticketAgentId: 1068,
         workingStatus: 'BREAK'
@@ -469,7 +469,7 @@ export const mockChatData = {
         displayName: '상품 문의',
         displayStatus: 'SHOW',
         id: 3,
-        modifyDate: '2021-06-17 14:20:00',
+        modifyDate: '2025-12-29 02:34:02',
         name: '상품문의',
         ordering: 3,
         subCategories: [
@@ -481,14 +481,14 @@ export const mockChatData = {
             combination: true,
             displayStatus: 'SHOW',
             id: 3,
-            modifyDate: '2021-06-17 14:20:00',
+            modifyDate: '2025-12-30 09:45:15',
             name: '상품문의',
             ordering: 1
           }
         ]
       },
       chatRoomId: 3,
-      createDate: '2022-11-16 14:20:00',
+      createDate: '2025-12-31 16:56:28',
       customer: {
         birth: '1992-08-20',
         customerAuthenticationStatus: 'AUTHENTICATION_NOT_STARTED',
@@ -502,12 +502,12 @@ export const mockChatData = {
         remarks: {},
         userKey: 'userkey003'
       },
-      endTime: '2022-11-16 15:00:00',
+      endTime: '2026-01-01 23:07:41',
       iconUrl: 'https://aws.test.io/icon3',
       lastMessageInfo: {
         content: '이 상품 재고 있나요?',
         createBy: 'customer3',
-        createDate: '2026-01-26T04:00:15.707Z',
+        createDate: '2025-12-23T08:28:44.000Z',
         gnbs: [
           {
             text: '확인',
@@ -518,7 +518,7 @@ export const mockChatData = {
         messageId: 'msg003',
         messageType: 'MESSAGE',
         modifyBy: 'customer3',
-        modifyDate: '2026-01-26T04:00:15.707Z',
+        modifyDate: '2025-12-24T15:39:57.000Z',
         senderId: 3,
         senderName: '정수진',
         senderType: 'CUSTOMER'
@@ -528,7 +528,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'APPROVED',
         createBy: 'user3',
-        createDate: 20210306140000,
+        createDate: 20260110144638,
         data: {
           number1: '021112233',
           number2: '',
@@ -537,12 +537,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 3,
         modifyBy: 'user3',
-        modifyDate: 20210306140000,
+        modifyDate: 20260111215751,
         refusalMemo: ''
       },
       newMessage: true,
-      requestTime: '2022-11-16 14:20:00',
-      startTime: '2022-11-16 14:20:00',
+      requestTime: '2026-01-02 06:18:54',
+      startTime: '2026-01-03 13:29:07',
       status: 'SUMMARY_WAITING',
       takeOverMemo: '',
       ticketDispId: '#TWC_3',
@@ -558,12 +558,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user4',
-        createDate: 20210307100000,
+        createDate: 20260112040804,
         email: 'agent4@thewc.co.kr',
         id: 4,
         loginId: 'agent101',
         modifyBy: 'user4',
-        modifyDate: 20210307100000,
+        modifyDate: 20260113111917,
         name: '한소영',
         ticketAgentId: 1069,
         workingStatus: 'WORKING'
@@ -571,12 +571,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user4',
-        createDate: 20210307100000,
+        createDate: 20260114183030,
         email: 'agent4@thewc.co.kr',
         id: 4,
         loginId: 'agent101',
         modifyBy: 'user4',
-        modifyDate: 20210307100000,
+        modifyDate: 20260115014143,
         name: '한소영',
         ticketAgentId: 1069,
         workingStatus: 'WORKING'
@@ -585,12 +585,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user4',
-        createDate: 20210307100000,
+        createDate: 20251215085256,
         email: 'agent4@thewc.co.kr',
         id: 4,
         loginId: 'agent101',
         modifyBy: 'user4',
-        modifyDate: 20210307100000,
+        modifyDate: 20251216150309,
         name: '한소영',
         ticketAgentId: 1069,
         workingStatus: 'WORKING'
@@ -626,7 +626,7 @@ export const mockChatData = {
         displayName: '결제 문의',
         displayStatus: 'SHOW',
         id: 4,
-        modifyDate: '2021-06-18 09:15:00',
+        modifyDate: '2026-01-04 20:40:20',
         name: '결제문의',
         ordering: 4,
         subCategories: [
@@ -638,14 +638,14 @@ export const mockChatData = {
             combination: false,
             displayStatus: 'SHOW',
             id: 4,
-            modifyDate: '2021-06-18 09:15:00',
+            modifyDate: '2026-01-05 03:51:33',
             name: '결제',
             ordering: 1
           }
         ]
       },
       chatRoomId: 4,
-      createDate: '2022-11-17 09:15:00',
+      createDate: '2026-01-06 10:02:46',
       customer: {
         birth: '1988-12-25',
         customerAuthenticationStatus: 'AUTHENTICATED',
@@ -666,13 +666,13 @@ export const mockChatData = {
       lastMessageInfo: {
         content: '결제가 안 되는데요',
         createBy: 'customer4',
-        createDate: '2026-01-26T05:30:45.707Z',
+        createDate: '2025-12-25T22:50:10.000Z',
         gnbs: [],
         id: 3,
         messageId: 'msg004',
         messageType: 'MESSAGE',
         modifyBy: 'customer4',
-        modifyDate: '2026-01-26T05:30:45.707Z',
+        modifyDate: '2025-12-26T05:01:23.000Z',
         senderId: 4,
         senderName: '윤서연',
         senderType: 'CUSTOMER'
@@ -682,7 +682,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'APPROVED',
         createBy: 'user4',
-        createDate: 20210307100000,
+        createDate: 20251217221422,
         data: {
           number1: '025556677',
           number2: '',
@@ -691,12 +691,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 4,
         modifyBy: 'user4',
-        modifyDate: 20210307100000,
+        modifyDate: 20251218052535,
         refusalMemo: ''
       },
       newMessage: true,
-      requestTime: '2022-11-17 09:15:00',
-      startTime: '2022-11-17 09:15:00',
+      requestTime: '2026-01-07 17:13:59',
+      startTime: '2026-01-08 00:24:12',
       status: 'ACTIVE',
       takeOverMemo: '',
       ticketDispId: '#TWC_4',
@@ -712,12 +712,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'EAT_OUT',
         createBy: 'user5',
-        createDate: 20210308120000,
+        createDate: 20251219123648,
         email: 'agent5@thewc.co.kr',
         id: 5,
         loginId: 'agent202',
         modifyBy: 'user5',
-        modifyDate: 20210308120000,
+        modifyDate: 20251220194701,
         name: '송태현',
         ticketAgentId: 1070,
         workingStatus: 'EAT_OUT'
@@ -725,12 +725,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'EAT_OUT',
         createBy: 'user5',
-        createDate: 20210308120000,
+        createDate: 20251221025814,
         email: 'agent5@thewc.co.kr',
         id: 5,
         loginId: 'agent202',
         modifyBy: 'user5',
-        modifyDate: 20210308120000,
+        modifyDate: 20251222090927,
         name: '송태현',
         ticketAgentId: 1070,
         workingStatus: 'EAT_OUT'
@@ -739,12 +739,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'EAT_OUT',
         createBy: 'user5',
-        createDate: 20210308120000,
+        createDate: 20251223162040,
         email: 'agent5@thewc.co.kr',
         id: 5,
         loginId: 'agent202',
         modifyBy: 'user5',
-        modifyDate: 20210308120000,
+        modifyDate: 20251224233153,
         name: '송태현',
         ticketAgentId: 1070,
         workingStatus: 'EAT_OUT'
@@ -780,13 +780,13 @@ export const mockChatData = {
         displayName: '',
         displayStatus: 'SHOW',
         id: 5,
-        modifyDate: '2021-06-19 11:00:00',
+        modifyDate: '2026-01-09 07:35:25',
         name: '기타문의',
         ordering: 5,
         subCategories: []
       },
       chatRoomId: 5,
-      createDate: '2022-11-18 11:00:00',
+      createDate: '2026-01-10 14:46:38',
       customer: {
         birth: '1995-03-10',
         customerAuthenticationStatus: 'AUTHENTICATION_NOT_STARTED',
@@ -800,18 +800,18 @@ export const mockChatData = {
         remarks: {},
         userKey: 'userkey005'
       },
-      endTime: '2022-11-18 11:30:00',
+      endTime: '2026-01-11 21:57:51',
       iconUrl: 'https://aws.test.io/icon5',
       lastMessageInfo: {
         content: '문의사항이 있습니다',
         createBy: 'agent5',
-        createDate: '2026-01-26T06:45:20.707Z',
+        createDate: '2025-12-27T12:12:36.000Z',
         gnbs: [],
         id: 4,
         messageId: 'msg005',
         messageType: 'MESSAGE',
         modifyBy: 'agent5',
-        modifyDate: '2026-01-26T06:45:20.707Z',
+        modifyDate: '2025-12-28T19:23:49.000Z',
         senderId: 5,
         senderName: '송태현',
         senderType: 'AGENT'
@@ -821,7 +821,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'WAITING_APPROVAL',
         createBy: 'user5',
-        createDate: 20210308120000,
+        createDate: 20251225064206,
         data: {
           number1: '029998877',
           number2: '',
@@ -830,12 +830,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 5,
         modifyBy: 'user5',
-        modifyDate: 20210308120000,
+        modifyDate: 20251226135319,
         refusalMemo: '추가 정보 필요'
       },
       newMessage: false,
-      requestTime: '2022-11-18 11:00:00',
-      startTime: '2022-11-18 11:00:00',
+      requestTime: '2026-01-12 04:08:04',
+      startTime: '2026-01-13 11:19:17',
       status: 'TAKE_OVER_ROOM',
       takeOverMemo: '담당자 변경',
       ticketDispId: '#TWC_5',
@@ -846,12 +846,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user6',
-        createDate: 20210309150000,
+        createDate: 20251227200432,
         email: 'agent6@thewc.co.kr',
         id: 6,
         loginId: 'agent303',
         modifyBy: 'user6',
-        modifyDate: 20210309150000,
+        modifyDate: 20251228031545,
         name: '오지은',
         ticketAgentId: 1071,
         workingStatus: 'WORKING'
@@ -859,12 +859,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user6',
-        createDate: 20210309150000,
+        createDate: 20251229102658,
         email: 'agent6@thewc.co.kr',
         id: 6,
         loginId: 'agent303',
         modifyBy: 'user6',
-        modifyDate: 20210309150000,
+        modifyDate: 20251230173711,
         name: '오지은',
         ticketAgentId: 1071,
         workingStatus: 'WORKING'
@@ -873,12 +873,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user6',
-        createDate: 20210309150000,
+        createDate: 20251231004824,
         email: 'agent6@thewc.co.kr',
         id: 6,
         loginId: 'agent303',
         modifyBy: 'user6',
-        modifyDate: 20210309150000,
+        modifyDate: 20260101075937,
         name: '오지은',
         ticketAgentId: 1071,
         workingStatus: 'WORKING'
@@ -914,7 +914,7 @@ export const mockChatData = {
         displayName: '',
         displayStatus: 'SHOW',
         id: 6,
-        modifyDate: '2021-06-20 13:45:00',
+        modifyDate: '2026-01-14 18:30:30',
         name: '배송지변경',
         ordering: 6,
         subCategories: [
@@ -926,14 +926,14 @@ export const mockChatData = {
             combination: false,
             displayStatus: 'SHOW',
             id: 6,
-            modifyDate: '2021-06-20 13:45:00',
+            modifyDate: '2026-01-15 01:41:43',
             name: '배송지',
             ordering: 1
           }
         ]
       },
       chatRoomId: 6,
-      createDate: '2022-11-19 13:45:00',
+      createDate: '2025-12-15 08:52:56',
       customer: {
         birth: '1991-07-08',
         customerAuthenticationStatus: 'AUTHENTICATED',
@@ -954,7 +954,7 @@ export const mockChatData = {
       lastMessageInfo: {
         content: '배송지 변경 부탁드립니다',
         createBy: 'customer6',
-        createDate: '2026-01-26T07:20:10.707Z',
+        createDate: '2025-12-29T02:34:02.000Z',
         gnbs: [
           {
             text: '변경',
@@ -965,7 +965,7 @@ export const mockChatData = {
         messageId: 'msg006',
         messageType: 'MESSAGE',
         modifyBy: 'customer6',
-        modifyDate: '2026-01-26T07:20:10.707Z',
+        modifyDate: '2025-12-30T09:45:15.000Z',
         senderId: 6,
         senderName: '강미라',
         senderType: 'CUSTOMER'
@@ -975,7 +975,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'APPROVED',
         createBy: 'user6',
-        createDate: 20210309150000,
+        createDate: 20260102141050,
         data: {
           number1: '024445556',
           number2: '',
@@ -984,12 +984,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 6,
         modifyBy: 'user6',
-        modifyDate: 20210309150000,
+        modifyDate: 20260103212103,
         refusalMemo: ''
       },
       newMessage: true,
-      requestTime: '2022-11-19 13:45:00',
-      startTime: '2022-11-19 13:45:00',
+      requestTime: '2025-12-16 15:03:09',
+      startTime: '2025-12-17 22:14:22',
       status: 'ACTIVE',
       takeOverMemo: '',
       ticketDispId: '#TWC_6',
@@ -1005,12 +1005,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'BREAK',
         createBy: 'user7',
-        createDate: 20210310100000,
+        createDate: 20260104043216,
         email: 'agent7@thewc.co.kr',
         id: 7,
         loginId: 'agent404',
         modifyBy: 'user7',
-        modifyDate: 20210310100000,
+        modifyDate: 20260105114329,
         name: '류성민',
         ticketAgentId: 1072,
         workingStatus: 'BREAK'
@@ -1018,12 +1018,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'BREAK',
         createBy: 'user7',
-        createDate: 20210310100000,
+        createDate: 20260106185442,
         email: 'agent7@thewc.co.kr',
         id: 7,
         loginId: 'agent404',
         modifyBy: 'user7',
-        modifyDate: 20210310100000,
+        modifyDate: 20260107010555,
         name: '류성민',
         ticketAgentId: 1072,
         workingStatus: 'BREAK'
@@ -1032,12 +1032,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'BREAK',
         createBy: 'user7',
-        createDate: 20210310100000,
+        createDate: 20260108081608,
         email: 'agent7@thewc.co.kr',
         id: 7,
         loginId: 'agent404',
         modifyBy: 'user7',
-        modifyDate: 20210310100000,
+        modifyDate: 20260109152721,
         name: '류성민',
         ticketAgentId: 1072,
         workingStatus: 'BREAK'
@@ -1073,7 +1073,7 @@ export const mockChatData = {
         displayName: '취소/환불',
         displayStatus: 'SHOW',
         id: 7,
-        modifyDate: '2021-06-21 15:30:00',
+        modifyDate: '2025-12-18 05:25:35',
         name: '취소환불',
         ordering: 7,
         subCategories: [
@@ -1085,14 +1085,14 @@ export const mockChatData = {
             combination: true,
             displayStatus: 'SHOW',
             id: 7,
-            modifyDate: '2021-06-21 15:30:00',
+            modifyDate: '2025-12-19 12:36:48',
             name: '취소',
             ordering: 1
           }
         ]
       },
       chatRoomId: 7,
-      createDate: '2022-11-20 15:30:00',
+      createDate: '2025-12-20 19:47:01',
       customer: {
         birth: '1987-09-12',
         customerAuthenticationStatus: 'AUTHENTICATION_NOT_STARTED',
@@ -1106,18 +1106,18 @@ export const mockChatData = {
         remarks: {},
         userKey: 'userkey007'
       },
-      endTime: '2022-11-20 16:00:00',
+      endTime: '2025-12-21 02:58:14',
       iconUrl: 'https://aws.test.io/icon7',
       lastMessageInfo: {
         content: '주문 취소 부탁드립니다',
         createBy: 'customer7',
-        createDate: '2026-01-26T08:10:30.707Z',
+        createDate: '2025-12-31T16:56:28.000Z',
         gnbs: [],
         id: 6,
         messageId: 'msg007',
         messageType: 'MESSAGE',
         modifyBy: 'customer7',
-        modifyDate: '2026-01-26T08:10:30.707Z',
+        modifyDate: '2026-01-01T23:07:41.000Z',
         senderId: 7,
         senderName: '신준호',
         senderType: 'CUSTOMER'
@@ -1127,7 +1127,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'APPROVED',
         createBy: 'user7',
-        createDate: 20210310100000,
+        createDate: 20260110223834,
         data: {
           number1: '028889990',
           number2: '',
@@ -1136,12 +1136,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 7,
         modifyBy: 'user7',
-        modifyDate: 20210310100000,
+        modifyDate: 20260111054947,
         refusalMemo: ''
       },
       newMessage: false,
-      requestTime: '2022-11-20 15:30:00',
-      startTime: '2022-11-20 15:30:00',
+      requestTime: '2025-12-22 09:09:27',
+      startTime: '2025-12-23 16:20:40',
       status: 'SUMMARY_WAITING',
       takeOverMemo: '',
       ticketDispId: '#TWC_7',
@@ -1157,12 +1157,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user8',
-        createDate: 20210311110000,
+        createDate: 20260112120000,
         email: 'agent8@thewc.co.kr',
         id: 8,
         loginId: 'agent505',
         modifyBy: 'user8',
-        modifyDate: 20210311110000,
+        modifyDate: 20260113191113,
         name: '배수진',
         ticketAgentId: 1073,
         workingStatus: 'WORKING'
@@ -1170,12 +1170,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user8',
-        createDate: 20210311110000,
+        createDate: 20260114022226,
         email: 'agent8@thewc.co.kr',
         id: 8,
         loginId: 'agent505',
         modifyBy: 'user8',
-        modifyDate: 20210311110000,
+        modifyDate: 20260115093339,
         name: '배수진',
         ticketAgentId: 1073,
         workingStatus: 'WORKING'
@@ -1184,12 +1184,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user8',
-        createDate: 20210311110000,
+        createDate: 20251215164452,
         email: 'agent8@thewc.co.kr',
         id: 8,
         loginId: 'agent505',
         modifyBy: 'user8',
-        modifyDate: 20210311110000,
+        modifyDate: 20251216235505,
         name: '배수진',
         ticketAgentId: 1073,
         workingStatus: 'WORKING'
@@ -1225,7 +1225,7 @@ export const mockChatData = {
         displayName: '회원 정보',
         displayStatus: 'SHOW',
         id: 8,
-        modifyDate: '2021-06-22 10:00:00',
+        modifyDate: '2025-12-24 23:31:53',
         name: '회원정보',
         ordering: 8,
         subCategories: [
@@ -1237,14 +1237,14 @@ export const mockChatData = {
             combination: false,
             displayStatus: 'SHOW',
             id: 8,
-            modifyDate: '2021-06-22 10:00:00',
+            modifyDate: '2025-12-25 06:42:06',
             name: '정보변경',
             ordering: 1
           }
         ]
       },
       chatRoomId: 8,
-      createDate: '2022-11-21 10:00:00',
+      createDate: '2025-12-26 13:53:19',
       customer: {
         birth: '1993-04-18',
         customerAuthenticationStatus: 'AUTHENTICATED',
@@ -1265,13 +1265,13 @@ export const mockChatData = {
       lastMessageInfo: {
         content: '회원 정보 수정하고 싶어요',
         createBy: 'customer8',
-        createDate: '2026-01-26T09:00:00.707Z',
+        createDate: '2026-01-02T06:18:54.000Z',
         gnbs: [],
         id: 7,
         messageId: 'msg008',
         messageType: 'MESSAGE',
         modifyBy: 'customer8',
-        modifyDate: '2026-01-26T09:00:00.707Z',
+        modifyDate: '2026-01-03T13:29:07.000Z',
         senderId: 8,
         senderName: '조은지',
         senderType: 'CUSTOMER'
@@ -1281,7 +1281,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'APPROVED',
         createBy: 'user8',
-        createDate: 20210311110000,
+        createDate: 20251217060618,
         data: {
           number1: '023334445',
           number2: '',
@@ -1290,12 +1290,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 8,
         modifyBy: 'user8',
-        modifyDate: 20210311110000,
+        modifyDate: 20251218131731,
         refusalMemo: ''
       },
       newMessage: true,
-      requestTime: '2022-11-21 10:00:00',
-      startTime: '2022-11-21 10:00:00',
+      requestTime: '2025-12-27 20:04:32',
+      startTime: '2025-12-28 03:15:45',
       status: 'ACTIVE',
       takeOverMemo: '',
       ticketDispId: '#TWC_8',
@@ -1311,12 +1311,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'EAT_OUT',
         createBy: 'user9',
-        createDate: 20210312140000,
+        createDate: 20251219202844,
         email: 'agent9@thewc.co.kr',
         id: 9,
         loginId: 'agent606',
         modifyBy: 'user9',
-        modifyDate: 20210312140000,
+        modifyDate: 20251220033957,
         name: '황민석',
         ticketAgentId: 1074,
         workingStatus: 'EAT_OUT'
@@ -1324,12 +1324,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'EAT_OUT',
         createBy: 'user9',
-        createDate: 20210312140000,
+        createDate: 20251221105010,
         email: 'agent9@thewc.co.kr',
         id: 9,
         loginId: 'agent606',
         modifyBy: 'user9',
-        modifyDate: 20210312140000,
+        modifyDate: 20251222170123,
         name: '황민석',
         ticketAgentId: 1074,
         workingStatus: 'EAT_OUT'
@@ -1338,12 +1338,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'EAT_OUT',
         createBy: 'user9',
-        createDate: 20210312140000,
+        createDate: 20251223001236,
         email: 'agent9@thewc.co.kr',
         id: 9,
         loginId: 'agent606',
         modifyBy: 'user9',
-        modifyDate: 20210312140000,
+        modifyDate: 20251224072349,
         name: '황민석',
         ticketAgentId: 1074,
         workingStatus: 'EAT_OUT'
@@ -1379,13 +1379,13 @@ export const mockChatData = {
         displayName: '주문 확인',
         displayStatus: 'SHOW',
         id: 9,
-        modifyDate: '2021-06-23 14:20:00',
+        modifyDate: '2025-12-29 10:26:58',
         name: '주문확인',
         ordering: 9,
         subCategories: []
       },
       chatRoomId: 9,
-      createDate: '2022-11-22 14:20:00',
+      createDate: '2025-12-30 17:37:11',
       customer: {
         birth: '1989-11-05',
         customerAuthenticationStatus: 'AUTHENTICATION_NOT_STARTED',
@@ -1399,18 +1399,18 @@ export const mockChatData = {
         remarks: {},
         userKey: 'userkey009'
       },
-      endTime: '2022-11-22 14:50:00',
+      endTime: '2025-12-31 00:48:24',
       iconUrl: 'https://aws.test.io/icon9',
       lastMessageInfo: {
         content: '주문 상태 확인 부탁드립니다',
         createBy: 'agent9',
-        createDate: '2026-01-26T10:15:45.707Z',
+        createDate: '2026-01-04T20:40:20.000Z',
         gnbs: [],
         id: 8,
         messageId: 'msg009',
         messageType: 'MESSAGE',
         modifyBy: 'agent9',
-        modifyDate: '2026-01-26T10:15:45.707Z',
+        modifyDate: '2026-01-05T03:51:33.000Z',
         senderId: 9,
         senderName: '황민석',
         senderType: 'AGENT'
@@ -1420,7 +1420,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'WAITING_APPROVAL',
         createBy: 'user9',
-        createDate: 20210312140000,
+        createDate: 20251225143402,
         data: {
           number1: '025556667',
           number2: '',
@@ -1429,13 +1429,13 @@ export const mockChatData = {
         dataJson: 'string',
         id: 9,
         modifyBy: 'user9',
-        modifyDate: 20210312140000,
+        modifyDate: 20251226214515,
         refusalMemo: '재검토 필요'
       },
       newMessage: false,
-      requestTime: '2022-11-22 14:20:00',
-      startTime: '2022-11-22 14:20:00',
-      status: 'WAITING',
+      requestTime: '2026-01-01 07:59:37',
+      startTime: '2026-01-02 14:10:50',
+      status: 'HOLD',
       takeOverMemo: '상담 이관',
       ticketDispId: '#TWC_9',
       ticketId: 9,
@@ -1450,12 +1450,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user10',
-        createDate: 20210313160000,
+        createDate: 20251227045628,
         email: 'agent10@thewc.co.kr',
         id: 10,
         loginId: 'agent707',
         modifyBy: 'user10',
-        modifyDate: 20210313160000,
+        modifyDate: 20251228110741,
         name: '김다은',
         ticketAgentId: 1075,
         workingStatus: 'WORKING'
@@ -1463,12 +1463,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user10',
-        createDate: 20210313160000,
+        createDate: 20251229181854,
         email: 'agent10@thewc.co.kr',
         id: 10,
         loginId: 'agent707',
         modifyBy: 'user10',
-        modifyDate: 20210313160000,
+        modifyDate: 20251230012907,
         name: '김다은',
         ticketAgentId: 1075,
         workingStatus: 'WORKING'
@@ -1477,12 +1477,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user10',
-        createDate: 20210313160000,
+        createDate: 20251231084020,
         email: 'agent10@thewc.co.kr',
         id: 10,
         loginId: 'agent707',
         modifyBy: 'user10',
-        modifyDate: 20210313160000,
+        modifyDate: 20260101155133,
         name: '김다은',
         ticketAgentId: 1075,
         workingStatus: 'WORKING'
@@ -1518,7 +1518,7 @@ export const mockChatData = {
         displayName: '상품 추천',
         displayStatus: 'SHOW',
         id: 10,
-        modifyDate: '2021-06-24 16:00:00',
+        modifyDate: '2026-01-03 21:21:03',
         name: '상품추천',
         ordering: 10,
         subCategories: [
@@ -1530,14 +1530,14 @@ export const mockChatData = {
             combination: false,
             displayStatus: 'SHOW',
             id: 10,
-            modifyDate: '2021-06-24 16:00:00',
+            modifyDate: '2026-01-04 04:32:16',
             name: '추천',
             ordering: 1
           }
         ]
       },
       chatRoomId: 10,
-      createDate: '2022-11-23 16:00:00',
+      createDate: '2026-01-05 11:43:29',
       customer: {
         birth: '1994-06-22',
         customerAuthenticationStatus: 'AUTHENTICATED',
@@ -1558,7 +1558,7 @@ export const mockChatData = {
       lastMessageInfo: {
         content: '추천 상품 알려주세요',
         createBy: 'customer10',
-        createDate: '2026-01-26T11:30:15.707Z',
+        createDate: '2026-01-06T10:02:46.000Z',
         gnbs: [
           {
             text: '추천',
@@ -1569,7 +1569,7 @@ export const mockChatData = {
         messageId: 'msg010',
         messageType: 'MESSAGE',
         modifyBy: 'customer10',
-        modifyDate: '2026-01-26T11:30:15.707Z',
+        modifyDate: '2026-01-07T17:13:59.000Z',
         senderId: 10,
         senderName: '이하늘',
         senderType: 'CUSTOMER'
@@ -1579,7 +1579,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'APPROVED',
         createBy: 'user10',
-        createDate: 20210313160000,
+        createDate: 20260102220246,
         data: {
           number1: '029990001',
           number2: '',
@@ -1588,12 +1588,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 10,
         modifyBy: 'user10',
-        modifyDate: 20210313160000,
+        modifyDate: 20260103051359,
         refusalMemo: ''
       },
       newMessage: true,
-      requestTime: '2022-11-23 16:00:00',
-      startTime: '2022-11-23 16:00:00',
+      requestTime: '2026-01-06 18:54:42',
+      startTime: '2026-01-07 01:05:55',
       status: 'ACTIVE',
       takeOverMemo: '',
       ticketDispId: '#TWC_10',
@@ -1609,12 +1609,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'BREAK',
         createBy: 'user11',
-        createDate: 20210314120000,
+        createDate: 20260104122412,
         email: 'agent11@thewc.co.kr',
         id: 11,
         loginId: 'agent808',
         modifyBy: 'user11',
-        modifyDate: 20210314120000,
+        modifyDate: 20260105193525,
         name: '문지훈',
         ticketAgentId: 1076,
         workingStatus: 'BREAK'
@@ -1622,12 +1622,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'BREAK',
         createBy: 'user11',
-        createDate: 20210314120000,
+        createDate: 20260106024638,
         email: 'agent11@thewc.co.kr',
         id: 11,
         loginId: 'agent808',
         modifyBy: 'user11',
-        modifyDate: 20210314120000,
+        modifyDate: 20260107095751,
         name: '문지훈',
         ticketAgentId: 1076,
         workingStatus: 'BREAK'
@@ -1636,12 +1636,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'BREAK',
         createBy: 'user11',
-        createDate: 20210314120000,
+        createDate: 20260108160804,
         email: 'agent11@thewc.co.kr',
         id: 11,
         loginId: 'agent808',
         modifyBy: 'user11',
-        modifyDate: 20210314120000,
+        modifyDate: 20260109231917,
         name: '문지훈',
         ticketAgentId: 1076,
         workingStatus: 'BREAK'
@@ -1677,13 +1677,13 @@ export const mockChatData = {
         displayName: '배송 지연',
         displayStatus: 'SHOW',
         id: 11,
-        modifyDate: '2021-06-25 12:00:00',
+        modifyDate: '2026-01-08 08:16:08',
         name: '배송지연',
         ordering: 11,
         subCategories: []
       },
       chatRoomId: 11,
-      createDate: '2022-11-24 12:00:00',
+      createDate: '2026-01-09 15:27:21',
       customer: {
         birth: '1990-02-14',
         customerAuthenticationStatus: 'AUTHENTICATED',
@@ -1697,18 +1697,18 @@ export const mockChatData = {
         remarks: {},
         userKey: 'userkey011'
       },
-      endTime: '2022-11-24 12:30:00',
+      endTime: '2026-01-10 22:38:34',
       iconUrl: 'https://aws.test.io/icon11',
       lastMessageInfo: {
         content: '배송이 지연되고 있어요',
         createBy: 'customer11',
-        createDate: '2026-01-26T12:45:30.707Z',
+        createDate: '2026-01-08T00:24:12.000Z',
         gnbs: [],
         id: 10,
         messageId: 'msg011',
         messageType: 'MESSAGE',
         modifyBy: 'customer11',
-        modifyDate: '2026-01-26T12:45:30.707Z',
+        modifyDate: '2026-01-09T07:35:25.000Z',
         senderId: 11,
         senderName: '백승우',
         senderType: 'CUSTOMER'
@@ -1718,7 +1718,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'APPROVED',
         createBy: 'user11',
-        createDate: 20210314120000,
+        createDate: 20260110063030,
         data: {
           number1: '021112233',
           number2: '',
@@ -1727,12 +1727,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 11,
         modifyBy: 'user11',
-        modifyDate: 20210314120000,
+        modifyDate: 20260111134143,
         refusalMemo: ''
       },
       newMessage: false,
-      requestTime: '2022-11-24 12:00:00',
-      startTime: '2022-11-24 12:00:00',
+      requestTime: '2026-01-11 05:49:47',
+      startTime: '2026-01-12 12:00:00',
       status: 'COMPLETED',
       takeOverMemo: '',
       ticketDispId: '#TWC_11',
@@ -1748,12 +1748,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user12',
-        createDate: 20210315100000,
+        createDate: 20260112205256,
         email: 'agent12@thewc.co.kr',
         id: 12,
         loginId: 'agent909',
         modifyBy: 'user12',
-        modifyDate: 20210315100000,
+        modifyDate: 20260113030309,
         name: '신유진',
         ticketAgentId: 1077,
         workingStatus: 'WORKING'
@@ -1761,12 +1761,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user12',
-        createDate: 20210315100000,
+        createDate: 20260114101422,
         email: 'agent12@thewc.co.kr',
         id: 12,
         loginId: 'agent909',
         modifyBy: 'user12',
-        modifyDate: 20210315100000,
+        modifyDate: 20260115172535,
         name: '신유진',
         ticketAgentId: 1077,
         workingStatus: 'WORKING'
@@ -1775,12 +1775,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user12',
-        createDate: 20210315100000,
+        createDate: 20251215003648,
         email: 'agent12@thewc.co.kr',
         id: 12,
         loginId: 'agent909',
         modifyBy: 'user12',
-        modifyDate: 20210315100000,
+        modifyDate: 20251216074701,
         name: '신유진',
         ticketAgentId: 1077,
         workingStatus: 'WORKING'
@@ -1816,7 +1816,7 @@ export const mockChatData = {
         displayName: '상품 불만',
         displayStatus: 'SHOW',
         id: 12,
-        modifyDate: '2021-06-26 10:30:00',
+        modifyDate: '2026-01-13 19:11:13',
         name: '상품불만',
         ordering: 12,
         subCategories: [
@@ -1828,14 +1828,14 @@ export const mockChatData = {
             combination: false,
             displayStatus: 'SHOW',
             id: 12,
-            modifyDate: '2021-06-26 10:30:00',
+            modifyDate: '2026-01-14 02:22:26',
             name: '불만',
             ordering: 1
           }
         ]
       },
       chatRoomId: 12,
-      createDate: '2022-11-25 10:30:00',
+      createDate: '2026-01-15 09:33:39',
       customer: {
         birth: '1986-08-30',
         customerAuthenticationStatus: 'AUTHENTICATION_NOT_STARTED',
@@ -1854,13 +1854,13 @@ export const mockChatData = {
       lastMessageInfo: {
         content: '상품이 불량이에요',
         createBy: 'customer12',
-        createDate: '2026-01-26T13:20:45.707Z',
+        createDate: '2026-01-10T14:46:38.000Z',
         gnbs: [],
         id: 11,
         messageId: 'msg012',
         messageType: 'MESSAGE',
         modifyBy: 'customer12',
-        modifyDate: '2026-01-26T13:20:45.707Z',
+        modifyDate: '2026-01-11T21:57:51.000Z',
         senderId: 12,
         senderName: '최수빈',
         senderType: 'CUSTOMER'
@@ -1870,7 +1870,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'APPROVED',
         createBy: 'user12',
-        createDate: 20210315100000,
+        createDate: 20251217145814,
         data: {
           number1: '022223334',
           number2: '',
@@ -1879,12 +1879,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 12,
         modifyBy: 'user12',
-        modifyDate: 20210315100000,
+        modifyDate: 20251218210927,
         refusalMemo: ''
       },
       newMessage: true,
-      requestTime: '2022-11-25 10:30:00',
-      startTime: '2022-11-25 10:30:00',
+      requestTime: '2025-12-15 16:44:52',
+      startTime: '2025-12-16 23:55:05',
       status: 'ACTIVE',
       takeOverMemo: '',
       ticketDispId: '#TWC_12',
@@ -1900,12 +1900,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'EAT_OUT',
         createBy: 'user13',
-        createDate: 20210316140000,
+        createDate: 20251219042040,
         email: 'agent13@thewc.co.kr',
         id: 13,
         loginId: 'agent010',
         modifyBy: 'user13',
-        modifyDate: 20210316140000,
+        modifyDate: 20251220113153,
         name: '장혜진',
         ticketAgentId: 1078,
         workingStatus: 'EAT_OUT'
@@ -1913,12 +1913,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'EAT_OUT',
         createBy: 'user13',
-        createDate: 20210316140000,
+        createDate: 20251221184206,
         email: 'agent13@thewc.co.kr',
         id: 13,
         loginId: 'agent010',
         modifyBy: 'user13',
-        modifyDate: 20210316140000,
+        modifyDate: 20251222015319,
         name: '장혜진',
         ticketAgentId: 1078,
         workingStatus: 'EAT_OUT'
@@ -1927,12 +1927,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'EAT_OUT',
         createBy: 'user13',
-        createDate: 20210316140000,
+        createDate: 20251223080432,
         email: 'agent13@thewc.co.kr',
         id: 13,
         loginId: 'agent010',
         modifyBy: 'user13',
-        modifyDate: 20210316140000,
+        modifyDate: 20251224151545,
         name: '장혜진',
         ticketAgentId: 1078,
         workingStatus: 'EAT_OUT'
@@ -1968,13 +1968,13 @@ export const mockChatData = {
         displayName: '쿠폰 사용',
         displayStatus: 'SHOW',
         id: 13,
-        modifyDate: '2021-06-27 14:00:00',
+        modifyDate: '2025-12-17 06:06:18',
         name: '쿠폰사용',
         ordering: 13,
         subCategories: []
       },
       chatRoomId: 13,
-      createDate: '2022-11-26 14:00:00',
+      createDate: '2025-12-18 13:17:31',
       customer: {
         birth: '1992-12-03',
         customerAuthenticationStatus: 'AUTHENTICATED',
@@ -1990,18 +1990,18 @@ export const mockChatData = {
         },
         userKey: 'userkey013'
       },
-      endTime: '2022-11-26 14:30:00',
+      endTime: '2025-12-19 20:28:44',
       iconUrl: 'https://aws.test.io/icon13',
       lastMessageInfo: {
         content: '쿠폰 적용이 안 되네요',
         createBy: 'customer13',
-        createDate: '2026-01-26T14:00:00.707Z',
+        createDate: '2026-01-12T04:08:04.000Z',
         gnbs: [],
         id: 12,
         messageId: 'msg013',
         messageType: 'MESSAGE',
         modifyBy: 'customer13',
-        modifyDate: '2026-01-26T14:00:00.707Z',
+        modifyDate: '2026-01-13T11:19:17.000Z',
         senderId: 13,
         senderName: '윤태영',
         senderType: 'CUSTOMER'
@@ -2011,7 +2011,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'WAITING_APPROVAL',
         createBy: 'user13',
-        createDate: 20210316140000,
+        createDate: 20251225222658,
         data: {
           number1: '023334445',
           number2: '',
@@ -2020,12 +2020,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 13,
         modifyBy: 'user13',
-        modifyDate: 20210316140000,
+        modifyDate: 20251226053711,
         refusalMemo: '쿠폰 정보 확인 필요'
       },
       newMessage: false,
-      requestTime: '2022-11-26 14:00:00',
-      startTime: '2022-11-26 14:00:00',
+      requestTime: '2025-12-20 03:39:57',
+      startTime: '2025-12-21 10:50:10',
       status: 'TAKE_OVER_ROOM',
       takeOverMemo: '쿠폰 담당자로 이관',
       ticketDispId: '#TWC_13',
@@ -2041,12 +2041,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user14',
-        createDate: 20210317110000,
+        createDate: 20251227124824,
         email: 'agent14@thewc.co.kr',
         id: 14,
         loginId: 'agent111',
         modifyBy: 'user14',
-        modifyDate: 20210317110000,
+        modifyDate: 20251228195937,
         name: '정민재',
         ticketAgentId: 1079,
         workingStatus: 'WORKING'
@@ -2054,12 +2054,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user14',
-        createDate: 20210317110000,
+        createDate: 20251229021050,
         email: 'agent14@thewc.co.kr',
         id: 14,
         loginId: 'agent111',
         modifyBy: 'user14',
-        modifyDate: 20210317110000,
+        modifyDate: 20251230092103,
         name: '정민재',
         ticketAgentId: 1079,
         workingStatus: 'WORKING'
@@ -2068,12 +2068,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user14',
-        createDate: 20210317110000,
+        createDate: 20251231163216,
         email: 'agent14@thewc.co.kr',
         id: 14,
         loginId: 'agent111',
         modifyBy: 'user14',
-        modifyDate: 20210317110000,
+        modifyDate: 20260101234329,
         name: '정민재',
         ticketAgentId: 1079,
         workingStatus: 'WORKING'
@@ -2109,7 +2109,7 @@ export const mockChatData = {
         displayName: 'A/S 문의',
         displayStatus: 'SHOW',
         id: 14,
-        modifyDate: '2021-06-28 11:15:00',
+        modifyDate: '2025-12-22 17:01:23',
         name: 'A/S문의',
         ordering: 14,
         subCategories: [
@@ -2121,14 +2121,14 @@ export const mockChatData = {
             combination: false,
             displayStatus: 'SHOW',
             id: 14,
-            modifyDate: '2021-06-28 11:15:00',
+            modifyDate: '2025-12-23 00:12:36',
             name: 'A/S',
             ordering: 1
           }
         ]
       },
       chatRoomId: 14,
-      createDate: '2022-11-27 11:15:00',
+      createDate: '2025-12-24 07:23:49',
       customer: {
         birth: '1988-05-19',
         customerAuthenticationStatus: 'AUTHENTICATED',
@@ -2149,13 +2149,13 @@ export const mockChatData = {
       lastMessageInfo: {
         content: 'A/S 신청하고 싶어요',
         createBy: 'customer14',
-        createDate: '2026-01-26T15:15:30.707Z',
+        createDate: '2026-01-14T18:30:30.000Z',
         gnbs: [],
         id: 13,
         messageId: 'msg014',
         messageType: 'MESSAGE',
         modifyBy: 'customer14',
-        modifyDate: '2026-01-26T15:15:30.707Z',
+        modifyDate: '2026-01-15T01:41:43.000Z',
         senderId: 14,
         senderName: '한지원',
         senderType: 'CUSTOMER'
@@ -2165,7 +2165,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'APPROVED',
         createBy: 'user14',
-        createDate: 20210317110000,
+        createDate: 20260102065442,
         data: {
           number1: '024445556',
           number2: '',
@@ -2174,12 +2174,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 14,
         modifyBy: 'user14',
-        modifyDate: 20210317110000,
+        modifyDate: 20260103130555,
         refusalMemo: ''
       },
       newMessage: true,
-      requestTime: '2022-11-27 11:15:00',
-      startTime: '2022-11-27 11:15:00',
+      requestTime: '2025-12-25 14:34:02',
+      startTime: '2025-12-26 21:45:15',
       status: 'ACTIVE',
       takeOverMemo: '',
       ticketDispId: '#TWC_14',
@@ -2195,12 +2195,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'BREAK',
         createBy: 'user15',
-        createDate: 20210318150000,
+        createDate: 20260104201608,
         email: 'agent15@thewc.co.kr',
         id: 15,
         loginId: 'agent212',
         modifyBy: 'user15',
-        modifyDate: 20210318150000,
+        modifyDate: 20260105032721,
         name: '김현수',
         ticketAgentId: 1080,
         workingStatus: 'BREAK'
@@ -2208,12 +2208,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'BREAK',
         createBy: 'user15',
-        createDate: 20210318150000,
+        createDate: 20260106103834,
         email: 'agent15@thewc.co.kr',
         id: 15,
         loginId: 'agent212',
         modifyBy: 'user15',
-        modifyDate: 20210318150000,
+        modifyDate: 20260107174947,
         name: '김현수',
         ticketAgentId: 1080,
         workingStatus: 'BREAK'
@@ -2222,12 +2222,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'BREAK',
         createBy: 'user15',
-        createDate: 20210318150000,
+        createDate: 20260108000000,
         email: 'agent15@thewc.co.kr',
         id: 15,
         loginId: 'agent212',
         modifyBy: 'user15',
-        modifyDate: 20210318150000,
+        modifyDate: 20260109071113,
         name: '김현수',
         ticketAgentId: 1080,
         workingStatus: 'BREAK'
@@ -2263,13 +2263,13 @@ export const mockChatData = {
         displayName: '이벤트 문의',
         displayStatus: 'SHOW',
         id: 15,
-        modifyDate: '2021-06-29 15:30:00',
+        modifyDate: '2025-12-27 04:56:28',
         name: '이벤트문의',
         ordering: 15,
         subCategories: []
       },
       chatRoomId: 15,
-      createDate: '2022-11-28 15:30:00',
+      createDate: '2025-12-28 11:07:41',
       customer: {
         birth: '1991-09-25',
         customerAuthenticationStatus: 'AUTHENTICATION_NOT_STARTED',
@@ -2283,18 +2283,18 @@ export const mockChatData = {
         remarks: {},
         userKey: 'userkey015'
       },
-      endTime: '2022-11-28 16:00:00',
+      endTime: '2025-12-29 18:18:54',
       iconUrl: 'https://aws.test.io/icon15',
       lastMessageInfo: {
         content: '이벤트 참여 방법 알려주세요',
         createBy: 'agent15',
-        createDate: '2026-01-26T16:30:15.707Z',
+        createDate: '2025-12-15T08:52:56.000Z',
         gnbs: [],
         id: 14,
         messageId: 'msg015',
         messageType: 'MESSAGE',
         modifyBy: 'agent15',
-        modifyDate: '2026-01-26T16:30:15.707Z',
+        modifyDate: '2025-12-16T15:03:09.000Z',
         senderId: 15,
         senderName: '김현수',
         senderType: 'AGENT'
@@ -2304,7 +2304,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'APPROVED',
         createBy: 'user15',
-        createDate: 20210318150000,
+        createDate: 20260110142226,
         data: {
           number1: '025556667',
           number2: '',
@@ -2313,12 +2313,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 15,
         modifyBy: 'user15',
-        modifyDate: 20210318150000,
+        modifyDate: 20260111213339,
         refusalMemo: ''
       },
       newMessage: false,
-      requestTime: '2022-11-28 15:30:00',
-      startTime: '2022-11-28 15:30:00',
+      requestTime: '2025-12-30 01:29:07',
+      startTime: '2025-12-31 08:40:20',
       status: 'SUMMARY_WAITING',
       takeOverMemo: '',
       ticketDispId: '#TWC_15',
@@ -2334,12 +2334,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user16',
-        createDate: 20210319100000,
+        createDate: 20260112044452,
         email: 'agent16@thewc.co.kr',
         id: 16,
         loginId: 'agent313',
         modifyBy: 'user16',
-        modifyDate: 20210319100000,
+        modifyDate: 20260113115505,
         name: '이서아',
         ticketAgentId: 1081,
         workingStatus: 'WORKING'
@@ -2347,12 +2347,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user16',
-        createDate: 20210319100000,
+        createDate: 20260114180618,
         email: 'agent16@thewc.co.kr',
         id: 16,
         loginId: 'agent313',
         modifyBy: 'user16',
-        modifyDate: 20210319100000,
+        modifyDate: 20260115011731,
         name: '이서아',
         ticketAgentId: 1081,
         workingStatus: 'WORKING'
@@ -2361,12 +2361,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user16',
-        createDate: 20210319100000,
+        createDate: 20251215082844,
         email: 'agent16@thewc.co.kr',
         id: 16,
         loginId: 'agent313',
         modifyBy: 'user16',
-        modifyDate: 20210319100000,
+        modifyDate: 20251216153957,
         name: '이서아',
         ticketAgentId: 1081,
         workingStatus: 'WORKING'
@@ -2402,7 +2402,7 @@ export const mockChatData = {
         displayName: '교환 신청',
         displayStatus: 'SHOW',
         id: 16,
-        modifyDate: '2021-06-30 10:00:00',
+        modifyDate: '2026-01-01 15:51:33',
         name: '교환신청',
         ordering: 16,
         subCategories: [
@@ -2414,14 +2414,14 @@ export const mockChatData = {
             combination: false,
             displayStatus: 'SHOW',
             id: 16,
-            modifyDate: '2021-06-30 10:00:00',
+            modifyDate: '2026-01-02 22:02:46',
             name: '교환',
             ordering: 1
           }
         ]
       },
       chatRoomId: 16,
-      createDate: '2022-11-29 10:00:00',
+      createDate: '2026-01-03 05:13:59',
       customer: {
         birth: '1993-07-11',
         customerAuthenticationStatus: 'AUTHENTICATED',
@@ -2442,13 +2442,13 @@ export const mockChatData = {
       lastMessageInfo: {
         content: '사이즈 교환하고 싶어요',
         createBy: 'customer16',
-        createDate: '2026-01-26T17:00:45.707Z',
+        createDate: '2025-12-17T22:14:22.000Z',
         gnbs: [],
         id: 15,
         messageId: 'msg016',
         messageType: 'MESSAGE',
         modifyBy: 'customer16',
-        modifyDate: '2026-01-26T17:00:45.707Z',
+        modifyDate: '2025-12-18T05:25:35.000Z',
         senderId: 16,
         senderName: '박서연',
         senderType: 'CUSTOMER'
@@ -2458,7 +2458,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'APPROVED',
         createBy: 'user16',
-        createDate: 20210319100000,
+        createDate: 20251217225010,
         data: {
           number1: '026667778',
           number2: '',
@@ -2467,12 +2467,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 16,
         modifyBy: 'user16',
-        modifyDate: 20210319100000,
+        modifyDate: 20251218050123,
         refusalMemo: ''
       },
       newMessage: true,
-      requestTime: '2022-11-29 10:00:00',
-      startTime: '2022-11-29 10:00:00',
+      requestTime: '2026-01-04 12:24:12',
+      startTime: '2026-01-05 19:35:25',
       status: 'ACTIVE',
       takeOverMemo: '',
       ticketDispId: '#TWC_16',
@@ -2488,12 +2488,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'EAT_OUT',
         createBy: 'user17',
-        createDate: 20210320120000,
+        createDate: 20251219121236,
         email: 'agent17@thewc.co.kr',
         id: 17,
         loginId: 'agent414',
         modifyBy: 'user17',
-        modifyDate: 20210320120000,
+        modifyDate: 20251220192349,
         name: '최도현',
         ticketAgentId: 1082,
         workingStatus: 'EAT_OUT'
@@ -2501,12 +2501,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'EAT_OUT',
         createBy: 'user17',
-        createDate: 20210320120000,
+        createDate: 20251221023402,
         email: 'agent17@thewc.co.kr',
         id: 17,
         loginId: 'agent414',
         modifyBy: 'user17',
-        modifyDate: 20210320120000,
+        modifyDate: 20251222094515,
         name: '최도현',
         ticketAgentId: 1082,
         workingStatus: 'EAT_OUT'
@@ -2515,12 +2515,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'EAT_OUT',
         createBy: 'user17',
-        createDate: 20210320120000,
+        createDate: 20251223165628,
         email: 'agent17@thewc.co.kr',
         id: 17,
         loginId: 'agent414',
         modifyBy: 'user17',
-        modifyDate: 20210320120000,
+        modifyDate: 20251224230741,
         name: '최도현',
         ticketAgentId: 1082,
         workingStatus: 'EAT_OUT'
@@ -2556,13 +2556,13 @@ export const mockChatData = {
         displayName: '환불 신청',
         displayStatus: 'SHOW',
         id: 17,
-        modifyDate: '2021-07-01 12:00:00',
+        modifyDate: '2026-01-06 02:46:38',
         name: '환불신청',
         ordering: 17,
         subCategories: []
       },
       chatRoomId: 17,
-      createDate: '2022-11-30 12:00:00',
+      createDate: '2026-01-07 09:57:51',
       customer: {
         birth: '1987-10-17',
         customerAuthenticationStatus: 'AUTHENTICATION_NOT_STARTED',
@@ -2576,18 +2576,18 @@ export const mockChatData = {
         remarks: {},
         userKey: 'userkey017'
       },
-      endTime: '2022-11-30 12:30:00',
+      endTime: '2026-01-08 16:08:04',
       iconUrl: 'https://aws.test.io/icon17',
       lastMessageInfo: {
         content: '환불 신청하고 싶습니다',
         createBy: 'customer17',
-        createDate: '2026-01-26T18:15:00.707Z',
+        createDate: '2025-12-19T12:36:48.000Z',
         gnbs: [],
         id: 16,
         messageId: 'msg017',
         messageType: 'MESSAGE',
         modifyBy: 'customer17',
-        modifyDate: '2026-01-26T18:15:00.707Z',
+        modifyDate: '2025-12-20T19:47:01.000Z',
         senderId: 17,
         senderName: '안준호',
         senderType: 'CUSTOMER'
@@ -2597,7 +2597,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'WAITING_APPROVAL',
         createBy: 'user17',
-        createDate: 20210320120000,
+        createDate: 20251225061854,
         data: {
           number1: '027778889',
           number2: '',
@@ -2606,12 +2606,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 17,
         modifyBy: 'user17',
-        modifyDate: 20210320120000,
+        modifyDate: 20251226132907,
         refusalMemo: '환불 정책 확인 필요'
       },
       newMessage: false,
-      requestTime: '2022-11-30 12:00:00',
-      startTime: '2022-11-30 12:00:00',
+      requestTime: '2026-01-09 23:19:17',
+      startTime: '2026-01-10 06:30:30',
       status: 'TAKE_OVER_ROOM',
       takeOverMemo: '환불 담당자로 이관',
       ticketDispId: '#TWC_17',
@@ -2627,12 +2627,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user18',
-        createDate: 20210321140000,
+        createDate: 20251227204020,
         email: 'agent18@thewc.co.kr',
         id: 18,
         loginId: 'agent515',
         modifyBy: 'user18',
-        modifyDate: 20210321140000,
+        modifyDate: 20251228035133,
         name: '윤지우',
         ticketAgentId: 1083,
         workingStatus: 'WORKING'
@@ -2640,12 +2640,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user18',
-        createDate: 20210321140000,
+        createDate: 20251229100246,
         email: 'agent18@thewc.co.kr',
         id: 18,
         loginId: 'agent515',
         modifyBy: 'user18',
-        modifyDate: 20210321140000,
+        modifyDate: 20251230171359,
         name: '윤지우',
         ticketAgentId: 1083,
         workingStatus: 'WORKING'
@@ -2654,12 +2654,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user18',
-        createDate: 20210321140000,
+        createDate: 20251231002412,
         email: 'agent18@thewc.co.kr',
         id: 18,
         loginId: 'agent515',
         modifyBy: 'user18',
-        modifyDate: 20210321140000,
+        modifyDate: 20260101073525,
         name: '윤지우',
         ticketAgentId: 1083,
         workingStatus: 'WORKING'
@@ -2695,7 +2695,7 @@ export const mockChatData = {
         displayName: '상품 추가 구매',
         displayStatus: 'SHOW',
         id: 18,
-        modifyDate: '2021-07-02 14:30:00',
+        modifyDate: '2026-01-11 13:41:43',
         name: '상품추가구매',
         ordering: 18,
         subCategories: [
@@ -2707,14 +2707,14 @@ export const mockChatData = {
             combination: false,
             displayStatus: 'SHOW',
             id: 18,
-            modifyDate: '2021-07-02 14:30:00',
+            modifyDate: '2026-01-12 20:52:56',
             name: '추가구매',
             ordering: 1
           }
         ]
       },
       chatRoomId: 18,
-      createDate: '2022-12-01 14:30:00',
+      createDate: '2026-01-13 03:03:09',
       customer: {
         birth: '1994-01-28',
         customerAuthenticationStatus: 'AUTHENTICATED',
@@ -2735,13 +2735,13 @@ export const mockChatData = {
       lastMessageInfo: {
         content: '같은 상품 더 주문하고 싶어요',
         createBy: 'customer18',
-        createDate: '2026-01-26T19:00:30.707Z',
+        createDate: '2025-12-21T02:58:14.000Z',
         gnbs: [],
         id: 17,
         messageId: 'msg018',
         messageType: 'MESSAGE',
         modifyBy: 'customer18',
-        modifyDate: '2026-01-26T19:00:30.707Z',
+        modifyDate: '2025-12-22T09:09:27.000Z',
         senderId: 18,
         senderName: '김나은',
         senderType: 'CUSTOMER'
@@ -2751,7 +2751,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'APPROVED',
         createBy: 'user18',
-        createDate: 20210321140000,
+        createDate: 20260102144638,
         data: {
           number1: '028889990',
           number2: '',
@@ -2760,12 +2760,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 18,
         modifyBy: 'user18',
-        modifyDate: 20210321140000,
+        modifyDate: 20260103215751,
         refusalMemo: ''
       },
       newMessage: true,
-      requestTime: '2022-12-01 14:30:00',
-      startTime: '2022-12-01 14:30:00',
+      requestTime: '2026-01-14 10:14:22',
+      startTime: '2026-01-15 17:25:35',
       status: 'ACTIVE',
       takeOverMemo: '',
       ticketDispId: '#TWC_18',
@@ -2781,12 +2781,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'BREAK',
         createBy: 'user19',
-        createDate: 20210322100000,
+        createDate: 20260104040804,
         email: 'agent19@thewc.co.kr',
         id: 19,
         loginId: 'agent616',
         modifyBy: 'user19',
-        modifyDate: 20210322100000,
+        modifyDate: 20260105111917,
         name: '강태민',
         ticketAgentId: 1084,
         workingStatus: 'BREAK'
@@ -2794,12 +2794,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'BREAK',
         createBy: 'user19',
-        createDate: 20210322100000,
+        createDate: 20260106183030,
         email: 'agent19@thewc.co.kr',
         id: 19,
         loginId: 'agent616',
         modifyBy: 'user19',
-        modifyDate: 20210322100000,
+        modifyDate: 20260107014143,
         name: '강태민',
         ticketAgentId: 1084,
         workingStatus: 'BREAK'
@@ -2808,12 +2808,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'BREAK',
         createBy: 'user19',
-        createDate: 20210322100000,
+        createDate: 20260108085256,
         email: 'agent19@thewc.co.kr',
         id: 19,
         loginId: 'agent616',
         modifyBy: 'user19',
-        modifyDate: 20210322100000,
+        modifyDate: 20260109150309,
         name: '강태민',
         ticketAgentId: 1084,
         workingStatus: 'BREAK'
@@ -2849,13 +2849,13 @@ export const mockChatData = {
         displayName: '포인트 문의',
         displayStatus: 'SHOW',
         id: 19,
-        modifyDate: '2021-07-03 10:00:00',
+        modifyDate: '2025-12-15 00:36:48',
         name: '포인트문의',
         ordering: 19,
         subCategories: []
       },
       chatRoomId: 19,
-      createDate: '2022-12-02 10:00:00',
+      createDate: '2025-12-16 07:47:01',
       customer: {
         birth: '1990-06-09',
         customerAuthenticationStatus: 'AUTHENTICATED',
@@ -2871,18 +2871,18 @@ export const mockChatData = {
         },
         userKey: 'userkey019'
       },
-      endTime: '2022-12-02 10:30:00',
+      endTime: '2025-12-17 14:58:14',
       iconUrl: 'https://aws.test.io/icon19',
       lastMessageInfo: {
         content: '포인트 사용 방법 알려주세요',
         createBy: 'agent19',
-        createDate: '2026-01-26T20:30:15.707Z',
+        createDate: '2025-12-23T16:20:40.000Z',
         gnbs: [],
         id: 18,
         messageId: 'msg019',
         messageType: 'MESSAGE',
         modifyBy: 'agent19',
-        modifyDate: '2026-01-26T20:30:15.707Z',
+        modifyDate: '2025-12-24T23:31:53.000Z',
         senderId: 19,
         senderName: '강태민',
         senderType: 'AGENT'
@@ -2892,7 +2892,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'APPROVED',
         createBy: 'user19',
-        createDate: 20210322100000,
+        createDate: 20260110221422,
         data: {
           number1: '029990001',
           number2: '',
@@ -2901,12 +2901,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 19,
         modifyBy: 'user19',
-        modifyDate: 20210322100000,
+        modifyDate: 20260111052535,
         refusalMemo: ''
       },
       newMessage: false,
-      requestTime: '2022-12-02 10:00:00',
-      startTime: '2022-12-02 10:00:00',
+      requestTime: '2025-12-18 21:09:27',
+      startTime: '2025-12-19 04:20:40',
       status: 'SUMMARY_WAITING',
       takeOverMemo: '',
       ticketDispId: '#TWC_19',
@@ -2922,12 +2922,12 @@ export const mockChatData = {
       afterAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user20',
-        createDate: 20210323160000,
+        createDate: 20260112123648,
         email: 'agent20@thewc.co.kr',
         id: 20,
         loginId: 'agent717',
         modifyBy: 'user20',
-        modifyDate: 20210323160000,
+        modifyDate: 20260113194701,
         name: '서민지',
         ticketAgentId: 1085,
         workingStatus: 'WORKING'
@@ -2935,12 +2935,12 @@ export const mockChatData = {
       agent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user20',
-        createDate: 20210323160000,
+        createDate: 20260114025814,
         email: 'agent20@thewc.co.kr',
         id: 20,
         loginId: 'agent717',
         modifyBy: 'user20',
-        modifyDate: 20210323160000,
+        modifyDate: 20260115090927,
         name: '서민지',
         ticketAgentId: 1085,
         workingStatus: 'WORKING'
@@ -2949,12 +2949,12 @@ export const mockChatData = {
       beforeAgent: {
         callWorkingStatus: 'WORKING',
         createBy: 'user20',
-        createDate: 20210323160000,
+        createDate: 20251215162040,
         email: 'agent20@thewc.co.kr',
         id: 20,
         loginId: 'agent717',
         modifyBy: 'user20',
-        modifyDate: 20210323160000,
+        modifyDate: 20251216233153,
         name: '서민지',
         ticketAgentId: 1085,
         workingStatus: 'WORKING'
@@ -2990,7 +2990,7 @@ export const mockChatData = {
         displayName: '기타',
         displayStatus: 'SHOW',
         id: 20,
-        modifyDate: '2021-07-04 16:00:00',
+        modifyDate: '2025-12-20 11:31:53',
         name: '기타',
         ordering: 20,
         subCategories: [
@@ -3002,14 +3002,14 @@ export const mockChatData = {
             combination: false,
             displayStatus: 'SHOW',
             id: 20,
-            modifyDate: '2021-07-04 16:00:00',
+            modifyDate: '2025-12-21 18:42:06',
             name: '기타문의',
             ordering: 1
           }
         ]
       },
       chatRoomId: 20,
-      createDate: '2022-12-03 16:00:00',
+      createDate: '2025-12-22 01:53:19',
       customer: {
         birth: '1995-03-22',
         customerAuthenticationStatus: 'AUTHENTICATED',
@@ -3030,7 +3030,7 @@ export const mockChatData = {
       lastMessageInfo: {
         content: '다른 문의사항이 있어요',
         createBy: 'customer20',
-        createDate: '2026-01-26T21:45:00.707Z',
+        createDate: '2025-12-25T06:42:06.000Z',
         gnbs: [
           {
             text: '확인',
@@ -3041,7 +3041,7 @@ export const mockChatData = {
         messageId: 'msg020',
         messageType: 'MESSAGE',
         modifyBy: 'customer20',
-        modifyDate: '2026-01-26T21:45:00.707Z',
+        modifyDate: '2025-12-26T13:53:19.000Z',
         senderId: 20,
         senderName: '정하린',
         senderType: 'CUSTOMER'
@@ -3051,7 +3051,7 @@ export const mockChatData = {
         channelStatus: 'ENABLE',
         channelStatusType: 'APPROVED',
         createBy: 'user20',
-        createDate: 20210323160000,
+        createDate: 20251217064206,
         data: {
           number1: '020000111',
           number2: '',
@@ -3060,12 +3060,12 @@ export const mockChatData = {
         dataJson: 'string',
         id: 20,
         modifyBy: 'user20',
-        modifyDate: 20210323160000,
+        modifyDate: 20251218135319,
         refusalMemo: ''
       },
       newMessage: true,
-      requestTime: '2022-12-03 16:00:00',
-      startTime: '2022-12-03 16:00:00',
+      requestTime: '2025-12-23 08:04:32',
+      startTime: '2025-12-24 15:15:45',
       status: 'ACTIVE',
       takeOverMemo: '',
       ticketDispId: '#TWC_20',
@@ -3076,10 +3076,304 @@ export const mockChatData = {
           value: 'OTH-001'
         }
       ]
+    },
+    {
+      afterAgent: null,
+      agent: null,
+      assignedRooms: null,
+      beforeAgent: null,
+      beforeStatus: null,
+      brand: {
+        brandIcon: 'https://i.ibb.co/hR0V4F8B/1.jpg',
+        brandId: 0,
+        businessLicense: 'https://domain/path/kAMxABbLMy.jpg',
+        businessNumber: '111-22-33333',
+        callType: 'KT',
+        displayStatus: 'SHOW',
+        distributionOption: 'AGENT_PICK',
+        expireTime: 12,
+        homepageUrl: 'https://www.thecloudgate.io/member',
+        id: 1,
+        introduce: '안녕하세요.',
+        managerContact: '01012345678',
+        name: '클게_데브',
+        outOfWorkingStatus: true,
+        useAgentAttendance: true,
+        useBanWord: true,
+        useCounselingCategory: true,
+        waitingMessageSend: true,
+        whiteIpUse: true
+      },
+      category: {
+        buttonType: 'TEXT',
+        categoryDescription: '안녕하세요. 도움이 필요하신가요?',
+        categoryKey: '기타문의',
+        categoryType: 'TALK',
+        combination: true,
+        displayName: '기타 문의',
+        displayStatus: 'SHOW',
+        id: 21,
+        modifyDate: '2025-12-20 10:00:00',
+        name: '기타문의',
+        ordering: 21,
+        subCategories: []
+      },
+      chatRoomId: 21,
+      createDate: '2025-12-28 14:30:00',
+      customer: {
+        birth: '1990-01-01',
+        customerAuthenticationStatus: 'AUTHENTICATION_NOT_STARTED',
+        email: 'waiting1@example.com',
+        gender: 'MALE',
+        id: 21,
+        memo: '대기중 고객',
+        name: '대기고객1',
+        phoneNumber: '01011112222',
+        ratingAverage: null,
+        remarks: {},
+        userKey: 'waiting_user_001'
+      },
+      endTime: null,
+      iconUrl: 'https://aws.test.io',
+      lastMessageInfo: {
+        content: '대기중인 상담입니다.',
+        createBy: 'customer21',
+        createDate: '2025-12-28T14:30:00.000Z',
+        gnbs: [],
+        id: 20,
+        messageId: 'msg021',
+        messageType: 'MESSAGE',
+        modifyBy: 'customer21',
+        modifyDate: '2025-12-28T14:30:00.000Z',
+        senderId: 21,
+        senderName: '대기고객1',
+        senderType: 'CUSTOMER'
+      },
+      moduleChannel: {
+        channelName: 'WEB_CHAT',
+        channelStatus: 'ENABLE',
+        channelStatusType: 'APPROVED',
+        createBy: 'user21',
+        createDate: 20251228143000,
+        data: {
+          number1: '021112233',
+          number2: '',
+          number3: ''
+        },
+        dataJson: 'string',
+        id: 21,
+        modifyBy: 'user21',
+        modifyDate: 20251228143000,
+        refusalMemo: ''
+      },
+      newMessage: false,
+      requestTime: '2025-12-28 14:30:00',
+      startTime: null,
+      status: 'WAITING',
+      takeOverMemo: null,
+      ticketDispId: '#TWC_21',
+      ticketId: 21,
+      webChatCustomParameters: []
+    },
+    {
+      afterAgent: null,
+      agent: null,
+      assignedRooms: null,
+      beforeAgent: null,
+      beforeStatus: null,
+      brand: {
+        brandIcon: 'https://i.ibb.co/WNn1fc6M/3.jpg',
+        brandId: 1,
+        businessLicense: 'https://domain/path/license2.jpg',
+        businessNumber: '222-33-44444',
+        callType: 'SKT',
+        displayStatus: 'SHOW',
+        distributionOption: 'ROUND_ROBIN',
+        expireTime: 24,
+        homepageUrl: 'https://www.example.com',
+        id: 2,
+        introduce: '고객 만족을 최우선으로 합니다.',
+        managerContact: '01098765432',
+        name: '테스트브랜드',
+        outOfWorkingStatus: false,
+        useAgentAttendance: true,
+        useBanWord: false,
+        useCounselingCategory: true,
+        waitingMessageSend: true,
+        whiteIpUse: false
+      },
+      category: {
+        buttonType: 'BUTTON',
+        categoryDescription: '어떤 상담을 원하시나요?',
+        categoryKey: '상품문의',
+        categoryType: 'TALK',
+        combination: false,
+        displayName: '상품 문의',
+        displayStatus: 'SHOW',
+        id: 22,
+        modifyDate: '2025-12-25 11:00:00',
+        name: '상품문의',
+        ordering: 22,
+        subCategories: []
+      },
+      chatRoomId: 22,
+      createDate: '2026-01-05 09:15:00',
+      customer: {
+        birth: '1985-05-15',
+        customerAuthenticationStatus: 'AUTHENTICATED',
+        email: 'waiting2@example.com',
+        gender: 'FEMALE',
+        id: 22,
+        memo: '대기중 VIP',
+        name: '대기고객2',
+        phoneNumber: '01033334444',
+        ratingAverage: null,
+        remarks: {},
+        userKey: 'waiting_user_002'
+      },
+      endTime: null,
+      iconUrl: 'https://aws.test.io/icon22',
+      lastMessageInfo: {
+        content: '상품에 대해 문의드립니다.',
+        createBy: 'customer22',
+        createDate: '2026-01-05T09:15:00.000Z',
+        gnbs: [],
+        id: 21,
+        messageId: 'msg022',
+        messageType: 'MESSAGE',
+        modifyBy: 'customer22',
+        modifyDate: '2026-01-05T09:15:00.000Z',
+        senderId: 22,
+        senderName: '대기고객2',
+        senderType: 'CUSTOMER'
+      },
+      moduleChannel: {
+        channelName: 'KAKAO_TALK',
+        channelStatus: 'ENABLE',
+        channelStatusType: 'APPROVED',
+        createBy: 'user22',
+        createDate: 20260105091500,
+        data: {
+          number1: '023334445',
+          number2: '',
+          number3: ''
+        },
+        dataJson: 'string',
+        id: 22,
+        modifyBy: 'user22',
+        modifyDate: 20260105091500,
+        refusalMemo: ''
+      },
+      newMessage: true,
+      requestTime: '2026-01-05 09:15:00',
+      startTime: null,
+      status: 'WAITING',
+      takeOverMemo: null,
+      ticketDispId: '#TWC_22',
+      ticketId: 22,
+      webChatCustomParameters: []
+    },
+    {
+      afterAgent: null,
+      agent: null,
+      assignedRooms: null,
+      beforeAgent: null,
+      beforeStatus: null,
+      brand: {
+        brandIcon: '',
+        brandId: 2,
+        businessLicense: 'https://domain/path/license3.jpg',
+        businessNumber: '333-44-55555',
+        callType: 'LG',
+        displayStatus: 'SHOW',
+        distributionOption: 'AGENT_PICK',
+        expireTime: 6,
+        homepageUrl: 'https://www.brand3.com',
+        id: 3,
+        introduce: '최고의 서비스를 제공합니다.',
+        managerContact: '01011112222',
+        name: '프리미엄브랜드',
+        outOfWorkingStatus: true,
+        useAgentAttendance: false,
+        useBanWord: true,
+        useCounselingCategory: false,
+        waitingMessageSend: false,
+        whiteIpUse: true
+      },
+      category: {
+        buttonType: 'TEXT',
+        categoryDescription: '무엇을 도와드릴까요?',
+        categoryKey: '배송문의',
+        categoryType: 'TALK',
+        combination: true,
+        displayName: '배송 문의',
+        displayStatus: 'SHOW',
+        id: 23,
+        modifyDate: '2026-01-10 16:00:00',
+        name: '배송문의',
+        ordering: 23,
+        subCategories: []
+      },
+      chatRoomId: 23,
+      createDate: '2026-01-12 11:45:00',
+      customer: {
+        birth: '1992-08-20',
+        customerAuthenticationStatus: 'AUTHENTICATION_NOT_STARTED',
+        email: 'waiting3@example.com',
+        gender: 'MALE',
+        id: 23,
+        memo: '',
+        name: '대기고객3',
+        phoneNumber: '01055556666',
+        ratingAverage: null,
+        remarks: {},
+        userKey: 'waiting_user_003'
+      },
+      endTime: null,
+      iconUrl: 'https://aws.test.io/icon23',
+      lastMessageInfo: {
+        content: '배송 일정을 확인하고 싶습니다.',
+        createBy: 'customer23',
+        createDate: '2026-01-12T11:45:00.000Z',
+        gnbs: [],
+        id: 22,
+        messageId: 'msg023',
+        messageType: 'MESSAGE',
+        modifyBy: 'customer23',
+        modifyDate: '2026-01-12T11:45:00.000Z',
+        senderId: 23,
+        senderName: '대기고객3',
+        senderType: 'CUSTOMER'
+      },
+      moduleChannel: {
+        channelName: 'WEB_CHAT',
+        channelStatus: 'ENABLE',
+        channelStatusType: 'APPROVED',
+        createBy: 'user23',
+        createDate: 20260112114500,
+        data: {
+          number1: '025556667',
+          number2: '',
+          number3: ''
+        },
+        dataJson: 'string',
+        id: 23,
+        modifyBy: 'user23',
+        modifyDate: 20260112114500,
+        refusalMemo: ''
+      },
+      newMessage: false,
+      requestTime: '2026-01-12 11:45:00',
+      startTime: null,
+      status: 'WAITING',
+      takeOverMemo: null,
+      ticketDispId: '#TWC_23',
+      ticketId: 23,
+      webChatCustomParameters: []
     }
   ],
   failed: false,
   message: 'SUCCESS',
-  totalElements: 20,
+  totalElements: 23,
   totalPages: 1
 }

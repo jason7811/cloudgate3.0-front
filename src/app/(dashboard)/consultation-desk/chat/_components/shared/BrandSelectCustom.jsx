@@ -140,7 +140,7 @@ const BrandSelectCustom = props => {
       {/* "전체" 옵션 */}
       {useAll && (
         <MenuItem value='all'>
-          <Checkbox checked={isAllSelected} size='medium' sx={{ padding: 0, marginRight: 2, marginLeft: -2 }} />
+          <Checkbox checked={isAllSelected} size='medium' sx={{ padding: 0, marginRight: 0, marginLeft: -2 }} />
           <ListItemText primary='전체' />
         </MenuItem>
       )}
@@ -152,7 +152,7 @@ const BrandSelectCustom = props => {
 
           return (
             <MenuItem key={index} value={String(item.id)}>
-              <Checkbox checked={isSelected} size='medium' sx={{ padding: 0, marginRight: 2, marginLeft: -2 }} />
+              <Checkbox checked={isSelected} size='medium' sx={{ padding: 0, marginRight: 0, marginLeft: -2 }} />
               <ListItemText primary={item.name} />
             </MenuItem>
           )

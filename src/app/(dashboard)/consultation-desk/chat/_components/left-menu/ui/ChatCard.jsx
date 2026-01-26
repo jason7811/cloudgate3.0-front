@@ -64,6 +64,10 @@ const ChatCard = ({ data }) => {
   // 상태값에 따른 Chip 스타일 설정
   const getStatusChipStyle = statusLabel => {
     const statusMap = {
+      할당: {
+        backgroundColor: 'secondary.main',
+        color: 'common.white'
+      },
       상담중: {
         backgroundColor: 'primary.main',
         color: 'common.white'
@@ -79,6 +83,14 @@ const ChatCard = ({ data }) => {
       완료: {
         backgroundColor: 'success.main',
         color: 'common.white'
+      },
+      이관: {
+        backgroundColor: 'primary.lightOpacity',
+        color: 'primary.main'
+      },
+      대기중: {
+        backgroundColor: 'text.lighterOpacity',
+        color: 'text.secondary'
       }
     }
     return (
@@ -89,8 +101,8 @@ const ChatCard = ({ data }) => {
     )
   }
 
-  // 상담중, 보류중, 후처리, 완료가 아닌 경우 "대기중"으로 표시
-  const displayStatus = ['상담중', '보류중', '후처리', '완료'].includes(status) ? status : '대기중'
+  // 상태에 따라 표시 (할당, 상담중, 보류중, 후처리, 완료, 이관, 대기중)
+  const displayStatus = status
   const displayStatusChipStyle = getStatusChipStyle(displayStatus)
 
   // 메뉴 열기/닫기 핸들러

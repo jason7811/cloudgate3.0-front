@@ -9,10 +9,11 @@ function mapStatusToLabel(status) {
   const statusMap = {
     ASSIGN: '할당',
     ACTIVE: '상담중',
-    WAITING: '보류중',
+    HOLD: '보류중',
     SUMMARY_WAITING: '후처리',
     COMPLETED: '완료',
-    TAKE_OVER_ROOM: '이관'
+    TAKE_OVER_ROOM: '이관',
+    WAITING: '대기중'
   }
   return statusMap[status] || status || '대기중'
 }
@@ -26,7 +27,6 @@ export function mapChatToListItem(chat) {
     status,
     agent,
     afterAgent,
-    iconUrl,
     requestTime,
     lastMessageInfo,
     newMessage,
@@ -65,6 +65,8 @@ export function mapChatToListItem(chat) {
 
     ratingAverage: customer?.ratingAverage,
 
-    channelName: moduleChannel?.channelName || '-'
+    channelName: moduleChannel?.channelName || '-',
+
+    userKey: customer?.userKey || '-'
   }
 }

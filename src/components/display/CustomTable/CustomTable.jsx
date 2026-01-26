@@ -499,8 +499,6 @@ export default function CustomTable({
                       } else {
                         cellContent = cellValue
                       }
-                      console.log('!!!!!cellContent -> row ->', row)
-                      console.log('!!!!!cellContent -> headCell ->', headCell)
 
                       const isFirstCell = cellIndex === 0
                       const isPin = !!row.isPin

@@ -60,8 +60,8 @@ function CounselNotice() {
     const Data = {
       sendData: {
         brandId: brandId,
-        page: 1,
-        size: 15,
+        page: page,
+        size: rowsPerPage,
         title: ''
       }
     }

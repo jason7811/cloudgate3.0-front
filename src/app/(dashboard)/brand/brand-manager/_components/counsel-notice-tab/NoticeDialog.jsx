@@ -1,8 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-
-import { useEditorState } from '@tiptap/react'
+import { useSearchParams } from 'next/navigation'
 
 /* MUI Imports */
 import Dialog from '@mui/material/Dialog'
@@ -18,7 +17,10 @@ import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
 
 /* Tiptap Imports */
-import { EditorContent } from '@tiptap/react'
+import { EditorContent, useEditorState } from '@tiptap/react'
+
+/* brand API Imports */
+import api from '@/api/brandApi'
 
 import { useAlert } from '@/components/dialog/AlertTwc'
 import {
@@ -49,7 +51,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
     category: '공지',
     title: '',
     content: '',
-    isPinned: false,
+    isPin: false,
     isExposed: true // 시스템 공지사항에 노출 기본값 on
   })
 
@@ -73,15 +75,19 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
     setFormData(prev => ({ ...prev, content: html }))
   })
 
+  const searchParams = useSearchParams()
+  const brandId = searchParams.get('brandId')
+
   // 데이터 초기화
   useEffect(() => {
     if (isCreateMode) {
       // 등록 모드: 빈 폼으로 초기화
       setFormData({
+        id: '',
         category: '공지',
         title: '',
         content: '',
-        isPinned: false,
+        isPin: false,
         isExposed: true // 시스템 공지사항에 노출 기본값 on
       })
 
@@ -92,10 +98,11 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
     } else if (data) {
       // 수정 모드: 기존 데이터로 초기화
       setFormData({
+        id: data.id,
         category: data.category || '공지',
         title: data.title || '',
         content: data.content || '',
-        isPinned: data.isPinned || false,
+        isPin: data.isPin || false,
         isExposed: data.isExposed || false
       })
     }
@@ -134,8 +141,11 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
   // 에디터 클릭 핸들러
   const handleEditorMouseDown = useCallback(
     event => {
+      console.log('에디터 클릭 event ==>', event)
       if (!editor) return
       const isInsideEditor = event.target.closest('.ProseMirror')
+
+      console.log('에디터 클릭 isInsideEditor ==>', isInsideEditor)
 
       if (!isInsideEditor) {
         event.preventDefault()
@@ -156,10 +166,72 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
 
     if (buttonName === 'ok') {
       // 실제 저장 로직
-      console.log('저장할 데이터:', formData)
+      // console.log('저장할 데이터:', formData)
+      if (isCreateMode) {
+        // 공지사항 신규 등록
+        const Data = {
+          brandId: brandId,
+          sendData: {
+            category: formData.category,
+            title: formData.title,
+            contents: formData.content,
+            displayStatus: formData.isExposed,
+            isPin: formData.isPin
+          }
+        }
+        api
+          .brandManagement()
+          .createConsultationNotice(Data)
+          .then(res => {
+            try {
+              if (res.data.code === 0) {
+                // const payload = res?.data?.data ?? res?.data ?? res
+                // 완료 알림 표시 (초기화 시 설정한 메시지 사용)
+                successAlert.showAlert(successAlert.alertMessage)
+              } else {
+                // this.$alertMsg(data.message)
+              }
+            } catch (e) {
+              console.log(e)
+            }
+          })
+          .catch(err => {
+            console.error('CounselNotice 항목 삭제 error ->', err)
+          })
+      } else {
+        // 공지사항 수정
 
-      // 완료 알림 표시 (초기화 시 설정한 메시지 사용)
-      successAlert.showAlert(successAlert.alertMessage)
+        const Data = {
+          sendData: {
+            id: formData.id,
+            category: formData.category,
+            title: formData.title,
+            contents: formData.content,
+            displayStatus: formData.isExposed,
+            isPin: formData.isPin
+          }
+        }
+        api
+          .brandManagement()
+          .updateConsultationNotice(Data)
+          .then(res => {
+            try {
+              if (res.data.code === 0) {
+                // this.$alertMsg('삭제 되었습니다.')
+                // const payload = res?.data?.data ?? res?.data ?? res
+                // 완료 알림 표시 (초기화 시 설정한 메시지 사용)
+                successAlert.showAlert(successAlert.alertMessage)
+              } else {
+                // this.$alertMsg(data.message)
+              }
+            } catch (e) {
+              console.log(e)
+            }
+          })
+          .catch(err => {
+            console.error('CounselNotice 항목 삭제 error ->', err)
+          })
+      }
     }
   }
 
@@ -168,6 +240,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
 
     if (buttonName === 'ok') {
       // onClose는 컴포넌트에서 처리
+      onClose(true) // ⭐ 등록/수정 성공 → 부모에 재조회 요청
     }
   }
 
@@ -193,7 +266,11 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={(_, reason) => {
+        // confirmAlert 또는 successAlert 열려 있으면 닫기 방지
+        if (confirmAlert.alertOpen || successAlert.alertOpen) return
+        onClose()
+      }}
       fullWidth
       maxWidth='sm' // 650px
     >
@@ -220,7 +297,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
             </CustomTextField>
             <FormGroup sx={{ alignSelf: 'flex-end' }}>
               <FormControlLabel
-                control={<Switch checked={formData.isPinned} onChange={handleChange('isPinned')} />}
+                control={<Switch checked={formData.isPin} onChange={handleChange('isPin')} />}
                 label='상단 고정'
                 sx={{ whiteSpace: 'nowrap', marginRight: 0, marginBottom: 0.5 }}
               />
@@ -286,10 +363,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
       <AlertTwc
         message={successAlert.alertMessage?.message}
         isOpen={successAlert.alertOpen}
-        callbackAlertEvent={buttonName => {
-          handleAlertClose(buttonName)
-          if (buttonName === 'ok') onClose()
-        }}
+        callbackAlertEvent={handleAlertClose}
       />
       <ImageUploadPopover ref={imageUploadRef} onInsert={handleInsertImage} />
       <LinkPopover

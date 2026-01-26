@@ -281,13 +281,17 @@ export default function CustomTable({
   onSelectedChange,
   emptyMessage = '등록된 데이터가 없습니다.',
   disabled = false,
-  isActionActive
+  isActionActive,
+  page,
+  rowsPerPage,
+  onPageChange,
+  onRowsPerPageChange
 }) {
   const [order, setOrder] = useState('asc')
   const [orderBy, setOrderBy] = useState(null)
   const [selected, setSelected] = useState([])
-  const [page, setPage] = useState(1)
-  const [rowsPerPage, setRowsPerPage] = useState(15)
+  // const [page, setPage] = useState(1)
+  // const [rowsPerPage, setRowsPerPage] = useState(15)
   const [activeRowId, setActiveRowId] = useState(null)
 
   // 정렬 가능한 컬럼 ID 배열 생성 (headCells에서 sortable이 true인 것만)
@@ -337,14 +341,20 @@ export default function CustomTable({
   }
 
   // 현재 페이지 변경 이벤트 핸들러
+  // const handleChangePage = (event, value) => {
+  //   setPage(value)
+  // }
   const handleChangePage = (event, value) => {
-    setPage(value)
+    onPageChange?.(event, value)
   }
 
   // 페이지네이션 행 수 변경 이벤트 핸들러
+  // const handleChangeRowsPerPage = event => {
+  //   setRowsPerPage(parseInt(event.target.value, 10))
+  //   setPage(1)
+  // }
   const handleChangeRowsPerPage = event => {
-    setRowsPerPage(parseInt(event.target.value, 10))
-    setPage(1)
+    onRowsPerPageChange?.(event)
   }
 
   // 모달이 닫히면 (isActionActive가 false가 되면) 하이라이트 해제

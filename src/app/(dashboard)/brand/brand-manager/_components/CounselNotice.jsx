@@ -37,7 +37,8 @@ function CounselNotice() {
   const [tableData, setTableData] = useState([]) // 원본 데이터
   const [filteredData, setFilteredData] = useState([])
   const [hasSearched, setHasSearched] = useState(false) // 검색 실행 여부
-
+  const [page, setPage] = useState(1)
+  const [rowsPerPage, setRowsPerPage] = useState(15)
   // 검색 필터 리스트 정의
   const searchList = useMemo(
     () => [
@@ -84,7 +85,7 @@ function CounselNotice() {
     return () => {
       mounted = false
     }
-  }, [brandId])
+  }, [brandId, page, rowsPerPage])
 
   const handleDialogClose = () => {
     setIsDialogOpen(false)
@@ -120,29 +121,60 @@ function CounselNotice() {
     setDeleteSuccessAlertOpen(false)
   }
 
+  const handleChangePage = (event, newPage) => {
+    // console.log('페이지 변경:', newPage)
+    setPage(newPage)
+  }
+
+  const handleChangeRowsPerPage = event => {
+    // console.log('페이지네이션 행 수:', event.target.value)
+    setRowsPerPage(parseInt(event.target.value, 10))
+    setPage(1)
+  }
+
   // 검색 실행 핸들러
   const handleSearch = useCallback(
     filters => {
-      // 검색 데이터를 기반으로 필터링
-      const keyword = (filters.keyword || '').trim().toLowerCase()
+      const keyword = (filters.keyword || '').trim()
 
+      // 검색어 없을 경우 → 전체 목록 재조회
       if (!keyword) {
-        // 검색어가 없으면 전체 데이터 표시
         setFilteredData(tableData)
         setHasSearched(false)
         return
       }
 
-      // 검색 실행 표시
       setHasSearched(true)
 
-      // 제목에서만 검색
-      const filtered = tableData.filter(item => item.title?.toLowerCase().includes(keyword))
+      const Data = {
+        sendData: {
+          brandId: brandId,
+          page: page,
+          size: rowsPerPage,
+          title: keyword
+        }
+      }
 
-      setFilteredData(filtered)
-      // 실제 API 호출 여기서 처리
+      api
+        .brandManagement()
+        .searchConsultationNotices(Data)
+        .then(res => {
+          console.log('CounselNotice 검색 결과 ->', res)
+
+          const payload = res?.data?.data ?? res?.data ?? res
+
+          if (Array.isArray(payload)) {
+            setFilteredData(payload)
+          } else {
+            setFilteredData([])
+          }
+        })
+        .catch(err => {
+          console.error('CounselNotice 검색 error ->', err)
+          setFilteredData([])
+        })
     },
-    [tableData]
+    [brandId, tableData]
   )
 
   // 검색 초기화 핸들러
@@ -223,6 +255,10 @@ function CounselNotice() {
             onRowClick={handleRowClick}
             onButtonEvent={handleButtonEvent}
             isActionActive={isDialogOpen} // 모달 열림 여부 체크 (해당 상태에 따라서 테이블 셀 배경 색상 적용/해제)
+            page={page}
+            rowsPerPage={rowsPerPage}
+            onPageChange={handleChangePage}
+            onRowsPerPageChange={handleChangeRowsPerPage}
             emptyMessage={
               hasSearched && filteredData.length === 0
                 ? '검색 결과가 없습니다.\n다른 키워드로 검색해보세요.'

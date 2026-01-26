@@ -54,9 +54,7 @@ function CounselNotice() {
     []
   )
 
-  useEffect(() => {
-    let mounted = true
-
+  const fetchNoticeList = useCallback(() => {
     const Data = {
       sendData: {
         brandId: brandId,
@@ -71,7 +69,6 @@ function CounselNotice() {
       .searchConsultationNotices(Data)
       .then(res => {
         console.log('CounselNotice: 설문조사 목록 검색 res ->', res)
-        if (!mounted) return
         const payload = res?.data?.data ?? res?.data ?? res
 
         if (payload) {
@@ -81,16 +78,21 @@ function CounselNotice() {
         }
       })
       .catch(err => console.log('CounselNotice: 설문조사 목록 검색 error ->', err))
-
-    return () => {
-      mounted = false
-    }
   }, [brandId, page, rowsPerPage])
 
-  const handleDialogClose = () => {
+  useEffect(() => {
+    fetchNoticeList()
+  }, [fetchNoticeList])
+
+  const handleDialogClose = (shouldRefresh = false) => {
+    console.log('부모창에서 다이어로그 닫기 handleDialogClose')
     setIsDialogOpen(false)
     setSelectedRow(null)
     setDialogMode('edit')
+
+    if (shouldRefresh) {
+      fetchNoticeList()
+    }
   }
 
   const handleAddClick = () => {
@@ -99,21 +101,40 @@ function CounselNotice() {
     setIsDialogOpen(true)
   }
 
-  const handleDeleteClick = () => {
-    if (selectedIds.length > 0) {
+  const handleDeleteClick = ids => {
+    console.log('삭제 버튼 클릭  ids => ', ids)
+    if (ids.length > 0) {
       setDeleteAlertOpen(true)
     }
   }
 
   const handleDeleteConfirm = buttonName => {
-    setDeleteAlertOpen(false)
-
     if (buttonName === 'ok') {
-      // TODO: 삭제 로직 추가
-      setSelectedIds([])
+      const idsString = selectedIds.join(',')
+      const Data = {
+        sendData: {
+          ids: idsString
+        }
+      }
+      api
+        .brandManagement()
+        .deleteConsultationNotice(Data)
+        .then(res => {
+          try {
+            if (res.data.code === 0) {
+              setDeleteAlertOpen(false)
+              fetchNoticeList()
 
-      // 삭제 완료 alert 표시
-      setDeleteSuccessAlertOpen(true)
+              setSelectedIds([])
+              setDeleteSuccessAlertOpen(true) // ✅ 성공 시에만 표시
+            }
+          } catch (e) {
+            console.log(e)
+          }
+        })
+        .catch(err => {
+          console.error('CounselNotice 항목 삭제 error ->', err)
+        })
     }
   }
 
@@ -219,6 +240,10 @@ function CounselNotice() {
     }
   ]
 
+  useEffect(() => {
+    console.log('selectedIds 변경됨:', selectedIds)
+  }, [selectedIds])
+
   const handleButtonEvent = useCallback((event, data) => {
     console.log('버튼 콜백 이벤트:', data)
 
@@ -226,37 +251,7 @@ function CounselNotice() {
       if (data.selected && data.selected.length > 0) {
         // 선택된 항목들을 selectedIds에 설정
         setSelectedIds(data.selected)
-        const idsString = selectedIds.join(',')
-        const Data = {
-          sendData: {
-            ids: idsString
-          }
-        }
-
-        api
-          .brandManagement()
-          .deleteConsultationNotice(Data)
-          .then(res => {
-            try {
-              if (res.data.code === 0) {
-                // this.$alertMsg('삭제 되었습니다.')
-                const payload = res?.data?.data ?? res?.data ?? res
-
-                if (Array.isArray(payload)) {
-                  setFilteredData(payload)
-                } else {
-                  setFilteredData([])
-                }
-              } else {
-                // this.$alertMsg(data.message)
-              }
-            } catch (e) {
-              console.log(e)
-            }
-          })
-          .catch(err => {
-            console.error('CounselNotice 항목 삭제 error ->', err)
-          })
+        handleDeleteClick(data.selected)
       }
     } else if (data.id === 'addRow') {
       handleAddClick()

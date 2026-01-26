@@ -36,14 +36,13 @@ const api = {
       searchConsultationNotices: data => authRequest.get(`/api/notice`, { params: data.sendData }),
 
       // 상담 공지 등록
-      createConsultationNotice: data => authRequest.post(`/api/brand/addBrandNotice`, { params: data.sendData }),
-
+      createConsultationNotice: data =>
+        authRequest.post(`/api/brand/addBrandNotice`, data.sendData, { params: { brandId: data.brandId } }),
       // 상담 공지 수정
-      updateConsultationNotice: data => authRequest.post(`/api/notice/editNotice`, { params: data.sendData }),
+      updateConsultationNotice: data => authRequest.post(`/api/notice/editNotice`, data.sendData),
 
       // 상담 공지 단일항목 조회
-      getConsultationNotice: data => authRequest.get(`/api/notice/${data.id}`),
-
+      // getConsultationNotice: data => authRequest.get(`/api/notice/${data.id}`),
       // 상담 공지 삭제
       deleteConsultationNotice: data => authRequest.delete(`/api/notice`, { params: data.sendData })
     }

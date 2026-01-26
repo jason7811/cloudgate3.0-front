@@ -25,15 +25,21 @@ import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
 import BaseTitleCard from '@/@brand/components/BaseTitleCard'
 import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
 
-const GeneralSettingForm = () => {
+const GeneralSettingForm = ({ baseData }) => {
   // useGeneralSetting 로직 통합
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
   const brandName = useBrandName(brandId)
+
   const [uploadedFile, setUploadedFile] = useState(null)
+  const [uploadedFileUrl, setUploadedFileUrl] = useState(null)
   const fileInputRef = useRef(null)
-  const [profileImage, setProfileImage] = useState(null)
+
+  // const [profileImage, setProfileImage] = useState(null)
+  const [profileImageFile, setProfileImageFile] = useState(null) // File
+  const [profileImageUrl, setProfileImageUrl] = useState('') // string
   const profileImageInputRef = useRef(null)
+  const [originalSettingData, setOriginalSettingData] = useState({})
 
   const {
     control,
@@ -49,7 +55,9 @@ const GeneralSettingForm = () => {
       homepageUrl: '',
       businessName: '',
       businessRegistrationNumber: '',
-      storeIntroduction: ''
+      storeIntroduction: '',
+      businessLicensePath: '',
+      brandIconPath: ''
     },
     mode: 'onChange',
     resolver: yupResolver(VALIDATION_SCHEMAS.baseSetting)
@@ -57,6 +65,36 @@ const GeneralSettingForm = () => {
 
   const ticketId = watch('ticketId')
   const storeIntroduction = watch('storeIntroduction')
+
+  useEffect(() => {
+    if (baseData) {
+      setOriginalSettingData(baseData)
+    }
+  }, [baseData])
+
+  useEffect(() => {
+    if (!baseData) return
+
+    reset({
+      contentName: baseData.brandName ?? '',
+      ticketId: baseData.ticketSymbol ?? '',
+      homepageUrl: baseData.homepageUrl ?? '',
+      businessName: baseData.businessName ?? '',
+      businessRegistrationNumber: baseData.businessNumber ?? '',
+      storeIntroduction: baseData.introduce ?? '',
+      businessLicensePath: baseData.businessLicense ?? '',
+      brandIconPath: baseData.brandIcon ?? ''
+    })
+
+    // 파일/이미지는 form 외부 state
+    if (baseData.businessLicense) {
+      setUploadedFileUrl(baseData.businessLicense)
+    }
+
+    if (baseData.brandIcon) {
+      setProfileImageUrl(baseData.brandIcon)
+    }
+  }, [baseData, reset])
 
   // 브랜드명 자동 입력
   useEffect(() => {
@@ -102,20 +140,24 @@ const GeneralSettingForm = () => {
         return
       }
 
-      setProfileImage(file)
+      // setProfileImage(file)
+      setProfileImageFile(file)
+      setProfileImageUrl(URL.createObjectURL(file))
     }
   }
 
   const handleRemoveProfileImage = () => {
-    setProfileImage(null)
+    // setProfileImage(null)
+    setProfileImageFile(null)
+    setProfileImageUrl('')
 
     if (profileImageInputRef.current) {
       profileImageInputRef.current.value = ''
     }
   }
 
-  const handleSave = () => {
-    console.log('저장')
+  const handleSave = e => {
+    console.log('저장 e.target.value ->', e)
   }
 
   return (
@@ -235,6 +277,7 @@ const GeneralSettingForm = () => {
             label='사업자 등록증'
             accept='.pdf,.jpg,.jpeg,.png'
             maxFileSizeMB='2'
+            uploadedFileUrl={uploadedFileUrl}
             uploadedFile={uploadedFile}
             fileInputRef={fileInputRef}
             onFileChange={handleFileChange}
@@ -275,7 +318,7 @@ const GeneralSettingForm = () => {
                   (
                 </Box>
                 <Box component='span' sx={{ color: 'primary.main' }}>
-                  {profileImage ? (profileImage.size / (1024 * 1024)).toFixed(1) : '0'}MB
+                  {profileImageFile ? (profileImageFile.size / (1024 * 1024)).toFixed(1) : '0'}MB
                 </Box>
                 <Box component='span' sx={{ color: 'text.disabled' }}>
                   /2MB)
@@ -298,9 +341,10 @@ const GeneralSettingForm = () => {
                     flexShrink: 0
                   }}
                 >
-                  {profileImage ? (
+                  {profileImageUrl ? (
                     <img
-                      src={URL.createObjectURL(profileImage)}
+                      // src={URL.createObjectURL(profileImage)}
+                      src={profileImageUrl}
                       alt='프로필 이미지'
                       style={{
                         width: '100%',
@@ -345,7 +389,7 @@ const GeneralSettingForm = () => {
                       color='secondary'
                       size='small'
                       onClick={handleRemoveProfileImage}
-                      disabled={!profileImage}
+                      disabled={!profileImageFile}
                     >
                       초기화
                     </Button>

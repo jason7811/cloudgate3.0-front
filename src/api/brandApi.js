@@ -10,6 +10,9 @@ const api = {
       // 브랜드 생성
       createBrand: data => authRequest.post(`api/v1/work-places/${data.workplaceId}/brands`, { params: data.sendData }),
 
+      // 브랜드 기본값 조회
+      getBrandSettings: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/basic-setting`),
+
       // 기본 설정값 저장(패치)
       saveBrandSettings: data => authRequest.patch(`/api/v3/brands/${data.brandId}`, { params: data.sendData }),
 
@@ -34,15 +37,11 @@ const api = {
 
       // 상담 공지 검색 (목록)
       searchConsultationNotices: data => authRequest.get(`/api/notice`, { params: data.sendData }),
-
       // 상담 공지 등록
       createConsultationNotice: data =>
         authRequest.post(`/api/brand/addBrandNotice`, data.sendData, { params: { brandId: data.brandId } }),
       // 상담 공지 수정
       updateConsultationNotice: data => authRequest.post(`/api/notice/editNotice`, data.sendData),
-
-      // 상담 공지 단일항목 조회
-      // getConsultationNotice: data => authRequest.get(`/api/notice/${data.id}`),
       // 상담 공지 삭제
       deleteConsultationNotice: data => authRequest.delete(`/api/notice`, { params: data.sendData })
     }

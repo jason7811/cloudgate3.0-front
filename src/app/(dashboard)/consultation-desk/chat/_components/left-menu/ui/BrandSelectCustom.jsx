@@ -40,10 +40,15 @@ const BrandSelectCustom = props => {
     const base = Array.isArray(listData?.data) ? listData.data : []
     const filtered = base.filter(opt => selectedValues.includes(String(opt.id)))
 
+    // 전체 선택된 경우 또는 선택된 값이 없는 경우
+    if (isAllSelected || (useAll && filtered.length === 0 && base.length > 0)) {
+      return '전체'
+    }
+
     if (filtered.length === 0) return ''
     if (filtered.length >= 2) return `${filtered.length}개 지점`
     return filtered[0]?.name || ''
-  }, [listData, selectedValues])
+  }, [listData, selectedValues, isAllSelected, useAll])
 
   // 값 변경 핸들러
   const handleChange = event => {
@@ -102,15 +107,18 @@ const BrandSelectCustom = props => {
           minHeight: '30px',
           padding: '0 12px',
           alignItems: 'center',
+          '& .MuiInputBase-input': {
+            padding: '0 !important'
+          },
           '& .MuiSelect-select': {
-            padding: '0',
+            padding: '0 !important',
             height: '30px',
             lineHeight: '30px',
             display: 'flex',
             alignItems: 'center'
           },
           '& input': {
-            padding: '0',
+            padding: '0 !important',
             height: 'auto',
             lineHeight: '1.2',
             marginTop: '-2px'

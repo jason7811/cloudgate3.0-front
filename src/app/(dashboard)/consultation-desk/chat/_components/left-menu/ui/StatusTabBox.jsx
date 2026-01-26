@@ -75,18 +75,6 @@ const StyledTab = styled(Tab, {
   }
 }))
 
-const TabLabel = styled(Typography)(({ theme }) => ({
-  fontSize: '0.875rem',
-  fontWeight: theme.typography.fontWeightMedium,
-  lineHeight: 1.2
-}))
-
-const TabCount = styled(Typography)(({ theme }) => ({
-  fontSize: '1rem',
-  fontWeight: theme.typography.fontWeightBold,
-  lineHeight: 1
-}))
-
 const Badge = styled(Box)(({ theme }) => ({
   position: 'absolute',
   top: '-4px',

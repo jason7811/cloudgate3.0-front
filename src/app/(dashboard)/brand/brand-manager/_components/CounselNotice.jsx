@@ -226,9 +226,37 @@ function CounselNotice() {
       if (data.selected && data.selected.length > 0) {
         // 선택된 항목들을 selectedIds에 설정
         setSelectedIds(data.selected)
+        const idsString = selectedIds.join(',')
+        const Data = {
+          sendData: {
+            ids: idsString
+          }
+        }
 
-        // 삭제 확인 모달 열기
-        setDeleteAlertOpen(true)
+        api
+          .brandManagement()
+          .deleteConsultationNotice(Data)
+          .then(res => {
+            try {
+              if (res.data.code === 0) {
+                // this.$alertMsg('삭제 되었습니다.')
+                const payload = res?.data?.data ?? res?.data ?? res
+
+                if (Array.isArray(payload)) {
+                  setFilteredData(payload)
+                } else {
+                  setFilteredData([])
+                }
+              } else {
+                // this.$alertMsg(data.message)
+              }
+            } catch (e) {
+              console.log(e)
+            }
+          })
+          .catch(err => {
+            console.error('CounselNotice 항목 삭제 error ->', err)
+          })
       }
     } else if (data.id === 'addRow') {
       handleAddClick()

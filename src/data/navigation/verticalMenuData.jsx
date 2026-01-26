@@ -152,6 +152,18 @@ const verticalMenuData = (brands = []) => {
         }
       ]
     },
+    {
+      label: '하이마트 API',
+      isSection: true,
+      children: [
+        {
+          label: 'HIMART API',
+          href: '/himartapi',
+          icon: 'tabler-api'
+        }
+      ]
+    },
+    
 
     // 브랜드가 있을 때만 브랜드 섹션 표시
     ...(brandMenuItems.length > 0

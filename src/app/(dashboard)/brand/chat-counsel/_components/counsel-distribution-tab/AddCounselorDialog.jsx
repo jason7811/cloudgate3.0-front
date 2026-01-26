@@ -178,6 +178,18 @@ const AddCounselorDialog = ({
     counselor => !selectedCounselors.some(selected => selected.id === counselor.id)
   )
 
+  const filteredAvailableCounselors = availableCounselors.filter(
+    counselor =>
+      counselor.name.toLowerCase().includes(leftSearchValue.toLowerCase()) ||
+      counselor.email.toLowerCase().includes(leftSearchValue.toLowerCase())
+  )
+
+  const filteredSelectedCounselors = selectedCounselors.filter(
+    counselor =>
+      counselor.name.toLowerCase().includes(rightSearchValue.toLowerCase()) ||
+      counselor.email.toLowerCase().includes(rightSearchValue.toLowerCase())
+  )
+
   const handleAddCounselor = counselor => {
     setSelectedCounselors(prev => [...prev, counselor])
   }
@@ -219,7 +231,7 @@ const AddCounselorDialog = ({
           >
             <CounselorPanel
               title='전체 상담사'
-              counselors={availableCounselors}
+              counselors={filteredAvailableCounselors}
               searchValue={leftSearchValue}
               onSearchChange={setLeftSearchValue}
               onCounselorClick={handleAddCounselor}
@@ -230,7 +242,7 @@ const AddCounselorDialog = ({
           <Grid size={6} sx={{ height: '100%' }}>
             <CounselorPanel
               title='담당 상담사'
-              counselors={selectedCounselors}
+              counselors={filteredSelectedCounselors}
               searchValue={rightSearchValue}
               onSearchChange={setRightSearchValue}
               onCounselorClick={handleRemoveCounselor}

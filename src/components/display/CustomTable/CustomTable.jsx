@@ -281,13 +281,17 @@ export default function CustomTable({
   onSelectedChange,
   emptyMessage = '등록된 데이터가 없습니다.',
   disabled = false,
-  isActionActive
+  isActionActive,
+  page,
+  rowsPerPage,
+  onPageChange,
+  onRowsPerPageChange
 }) {
   const [order, setOrder] = useState('asc')
   const [orderBy, setOrderBy] = useState(null)
   const [selected, setSelected] = useState([])
-  const [page, setPage] = useState(1)
-  const [rowsPerPage, setRowsPerPage] = useState(15)
+  // const [page, setPage] = useState(1)
+  // const [rowsPerPage, setRowsPerPage] = useState(15)
   const [activeRowId, setActiveRowId] = useState(null)
 
   // 정렬 가능한 컬럼 ID 배열 생성 (headCells에서 sortable이 true인 것만)
@@ -337,14 +341,20 @@ export default function CustomTable({
   }
 
   // 현재 페이지 변경 이벤트 핸들러
+  // const handleChangePage = (event, value) => {
+  //   setPage(value)
+  // }
   const handleChangePage = (event, value) => {
-    setPage(value)
+    onPageChange?.(event, value)
   }
 
   // 페이지네이션 행 수 변경 이벤트 핸들러
+  // const handleChangeRowsPerPage = event => {
+  //   setRowsPerPage(parseInt(event.target.value, 10))
+  //   setPage(1)
+  // }
   const handleChangeRowsPerPage = event => {
-    setRowsPerPage(parseInt(event.target.value, 10))
-    setPage(1)
+    onRowsPerPageChange?.(event)
   }
 
   // 모달이 닫히면 (isActionActive가 false가 되면) 하이라이트 해제
@@ -359,8 +369,8 @@ export default function CustomTable({
     let sortedData = [...data]
 
     // isPinned이 true인 항목들을 먼저 분리 (정렬 제외)
-    const pinnedItems = sortedData.filter(item => item.isPinned === true)
-    const unpinnedItems = sortedData.filter(item => !item.isPinned || item.isPinned === false)
+    const pinnedItems = sortedData.filter(item => item.isPin === true)
+    const unpinnedItems = sortedData.filter(item => !item.isPin || item.isPin === false)
 
     // 일반 항목들만 정렬 적용 (고정된 항목은 정렬 제외)
     if (orderBy && sortableColumns.includes(orderBy)) {
@@ -385,7 +395,7 @@ export default function CustomTable({
   }, [data, order, orderBy, page, rowsPerPage, headCells])
 
   // 페이지네이션 계산 (고정된 항목을 제외한 일반 항목들만 계산)
-  const pinnedCount = useMemo(() => data.filter(item => item.isPinned === true).length, [data])
+  const pinnedCount = useMemo(() => data.filter(item => item.isPin === true).length, [data])
   const unpinnedCount = data.length - pinnedCount
   const availableRowsPerPage = Math.max(1, rowsPerPage - pinnedCount)
   const totalPages = Math.ceil(unpinnedCount / availableRowsPerPage) || 1
@@ -491,8 +501,8 @@ export default function CustomTable({
                       }
 
                       const isFirstCell = cellIndex === 0
-                      const isPinned = row.isPinned === true
-                      const showPinnedIcon = headCell.showPinnedIcon === true
+                      const isPin = !!row.isPin
+                      const showPinnedIcon = headCell.showPinnedIcon === 'true'
 
                       return (
                         <TableCell
@@ -513,7 +523,7 @@ export default function CustomTable({
                             ...(headCell.cellMargin && { margin: headCell.cellMargin })
                           }}
                         >
-                          {showPinnedIcon && isPinned ? (
+                          {showPinnedIcon && isPin ? (
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                               <i className='tabler-pin' style={{ fontSize: '20px' }} />
                               {cellContent}

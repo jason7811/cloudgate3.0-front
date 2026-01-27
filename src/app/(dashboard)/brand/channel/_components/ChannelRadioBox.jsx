@@ -15,7 +15,7 @@ import RadioBox from '@/components/forms/RadioBox/RadioBox'
  * @param {boolean} disabled - 전체 비활성화 여부 (optional)
  * @param {string} name - RadioGroup의 name (optional)
  */
-const ChannelRadioBox = ({ title, options = [], value, onChange, disabled = false, name }) => {
+const ChannelRadioBox = ({ title, options = [], value, onChange, disabled = false, direction = 'column' }) => {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
       {title && (
@@ -31,7 +31,7 @@ const ChannelRadioBox = ({ title, options = [], value, onChange, disabled = fals
             <Grid
               key={option.value || index}
               size={{ xs: 12, md: 6 }}
-              sx={{ display: 'flex', flexDirection: 'column' }}
+              sx={{ display: 'flex', flexDirection: { direction } }}
             >
               <RadioBox
                 value={option.value}

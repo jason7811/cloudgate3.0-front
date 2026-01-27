@@ -74,7 +74,7 @@ function Navbar({ waitingChats = [], onChatStart }) {
         ))}
       </Grid>
       <Box sx={{ flexShrink: 0 }}>
-        <RightMenu waitingCount={waitingChats.length} />
+        <RightMenu waitingChats={waitingChats} />
       </Box>
     </Card>
   )

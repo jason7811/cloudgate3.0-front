@@ -7,6 +7,7 @@ import { IconButton } from '@mui/material'
 import { styled } from '@mui/material/styles'
 import { badgeClasses } from '@mui/material/Badge'
 import Badge from '@/@core/components/mui/Badge'
+import WaitingDropdownBox from './WaitingDropdownBox'
 const AlertBadge = styled(Badge)(({ theme }) => ({
   [`& .${badgeClasses.badge}`]: {
     top: '-10px',
@@ -21,32 +22,11 @@ const AlertBadge = styled(Badge)(({ theme }) => ({
   }
 }))
 
-const RightMenu = ({ waitingCount = 0 }) => {
+const RightMenu = ({ waitingChats = [] }) => {
   return (
     <Grid container flexDirection='row' alignItems='center' justifyContent='center' gap={4}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: 'primary.main',
-            borderRadius: '30px',
-            p: 1,
-            width: '80px',
-            px: '12px',
-            py: '6px',
-            gap: '14px'
-          }}
-        >
-          <i
-            className='tabler-message-circle'
-            style={{ fontSize: '20px', color: 'var(--mui-palette-primary-contrastText)' }}
-          />
-          <Typography variant='body2Medium' color='text.white'>
-            {waitingCount >= 999 ? '999+' : waitingCount}
-          </Typography>
-        </Box>
+        <WaitingDropdownBox waitingChats={waitingChats} />
         <InfoTooltip content='RightMenu' sx={{ ml: 1 }} />
       </Box>
       <IconButton size='small' color='primary' variant='outlined'>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useSelector } from 'react-redux'
 
 import { Box } from '@mui/material'
@@ -55,6 +55,9 @@ const LeftMenu = () => {
 
   // 날짜 선택기 영역 열림/닫힘 상태
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
+
+  // 날짜 선택기 ref
+  const datePickerRef = useRef(null)
 
   // 필터 메뉴 상태
   const [filterMenuAnchorEl, setFilterMenuAnchorEl] = useState(null)
@@ -113,8 +116,8 @@ const LeftMenu = () => {
     return counts
   }, [])
 
-  // 상태 탭 리스트
-  const statusTabList = [
+  // 상태 탭 리스트 (임시로 기본값 사용, filteredChatList 이후에 업데이트)
+  const statusTabListBase = [
     { value: 'all', label: '전체', count: statusCounts.all },
     { value: 'ASSIGN', label: '할당', count: statusCounts.ASSIGN },
     { value: 'ACTIVE', label: '상담중', count: statusCounts.ACTIVE, badge: statusCounts.ACTIVE > 0 },
@@ -123,6 +126,15 @@ const LeftMenu = () => {
     { value: 'COMPLETED', label: '완료', count: statusCounts.COMPLETED },
     { value: 'TAKE_OVER_ROOM', label: '이관', count: statusCounts.TAKE_OVER_ROOM }
   ]
+
+  // 날짜 포맷팅 함수
+  const formatDate = date => {
+    if (!date) return ''
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+    return `${year}-${month}-${day}`
+  }
 
   // 검색 실행 함수
   //* 상담 내용 검색은 어떤 필드에서 검색해야 할지 모르겠어서 우선 lastMessageInfo에서 검색하도록 구현함.
@@ -228,6 +240,28 @@ const LeftMenu = () => {
     return chatList.filter(chat => selectedStatuses.includes(chat.status))
   }
 
+  // 전체 탭의 필터링된 개수 계산 (날짜, 필터, 검색 적용)
+  const allTabFilteredCount = useMemo(() => {
+    let result = mockChatData.data
+
+    // 날짜 범위 필터링
+    if (startDateRange && endDateRange) {
+      result = filterByDateRange(result, startDateRange, endDateRange)
+    }
+
+    // 필터 메뉴 필터링
+    if (filterSelectValue) {
+      result = filterByStatusFilter(result, filterSelectValue)
+    }
+
+    // 검색 필터링
+    if (searchValue && searchValue.trim() !== '') {
+      result = performSearch(result, searchFilterSelectValue, searchValue)
+    }
+
+    return result.length
+  }, [searchValue, searchFilterSelectValue, startDateRange, endDateRange, filterSelectValue])
+
   // 탭별 필터링된 채팅 리스트
   const filteredChatList = useMemo(() => {
     let result = mockChatData.data
@@ -257,6 +291,17 @@ const LeftMenu = () => {
     return result
   }, [statusTabValue, searchValue, searchFilterSelectValue, startDateRange, endDateRange, filterSelectValue])
 
+  // 상태 탭 리스트 (전체 탭은 실제 필터링된 결과 개수 사용)
+  const statusTabList = useMemo(() => {
+    return statusTabListBase.map(tab => {
+      if (tab.value === 'all') {
+        // 전체 탭의 경우 전체 탭 필터링 결과 개수 사용
+        return { ...tab, count: allTabFilteredCount }
+      }
+      return tab
+    })
+  }, [statusTabListBase, allTabFilteredCount])
+
   // 지점 선택 변경 핸들러
   const handleBranchSelectChange = data => {
     if (data && data.select) {
@@ -281,6 +326,9 @@ const LeftMenu = () => {
   const handleSearchFilterSelectChange = data => {
     if (data && data.select) {
       setSearchFilterSelectValue(data.select)
+      // 검색 필터 변경 시 입력창과 검색어 초기화
+      setSearchInputValue('')
+      setSearchValue('')
     }
   }
 
@@ -302,7 +350,8 @@ const LeftMenu = () => {
     // 검색어 초기화
     setSearchInputValue('')
     setSearchValue('')
-    // 검색 필터는 기본값으로 유지 (userKey)
+    // 검색 필터를 기본값으로 초기화 (userKey)
+    setSearchFilterSelectValue('userKey')
     // 상태 탭은 현재 선택된 값 유지
   }
 
@@ -319,15 +368,6 @@ const LeftMenu = () => {
       console.log('검색 실행:', { startDate: start, endDate: end })
       // 필터링은 filteredChatList useMemo에서 자동으로 처리됨
     }
-  }
-
-  // 날짜 포맷팅 함수
-  const formatDate = date => {
-    if (!date) return ''
-    const year = date.getFullYear()
-    const month = String(date.getMonth() + 1).padStart(2, '0')
-    const day = String(date.getDate()).padStart(2, '0')
-    return `${year}-${month}-${day}`
   }
 
   // 필터 메뉴 열기/닫기 핸들러
@@ -460,6 +500,7 @@ const LeftMenu = () => {
                         >
                           <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>
                             <AppReactDatepicker
+                              ref={datePickerRef}
                               selectsRange
                               monthsShown={2}
                               endDate={endDateRange}
@@ -487,7 +528,13 @@ const LeftMenu = () => {
                             variant='outlined'
                             size='small'
                             onClick={() => {
-                              // 날짜 선택기는 이미 열려있으므로 추가 동작 없음
+                              // react-datepicker의 내부 input 요소를 클릭하여 날짜 선택기 열기
+                              if (datePickerRef.current) {
+                                const input = datePickerRef.current.input
+                                if (input) {
+                                  input.click()
+                                }
+                              }
                             }}
                             sx={{ minWidth: '30px', width: '30px', height: '30px', p: 0, borderRadius: '6px' }}
                           >

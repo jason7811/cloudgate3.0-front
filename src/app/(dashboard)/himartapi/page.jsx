@@ -16,6 +16,8 @@ import AccordionDetails from '@mui/material/AccordionDetails'
 import Chip from '@mui/material/Chip'
 import IconButton from '@mui/material/IconButton'
 import Divider from '@mui/material/Divider'
+import formatAiContent from './utils/formatAiContent'
+import DOMPurify from 'dompurify'
 import Switch from '@mui/material/Switch'
 import FormControlLabel from '@mui/material/FormControlLabel'
 
@@ -34,7 +36,7 @@ const API_CONFIGS = [
     name: '고객조회',
     description: '고객 정보를 조회합니다',
     apiFunction: getCustomerInfo,
-    params: [{ key: 'CUST_ID', label: 'CUST_ID', defaultValue: '110047167', placeholder: '예: 110047167' }],
+    params: [{ key: 'CUST_ID', label: 'CUST_ID', defaultValue: '110190126', placeholder: '예: 110190126' }],
     category: 'LIST'
   },
   {
@@ -61,7 +63,7 @@ const API_CONFIGS = [
     name: '세일즈툴 상품정보',
     description: '세일즈툴 상품 정보를 조회합니다',
     apiFunction: getSalesProductInfo,
-    params: [{ key: 'PRD_ID', label: 'PRD_ID', defaultValue: '0000138610', placeholder: '예: 0000138610' }],
+    params: [{ key: 'PRD_ID', label: 'PRD_ID', defaultValue: '0005421511', placeholder: '예: 0005421511' }],
     category: 'LIST'
   },
   {
@@ -177,6 +179,93 @@ export default function HimartapiPage() {
   // 결과 삭제
   const handleDeleteResult = resultId => {
     setResults(prev => prev.filter(r => r.id !== resultId))
+  }
+
+  // 결과 객체에서 AI_CNTT를 추출하는 유틸
+  const extractAiCnttFromResult = (result, idx = 0) => {
+    if (!result || !result.data) return null
+    const d = result.data
+
+    // 일반적인 위치들
+    if (Array.isArray(d.aiContents) && d.aiContents[idx] && d.aiContents[idx].AI_CNTT) {
+      return d.aiContents[idx].AI_CNTT
+    }
+    if (d.AI_CNTT) return d.AI_CNTT
+    if (d.DATA) {
+      if (Array.isArray(d.DATA.aiContents) && d.DATA.aiContents[idx] && d.DATA.aiContents[idx].AI_CNTT) {
+        return d.DATA.aiContents[idx].AI_CNTT
+      }
+      if (d.DATA.AI_CNTT) return d.DATA.AI_CNTT
+    }
+    // 깊은 검색: 첫 번째 AI_CNTT 값 추출
+    try {
+      const str = JSON.stringify(d)
+      const m = str.match(/"AI_CNTT"\s*:\s*"([^"]*)"/)
+      if (m && m[1]) return m[1]
+    } catch (e) {
+      // ignore
+    }
+
+    return null
+  }
+
+  const handleOpenAiForResult = (result, idx = 0) => {
+    const aiCntt = extractAiCnttFromResult(result, idx)
+    if (aiCntt) {
+      handleOpenAiModal(aiCntt, idx)
+    } else {
+      window.alert('내용이 없습니다.')
+    }
+  }
+
+  const handleOpenAiModal = (aiCntt, idx = 0) => {
+    const html = formatAiContent(aiCntt)
+    const safeHtml = DOMPurify.sanitize(html)
+
+    // 사용자 제스처에서 빈 창을 먼저 연다 — 대부분의 팝업 차단기를 우회
+    try {
+      const doc = `<!doctype html><html><head><meta charset="utf-8"><title>AI 내용 ${idx + 1}</title></head><body>${safeHtml}</body></html>`
+
+      // 팝업 창으로 열기: 이름과 크기/옵션을 지정하면 새 탭 대신 팝업으로 열릴 가능성이 높아집니다.
+      const features = 'width=800,height=600,left=200,top=200,toolbar=no,menubar=no,scrollbars=yes,resizable=yes'
+      const win = window.open('', 'aiPopup', features)
+      if (!win) {
+        window.alert('팝업이 차단되었습니다. 브라우저 설정을 확인하세요.')
+        return
+      }
+
+      // 보안: opener 제거
+      try {
+        win.opener = null
+      } catch (e) {}
+
+      // 문서 쓰기 시 예외가 발생하면 Blob URL로 폴백
+      try {
+        win.document.open()
+        win.document.write(doc)
+        win.document.close()
+        try {
+          win.focus()
+        } catch (e) {}
+      } catch (writeErr) {
+        console.warn('document.write 실패, Blob URL로 폴백', writeErr)
+        try {
+          const blob = new Blob([doc], { type: 'text/html' })
+          const url = URL.createObjectURL(blob)
+          win.location.href = url
+          setTimeout(() => URL.revokeObjectURL(url), 2000)
+        } catch (blobErr) {
+          console.error('블롭 기반 새창 열기 실패', blobErr)
+          window.alert('새 창을 열 수 없습니다.')
+          try {
+            win.close()
+          } catch (e) {}
+        }
+      }
+    } catch (e) {
+      console.error('팝업 처리 중 오류', e)
+      window.alert('새 창을 열 수 없습니다.')
+    }
   }
 
   // 모든 결과 삭제
@@ -361,6 +450,28 @@ export default function HimartapiPage() {
                         >
                           {result.success ? JSON.stringify(result.data, null, 2) : `Error: ${result.error}`}
                         </Box>
+
+                        {/* 세일즈툴 상품정보 AI 변환 버튼 */}
+                        {result.apiId === 'salesProduct' && result.success && result.data && (
+                          <Box sx={{ mt: 1, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                            {Array.isArray(result.data.aiContents) && result.data.aiContents.length > 0 ? (
+                              result.data.aiContents.map((item, idx) => (
+                                <Button
+                                  key={idx}
+                                  size='small'
+                                  variant='outlined'
+                                  onClick={() => handleOpenAiForResult(result, idx)}
+                                >
+                                  변환 {idx + 1}
+                                </Button>
+                              ))
+                            ) : (
+                              <Button size='small' variant='outlined' onClick={() => handleOpenAiForResult(result)}>
+                                변환
+                              </Button>
+                            )}
+                          </Box>
+                        )}
                       </CardContent>
                     </Card>
                   ))}
@@ -370,6 +481,8 @@ export default function HimartapiPage() {
           </Card>
         </Grid>
       </Grid>
+
+      {/* AI 변환 결과는 새 창으로 표시됩니다. */}
     </Box>
   )
 }

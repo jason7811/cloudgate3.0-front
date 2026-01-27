@@ -1,19 +1,26 @@
 'use client'
 
-import { useState } from 'react'
+/* React Imports */
+import { useState, useEffect } from 'react'
 
+/* MUI Imports */
 import { Radio, RadioGroup, Switch } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 
+/* Custom Components Imports */
 import RadioBox from '@/components/forms/RadioBox/RadioBox'
-
 import BaseTitleCard from '@/@brand/components/BaseTitleCard'
 import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
+
+/* Constants Imports */
 import { VERIFICATION_SETTING_TOOLTIP_CONTENTS } from '@/app/(dashboard)/brand/brand-manager/_components/shared'
+
+/* brand API Imports */
+import api from '@/api/brandApi'
 
 const VertificationSettingForm = () => {
   const [isUsed, setIsUsed] = useState('unused')

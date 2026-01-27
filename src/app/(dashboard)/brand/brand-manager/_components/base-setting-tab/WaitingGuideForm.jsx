@@ -46,7 +46,7 @@ const WaitingGuideForm = ({ waitingGuide }) => {
     const Data = {
       brandId: brandId,
       sendData: {
-        use: waitingGuideEnabled
+        use: waitingGuideEnabled === 'disabled' ? false : true
       }
     }
     api

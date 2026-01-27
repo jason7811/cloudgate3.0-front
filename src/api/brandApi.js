@@ -29,7 +29,7 @@ const api = {
 
       // 상담 대기 안내 설정 저장
       saveWaitNoticeSettings: data =>
-        authRequest.patch(`/api/v3/brands/${data.brandId}/waiting-count-message`, { params: data.sendData }),
+        authRequest.patch(`/api/v3/brands/${data.brandId}/waiting-count-message`, data.sendData),
 
       // 고객 본인 인증 설정 저장
       saveCustomerAuthSettings: data =>

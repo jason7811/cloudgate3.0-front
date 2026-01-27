@@ -9,11 +9,12 @@ const api = {
     return {
       // 브랜드 생성
       createBrand: data => authRequest.post(`api/v1/work-places/${data.workplaceId}/brands`, { params: data.sendData }),
+      // 브랜드 삭제
+      deleteBrand: data => authRequest.delete(`/api/v1/brands/${data.brandId}`),
 
-      // 브랜드 기본값 조회
+      // 브랜드 기본값 조회 OK
       getBrandSettings: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/basic-setting`),
-
-      // 기본 설정값 저장(패치)
+      // 기본 설정값 저장(패치) OK
       saveBrandSettings: data => authRequest.patch(`/api/v3/brands/${data.brandId}`, { params: data.sendData }),
 
       // 파일 업로드
@@ -27,22 +28,22 @@ const api = {
       saveWorkdayManagement: data =>
         authRequest.patch(`/api/v1/service/brands/${data.brandId}/working-schedules`, { params: data.sendData }),
 
-      // 상담 대기 안내 설정 저장
+      // 상담 대기 안내 설정 저장 OK
       saveWaitNoticeSettings: data =>
         authRequest.patch(`/api/v3/brands/${data.brandId}/waiting-count-message`, data.sendData),
 
-      // 고객 본인 인증 설정 저장
+      // 고객 본인 인증 설정 저장 OK
       saveCustomerAuthSettings: data =>
-        authRequest.patch(`/api/v1/brand-custom-options/${data.brandCustomOptionMapId}`, { params: data.sendData }),
+        authRequest.patch(`/api/v1/brand-custom-options/${data.authenticationId}`, data.sendData),
 
-      // 상담 공지 검색 (목록)
+      // 상담 공지 검색 (목록) OK
       searchConsultationNotices: data => authRequest.get(`/api/notice`, { params: data.sendData }),
-      // 상담 공지 등록
+      // 상담 공지 등록 OK
       createConsultationNotice: data =>
         authRequest.post(`/api/brand/addBrandNotice`, data.sendData, { params: { brandId: data.brandId } }),
-      // 상담 공지 수정
+      // 상담 공지 수정 OK
       updateConsultationNotice: data => authRequest.post(`/api/notice/editNotice`, data.sendData),
-      // 상담 공지 삭제
+      // 상담 공지 삭제 OK
       deleteConsultationNotice: data => authRequest.delete(`/api/notice`, { params: data.sendData })
     }
   },

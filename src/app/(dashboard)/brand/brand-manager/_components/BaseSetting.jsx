@@ -37,6 +37,7 @@ function BaseSetting() {
   // 휴무/근무일 관리
 
   // 고객 본인 인증 설정
+  const [customerAuth, setCustomerAuth] = useState({})
 
   // 지점 삭제
 
@@ -48,22 +49,49 @@ function BaseSetting() {
         setLoading(true)
 
         const res = await api.brandManagement().getBrandSettings({ brandId })
+        const { data } = res
+        const auth = data.authentication
 
         setBaseSetting(res.data)
         console.log('진입해서 처음 치는 api 응답값 baseSetting : ', res.data)
 
+        // 기본 설정
         setBasicInfo({
-          brandName: res.data.name,
-          ticketSymbol: res.data.ticketSymbol,
-          homepageUrl: res.data.homepageUrl,
-          businessName: res.data.brandInfo ? res.data.brandInfo.businessName : null,
-          businessNumber: res.data.brandInfo ? res.data.brandInfo.businessNumber : null,
-          businessLicense: res.data.brandInfo ? res.data.brandInfo.businessLicense : null,
-          brandIcon: res.data.brandIcon ? res.data.brandIcon : '',
-          introduce: res.data.introduce
+          brandName: data.name,
+          ticketSymbol: data.ticketSymbol,
+          homepageUrl: data.homepageUrl,
+          businessName: data.brandInfo?.businessName ?? null,
+          businessNumber: data.brandInfo?.businessNumber ?? null,
+          businessLicense: data.brandInfo?.businessLicense ?? null,
+          brandIcon: data.brandIcon ?? '',
+          introduce: data.introduce
         })
 
-        setWaitingGuide(res.data.waitingMessageSend)
+        // 상담 대기 안내 설정
+        setWaitingGuide(data.waitingMessageSend ?? false)
+
+        // 고객 본인 인증 설정
+        const channelAllowInfo = {
+          existKakaoTemplate: data.existKakaoTemplate ?? false,
+          existSmsTemplate: data.existSmsTemplate ?? false,
+          isLinkedKakao: data.isLinkedKakao ?? false,
+          isLinkedSms: data.isLinkedSms ?? false
+        }
+        let sendChannel = auth?.authenticationNumberSendChannel?.code ?? 'SMS'
+        if (!channelAllowInfo.isLinkedSms || !channelAllowInfo.existSmsTemplate) {
+          sendChannel = 'KAKAO_INSTANT_MESSAGE'
+        }
+        if (!channelAllowInfo.isLinkedKakao || !channelAllowInfo.existKakaoTemplate) {
+          sendChannel = 'SMS'
+        }
+        setCustomerAuth({
+          useAuthentication: auth?.useAuthentication ?? false,
+          useMessageOnFail: auth?.useAlternativeMessageOnFail ?? true,
+          sendChannel,
+          authenticationId: auth?.authenticationId ?? null,
+          useWebchatRepeat: auth?.useWebchatRepeat ?? true,
+          channelAllowInfo
+        })
       } catch (e) {
         console.error(e)
         setError(true)
@@ -92,7 +120,7 @@ function BaseSetting() {
       <ConsultingScheduleForm schedule={baseSetting.consultingSchedule} />
       <WaitingGuideForm waitingGuide={waitingGuide} />
       <WorkScheduleForm workSchedule={baseSetting.workSchedule} />
-      <VertificationSettingForm verification={baseSetting.verification} />
+      <VertificationSettingForm customerAuth={customerAuth} />
       <DeleteBrandForm brandId={brandId} />
     </Grid>
   )

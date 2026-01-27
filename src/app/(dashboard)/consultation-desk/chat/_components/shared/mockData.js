@@ -3076,7 +3076,18 @@ export const mockChatData = {
           value: 'OTH-001'
         }
       ]
-    },
+    }
+  ],
+  failed: false,
+  message: 'SUCCESS',
+  totalElements: 20,
+  totalPages: 1
+}
+
+export const mockWaitData = {
+  code: 0,
+  currentPage: 0,
+  data: [
     {
       afterAgent: null,
       agent: null,
@@ -3129,7 +3140,7 @@ export const mockChatData = {
         memo: '대기중 고객',
         name: '대기고객1',
         phoneNumber: '01011112222',
-        ratingAverage: null,
+        ratingAverage: 1,
         remarks: {},
         userKey: 'waiting_user_001'
       },
@@ -3325,7 +3336,7 @@ export const mockChatData = {
         memo: '',
         name: '대기고객3',
         phoneNumber: '01055556666',
-        ratingAverage: null,
+        ratingAverage: 0,
         remarks: {},
         userKey: 'waiting_user_003'
       },
@@ -3374,6 +3385,6 @@ export const mockChatData = {
   ],
   failed: false,
   message: 'SUCCESS',
-  totalElements: 23,
+  totalElements: 3,
   totalPages: 1
 }

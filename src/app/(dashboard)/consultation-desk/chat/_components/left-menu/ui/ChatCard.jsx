@@ -152,7 +152,11 @@ const ChatCard = ({ data, onClick }) => {
                 fontWeight: 600
               }}
             >
-              {!avatarUrl ? <Typography variant='body2'>{avatarText}</Typography> : undefined}
+              {avatarUrl ? (
+                <Image src={avatarUrl} alt='avatar' width={38} height={38} />
+              ) : (
+                <Typography variant='body2'>{avatarText}</Typography>
+              )}
             </Avatar>
             {/* 채널 아이콘 */}
             {channelIcon && (
@@ -265,7 +269,7 @@ const ChatCard = ({ data, onClick }) => {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
             {/* 두 번째 줄: 경고 아이콘, 이름 및 카테고리 */}
             <Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                 {hasAlert && alertColor && (
                   <Box
                     sx={{
@@ -290,7 +294,7 @@ const ChatCard = ({ data, onClick }) => {
                       variant='body2Medium'
                       color='text.primary'
                       sx={{
-                        mb: '2px',
+                        mt: '0.5px',
                         maxWidth: '75px',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',

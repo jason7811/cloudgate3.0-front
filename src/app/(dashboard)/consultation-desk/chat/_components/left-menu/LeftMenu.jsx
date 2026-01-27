@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 
 import { Box } from '@mui/material'
 import Grid from '@mui/material/Grid2'
@@ -14,7 +14,11 @@ import { SelectTwc } from '@/components/forms/SelectTwc'
 import CustomTextField from '@/@core/components/mui/TextField'
 import AppReactDatepicker from '@/components/inputs/DatePicker/AppReactDatepicker'
 
-import { mapChatToListItem, mockChatData } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
+import {
+  mapChatToListItem,
+  mockChatData,
+  mockWaitData
+} from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
 import {
   formatDate,
   getDefaultDateRange,
@@ -42,7 +46,7 @@ const CustomIconButton = ({ color = 'secondary', variant = 'outlined', size = 's
   )
 }
 
-const LeftMenu = () => {
+const LeftMenu = ({ allChatData: propAllChatData }) => {
   // 지점 선택
   const [brandSelectValue, setBrandSelectValue] = useState([])
 
@@ -57,9 +61,15 @@ const LeftMenu = () => {
   const searchInputRef = useRef(null)
 
   // 날짜 범위 선택 - 기본값: 오늘부터 1개월 전까지
-  const defaultRange = getDefaultDateRange()
-  const [startDateRange, setStartDateRange] = useState(defaultRange.start)
-  const [endDateRange, setEndDateRange] = useState(defaultRange.end)
+  // 초기값을 함수로 전달하여 컴포넌트 마운트 시 한 번만 계산되도록 함
+  const [startDateRange, setStartDateRange] = useState(() => {
+    const defaultRange = getDefaultDateRange()
+    return defaultRange.start
+  })
+  const [endDateRange, setEndDateRange] = useState(() => {
+    const defaultRange = getDefaultDateRange()
+    return defaultRange.end
+  })
 
   // 날짜 선택기 영역 열림/닫힘 상태
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
@@ -83,7 +93,8 @@ const LeftMenu = () => {
   // 초기값: 목데이터에서 newMessage가 true인 채팅방들
   const [newMessageStatus, setNewMessageStatus] = useState(() => {
     const initialStatus = {}
-    mockChatData.data.forEach(chat => {
+    const allChatData = propAllChatData || [...mockChatData.data, ...mockWaitData.data]
+    allChatData.forEach(chat => {
       if (chat.newMessage && chat.chatRoomId) {
         initialStatus[chat.chatRoomId] = true
       }
@@ -91,10 +102,20 @@ const LeftMenu = () => {
     return initialStatus
   })
 
-  // 브랜드 필터링된 기본 데이터
+  // 탭 변경 시 검색어 및 검색 필터 초기화
+  useEffect(() => {
+    if (searchInputRef.current) {
+      searchInputRef.current.value = ''
+    }
+    setSearchValue('')
+    setSearchFilterSelectValue('userKey')
+  }, [statusTabValue])
+
+  // 브랜드 필터링된 기본 데이터 (일반 채팅 + 대기중 데이터)
   const brandFilteredData = useMemo(() => {
-    return filterByBrand(mockChatData.data, brandSelectValue)
-  }, [brandSelectValue])
+    const allChatData = propAllChatData || [...mockChatData.data, ...mockWaitData.data]
+    return filterByBrand(allChatData, brandSelectValue)
+  }, [propAllChatData, brandSelectValue])
 
   // 상태별 카운트 계산 (브랜드 필터링 적용)
   const statusCounts = useMemo(() => calculateStatusCounts(brandFilteredData), [brandFilteredData])
@@ -125,57 +146,90 @@ const LeftMenu = () => {
   }, [brandFilteredData, newMessageStatus])
 
   // 상태 탭 리스트 (고정값, 배지는 동적으로 계산)
-  const statusTabListBase = [
-    { value: 'all', label: '전체', count: statusCounts.all },
-    { value: 'ASSIGN', label: '할당', count: statusCounts.ASSIGN },
-    { value: 'ACTIVE', label: '상담중', count: statusCounts.ACTIVE },
-    { value: 'HOLD', label: '보류', count: statusCounts.HOLD },
-    { value: 'SUMMARY_WAITING', label: '후처리', count: statusCounts.SUMMARY_WAITING },
-    { value: 'COMPLETED', label: '완료', count: statusCounts.COMPLETED },
-    { value: 'TAKE_OVER_ROOM', label: '이관', count: statusCounts.TAKE_OVER_ROOM }
-  ]
+  const statusTabListBase = useMemo(
+    () => [
+      { value: 'all', label: '전체', count: statusCounts.all },
+      { value: 'ASSIGN', label: '할당', count: statusCounts.ASSIGN },
+      { value: 'ACTIVE', label: '상담중', count: statusCounts.ACTIVE },
+      { value: 'HOLD', label: '보류', count: statusCounts.HOLD },
+      { value: 'SUMMARY_WAITING', label: '후처리', count: statusCounts.SUMMARY_WAITING },
+      { value: 'COMPLETED', label: '완료', count: statusCounts.COMPLETED },
+      { value: 'TAKE_OVER_ROOM', label: '이관', count: statusCounts.TAKE_OVER_ROOM }
+      //{ value: 'WAITING', label: '대기중', count: statusCounts.WAITING }
+    ],
+    [statusCounts]
+  )
+
+  /**
+   * "전체 탭" 숫자 계산 전용 필터링
+   * - 현재 선택된 탭(statusTabValue)이 무엇이든 상관없이
+   * - 전체 탭에서 설정한 날짜/필터(그리고 옵션에 따라 검색) 기준으로만 계산
+   *
+   * 목적: 다른 탭으로 이동해도 "전체" 탭에 표시되는 숫자가 풀리지 않도록 유지
+   */
+  const applyAllTabFilters = useCallback(
+    (data, options = {}) => {
+      const { includeSearch = false } = options
+      let result = data
+
+      if (startDateRange && endDateRange) {
+        result = filterByDateRange(result, startDateRange, endDateRange)
+      }
+      // 아무 것도 선택하지 않으면 빈 배열을 반환해야 하므로(=전체 해제),
+      // 길이 체크 없이 항상 filterByStatusFilter를 적용한다.
+      result = filterByStatusFilter(result, filterSelectValue, FILTER_MENU_OPTIONS)
+      if (includeSearch && searchValue?.trim()) {
+        result = performSearch(result, searchFilterSelectValue, searchValue)
+      }
+
+      return result
+    },
+    [startDateRange, endDateRange, filterSelectValue, searchValue, searchFilterSelectValue]
+  )
 
   // 공통 필터링 로직
-  const applyFilters = (data, options = {}) => {
-    const { includeStatusFilter = false, includeSearch = true } = options
-    let result = data
+  const applyFilters = useCallback(
+    (data, options = {}) => {
+      const { includeStatusFilter = false, includeSearch = true } = options
+      let result = data
 
-    if (includeStatusFilter && statusTabValue !== 'all') {
-      result = result.filter(chat => chat.status === statusTabValue)
-    }
+      // 탭 박스 상태 필터링 (전체 탭일 때만 필터링 제외)
+      if (includeStatusFilter && statusTabValue !== 'all') {
+        result = result.filter(chat => chat.status === statusTabValue)
+      }
 
-    const isAllTab = statusTabValue === 'all'
-    if (isAllTab && startDateRange && endDateRange) {
-      result = filterByDateRange(result, startDateRange, endDateRange)
-    }
-    if (isAllTab && filterSelectValue?.length > 0) {
-      result = filterByStatusFilter(result, filterSelectValue, FILTER_MENU_OPTIONS)
-    }
-    if (includeSearch && searchValue?.trim()) {
-      result = performSearch(result, searchFilterSelectValue, searchValue)
-    }
+      // 전체 탭일 때만 날짜 범위 필터링
+      const isAllTab = statusTabValue === 'all'
+      // 전체 탭일 때만 날짜 범위 필터링
+      if (isAllTab && startDateRange && endDateRange) {
+        result = filterByDateRange(result, startDateRange, endDateRange)
+      }
+      // 전체 탭일 때만 필터 메뉴 필터링
+      if (isAllTab) {
+        // 아무 것도 선택하지 않으면 빈 배열을 반환해야 하므로(=전체 해제),
+        // 길이 체크 없이 항상 filterByStatusFilter를 적용한다.
+        result = filterByStatusFilter(result, filterSelectValue, FILTER_MENU_OPTIONS)
+      }
+      // 검색 필터링
+      if (includeSearch && searchValue?.trim()) {
+        result = performSearch(result, searchFilterSelectValue, searchValue)
+      }
 
-    return result
-  }
+      return result
+    },
+    [statusTabValue, startDateRange, endDateRange, filterSelectValue, searchValue, searchFilterSelectValue]
+  )
 
   // StatusTabBox의 '전체' 탭 필터링된 개수 계산 (검색 제외)
   const allTabFilteredCount = useMemo(
-    () => applyFilters(brandFilteredData, { includeSearch: false }).length,
-    [brandFilteredData, startDateRange, endDateRange, filterSelectValue]
+    () => applyAllTabFilters(brandFilteredData, { includeSearch: false }).length,
+    [brandFilteredData, applyAllTabFilters]
   )
 
   // StatusTabBox의 각 탭별 필터링된 채팅 리스트 계산 (검색 포함)
   const filteredChatList = useMemo(
     () => applyFilters(brandFilteredData, { includeStatusFilter: true, includeSearch: true }),
-    [
-      brandFilteredData,
-      statusTabValue,
-      searchValue,
-      searchFilterSelectValue,
-      startDateRange,
-      endDateRange,
-      filterSelectValue
-    ]
+    [brandFilteredData, applyFilters]
   )
 
   // 상태 탭 리스트 (배지 포함)

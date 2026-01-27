@@ -8,14 +8,14 @@ import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import BrandSelectCustom from './BrandSelectCustom'
 
-const LeftMenuHeader = ({ onBranchSelectChange, onActionButtonClick }) => {
+const LeftMenuHeader = ({ onBrandSelectChange, onActionButtonClick }) => {
   // 브랜드 정보 저장
   const brandInfosFromStore = useSelector(state => state.workplaceSlice?.authority?.brandInfos ?? null)
   const [activeButton, setActiveButton] = useState('talk') // 'talk', 'ready', 'rest'
   const [menuAnchorEl, setMenuAnchorEl] = useState(null)
   const [selectedMenuValue, setSelectedMenuValue] = useState(null) // '회의중', '식사중', '타업무', '휴식중'
   const [prevActiveButton, setPrevActiveButton] = useState('talk')
-  const [branchSelectValue, setBranchSelectValue] = useState([])
+  const [brandSelectValue, setBrandSelectValue] = useState([])
   const menuOpen = Boolean(menuAnchorEl)
   const isInitializedRef = useRef(false)
 
@@ -28,9 +28,9 @@ const LeftMenuHeader = ({ onBranchSelectChange, onActionButtonClick }) => {
       !isInitializedRef.current
     ) {
       const allBrandIds = brandInfosFromStore.map(brand => String(brand.id))
-      setBranchSelectValue(allBrandIds)
+      setBrandSelectValue(allBrandIds)
       // 부모 컴포넌트에도 초기값 전달
-      onBranchSelectChange?.({ select: allBrandIds })
+      onBrandSelectChange?.({ select: allBrandIds })
       isInitializedRef.current = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -50,28 +50,31 @@ const LeftMenuHeader = ({ onBranchSelectChange, onActionButtonClick }) => {
     onActionButtonClick?.()
   }
 
-  // 기타 탭 메뉴 열기
-  const handleMenuOpen = event => {
-    setMenuAnchorEl(event.currentTarget)
-  }
-
-  // 기타 탭 메뉴 닫기 (바깥쪽 클릭, ESC 키 등)
-  const handleMenuClose = () => {
-    setMenuAnchorEl(null)
+  /**
+   * 기타 탭 메뉴 열기/닫기 핸들러
+   * @param {Event} event
+   * @param {string} action - 'open' | 'close'
+   */
+  const handleMenuToggle = (event, action = 'close') => {
+    if (action === 'open' && event) {
+      setMenuAnchorEl(event.currentTarget)
+    } else {
+      setMenuAnchorEl(null)
+    }
   }
 
   const handleMenuSelect = value => {
     setSelectedMenuValue(value)
-    handleMenuClose()
+    handleMenuToggle(null, 'close')
     onActionButtonClick?.()
   }
 
-  // 브랜드 선택 변경 핸들러 (내부 상태와 부모 콜백 모두 업데이트)
+  // 브랜드 선택 변경 핸들러
   const handleBrandSelectChange = data => {
-    if (data && data.select) {
+    if (data?.select) {
       const newValue = Array.isArray(data.select) ? data.select : []
-      setBranchSelectValue(newValue)
-      onBranchSelectChange?.(data)
+      setBrandSelectValue(newValue)
+      onBrandSelectChange?.(data)
     }
   }
 
@@ -96,7 +99,7 @@ const LeftMenuHeader = ({ onBranchSelectChange, onActionButtonClick }) => {
             id: 'select',
             data: brandInfosFromStore
           }}
-          value={branchSelectValue}
+          value={brandSelectValue}
           useAll={true}
           callbackData={handleBrandSelectChange}
         />
@@ -162,7 +165,7 @@ const LeftMenuHeader = ({ onBranchSelectChange, onActionButtonClick }) => {
               variant='contained'
               color='warning'
               size='small'
-              onClick={handleMenuOpen}
+              onClick={e => handleMenuToggle(e, 'open')}
               sx={{
                 width: '80px',
                 height: '30px',
@@ -183,7 +186,7 @@ const LeftMenuHeader = ({ onBranchSelectChange, onActionButtonClick }) => {
             <Menu
               anchorEl={menuAnchorEl}
               open={menuOpen}
-              onClose={handleMenuClose}
+              onClose={() => handleMenuToggle(null, 'close')}
               anchorOrigin={{
                 vertical: 'bottom',
                 horizontal: 'right'

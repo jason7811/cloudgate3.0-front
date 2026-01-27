@@ -196,31 +196,3 @@ export const calculateStatusCounts = chatList => {
 
   return counts
 }
-
-/**
- * 상태별 새 메시지 개수 계산
- * @param {Array} chatList - 채팅 리스트
- * @returns {Object} 상태별 새 메시지 개수 객체
- */
-export const calculateNewMessageCounts = chatList => {
-  const counts = {
-    ASSIGN: 0,
-    ACTIVE: 0,
-    HOLD: 0,
-    SUMMARY_WAITING: 0,
-    COMPLETED: 0,
-    TAKE_OVER_ROOM: 0,
-    WAITING: 0
-  }
-
-  chatList.forEach(chat => {
-    const status = chat.status
-    const hasNewMessage = Boolean(chat.newMessage)
-
-    if (status && counts.hasOwnProperty(status) && hasNewMessage) {
-      counts[status]++
-    }
-  })
-
-  return counts
-}

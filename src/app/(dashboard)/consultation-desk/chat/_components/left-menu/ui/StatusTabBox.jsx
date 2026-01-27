@@ -30,7 +30,7 @@ const StyledTabs = styled(Tabs)(() => ({
 
 const StyledTab = styled(Tab, {
   shouldForwardProp: prop => prop !== 'hasBadge' && prop !== 'count'
-})(({ theme, hasBadge, count }) => ({
+})(({ theme }) => ({
   minWidth: '42px !important',
   maxWidth: '42px !important',
   width: '42px !important',

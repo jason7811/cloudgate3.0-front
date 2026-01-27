@@ -10,8 +10,8 @@ const StyledTabs = styled(Tabs)(() => ({
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
-  overflow: 'visible',
-  paddingTop: '12px',
+  overflow: 'visible !important',
+  paddingTop: '0px',
   '& .MuiTabs-indicator': {
     display: 'none'
   },
@@ -19,7 +19,12 @@ const StyledTabs = styled(Tabs)(() => ({
     gap: '7px',
     justifyContent: 'center',
     alignItems: 'center',
-    overflow: 'visible'
+    overflow: 'visible !important',
+    paddingTop: '6px',
+    position: 'relative'
+  },
+  '& .MuiTabs-root': {
+    overflow: 'visible !important'
   }
 }))
 
@@ -29,6 +34,7 @@ const StyledTab = styled(Tab, {
   minWidth: '42px !important',
   maxWidth: '42px !important',
   width: '42px !important',
+  minHeight: '40px !important',
   height: '40px',
   padding: '0 !important',
   paddingTop: '4px !important',
@@ -42,12 +48,17 @@ const StyledTab = styled(Tab, {
   border: 'none !important',
   boxShadow: 'none !important',
   overflow: 'visible !important',
+  clipPath: 'none !important',
   transition: 'background-color 0.2s ease',
   '& .MuiButtonBase-root': {
-    overflow: 'visible !important'
+    overflow: 'visible !important',
+    clipPath: 'none !important',
+    height: 'auto !important',
+    minHeight: '40px !important'
   },
   '& .MuiTab-root': {
-    overflow: 'visible !important'
+    overflow: 'visible !important',
+    clipPath: 'none !important'
   },
 
   '&:hover:not(.Mui-selected)': {
@@ -77,13 +88,14 @@ const StyledTab = styled(Tab, {
 
 const Badge = styled(Box)(({ theme }) => ({
   position: 'absolute',
-  top: '-4px',
+  top: '-7px',
   right: '-4px',
   width: '10px',
   height: '10px',
   borderRadius: '50%',
   backgroundColor: theme.palette.error.main,
-  zIndex: 1
+  zIndex: 10,
+  pointerEvents: 'none'
 }))
 
 /**

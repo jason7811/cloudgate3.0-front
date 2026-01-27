@@ -128,7 +128,7 @@ export const mockChatData = {
       beforeStatus: 'ACTIVE',
       brand: {
         brandIcon: 'https://i.ibb.co/hR0V4F8B/1.jpg',
-        brandId: 0,
+        brandId: 6737,
         businessLicense: 'https://domain/path/kAMxABbLMy.jpg',
         businessNumber: '111-22-33333',
         callType: 'KT',
@@ -287,7 +287,7 @@ export const mockChatData = {
       beforeStatus: 'PENDING',
       brand: {
         brandIcon: 'https://i.ibb.co/WNn1fc6M/3.jpg',
-        brandId: 1,
+        brandId: 6767,
         businessLicense: 'https://domain/path/license2.jpg',
         businessNumber: '222-33-44444',
         callType: 'SKT',
@@ -441,7 +441,7 @@ export const mockChatData = {
       beforeStatus: 'COMPLETED',
       brand: {
         brandIcon: '',
-        brandId: 2,
+        brandId: 6766,
         businessLicense: 'https://domain/path/license3.jpg',
         businessNumber: '333-44-55555',
         callType: 'LG',
@@ -598,7 +598,7 @@ export const mockChatData = {
       beforeStatus: 'ACTIVE',
       brand: {
         brandIcon: '',
-        brandId: 3,
+        brandId: 6736,
         businessLicense: 'https://domain/path/license4.jpg',
         businessNumber: '444-55-66666',
         callType: 'KT',
@@ -752,7 +752,7 @@ export const mockChatData = {
       beforeStatus: 'PENDING',
       brand: {
         brandIcon: 'https://i.ibb.co/hR0V4F8B/1.jpg',
-        brandId: 0,
+        brandId: 6737,
         businessLicense: 'https://domain/path/kAMxABbLMy.jpg',
         businessNumber: '111-22-33333',
         callType: 'KT',
@@ -886,7 +886,7 @@ export const mockChatData = {
       beforeStatus: 'ACTIVE',
       brand: {
         brandIcon: 'https://i.ibb.co/WNn1fc6M/3.jpg',
-        brandId: 1,
+        brandId: 6767,
         businessLicense: 'https://domain/path/license2.jpg',
         businessNumber: '222-33-44444',
         callType: 'SKT',
@@ -1045,7 +1045,7 @@ export const mockChatData = {
       beforeStatus: 'COMPLETED',
       brand: {
         brandIcon: '',
-        brandId: 2,
+        brandId: 6766,
         businessLicense: 'https://domain/path/license3.jpg',
         businessNumber: '333-44-55555',
         callType: 'LG',
@@ -1197,7 +1197,7 @@ export const mockChatData = {
       beforeStatus: 'ACTIVE',
       brand: {
         brandIcon: '',
-        brandId: 3,
+        brandId: 6736,
         businessLicense: 'https://domain/path/license4.jpg',
         businessNumber: '444-55-66666',
         callType: 'KT',
@@ -1351,7 +1351,7 @@ export const mockChatData = {
       beforeStatus: 'PENDING',
       brand: {
         brandIcon: 'https://i.ibb.co/hR0V4F8B/1.jpg',
-        brandId: 0,
+        brandId: 6737,
         businessLicense: 'https://domain/path/kAMxABbLMy.jpg',
         businessNumber: '111-22-33333',
         callType: 'KT',
@@ -1490,7 +1490,7 @@ export const mockChatData = {
       beforeStatus: 'ACTIVE',
       brand: {
         brandIcon: 'https://i.ibb.co/WNn1fc6M/3.jpg',
-        brandId: 1,
+        brandId: 6767,
         businessLicense: 'https://domain/path/license2.jpg',
         businessNumber: '222-33-44444',
         callType: 'SKT',
@@ -1649,7 +1649,7 @@ export const mockChatData = {
       beforeStatus: 'COMPLETED',
       brand: {
         brandIcon: '',
-        brandId: 2,
+        brandId: 6766,
         businessLicense: 'https://domain/path/license3.jpg',
         businessNumber: '333-44-55555',
         callType: 'LG',
@@ -1788,7 +1788,7 @@ export const mockChatData = {
       beforeStatus: 'ACTIVE',
       brand: {
         brandIcon: '',
-        brandId: 3,
+        brandId: 6736,
         businessLicense: 'https://domain/path/license4.jpg',
         businessNumber: '444-55-66666',
         callType: 'KT',
@@ -1940,7 +1940,7 @@ export const mockChatData = {
       beforeStatus: 'PENDING',
       brand: {
         brandIcon: 'https://i.ibb.co/hR0V4F8B/1.jpg',
-        brandId: 0,
+        brandId: 6737,
         businessLicense: 'https://domain/path/kAMxABbLMy.jpg',
         businessNumber: '111-22-33333',
         callType: 'KT',
@@ -2081,7 +2081,7 @@ export const mockChatData = {
       beforeStatus: 'ACTIVE',
       brand: {
         brandIcon: 'https://i.ibb.co/WNn1fc6M/3.jpg',
-        brandId: 1,
+        brandId: 6767,
         businessLicense: 'https://domain/path/license2.jpg',
         businessNumber: '222-33-44444',
         callType: 'SKT',
@@ -2235,7 +2235,7 @@ export const mockChatData = {
       beforeStatus: 'COMPLETED',
       brand: {
         brandIcon: '',
-        brandId: 2,
+        brandId: 6766,
         businessLicense: 'https://domain/path/license3.jpg',
         businessNumber: '333-44-55555',
         callType: 'LG',
@@ -2374,7 +2374,7 @@ export const mockChatData = {
       beforeStatus: 'ACTIVE',
       brand: {
         brandIcon: '',
-        brandId: 3,
+        brandId: 6736,
         businessLicense: 'https://domain/path/license4.jpg',
         businessNumber: '444-55-66666',
         callType: 'KT',
@@ -2528,7 +2528,7 @@ export const mockChatData = {
       beforeStatus: 'PENDING',
       brand: {
         brandIcon: 'https://i.ibb.co/hR0V4F8B/1.jpg',
-        brandId: 0,
+        brandId: 6737,
         businessLicense: 'https://domain/path/kAMxABbLMy.jpg',
         businessNumber: '111-22-33333',
         callType: 'KT',
@@ -2667,7 +2667,7 @@ export const mockChatData = {
       beforeStatus: 'ACTIVE',
       brand: {
         brandIcon: 'https://i.ibb.co/WNn1fc6M/3.jpg',
-        brandId: 1,
+        brandId: 6767,
         businessLicense: 'https://domain/path/license2.jpg',
         businessNumber: '222-33-44444',
         callType: 'SKT',
@@ -2821,7 +2821,7 @@ export const mockChatData = {
       beforeStatus: 'COMPLETED',
       brand: {
         brandIcon: '',
-        brandId: 2,
+        brandId: 6766,
         businessLicense: 'https://domain/path/license3.jpg',
         businessNumber: '333-44-55555',
         callType: 'LG',
@@ -2962,7 +2962,7 @@ export const mockChatData = {
       beforeStatus: 'ACTIVE',
       brand: {
         brandIcon: '',
-        brandId: 3,
+        brandId: 6736,
         businessLicense: 'https://domain/path/license4.jpg',
         businessNumber: '444-55-66666',
         callType: 'KT',
@@ -3085,7 +3085,7 @@ export const mockChatData = {
       beforeStatus: null,
       brand: {
         brandIcon: 'https://i.ibb.co/hR0V4F8B/1.jpg',
-        brandId: 0,
+        brandId: 6737,
         businessLicense: 'https://domain/path/kAMxABbLMy.jpg',
         businessNumber: '111-22-33333',
         callType: 'KT',
@@ -3183,7 +3183,7 @@ export const mockChatData = {
       beforeStatus: null,
       brand: {
         brandIcon: 'https://i.ibb.co/WNn1fc6M/3.jpg',
-        brandId: 1,
+        brandId: 6767,
         businessLicense: 'https://domain/path/license2.jpg',
         businessNumber: '222-33-44444',
         callType: 'SKT',
@@ -3281,7 +3281,7 @@ export const mockChatData = {
       beforeStatus: null,
       brand: {
         brandIcon: '',
-        brandId: 2,
+        brandId: 6766,
         businessLicense: 'https://domain/path/license3.jpg',
         businessNumber: '333-44-55555',
         callType: 'LG',

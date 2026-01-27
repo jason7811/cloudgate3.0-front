@@ -2,7 +2,7 @@
 export const mockTicketData = [
   {
     id: 'TICKET-001',
-    branchName: '강남점',
+    brandName: '강남점',
     channel: '카카오톡',
     priority: '높음',
     status: {
@@ -23,7 +23,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-002',
-    branchName: '서초점',
+    brandName: '서초점',
     channel: '웹채팅',
     priority: '보통',
     status: {
@@ -44,7 +44,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-003',
-    branchName: '강남점',
+    brandName: '강남점',
     channel: '전화',
     priority: '낮음',
     status: {
@@ -65,7 +65,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-004',
-    branchName: '송파점',
+    brandName: '송파점',
     channel: '이메일',
     priority: '높음',
     status: {
@@ -86,7 +86,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-005',
-    branchName: '강남점',
+    brandName: '강남점',
     channel: '카카오톡',
     priority: '보통',
     status: {
@@ -107,7 +107,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-006',
-    branchName: '서초점',
+    brandName: '서초점',
     channel: '웹채팅',
     priority: '낮음',
     status: {
@@ -128,7 +128,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-007',
-    branchName: '송파점',
+    brandName: '송파점',
     channel: '전화',
     priority: '높음',
     status: {
@@ -149,7 +149,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-008',
-    branchName: '강남점',
+    brandName: '강남점',
     channel: '카카오톡',
     priority: '보통',
     status: {
@@ -170,7 +170,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-009',
-    branchName: '서초점',
+    brandName: '서초점',
     channel: '이메일',
     priority: '낮음',
     status: {
@@ -191,7 +191,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-010',
-    branchName: '송파점',
+    brandName: '송파점',
     channel: '웹채팅',
     priority: '높음',
     status: {
@@ -212,7 +212,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-011',
-    branchName: '강남점',
+    brandName: '강남점',
     channel: '전화',
     priority: '보통',
     status: {
@@ -233,7 +233,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-012',
-    branchName: '서초점',
+    brandName: '서초점',
     channel: '카카오톡',
     priority: '낮음',
     status: {
@@ -254,7 +254,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-013',
-    branchName: '송파점',
+    brandName: '송파점',
     channel: '이메일',
     priority: '높음',
     status: {
@@ -275,7 +275,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-014',
-    branchName: '강남점',
+    brandName: '강남점',
     channel: '웹채팅',
     priority: '보통',
     status: {
@@ -296,7 +296,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-015',
-    branchName: '서초점',
+    brandName: '서초점',
     channel: '전화',
     priority: '낮음',
     status: {
@@ -317,7 +317,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-016',
-    branchName: '서초점',
+    brandName: '서초점',
     channel: '전화',
     priority: '낮음',
     status: {
@@ -338,7 +338,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-017',
-    branchName: '서초점',
+    brandName: '서초점',
     channel: '전화',
     priority: '낮음',
     status: {
@@ -359,7 +359,7 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-018',
-    branchName: '서초점',
+    brandName: '서초점',
     channel: '전화',
     priority: '낮음',
     status: {

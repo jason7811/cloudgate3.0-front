@@ -9,7 +9,7 @@ import MenuItem from '@mui/material/MenuItem'
 import Tooltip from '@mui/material/Tooltip'
 import dateFormatters from '@/utils/formatters/dateFormatter'
 
-const ChatCard = ({ data }) => {
+const ChatCard = ({ data, onClick }) => {
   const theme = useTheme()
   const [anchorEl, setAnchorEl] = useState(null)
   const open = Boolean(anchorEl)
@@ -18,7 +18,7 @@ const ChatCard = ({ data }) => {
   const cardData = data
 
   // selector 데이터 구조에 맞춰 매핑
-  const branchName = cardData.brandName || cardData.branchName || '-'
+  const brandName = cardData.brandName || '-'
   const timeAgo = cardData.relativeTime || cardData.timeAgo || ''
   const userName = cardData.customerName || cardData.userName || '알 수 없음'
   const category = cardData.categoryName || cardData.category || ''
@@ -47,7 +47,7 @@ const ChatCard = ({ data }) => {
     // 3점 이상은 hasAlert = false, alertColor = undefined (표시 안 함)
   }
   const avatarUrl = cardData.avatarUrl
-  const avatarText = branchName?.charAt(0)
+  const avatarText = brandName?.charAt(0)
 
   // channelName에 따른 아이콘 매핑
   const getChannelIcon = channelName => {
@@ -119,6 +119,7 @@ const ChatCard = ({ data }) => {
 
   return (
     <Box
+      onClick={onClick}
       sx={{
         width: '100%',
         px: '12px',
@@ -216,7 +217,7 @@ const ChatCard = ({ data }) => {
                 whiteSpace: 'nowrap'
               }}
             >
-              {branchName}
+              {brandName}
             </Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
               <Typography variant='mini' color='text.disabled'>
@@ -226,7 +227,10 @@ const ChatCard = ({ data }) => {
                 <>
                   <IconButton
                     size='small'
-                    onClick={handleMenuClick}
+                    onClick={e => {
+                      e.stopPropagation()
+                      handleMenuClick(e)
+                    }}
                     sx={{
                       width: '20px',
                       height: '20px',

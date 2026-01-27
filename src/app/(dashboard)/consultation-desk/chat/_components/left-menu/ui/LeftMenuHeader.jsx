@@ -1,42 +1,61 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { useSelector } from 'react-redux'
 import { Box } from '@mui/material'
 import Button from '@mui/material/Button'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
-import BrandSelectCustom from '../../shared/BrandSelectCustom'
+import BrandSelectCustom from './BrandSelectCustom'
 
-const LeftMenuHeader = ({ brandInfosFromStore, branchSelectValue, onBranchSelectChange, onActionButtonClick }) => {
-  const [activeButton, setActiveButton] = useState('talk') // 'talk', 'ready', 'menu'
+const LeftMenuHeader = ({ onBranchSelectChange, onActionButtonClick }) => {
+  // 브랜드 정보 저장
+  const brandInfosFromStore = useSelector(state => state.workplaceSlice?.authority?.brandInfos ?? null)
+  const [activeButton, setActiveButton] = useState('talk') // 'talk', 'ready', 'rest'
   const [menuAnchorEl, setMenuAnchorEl] = useState(null)
   const [selectedMenuValue, setSelectedMenuValue] = useState(null) // '회의중', '식사중', '타업무', '휴식중'
   const [prevActiveButton, setPrevActiveButton] = useState('talk')
+  const [branchSelectValue, setBranchSelectValue] = useState([])
   const menuOpen = Boolean(menuAnchorEl)
+  const isInitializedRef = useRef(false)
 
-  // 다른 탭으로 갔다가 기타 탭으로 돌아오면 초기화
+  // 페이지 첫 로드 시 브랜드 정보를 불러오면 전체 선택으로 초기화
   useEffect(() => {
-    // 이전에 'menu'가 아니었고, 현재 'menu'로 변경되었을 때 초기화
-    if (prevActiveButton !== 'menu' && activeButton === 'menu') {
+    if (
+      brandInfosFromStore &&
+      Array.isArray(brandInfosFromStore) &&
+      brandInfosFromStore.length > 0 &&
+      !isInitializedRef.current
+    ) {
+      const allBrandIds = brandInfosFromStore.map(brand => String(brand.id))
+      setBranchSelectValue(allBrandIds)
+      // 부모 컴포넌트에도 초기값 전달
+      onBranchSelectChange?.({ select: allBrandIds })
+      isInitializedRef.current = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [brandInfosFromStore])
+
+  // 상담사 상태 탭 이동: 다른 탭으로 이동했다가 기타 탭으로 돌아오면 초기화
+  useEffect(() => {
+    // 이전에 'rest'가 아니었고, 현재 'rest'로 변경되었을 때 초기화
+    if (prevActiveButton !== 'rest' && activeButton === 'rest') {
       setSelectedMenuValue(null)
     }
     setPrevActiveButton(activeButton)
   }, [activeButton, prevActiveButton])
 
   const handleButtonClick = buttonType => {
-    if (buttonType === 'menu') {
-      setActiveButton('menu')
-      onActionButtonClick?.()
-      return
-    }
     setActiveButton(buttonType)
     onActionButtonClick?.()
   }
 
-  const handleChevronClick = event => {
+  // 기타 탭 메뉴 열기
+  const handleMenuOpen = event => {
     setMenuAnchorEl(event.currentTarget)
   }
 
+  // 기타 탭 메뉴 닫기 (바깥쪽 클릭, ESC 키 등)
   const handleMenuClose = () => {
     setMenuAnchorEl(null)
   }
@@ -45,6 +64,15 @@ const LeftMenuHeader = ({ brandInfosFromStore, branchSelectValue, onBranchSelect
     setSelectedMenuValue(value)
     handleMenuClose()
     onActionButtonClick?.()
+  }
+
+  // 브랜드 선택 변경 핸들러 (내부 상태와 부모 콜백 모두 업데이트)
+  const handleBrandSelectChange = data => {
+    if (data && data.select) {
+      const newValue = Array.isArray(data.select) ? data.select : []
+      setBranchSelectValue(newValue)
+      onBranchSelectChange?.(data)
+    }
   }
 
   return (
@@ -70,10 +98,11 @@ const LeftMenuHeader = ({ brandInfosFromStore, branchSelectValue, onBranchSelect
           }}
           value={branchSelectValue}
           useAll={true}
-          callbackData={onBranchSelectChange}
+          callbackData={handleBrandSelectChange}
         />
       </Box>
 
+      {/* 상담사 상태 탭 */}
       <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: '4px' }}>
         {/* 첫 번째 버튼: 톡상담 / message-circle 아이콘 */}
         <Button
@@ -127,13 +156,13 @@ const LeftMenuHeader = ({ brandInfosFromStore, branchSelectValue, onBranchSelect
         </Button>
 
         {/* 세 번째 버튼: 기타 / 점3개 아이콘 */}
-        {activeButton === 'menu' ? (
+        {activeButton === 'rest' ? (
           <>
             <Button
               variant='contained'
               color='warning'
               size='small'
-              onClick={handleChevronClick}
+              onClick={handleMenuOpen}
               sx={{
                 width: '80px',
                 height: '30px',
@@ -175,7 +204,7 @@ const LeftMenuHeader = ({ brandInfosFromStore, branchSelectValue, onBranchSelect
             variant='tonal'
             color='secondary'
             size='small'
-            onClick={() => handleButtonClick('menu')}
+            onClick={() => handleButtonClick('rest')}
             sx={{
               width: '30px',
               minWidth: '30px',

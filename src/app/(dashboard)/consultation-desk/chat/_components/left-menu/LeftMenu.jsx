@@ -239,13 +239,13 @@ const LeftMenu = () => {
     }
     // 전체 탭일 때는 모든 상태 포함 (WAITING 포함)
 
-    // 날짜 범위 필터링
-    if (startDateRange && endDateRange) {
+    // 날짜 범위 필터링 - 전체 탭일 때만 적용
+    if (statusTabValue === 'all' && startDateRange && endDateRange) {
       result = filterByDateRange(result, startDateRange, endDateRange)
     }
 
-    // 필터 메뉴 필터링
-    if (filterSelectValue) {
+    // 필터 메뉴 필터링 - 전체 탭일 때만 적용
+    if (statusTabValue === 'all' && filterSelectValue) {
       result = filterByStatusFilter(result, filterSelectValue)
     }
 
@@ -371,7 +371,8 @@ const LeftMenu = () => {
                   alignItems: 'center',
                   px: '12px',
                   gap: '10px',
-                  overflow: 'visible'
+                  overflow: 'visible',
+                  ...(statusTabValue !== 'all' && { paddingBottom: '10px' })
                 }}
               >
                 <Box sx={{ width: '100%', overflow: 'visible' }}>
@@ -441,101 +442,105 @@ const LeftMenu = () => {
                       />
                     </Button>
                   </Box>
-                  {/* 날짜 선택기 영역 */}
-                  {isDatePickerOpen && (
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        gap: '5px',
-                        pt: '5px',
-                        flexShrink: 0,
-                        width: '100%',
-                        '& .MuiInputBase-root': { height: '30px', minHeight: '30px' }
-                      }}
-                    >
-                      <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>
-                        <AppReactDatepicker
-                          selectsRange
-                          monthsShown={2}
-                          endDate={endDateRange}
-                          selected={startDateRange}
-                          startDate={startDateRange}
-                          shouldCloseOnSelect={true}
-                          id='date-range-picker-months'
-                          onChange={handleOnChangeRange}
-                          dateFormat='yyyy-MM-dd'
-                          customInput={
-                            <CustomTextField
-                              fullWidth
-                              placeholder='검색 기간'
-                              value={
-                                startDateRange && endDateRange
-                                  ? `${formatDate(startDateRange)} ~ ${formatDate(endDateRange)}`
-                                  : ''
+                  {/* 날짜 선택기 영역 - 전체 탭일 때만 표시 */}
+                  {statusTabValue === 'all' && (
+                    <>
+                      {isDatePickerOpen && (
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: '5px',
+                            pt: '5px',
+                            flexShrink: 0,
+                            width: '100%',
+                            '& .MuiInputBase-root': { height: '30px', minHeight: '30px' }
+                          }}
+                        >
+                          <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>
+                            <AppReactDatepicker
+                              selectsRange
+                              monthsShown={2}
+                              endDate={endDateRange}
+                              selected={startDateRange}
+                              startDate={startDateRange}
+                              shouldCloseOnSelect={true}
+                              id='date-range-picker-months'
+                              onChange={handleOnChangeRange}
+                              dateFormat='yyyy-MM-dd'
+                              customInput={
+                                <CustomTextField
+                                  fullWidth
+                                  placeholder='검색 기간'
+                                  value={
+                                    startDateRange && endDateRange
+                                      ? `${formatDate(startDateRange)} ~ ${formatDate(endDateRange)}`
+                                      : ''
+                                  }
+                                />
                               }
                             />
-                          }
+                          </Box>
+                          <Button
+                            color='secondary'
+                            variant='outlined'
+                            size='small'
+                            onClick={() => {
+                              // 날짜 선택기는 이미 열려있으므로 추가 동작 없음
+                            }}
+                            sx={{ minWidth: '30px', width: '30px', height: '30px', p: 0, borderRadius: '6px' }}
+                          >
+                            <i
+                              className='tabler-calendar'
+                              style={{ fontSize: '20px', color: 'var(--mui-palette-secondary-main)' }}
+                            />
+                          </Button>
+                          <Button
+                            color='secondary'
+                            variant='outlined'
+                            size='small'
+                            onClick={handleFilterMenuClick}
+                            sx={{ minWidth: '30px', width: '30px', height: '30px', p: 0, borderRadius: '6px' }}
+                          >
+                            <i
+                              className='tabler-filter'
+                              style={{ fontSize: '20px', color: 'var(--mui-palette-secondary-main)' }}
+                            />
+                          </Button>
+                          <FilterMenuCustom
+                            listData={{
+                              id: 'filter',
+                              data: filterMenuOptions
+                            }}
+                            value={filterSelectValue}
+                            useAll={true}
+                            anchorEl={filterMenuAnchorEl}
+                            open={isFilterMenuOpen}
+                            onClose={handleFilterMenuClose}
+                            callbackData={handleFilterSelectChange}
+                          />
+                        </Box>
+                      )}
+                      {/* 토글 버튼 */}
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          height: '30px',
+                          width: '100%',
+                          cursor: 'pointer'
+                        }}
+                        onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
+                      >
+                        <i
+                          className={isDatePickerOpen ? 'tabler-chevron-up' : 'tabler-chevron-down'}
+                          style={{ fontSize: '20px', color: 'var(--mui-palette-text-secondary)' }}
                         />
                       </Box>
-                      <Button
-                        color='secondary'
-                        variant='outlined'
-                        size='small'
-                        onClick={() => {
-                          // 날짜 선택기는 이미 열려있으므로 추가 동작 없음
-                        }}
-                        sx={{ minWidth: '30px', width: '30px', height: '30px', p: 0, borderRadius: '6px' }}
-                      >
-                        <i
-                          className='tabler-calendar'
-                          style={{ fontSize: '20px', color: 'var(--mui-palette-secondary-main)' }}
-                        />
-                      </Button>
-                      <Button
-                        color='secondary'
-                        variant='outlined'
-                        size='small'
-                        onClick={handleFilterMenuClick}
-                        sx={{ minWidth: '30px', width: '30px', height: '30px', p: 0, borderRadius: '6px' }}
-                      >
-                        <i
-                          className='tabler-filter'
-                          style={{ fontSize: '20px', color: 'var(--mui-palette-secondary-main)' }}
-                        />
-                      </Button>
-                      <FilterMenuCustom
-                        listData={{
-                          id: 'filter',
-                          data: filterMenuOptions
-                        }}
-                        value={filterSelectValue}
-                        useAll={true}
-                        anchorEl={filterMenuAnchorEl}
-                        open={isFilterMenuOpen}
-                        onClose={handleFilterMenuClose}
-                        callbackData={handleFilterSelectChange}
-                      />
-                    </Box>
+                    </>
                   )}
-                  {/* 토글 버튼 */}
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      height: '30px',
-                      width: '100%',
-                      cursor: 'pointer'
-                    }}
-                    onClick={() => setIsDatePickerOpen(!isDatePickerOpen)}
-                  >
-                    <i
-                      className={isDatePickerOpen ? 'tabler-chevron-up' : 'tabler-chevron-down'}
-                      style={{ fontSize: '20px', color: 'var(--mui-palette-text-secondary)' }}
-                    />
-                  </Box>
                 </Box>
               </Box>
               {statusTabList.map(tab => (

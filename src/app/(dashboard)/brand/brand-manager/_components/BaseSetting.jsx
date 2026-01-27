@@ -27,7 +27,18 @@ function BaseSetting() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
 
+  // 기본 설정
   const [basicInfo, setBasicInfo] = useState({})
+  // 상담 운영 일정
+
+  // 상담 대기 안내 설정
+  const [waitingGuide, setWaitingGuide] = useState(false)
+
+  // 휴무/근무일 관리
+
+  // 고객 본인 인증 설정
+
+  // 지점 삭제
 
   useEffect(() => {
     if (!brandId) return
@@ -52,7 +63,7 @@ function BaseSetting() {
           introduce: res.data.introduce
         })
 
-        console.log('진입해서 처음 치는 api 응답값 basicInfo : ', basicInfo) // 이렇게 바로 세팅해서는 타이밍상 불러올 수 없다
+        setWaitingGuide(res.data.waitingMessageSend)
       } catch (e) {
         console.error(e)
         setError(true)
@@ -68,6 +79,10 @@ function BaseSetting() {
     console.log('basicInfo 변경됨:', basicInfo)
   }, [basicInfo])
 
+  useEffect(() => {
+    console.log('waitingGuide 변경됨:', waitingGuide)
+  }, [waitingGuide])
+
   if (loading) return null // 또는 Skeleton
   if (error) return null // 또는 Error UI
 
@@ -75,7 +90,7 @@ function BaseSetting() {
     <Grid container direction='column' spacing={6}>
       <GeneralSettingForm baseData={basicInfo} />
       <ConsultingScheduleForm schedule={baseSetting.consultingSchedule} />
-      <WaitingGuideForm guide={baseSetting.waitingGuide} />
+      <WaitingGuideForm waitingGuide={waitingGuide} />
       <WorkScheduleForm workSchedule={baseSetting.workSchedule} />
       <VertificationSettingForm verification={baseSetting.verification} />
       <DeleteBrandForm brandId={brandId} />

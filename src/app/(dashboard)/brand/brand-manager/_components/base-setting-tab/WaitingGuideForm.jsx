@@ -1,7 +1,8 @@
 'use client'
 
 /* React Imports */
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 
 /* MUI Imports */
 import Grid from '@mui/material/Grid2'
@@ -16,20 +17,62 @@ import CustomTextField from '@core/components/mui/TextField'
 /* Custom Components Imports */
 import BaseTitleCard from '@/@brand/components/BaseTitleCard'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
+import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 
 /* Constants Imports */
 import { WAITING_GUIDE_ENABLED_TOOLTIP_CONTENTS } from '@/app/(dashboard)/brand/brand-manager/_components/shared'
 
-const WaitingGuideForm = () => {
+/* brand API Imports */
+import api from '@/api/brandApi'
+
+const WaitingGuideForm = ({ waitingGuide }) => {
+  const searchParams = useSearchParams()
+  const brandId = searchParams.get('brandId')
+
   const [waitingGuideEnabled, setWaitingGuideEnabled] = useState('disabled')
   const [waitingGuideMessage, setWaitingGuideMessage] = useState('대기 인원은 {n}명입니다. 잠시 기다려 주세요!')
+  const [successDialogOpen, setSuccessDialogOpen] = useState(false) // 등록 성공
+
+  useEffect(() => {
+    console.log('waitingGuide -> ', waitingGuide)
+    if (waitingGuide) {
+      // setOriginalSettingData(waitingGuide)
+      setWaitingGuideEnabled(waitingGuide ? 'enabled' : 'disabled')
+    }
+  }, [waitingGuide])
 
   const handleSave = () => {
-    console.log('저장')
+    console.log('저장. waitingGuideEnabled -> ', waitingGuideEnabled)
+    const Data = {
+      brandId: brandId,
+      sendData: {
+        use: waitingGuideEnabled
+      }
+    }
+    api
+      .brandManagement()
+      .saveWaitNoticeSettings(Data)
+      .then(res => {
+        try {
+          if (res.status === 200) {
+            setSuccessDialogOpen(true)
+          }
+        } catch (e) {
+          console.log(e)
+        }
+      })
+      .catch(err => {
+        console.error('상담 대기 안내 설정 저장 error ->', err)
+      })
   }
 
   const handleChange = event => {
+    console.log('waitingGuideEnabled -> ', event.target.value)
     setWaitingGuideEnabled(event.target.value)
+  }
+
+  const handleSuccessDialogClose = () => {
+    setSuccessDialogOpen(false)
   }
 
   return (
@@ -64,6 +107,15 @@ const WaitingGuideForm = () => {
           disabled={waitingGuideEnabled === 'disabled'}
         />
       </Grid>
+      {/* 등록 완료 알림 */}
+      <AlertTwc
+        title=''
+        message='상담 운영 일정이 저장되었습니다.'
+        isOpen={successDialogOpen}
+        useCancel={false}
+        setButton={{ name: '확인', color: 'primary' }}
+        callbackAlertEvent={handleSuccessDialogClose}
+      />
     </BaseTitleCard>
   )
 }

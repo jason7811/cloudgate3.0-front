@@ -114,7 +114,7 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
       const middleId = middleCategory ? String(middleCategory.id) : ''
       const minorId = minorCategory ? String(minorCategory.id) : ''
 
-      console.log('majorId =>', majorId, 'middleId =>', middleId, 'minorId =>', minorId)
+      // console.log('majorId =>', majorId, 'middleId =>', middleId, 'minorId =>', minorId)
 
       // 1️⃣ 대분류
       const majorRes = await api.faqAssistantApi().getAIFaqCategories({ brandId })

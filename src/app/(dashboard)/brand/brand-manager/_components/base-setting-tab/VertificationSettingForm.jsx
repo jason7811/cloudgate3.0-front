@@ -31,7 +31,7 @@ const VertificationSettingForm = ({ customerAuth }) => {
   const [successDialogOpen, setSuccessDialogOpen] = useState(false) // 등록 성공
 
   useEffect(() => {
-    console.log('변화가 생긴경우 customerAuth -> ', customerAuth)
+    // console.log('변화가 생긴경우 customerAuth -> ', customerAuth)
     setCustomOptId(customerAuth.authenticationId ?? null)
     setIsUsed(customerAuth.useAuthentication ?? false)
     setVertificationType(customerAuth.sendChannel ?? 'SMS')
@@ -39,7 +39,7 @@ const VertificationSettingForm = ({ customerAuth }) => {
   }, [customerAuth])
 
   const handleSave = () => {
-    console.log('저장 isUsed -> ', isUsed)
+    // console.log('저장 isUsed -> ', isUsed)
 
     const Data = {
       authenticationId: customOptId,

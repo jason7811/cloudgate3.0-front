@@ -8,9 +8,11 @@ const api = {
   brandManagement() {
     return {
       // 브랜드 생성
-      createBrand: data => authRequest.post(`api/v1/work-places/${data.workplaceId}/brands`, { params: data.sendData }),
+      createBrand: data => authRequest.post(`api/v1/work-places/${data.workplaceId}/brands`, data.sendData),
+      // 브랜드 삭제 전 상담방 체크
+      checkActiveChatRoom: data => authRequest.get('/api/v2/chat-rooms/live', { params: data.sendData }),
       // 브랜드 삭제
-      deleteBrand: data => authRequest.delete(`/api/v1/brands/${data.brandId}`),
+      deleteBrand: data => authRequest.delete(`/api/v3/brands/${data.brandId}`),
 
       // 브랜드 기본값 조회 OK
       getBrandSettings: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/basic-setting`),

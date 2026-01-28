@@ -67,8 +67,12 @@ function BaseSetting() {
           introduce: data.introduce
         })
 
+        // 상담 운영 일정
+
         // 상담 대기 안내 설정
         setWaitingGuide(data.waitingMessageSend ?? false)
+
+        // 휴무 근무일 관리
 
         // 고객 본인 인증 설정
         const channelAllowInfo = {
@@ -92,6 +96,8 @@ function BaseSetting() {
           useWebchatRepeat: auth?.useWebchatRepeat ?? true,
           channelAllowInfo
         })
+
+        // 지점 삭제
       } catch (e) {
         console.error(e)
         setError(true)
@@ -121,7 +127,7 @@ function BaseSetting() {
       <WaitingGuideForm waitingGuide={waitingGuide} />
       <WorkScheduleForm workSchedule={baseSetting.workSchedule} />
       <VertificationSettingForm customerAuth={customerAuth} />
-      <DeleteBrandForm brandId={brandId} />
+      <DeleteBrandForm />
     </Grid>
   )
 }

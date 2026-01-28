@@ -3247,7 +3247,7 @@ export const mockWaitData = {
       lastMessageInfo: {
         content: '상품에 대해 문의드립니다.',
         createBy: 'customer22',
-        createDate: '2026-01-05T09:15:00.000Z',
+        createDate: '2026-01-28T05:11:00.000Z',
         gnbs: [],
         id: 21,
         messageId: 'msg022',
@@ -3345,7 +3345,7 @@ export const mockWaitData = {
       lastMessageInfo: {
         content: '배송 일정을 확인하고 싶습니다.',
         createBy: 'customer23',
-        createDate: '2026-01-12T11:45:00.000Z',
+        createDate: '2026-01-28T13:45:00.000Z',
         gnbs: [],
         id: 22,
         messageId: 'msg023',

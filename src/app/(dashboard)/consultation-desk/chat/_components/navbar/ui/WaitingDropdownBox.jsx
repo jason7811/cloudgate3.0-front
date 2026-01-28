@@ -23,10 +23,7 @@ const WaitingDropdownBox = ({ waitingChats = [] }) => {
   const [open, setOpen] = useState(false)
   const [selectedMenu, setSelectedMenu] = useState('all') // 'all', 'talk', 'mail'
 
-  // Refs
   const anchorRef = useRef(null)
-
-  // Hooks
   const theme = useTheme()
   const { settings } = useSettings()
 
@@ -39,23 +36,86 @@ const WaitingDropdownBox = ({ waitingChats = [] }) => {
   const naverTalkCount = waitingChats.filter(chat => chat.moduleChannel?.channelName === 'NAVER_TALK').length
   const kakaoTalkCount = waitingChats.filter(chat => chat.moduleChannel?.channelName === 'KAKAO_TALK').length
 
-  const handleDropdownOpen = () => {
-    !open ? setOpen(true) : setOpen(false)
-  }
-
-  const handleDropdownClose = event => {
-    if (anchorRef.current && anchorRef.current.contains(event?.target)) {
-      return
+  // 통합된 드롭다운 핸들러 (타입: 'open' | 'close')
+  const handleDropdown = (type, event) => {
+    if (type === 'close') {
+      // close일 때는 anchorRef 체크
+      if (event && anchorRef.current && anchorRef.current.contains(event?.target)) {
+        return
+      }
+      setOpen(false)
+    } else if (type === 'open') {
+      setOpen(prev => !prev)
     }
-
-    setOpen(false)
   }
 
   const handleMenuSelect = menuType => {
     setSelectedMenu(menuType)
-    handleDropdownClose()
+    handleDropdown('close')
   }
 
+  //* MenuItem 공통 스타일 컴포넌트
+  const MenuItemWrapper = ({ children, onClick, disabled = false, borderRadius = 0, isTop = false, sx = {} }) => (
+    <MenuItem
+      onClick={onClick}
+      disabled={disabled}
+      sx={{
+        ...(isTop && {
+          borderTopLeftRadius: '6px',
+          borderTopRightRadius: '6px',
+          borderBottomLeftRadius: 0,
+          borderBottomRightRadius: 0
+        }),
+        ...(!isTop && {
+          borderRadius: borderRadius
+        }),
+        paddingBlock: 0,
+        gap: '5px',
+        px: 4,
+        py: 2,
+        '&:hover': {
+          backgroundColor: 'var(--mui-palette-primary-lightOpacity)'
+        },
+        ...sx
+      }}
+    >
+      {children}
+    </MenuItem>
+  )
+
+  //* 아이콘 + 텍스트 구조 컴포넌트
+  const MenuItemContent = ({ icon, text, isSelected, children }) => (
+    <>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: '5px', py: 1 }}>
+        <i
+          className={icon}
+          style={{
+            fontSize: '18px',
+            color: isSelected ? theme.palette.primary.main : theme.palette.text.main
+          }}
+        />
+        <Typography variant='body2Medium' color={isSelected ? 'primary.main' : 'text.main'}>
+          {text}
+        </Typography>
+      </Box>
+      {children}
+    </>
+  )
+
+  //* 채널 항목 렌더링 컴포넌트
+  const ChannelItem = ({ label, count }) => (
+    <Box sx={{ display: 'flex', alignItems: 'center', py: 1 }}>
+      <Typography variant='body2' color={selectedMenu === 'talk' ? 'primary.main' : 'text.main'}>
+        {label} (
+        <Box component='span' sx={{ color: 'primary.main' }}>
+          {count}
+        </Box>
+        )
+      </Typography>
+    </Box>
+  )
+
+  //* 렌더링
   return (
     <>
       <Box
@@ -71,9 +131,16 @@ const WaitingDropdownBox = ({ waitingChats = [] }) => {
           px: '12px',
           py: '6px',
           gap: '14px',
-          cursor: 'pointer'
+          cursor: 'pointer',
+          transition: 'all 0.2s ease-in-out',
+          '&:hover': {
+            backgroundColor: 'primary.dark'
+          },
+          '&:active': {
+            boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)'
+          }
         }}
-        onClick={handleDropdownOpen}
+        onClick={() => handleDropdown('open')}
       >
         <i className='tabler-message-circle' style={{ fontSize: '20px', color: theme.palette.primary.contrastText }} />
         <Typography variant='body2Medium' color='text.white'>
@@ -105,12 +172,15 @@ const WaitingDropdownBox = ({ waitingChats = [] }) => {
           >
             <Paper
               className={settings.skin === 'bordered' ? 'border shadow-none' : 'shadow-lg'}
-              sx={{ width: '218px' }}
+              sx={{ width: '234px' }}
             >
-              <ClickAwayListener onClickAway={e => handleDropdownClose(e)}>
+              <ClickAwayListener onClickAway={e => handleDropdown('close', e)}>
                 <MenuList
                   sx={{
                     padding: 0,
+                    '& .MuiMenuItem-root': {
+                      margin: 0
+                    },
                     '& .MuiMenuItem-root + .MuiDivider-root': {
                       marginTop: 0,
                       marginBottom: 0
@@ -120,109 +190,68 @@ const WaitingDropdownBox = ({ waitingChats = [] }) => {
                     }
                   }}
                 >
-                  <MenuItem
-                    onClick={() => handleMenuSelect('all')}
-                    sx={{
-                      paddingBlock: 0,
-                      gap: '5px',
-                      px: 2,
-                      py: 2,
-                      '&:hover': {
-                        backgroundColor: 'var(--mui-palette-primary-lightOpacity)'
-                      }
-                    }}
-                  >
-                    <i
-                      className='tabler-layout-grid'
-                      style={{
-                        fontSize: '18px',
-                        color: selectedMenu === 'all' ? theme.palette.primary.main : theme.palette.text.main
-                      }}
+                  <MenuItemWrapper onClick={() => handleMenuSelect('all')} isTop>
+                    <MenuItemContent
+                      icon='tabler-layout-grid'
+                      text={`대기 중인 상담 (${waitingCount})`}
+                      isSelected={selectedMenu === 'all'}
                     />
-                    <Typography variant='body2Medium' color={selectedMenu === 'all' ? 'primary.main' : 'text.main'}>
-                      대기 중인 상담 {waitingCount}
-                    </Typography>
-                  </MenuItem>
+                  </MenuItemWrapper>
                   <Divider
                     component='li'
                     sx={{ margin: '0 !important', marginTop: '0 !important', marginBottom: '0 !important' }}
                   />
-                  <MenuItem
+                  <MenuItemWrapper
                     onClick={() => handleMenuSelect('talk')}
                     sx={{
-                      paddingBlock: 0,
-                      gap: '5px',
-                      px: 2,
-                      py: 2,
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'flex-start',
-                      gap: 0,
-                      '&:hover': {
-                        backgroundColor: 'var(--mui-palette-primary-lightOpacity)'
-                      }
+                      gap: 0
                     }}
                   >
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: '5px', py: 1 }}>
-                      <i
-                        className='tabler-message-circle-2'
-                        style={{
-                          fontSize: '18px',
-                          color: selectedMenu === 'talk' ? theme.palette.primary.main : theme.palette.text.main
-                        }}
-                      />
-                      <Typography variant='body2Medium' color={selectedMenu === 'talk' ? 'primary.main' : 'text.main'}>
-                        톡 상담 대기중 ({talkWaitingCount})
-                      </Typography>
-                    </Box>{' '}
-                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '5px', py: 1 }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', py: 1 }}>
-                        <Typography variant='body2' color={selectedMenu === 'talk' ? 'primary.main' : 'text.main'}>
-                          웹챗 ({webChatCount})
-                        </Typography>
+                    <MenuItemContent
+                      icon='tabler-message-circle-2'
+                      text={
+                        <>
+                          톡 상담 대기중 (
+                          <Box component='span' sx={{ color: 'primary.main' }}>
+                            {talkWaitingCount}
+                          </Box>
+                          )
+                        </>
+                      }
+                      isSelected={selectedMenu === 'talk'}
+                    >
+                      <Box
+                        sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '5px', py: 1 }}
+                      >
+                        <ChannelItem label='웹챗' count={webChatCount} />
+                        <ChannelItem label='네이버톡톡' count={naverTalkCount} />
+                        <ChannelItem label='카카오톡 상담톡' count={kakaoTalkCount} />
                       </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', py: 1 }}>
-                        <Typography variant='body2' color={selectedMenu === 'talk' ? 'primary.main' : 'text.main'}>
-                          네이버톡톡 ({naverTalkCount})
-                        </Typography>
-                      </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', py: 1 }}>
-                        <Typography variant='body2' color={selectedMenu === 'talk' ? 'primary.main' : 'text.main'}>
-                          카카오톡 상담톡 ({kakaoTalkCount})
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </MenuItem>
-                  <MenuItem
+                    </MenuItemContent>
+                  </MenuItemWrapper>
+                  <Divider
+                    component='li'
+                    sx={{ margin: '0 !important', marginTop: '0 !important', marginBottom: '0 !important' }}
+                  />
+                  <MenuItemWrapper
                     onClick={() => handleMenuSelect('mail')}
                     disabled
                     sx={{
-                      paddingBlock: 0,
-                      gap: '5px',
-                      px: 2,
-                      py: 2,
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'flex-start',
-                      gap: 1,
-                      '&:hover': {
-                        backgroundColor: 'var(--mui-palette-primary-lightOpacity)'
-                      }
+                      gap: 1
                     }}
                   >
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: '5px', py: 1 }}>
-                      <i
-                        className='tabler-mail'
-                        style={{
-                          fontSize: '18px',
-                          color: selectedMenu === 'mail' ? theme.palette.primary.main : theme.palette.text.main
-                        }}
-                      />
-                      <Typography variant='body2Medium' color={selectedMenu === 'mail' ? 'primary.main' : 'text.main'}>
-                        메일 상담 대기중 (0)
-                      </Typography>
-                    </Box>
-                  </MenuItem>
+                    <MenuItemContent
+                      icon='tabler-mail'
+                      text='메일 상담 대기중 (0)'
+                      isSelected={selectedMenu === 'mail'}
+                    />
+                  </MenuItemWrapper>
                 </MenuList>
               </ClickAwayListener>
             </Paper>

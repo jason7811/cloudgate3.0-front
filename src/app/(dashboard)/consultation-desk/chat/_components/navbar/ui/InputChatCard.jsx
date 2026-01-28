@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useMemo, useCallback } from 'react'
 import Card from '@mui/material/Card'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -8,117 +8,154 @@ import dayjs from 'dayjs'
 import { useTheme } from '@mui/material/styles'
 import { mapChatToListItem } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
 
+// 상수
+const CHANNEL_ICON_MAP = {
+  MAIL: '/images/icon/email_icon.svg',
+  KAKAO_TALK: '/images/icon/kakao_counsel_icon.svg',
+  NAVER_TALK: '/images/icon/naver_talk_icon.svg',
+  WEB_CHAT: '/images/icon/webchat_icon.svg'
+}
+
 const InputChatCard = ({ chatData, onClick }) => {
   const theme = useTheme()
-  // chatData가 없으면 기본값 사용
-  const data = chatData ? mapChatToListItem(chatData) : null
+  const [isClicked, setIsClicked] = useState(false)
+  const [isPressed, setIsPressed] = useState(false)
 
-  // 데이터 구조에 맞춰 매핑
-  const customerName = data.customerName || '알 수 없음'
-  const brandName = data.brandName || '-'
-  const categoryName = data.categoryName || '분류 없음'
-  const lastMessageTime = data.lastMessageTime || data.requestTime
-  const avatarUrl = data.avatarUrl
+  // 데이터 변환 및 기본값 설정
+  const data = useMemo(() => (chatData ? mapChatToListItem(chatData) : null), [chatData])
+
+  // 데이터 추출
+  const customerName = data?.customerName || '알 수 없음'
+  const brandName = data?.brandName || '-'
+  const categoryName = data?.categoryName || '분류 없음'
+  const lastMessageTime = data?.lastMessageTime || data?.requestTime
+  const avatarUrl = data?.avatarUrl
   const avatarText = brandName?.charAt(0)
+  const channelIcon = CHANNEL_ICON_MAP[data?.channelName] || null
 
-  // ratingAverage 처리: 숫자로 변환하고 유효성 검사
-  const ratingAverageNum =
-    data?.ratingAverage !== undefined && data?.ratingAverage !== null ? Number(data.ratingAverage) : null
-  const isValidRating = ratingAverageNum !== null && !isNaN(ratingAverageNum)
+  // 현재 시간 - 인입 시간으로 시간 차이 계산 (분 단위)
+  const diffMinutes = useMemo(() => {
+    if (!lastMessageTime) return null
+    return dayjs().diff(dayjs(lastMessageTime), 'minute')
+  }, [lastMessageTime])
 
-  // 조건: 3점 이상일 경우 안보여줌, 1-2점일 경우 노란색, 0점일 경우 빨간색
-  let hasAlert = false
-  let alertColor = undefined
+  // 시간 기반 색상 결정
+  const getTimeBasedColor = useCallback(
+    (type = 'border') => {
+      if (!lastMessageTime || diffMinutes === null) {
+        return type === 'border' ? '#e0e0e0' : undefined
+      }
 
-  if (isValidRating) {
+      if (diffMinutes <= 5) {
+        return type === 'border' ? 'success.main' : 'success.mainOpacity'
+      } else if (diffMinutes < 10) {
+        return type === 'border' ? 'warning.main' : 'warning.mainOpacity'
+      } else {
+        return type === 'border' ? 'error.main' : 'error.mainOpacity'
+      }
+    },
+    [lastMessageTime, diffMinutes]
+  )
+
+  // Rating 기반 Alert 설정
+  const { hasAlert, alertColor } = useMemo(() => {
+    const ratingAverageNum =
+      data?.ratingAverage !== undefined && data?.ratingAverage !== null ? Number(data.ratingAverage) : null
+    const isValidRating = ratingAverageNum !== null && !isNaN(ratingAverageNum)
+
+    if (!isValidRating) return { hasAlert: false, alertColor: undefined }
+
     if (ratingAverageNum === 0) {
-      hasAlert = true
-      alertColor = 'error'
+      return { hasAlert: true, alertColor: 'error' }
     } else if (ratingAverageNum === 1 || ratingAverageNum === 2) {
-      hasAlert = true
-      alertColor = 'warning'
+      return { hasAlert: true, alertColor: 'warning' }
     }
-    // 3점 이상은 hasAlert = false, alertColor = undefined (표시 안 함)
-  }
+
+    return { hasAlert: false, alertColor: undefined }
+  }, [data?.ratingAverage])
 
   // 날짜/시간 포맷팅
-  const dateStr = lastMessageTime ? dayjs(lastMessageTime).format('YYYY-MM-DD') : ''
-  const timeStr = lastMessageTime ? dayjs(lastMessageTime).format('HH:mm') : ''
-
-  // lastMessageTime 기준 테두리 색상 결정
-  const getBorderColor = () => {
-    if (!lastMessageTime) return '#e0e0e0'
-
-    const now = dayjs()
-    const messageTime = dayjs(lastMessageTime)
-    const diffMinutes = now.diff(messageTime, 'minute')
-
-    if (diffMinutes <= 5) {
-      return 'success.main'
-    } else if (diffMinutes < 10) {
-      return 'warning.main'
-    } else {
-      return 'error.main'
+  const { dateStr, timeStr } = useMemo(() => {
+    if (!lastMessageTime) return { dateStr: '', timeStr: '' }
+    return {
+      dateStr: dayjs(lastMessageTime).format('YYYY-MM-DD'),
+      timeStr: dayjs(lastMessageTime).format('HH:mm')
     }
-  }
+  }, [lastMessageTime])
 
-  const borderColor = getBorderColor()
-
-  // 클릭 상태 관리
-  const [isClicked, setIsClicked] = useState(false)
-
-  // channelName에 따른 아이콘 매핑
-  const getChannelIcon = channelName => {
-    const iconMap = {
-      MAIL: '/images/icon/email_icon.svg',
-      KAKAO_TALK: '/images/icon/kakao_counsel_icon.svg',
-      NAVER_TALK: '/images/icon/naver_talk_icon.svg',
-      WEB_CHAT: '/images/icon/webchat_icon.svg'
+  // 스타일 계산
+  const borderColor = useMemo(() => getTimeBasedColor('border'), [getTimeBasedColor])
+  const backgroundColor = useMemo(() => {
+    // 클릭/누름 상태일 때는 기존 로직 사용
+    if (isClicked || isPressed) {
+      return getTimeBasedColor('background')
     }
-    return iconMap[channelName] || null
-  }
-  const channelIcon = getChannelIcon(data.channelName)
-
-  // 배경색 결정 (클릭 시)
-  const getBackgroundColor = () => {
-    if (!isClicked || !lastMessageTime) return undefined
-
-    const now = dayjs()
-    const messageTime = dayjs(lastMessageTime)
-    const diffMinutes = now.diff(messageTime, 'minute')
-
-    if (diffMinutes <= 5) {
-      return 'success.mainOpacity'
-    } else if (diffMinutes < 10) {
-      return 'warning.mainOpacity'
-    } else {
-      return 'error.mainOpacity'
+    // diffMinutes가 10분 이상이면 기본 배경색 error.lighterOpacity
+    if (diffMinutes !== null && diffMinutes >= 10) {
+      return 'error.lighterOpacity'
     }
-  }
+    return undefined
+  }, [isClicked, isPressed, getTimeBasedColor, diffMinutes])
+
+  // 이벤트 핸들러
+  const handleMouse = useCallback(type => {
+    if (type === 'down') {
+      setIsPressed(true)
+    } else if (type === 'up' || type === 'leave') {
+      setIsPressed(false)
+    }
+  }, [])
+
+  const handleClick = useCallback(() => {
+    setIsClicked(prev => !prev)
+    onClick?.()
+  }, [onClick])
 
   return (
     <Card
-      onClick={() => {
-        setIsClicked(!isClicked)
-        onClick?.()
-      }}
+      onMouseDown={() => handleMouse('down')}
+      onMouseUp={() => handleMouse('up')}
+      onMouseLeave={() => handleMouse('leave')}
+      onClick={handleClick}
       sx={{
         width: '172px',
         height: '54px',
         boxShadow: 'none',
-        border: `1px solid`,
+        border: '1px solid',
         borderColor: borderColor,
         borderRadius: '6px',
         display: 'flex',
         alignItems: 'center',
         px: '8px',
         cursor: 'pointer',
-        backgroundColor: getBackgroundColor(),
+        backgroundColor: backgroundColor,
+        position: 'relative',
+        overflow: 'hidden',
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          width: isPressed ? '300px' : '0px',
+          height: isPressed ? '300px' : '0px',
+          borderRadius: '50%',
+          backgroundColor: backgroundColor || 'rgba(0, 0, 0, 0.08)',
+          transform: 'translate(-50%, -50%)',
+          transition: isPressed
+            ? 'width 0.4s cubic-bezier(0.4, 0, 0.2, 1), height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s'
+            : 'width 0s, height 0s, opacity 0s',
+          opacity: isPressed ? 1 : 0,
+          zIndex: 0
+        },
+        '& > *': {
+          position: 'relative',
+          zIndex: 1
+        },
         '&:hover': {
           borderWidth: '2px',
           borderColor: borderColor
         },
-        transition: 'background-color 0.2s'
+        transition: 'background-color 0.1s'
       }}
     >
       <Box sx={{ display: 'flex', height: '38px', alignItems: 'center', gap: '8px', width: '100%', minWidth: 0 }}>
@@ -227,6 +264,7 @@ const InputChatCard = ({ chatData, onClick }) => {
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
+                breakWords: false,
                 minWidth: 0
               }}
             >

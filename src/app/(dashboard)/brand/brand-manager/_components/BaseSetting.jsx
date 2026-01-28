@@ -20,6 +20,16 @@ import {
 } from '@/app/(dashboard)/brand/brand-manager/_components/base-setting-tab'
 
 function BaseSetting() {
+  const DAY_CODE_MAP = {
+    MONDAY: 'mon',
+    TUESDAY: 'tue',
+    WEDNESDAY: 'wed',
+    THURSDAY: 'thu',
+    FRIDAY: 'fri',
+    SATURDAY: 'sat',
+    SUNDAY: 'sun'
+  }
+
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
 
@@ -30,7 +40,7 @@ function BaseSetting() {
   // 기본 설정
   const [basicInfo, setBasicInfo] = useState({})
   // 상담 운영 일정
-
+  const [workingScheduleInfo, setWorkingScheduleInfo] = useState({})
   // 상담 대기 안내 설정
   const [waitingGuide, setWaitingGuide] = useState(false)
 
@@ -40,6 +50,37 @@ function BaseSetting() {
   const [customerAuth, setCustomerAuth] = useState({})
 
   // 지점 삭제
+
+  const mapApiScheduleToForm = apiSchedules => {
+    if (!Array.isArray(apiSchedules)) return []
+
+    // 1. groupKey 기준으로 묶기
+    const grouped = apiSchedules.reduce((acc, cur) => {
+      const key = cur.groupKey
+      if (!acc[key]) acc[key] = []
+      acc[key].push(cur)
+      return acc
+    }, {})
+
+    // 2. ScheduleForm용 구조로 변환
+    return Object.entries(grouped).map(([groupKey, items], index) => {
+      const days = items.map(item => DAY_CODE_MAP[item.workingType.code]).join(',')
+
+      const start = items[0].startTime.slice(0, 5)
+      const end = items[0].endTime.slice(0, 5)
+
+      const is24Hours = items[0].startTime === '00:00:00' && items[0].endTime === '23:59:59'
+
+      return {
+        id: groupKey || index,
+        days,
+        startTime: start,
+        endTime: end,
+        is24Hours,
+        anchorEl: null
+      }
+    })
+  }
 
   useEffect(() => {
     if (!brandId) return
@@ -68,6 +109,40 @@ function BaseSetting() {
         })
 
         // 상담 운영 일정
+        const overtimeInfo = data.workingScheduleWithOverTimeForwardDTO
+        const rawSchedules = overtimeInfo.workingScheduleWithIndexAndGroupKeyDTOs ?? []
+
+        const normalSchedules = []
+        let lunchSchedule = null
+
+        rawSchedules.forEach(item => {
+          if (item.workingType?.code === 'LUNCH') {
+            lunchSchedule = item
+          } else {
+            normalSchedules.push(item)
+          }
+        })
+
+        const mappedSchedules = mapApiScheduleToForm(normalSchedules)
+
+        setWorkingScheduleInfo({
+          workingScheduleList: mappedSchedules,
+          lunch: lunchSchedule
+            ? {
+                enabled: true,
+                startTime: lunchSchedule.startTime.slice(0, 5),
+                endTime: lunchSchedule.endTime.slice(0, 5)
+              }
+            : {
+                enabled: false
+              },
+
+          outOfWorkingStatus: data.outOfWorkingStatus ?? false,
+          overtimeForwardId: overtimeInfo.overtimeForwardDTO?.overtimeForwardId ?? null,
+          useOvertimeMessage: overtimeInfo.overtimeForwardDTO?.USE_OVERTIME_FORWARD_MESSAGE ?? false,
+          overtimeForwardMessageUrl: overtimeInfo.overtimeForwardDTO?.OVERTIME_FORWARD_MESSAGE_URL ?? '',
+          workingScheduleValid: !(overtimeInfo.overtimeForwardDTO?.USE_OVERTIME_FORWARD_MESSAGE ?? false)
+        })
 
         // 상담 대기 안내 설정
         setWaitingGuide(data.waitingMessageSend ?? false)
@@ -109,13 +184,13 @@ function BaseSetting() {
     fetchBaseSetting()
   }, [brandId])
 
-  useEffect(() => {
-    console.log('basicInfo 변경됨:', basicInfo)
-  }, [basicInfo])
+  // useEffect(() => {
+  //   console.log('basicInfo 변경됨:', basicInfo)
+  // }, [basicInfo])
 
-  useEffect(() => {
-    console.log('waitingGuide 변경됨:', waitingGuide)
-  }, [waitingGuide])
+  // useEffect(() => {
+  //   console.log('waitingGuide 변경됨:', waitingGuide)
+  // }, [waitingGuide])
 
   if (loading) return null // 또는 Skeleton
   if (error) return null // 또는 Error UI
@@ -123,7 +198,7 @@ function BaseSetting() {
   return (
     <Grid container direction='column' spacing={6}>
       <GeneralSettingForm baseData={basicInfo} />
-      <ConsultingScheduleForm schedule={baseSetting.consultingSchedule} />
+      <ConsultingScheduleForm brandId={brandId} workSchedule={workingScheduleInfo} />
       <WaitingGuideForm waitingGuide={waitingGuide} />
       <WorkScheduleForm workSchedule={baseSetting.workSchedule} />
       <VertificationSettingForm customerAuth={customerAuth} />

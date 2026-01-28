@@ -16,6 +16,7 @@ const api = {
 
       // 브랜드 기본값 조회 OK
       getBrandSettings: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/basic-setting`),
+
       // 기본 설정값 저장(패치) OK
       saveBrandSettings: data => authRequest.patch(`/api/v3/brands/${data.brandId}`, { params: data.sendData }),
 
@@ -24,11 +25,11 @@ const api = {
 
       // 상담 운영 일정 저장
       saveConsultationSchedule: data =>
-        authRequest.patch(`/api/v3/brands/${data.brandId}/schedule-managements`, { params: data.sendData }),
+        authRequest.patch(`/api/v1/service/brands/${data.brandId}/working-schedules`, data.sendData),
 
       // 휴무/근무일 관리 저장
       saveWorkdayManagement: data =>
-        authRequest.patch(`/api/v1/service/brands/${data.brandId}/working-schedules`, { params: data.sendData }),
+        authRequest.patch(`/api/v3/brands/${data.brandId}/schedule-managements`, { params: data.sendData }),
 
       // 상담 대기 안내 설정 저장 OK
       saveWaitNoticeSettings: data =>

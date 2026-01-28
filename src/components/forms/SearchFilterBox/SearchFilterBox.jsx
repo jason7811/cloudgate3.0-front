@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import Grid from '@mui/material/Grid2'
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
+import Collapse from '@mui/material/Collapse'
 
 import RadioGroup from '@mui/material/RadioGroup'
 
@@ -44,6 +45,7 @@ const SearchFilterBox = ({
 }) => {
   const [searchData, setSearchData] = useState({})
   const [isExpanded, setIsExpanded] = useState(false)
+  const [contentOpacity, setContentOpacity] = useState(isExpanded ? 1 : 0)
   const [isInit, setIsInit] = useState(false)
 
   // 확장 가능한 필터가 있는지 확인
@@ -554,12 +556,11 @@ const SearchFilterBox = ({
 
   return (
     <BaseCard width={width}>
-      <BaseCardContent>
+      {/* 상단: 기본 필터 영역 + 더보기 버튼 */}
+      <BaseCardContent sx={{ pb: 2 }}>
         <Grid container spacing={4} sx={{ alignItems: 'flex-end' }}>
-          {/* 기본 필터 영역 */}
           {searchList.filter(item => !item.expandable).map(item => renderFilter(item))}
 
-          {/* 더보기 버튼 */}
           {hasAdvancedFilters && (
             <Grid size={12}>
               <Button
@@ -577,11 +578,41 @@ const SearchFilterBox = ({
               </Button>
             </Grid>
           )}
+        </Grid>
+      </BaseCardContent>
 
-          {/* 확장 필터 영역 */}
-          {isExpanded && searchList.filter(item => item.expandable).map(item => renderFilter(item))}
+      {/* 중간: 확장 필터 영역 (노란 배경) */}
+      <BaseCardContent sx={{ px: 0, py: 0 }}>
+        <Box
+          sx={{
+            backgroundColor: isExpanded ? '#F7F7F7' : 'transparent',
+            pt: isExpanded ? 4 : 0,
+            pb: isExpanded ? 4 : 0,
+            px: 6,
+            transition: 'background-color 200ms ease, padding-bottom 200ms ease'
+          }}
+        >
+          <Collapse
+            in={isExpanded}
+            timeout={200}
+            unmountOnExit={false}
+            onEntering={() => setContentOpacity(1)}
+            onExiting={() => setContentOpacity(0)}
+          >
+            <Grid
+              container
+              spacing={4}
+              sx={{ alignItems: 'flex-end', opacity: contentOpacity, transition: 'opacity 200ms ease' }}
+            >
+              {searchList.filter(item => item.expandable).map(item => renderFilter(item))}
+            </Grid>
+          </Collapse>
+        </Box>
+      </BaseCardContent>
 
-          {/* 검색 버튼들 */}
+      {/* 하단: 검색 버튼들 */}
+      <BaseCardContent>
+        <Grid container>
           <Grid size={12}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
               {onReset && (

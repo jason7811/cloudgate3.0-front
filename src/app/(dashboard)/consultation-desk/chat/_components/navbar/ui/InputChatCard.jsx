@@ -7,6 +7,7 @@ import Image from 'next/image'
 import dayjs from 'dayjs'
 import { useTheme } from '@mui/material/styles'
 import { mapChatToListItem } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
+import { useTimeRange } from '@/utils/date/useNow'
 
 // 상수
 const CHANNEL_ICON_MAP = {
@@ -33,28 +34,24 @@ const InputChatCard = ({ chatData, onClick }) => {
   const avatarText = brandName?.charAt(0)
   const channelIcon = CHANNEL_ICON_MAP[data?.channelName] || null
 
-  // 현재 시간 - 인입 시간으로 시간 차이 계산 (분 단위)
-  const diffMinutes = useMemo(() => {
-    if (!lastMessageTime) return null
-    return dayjs().diff(dayjs(lastMessageTime), 'minute')
-  }, [lastMessageTime])
+  // 5분/10분 경계(300s/600s)에서만 갱신되는 상태
+  const timeRange = useTimeRange(lastMessageTime || '')
 
-  // 시간 기반 색상 결정
   const getTimeBasedColor = useCallback(
     (type = 'border') => {
-      if (!lastMessageTime || diffMinutes === null) {
-        return type === 'border' ? '#e0e0e0' : undefined
+      if (!lastMessageTime) return type === 'border' ? 'divider' : undefined
+
+      if (timeRange === 'RECENT') {
+        return type === 'border' ? 'success.main' : 'success.mainOpacity'
       }
 
-      if (diffMinutes <= 5) {
-        return type === 'border' ? 'success.main' : 'success.mainOpacity'
-      } else if (diffMinutes < 10) {
+      if (timeRange === 'WARNING') {
         return type === 'border' ? 'warning.main' : 'warning.mainOpacity'
-      } else {
-        return type === 'border' ? 'error.main' : 'error.mainOpacity'
       }
+
+      return type === 'border' ? 'error.main' : 'error.mainOpacity'
     },
-    [lastMessageTime, diffMinutes]
+    [lastMessageTime, timeRange]
   )
 
   // Rating 기반 Alert 설정
@@ -90,12 +87,12 @@ const InputChatCard = ({ chatData, onClick }) => {
     if (isClicked || isPressed) {
       return getTimeBasedColor('background')
     }
-    // diffMinutes가 10분 이상이면 기본 배경색 error.lighterOpacity
-    if (diffMinutes !== null && diffMinutes >= 10) {
+    // 10분 이상이면 기본 배경색 error.lighterOpacity
+    if (lastMessageTime && timeRange === 'DANGER') {
       return 'error.lighterOpacity'
     }
     return undefined
-  }, [isClicked, isPressed, getTimeBasedColor, diffMinutes])
+  }, [isClicked, isPressed, getTimeBasedColor, lastMessageTime, timeRange])
 
   // 이벤트 핸들러
   const handleMouse = useCallback(type => {

@@ -18,7 +18,7 @@ import Divider from '@mui/material/Divider'
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
 
-const WaitingDropdownBox = ({ waitingChats = [] }) => {
+const WaitingDropdown = ({ waitingChats = [] }) => {
   // States
   const [open, setOpen] = useState(false)
   const [selectedMenu, setSelectedMenu] = useState('all') // 'all', 'talk', 'mail'
@@ -262,4 +262,4 @@ const WaitingDropdownBox = ({ waitingChats = [] }) => {
   )
 }
 
-export default WaitingDropdownBox
+export default WaitingDropdown

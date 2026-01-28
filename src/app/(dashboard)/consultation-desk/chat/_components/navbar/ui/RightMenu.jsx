@@ -3,7 +3,7 @@ import Grid from '@mui/material/Grid2'
 import Typography from '@mui/material/Typography'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
 import Box from '@mui/material/Box'
-import WaitingDropdownBox from './WaitingDropdownBox'
+import WaitingDropdown from './WaitingDropdown'
 import { useSelector } from 'react-redux'
 
 const RightMenu = ({ waitingChats = [] }) => {
@@ -33,7 +33,7 @@ const RightMenu = ({ waitingChats = [] }) => {
   return (
     <Grid container flexDirection='row' alignItems='center' justifyContent='center' gap={4}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-        <WaitingDropdownBox waitingChats={waitingChats} />
+        <WaitingDropdown waitingChats={waitingChats} />
         <InfoTooltip content={tooltipContent} sx={{ ml: 1 }} />
       </Box>
     </Grid>

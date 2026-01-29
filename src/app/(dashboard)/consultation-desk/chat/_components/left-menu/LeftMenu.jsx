@@ -320,15 +320,17 @@ const LeftMenu = ({ allChatData: propAllChatData }) => {
   }
 
   return (
-    <Card sx={{ width: '360px', height: '100%' }}>
-      <Grid container>
-        <Grid size={12}>
-          <LeftMenuHeader
-            brandSelectValue={brandSelectValue}
-            onBrandSelectChange={data => handleSelectChange('brand', data)}
-            onActionButtonClick={handleRefreshButtonClick}
-          />
-          <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    <Card sx={{ width: '360px', height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <Grid container sx={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+        <Grid size={12} sx={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+          <Box sx={{ flexShrink: 0 }}>
+            <LeftMenuHeader
+              brandSelectValue={brandSelectValue}
+              onBrandSelectChange={data => handleSelectChange('brand', data)}
+              onActionButtonClick={handleRefreshButtonClick}
+            />
+          </Box>
+          <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
             <TabContext value={statusTabValue}>
               <Box
                 borderBottom={1}
@@ -342,6 +344,7 @@ const LeftMenu = ({ allChatData: propAllChatData }) => {
                   gap: '10px',
                   overflow: 'visible',
                   paddingTop: '6px',
+                  flexShrink: 0,
                   ...(statusTabValue !== 'all' && { paddingBottom: '10px' })
                 }}
               >
@@ -495,27 +498,40 @@ const LeftMenu = ({ allChatData: propAllChatData }) => {
                   )}
                 </Box>
               </Box>
-              {statusTabList.map(tab => (
-                <TabPanel key={tab.value} value={tab.value}>
-                  <Box sx={{ display: 'flex', flexDirection: 'column', py: '10px', px: '12px' }}>
-                    {filteredChatList.map(chat => {
-                      const chatListItem = mapChatToListItem(chat)
-                      // newMessageStatus를 반영하여 hasNewMessage 업데이트
-                      const updatedChatListItem = {
-                        ...chatListItem,
-                        hasNewMessage: newMessageStatus[chatListItem.id] === true
+              <Box sx={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+                {statusTabList.map(tab => (
+                  <TabPanel
+                    key={tab.value}
+                    value={tab.value}
+                    sx={{
+                      height: '100%',
+                      overflowY: 'auto',
+                      p: 0,
+                      '&[hidden]': {
+                        display: 'none'
                       }
-                      return (
-                        <ChatCard
-                          key={chatListItem.id}
-                          data={updatedChatListItem}
-                          onClick={() => handleChatCardClick(chatListItem.id)}
-                        />
-                      )
-                    })}
-                  </Box>
-                </TabPanel>
-              ))}
+                    }}
+                  >
+                    <Box sx={{ display: 'flex', flexDirection: 'column', py: '10px', px: '12px' }}>
+                      {filteredChatList.map(chat => {
+                        const chatListItem = mapChatToListItem(chat)
+                        // newMessageStatus를 반영하여 hasNewMessage 업데이트
+                        const updatedChatListItem = {
+                          ...chatListItem,
+                          hasNewMessage: newMessageStatus[chatListItem.id] === true
+                        }
+                        return (
+                          <ChatCard
+                            key={chatListItem.id}
+                            data={updatedChatListItem}
+                            onClick={() => handleChatCardClick(chatListItem.id)}
+                          />
+                        )
+                      })}
+                    </Box>
+                  </TabPanel>
+                ))}
+              </Box>
             </TabContext>
           </Box>
         </Grid>

@@ -107,7 +107,7 @@ export default function ChatConsultationDeskPage() {
         <Navbar waitingChats={waitingChats} onChatStart={handleChatStart} />
       </Grid>
 
-      <Grid container flexDirection='row' size={12} sx={{ flexWrap: 'nowrap', gap: '15px' }}>
+      <Grid container flexDirection='row' size={12} sx={{ height: '820px', flexWrap: 'nowrap', gap: '15px' }}>
         <Grid sx={{ flexShrink: 0 }}>
           <LeftMenu allChatData={allChatData} />
         </Grid>

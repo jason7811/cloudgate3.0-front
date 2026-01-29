@@ -1,0 +1,621 @@
+import { useMemo } from 'react'
+import Box from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
+import Avatar from '@mui/material/Avatar'
+import Divider from '@mui/material/Divider'
+import StatusMessage, { STATUS_MESSAGE_TYPES } from './StatusMessage'
+
+// messageType ∈ {CONNECT, HOLD, END, TAKE_OVER, AUTO_CLOSE} => alertBar (START는 제외)
+const ALERTBAR_MESSAGE_TYPES = new Set(['CONNECT', 'HOLD', 'END', 'TAKE_OVER', 'AUTO_CLOSE'])
+
+/**
+ * 날짜 문자열을 HH:MM AM/PM 형식으로 변환
+ * @param {string} dateStr - yyyy-MM-dd HH:mm:ss 형식
+ * @returns {string} HH:MM AM/PM 형식
+ */
+const formatTime = dateStr => {
+  if (!dateStr) return ''
+
+  try {
+    // Safari 호환: yyyy/MM/dd HH:mm:ss 형태로 변환
+    const date = new Date(dateStr.replace(/-/g, '/'))
+    const hours = date.getHours()
+    const minutes = date.getMinutes()
+
+    const period = hours >= 12 ? 'PM' : 'AM'
+    const displayHours = hours % 12 || 12
+    const displayMinutes = minutes.toString().padStart(2, '0')
+
+    return `${displayHours}:${displayMinutes} ${period}`
+  } catch (error) {
+    return ''
+  }
+}
+
+/**
+ * 날짜 문자열에서 날짜 부분만 추출 (yyyy-MM-dd)
+ * @param {string} dateStr - yyyy-MM-dd HH:mm:ss 형식
+ * @returns {string} yyyy-MM-dd 형식
+ */
+const extractDate = dateStr => {
+  if (!dateStr) return ''
+  return dateStr.split(' ')[0] || ''
+}
+
+/**
+ * content JSON 문자열 파싱
+ * @param {string} contentStr - JSON 문자열
+ * @returns {Object} 파싱된 객체
+ */
+const parseContent = contentStr => {
+  try {
+    return JSON.parse(contentStr)
+  } catch (error) {
+    return { text: contentStr }
+  }
+}
+
+/**
+ * 텍스트를 금지어 기준으로 분할 (금지어 구간은 isBanWord: true)
+ * @param {string} text - 원문
+ * @param {string[]} banWords - 금지어 목록
+ * @returns {{ text: string, isBanWord: boolean }[]}
+ */
+const splitTextByBanWords = (text, banWords = []) => {
+  if (!text || !banWords.length) return [{ text: text || '', isBanWord: false }]
+
+  const segments = []
+  let remaining = text
+  const sortedBanWords = [...banWords].filter(Boolean).sort((a, b) => b.length - a.length)
+
+  while (remaining.length > 0) {
+    let found = false
+    for (const word of sortedBanWords) {
+      if (remaining.startsWith(word)) {
+        segments.push({ text: word, isBanWord: true })
+        remaining = remaining.slice(word.length)
+        found = true
+        break
+      }
+    }
+    if (!found) {
+      const nextBanIndex = sortedBanWords.reduce((idx, word) => {
+        const i = remaining.indexOf(word)
+        return i >= 0 && (idx < 0 || i < idx) ? i : idx
+      }, -1)
+      if (nextBanIndex < 0) {
+        segments.push({ text: remaining, isBanWord: false })
+        break
+      }
+      segments.push({ text: remaining.slice(0, nextBanIndex), isBanWord: false })
+      remaining = remaining.slice(nextBanIndex)
+    }
+  }
+
+  return segments.length ? segments : [{ text, isBanWord: false }]
+}
+
+/**
+ * 채널명에 따른 아이콘 경로 반환
+ * @param {string} channelName - 채널 이름 (예: WEB_CHAT, KAKAO_COUNSEL, NAVER_TALK, EMAIL)
+ * @returns {string} 아이콘 경로
+ */
+const getChannelIcon = channelName => {
+  switch (channelName) {
+    case 'WEB_CHAT':
+      return '/images/icon/webchat_icon.svg'
+    case 'KAKAO_COUNSEL':
+    case 'KAKAO':
+      return '/images/icon/kakao_counsel_icon.svg'
+    case 'KAKAO_ALARM':
+      return '/images/icon/kakao_alarm_icon.svg'
+    case 'NAVER_TALK':
+    case 'NAVER':
+      return '/images/icon/naver_talk_icon.svg'
+    case 'EMAIL':
+      return '/images/icon/email_icon.svg'
+    default:
+      return '/images/icon/message_icon.svg' // 기본 아이콘
+  }
+}
+
+/**
+ * CONNECT/HOLD/END/TAKE_OVER/AUTO_CLOSE 메시지를 StatusMessage props로 변환
+ */
+const mapAlertBarMessageToStatus = message => {
+  const c = parseContent(message.content)
+  const text = c?.text ?? ''
+  const dateOnly = extractDate(message.createDate)
+  const senderName = message.senderName
+
+  switch (message.messageType) {
+    case 'CONNECT':
+      return {
+        type: STATUS_MESSAGE_TYPES.CONSULT_START,
+        agentName: senderName !== '시스템' ? senderName : undefined,
+        date: dateOnly
+      }
+    case 'HOLD':
+      if (text.includes('다시 시작')) return { type: STATUS_MESSAGE_TYPES.CONSULT_RESUME, date: dateOnly }
+      return {
+        type: STATUS_MESSAGE_TYPES.CONSULT_HOLD,
+        agentName:
+          (text.match(/(.+?)\s*상담사가 상담을 보류했습니다/) || [])[1] ||
+          (senderName !== '시스템' ? senderName : undefined),
+        date: dateOnly
+      }
+    case 'END':
+      return {
+        type: STATUS_MESSAGE_TYPES.CONSULT_END,
+        customerName: senderName !== '시스템' ? senderName : undefined,
+        date: dateOnly
+      }
+    case 'TAKE_OVER':
+      return {
+        type: STATUS_MESSAGE_TYPES.CONSULT_TRANSFER,
+        fromName: undefined,
+        toName: undefined,
+        date: dateOnly
+      }
+    case 'AUTO_CLOSE':
+      return text.includes('3분')
+        ? { type: STATUS_MESSAGE_TYPES.AUTO_END_3MIN }
+        : { type: STATUS_MESSAGE_TYPES.AUTO_END_5MIN }
+    default:
+      return null
+  }
+}
+
+/**
+ * BAN_WORD 메시지용 버블: 금지어만 배경색과 동일한 글자색으로 표시 (드래그 시 확인 가능)
+ */
+const BanWordBubble = ({ message, timeStr, banWords = [] }) => {
+  const content = useMemo(() => parseContent(message.content), [message.content])
+  const text = content?.text ?? ''
+  const segments = useMemo(() => splitTextByBanWords(text, banWords), [text, banWords])
+  const bubbleBg = 'background.paper'
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', maxWidth: '70%', width: '100%' }}>
+      <Box
+        sx={{
+          backgroundColor: bubbleBg,
+          borderRadius: '6px',
+          borderTopLeftRadius: 0,
+          px: 2,
+          py: 1.5,
+          maxWidth: '70%'
+        }}
+      >
+        <Typography
+          component='span'
+          variant='body1Medium'
+          sx={{
+            color: 'text.primary',
+            whiteSpace: 'pre-wrap',
+            wordBreak: 'break-word',
+            userSelect: 'text'
+          }}
+        >
+          {segments.map((seg, i) =>
+            seg.isBanWord ? (
+              <Typography
+                component='span'
+                key={`${i}-${seg.text}`}
+                variant='body1Medium'
+                sx={{
+                  color: bubbleBg,
+                  backgroundColor: 'transparent',
+                  userSelect: 'text'
+                }}
+              >
+                {seg.text}
+              </Typography>
+            ) : (
+              <span key={`${i}-${seg.text}`}>{seg.text}</span>
+            )
+          )}
+        </Typography>
+      </Box>
+      {timeStr && (
+        <Typography variant='body2' color='text.subtitle' sx={{ mt: 0.5, mx: 1 }}>
+          {timeStr}
+        </Typography>
+      )}
+    </Box>
+  )
+}
+
+/**
+ * 3단계(content 내부 타입) 처리: text/photo/video/combination/file
+ */
+const MessageBubble = ({ message, isLeft, timeStr }) => {
+  const content = useMemo(() => parseContent(message.content), [message.content])
+
+  const bubbleBg = isLeft ? 'background.paper' : 'secondary.dark'
+  const bubbleTextColor = isLeft ? 'text.primary' : 'text.white'
+
+  const renderText = text => (
+    <Typography variant='body2' sx={{ color: bubbleTextColor, whiteSpace: 'pre-wrap' }}>
+      {text}
+    </Typography>
+  )
+
+  const renderTimeRow = () => {
+    if (!timeStr) return null
+    return isLeft ? (
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end' }}>
+        <Typography variant='mini' color='text.subtitle'>
+          {timeStr}
+        </Typography>
+        <i className='tabler-checks' style={{ fontSize: '18px', color: 'var(--mui-palette-success-main)' }} />
+      </Box>
+    ) : (
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end' }}>
+        <i className='tabler-checks' style={{ fontSize: '18px', color: 'var(--mui-palette-success-main)' }} />
+        <Typography variant='mini' color='text.subtitle'>
+          {timeStr}
+        </Typography>
+      </Box>
+    )
+  }
+
+  const Container = ({ children }) => (
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: isLeft ? 'flex-start' : 'flex-end',
+        width: '100%',
+        gap: '4px'
+      }}
+    >
+      <Box
+        sx={{
+          backgroundColor: bubbleBg,
+          borderRadius: '6px',
+          ...(isLeft ? { borderTopLeftRadius: 0 } : { borderTopRightRadius: 0 }),
+          px: '16px',
+          py: '10px',
+          maxWidth: '70%'
+        }}
+      >
+        {children}
+      </Box>
+      {renderTimeRow()}
+    </Box>
+  )
+
+  // 지원하지 않는 타입은 일단 텍스트 fallback(추후 확장용)
+  const renderUnsupported = () => (
+    <Container>
+      <Typography variant='body2' sx={{ color: bubbleTextColor, opacity: 0.9 }}>
+        messageType: [{message.messageType}]
+      </Typography>
+      {content?.text ? (
+        <>
+          <Divider sx={{ my: 1, borderColor: isLeft ? 'grey.300' : 'rgba(255,255,255,0.2)' }} />
+          {renderText(content.text)}
+        </>
+      ) : null}
+    </Container>
+  )
+
+  switch (message.messageType) {
+    case 'TEXT': {
+      return <Container>{renderText(content?.text || '')}</Container>
+    }
+    case 'PHOTO': {
+      const url = content?.url || content?.fileUrl || content?.path
+      return (
+        <Container>
+          {url ? (
+            <>
+              <Box
+                component='img'
+                src={url}
+                alt='photo'
+                sx={{ width: 220, maxWidth: '100%', borderRadius: '10px', display: 'block' }}
+              />
+              {url && (
+                <>
+                  <Divider sx={{ my: 1, borderColor: 'rgba(255,255,255,0.2)' }} />
+                  <Typography variant='body2' sx={{ color: bubbleTextColor, opacity: 0.9, wordBreak: 'break-word' }}>
+                    {url}
+                  </Typography>
+                </>
+              )}
+            </>
+          ) : (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <i
+                className='tabler-photo'
+                style={{
+                  fontSize: '18px',
+                  color: isLeft ? 'var(--mui-palette-text-secondary)' : 'white'
+                }}
+              />
+              <Typography variant='body2' sx={{ color: bubbleTextColor }}>
+                이미지
+              </Typography>
+            </Box>
+          )}
+        </Container>
+      )
+    }
+    case 'VIDEO': {
+      const url = content?.url || content?.fileUrl || content?.path
+      return (
+        <Container>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <i
+              className='tabler-video'
+              style={{
+                fontSize: '18px',
+                color: isLeft ? 'var(--mui-palette-text-secondary)' : 'white'
+              }}
+            />
+            <Typography variant='body2' sx={{ color: bubbleTextColor, wordBreak: 'break-word' }}>
+              동영상{url ? `: ${url}` : ''}
+            </Typography>
+          </Box>
+        </Container>
+      )
+    }
+    case 'FILE': {
+      const fileName = content?.fileName || content?.name || content?.text || '첨부파일'
+      const url = content?.url || content?.fileUrl || content?.path
+      return (
+        <Container>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <i
+              className='tabler-paperclip'
+              style={{
+                fontSize: '18px',
+                color: isLeft ? 'var(--mui-palette-text-secondary)' : 'white'
+              }}
+            />
+            <Typography variant='body2' sx={{ color: bubbleTextColor, wordBreak: 'break-word' }}>
+              {fileName}
+            </Typography>
+          </Box>
+          {url ? (
+            <>
+              <Divider sx={{ my: 1, borderColor: isLeft ? 'grey.300' : 'rgba(255,255,255,0.2)' }} />
+              <Typography variant='body2' sx={{ color: bubbleTextColor, opacity: 0.9, wordBreak: 'break-word' }}>
+                {url}
+              </Typography>
+            </>
+          ) : null}
+        </Container>
+      )
+    }
+    // 추후 구현
+    case 'COMBINATION':
+    case 'AUDIO':
+    case 'SCENARIO':
+    case 'SURVEY':
+    case 'FAQ':
+      return renderUnsupported()
+    default:
+      // 기본 fallback: text가 있으면 text로
+      if (content?.text) return <Container>{renderText(content.text)}</Container>
+      return renderUnsupported()
+  }
+}
+
+/**
+ * 상담사/시스템 아바타
+ * - 시스템: himart_icon.svg
+ * - 상담사: 지점 이미지 있으면 이미지, 없으면 지점명 앞글자
+ */
+const AgentAvatar = ({ message }) => {
+  const isSystem = message.senderType === 'SYSTEM'
+  const brandName = message.brandName ?? message.brandName ?? ''
+  const brandImage = message.brandImage ?? message.brandImageUrl
+
+  if (isSystem) {
+    return (
+      <Avatar
+        src='/images/icon/himart_icon.svg'
+        alt='시스템'
+        sx={{
+          width: '38px',
+          height: '38px',
+          bgcolor: 'grey.100',
+          '& .MuiAvatar-img': {
+            objectFit: 'cover'
+          }
+        }}
+      />
+    )
+  }
+
+  if (brandImage) {
+    return (
+      <Avatar
+        sx={{
+          width: 38,
+          height: 38,
+          bgcolor: 'chat.bg'
+        }}
+      >
+        <Box
+          component='img'
+          src={brandImage}
+          alt={brandImage || '지점'}
+          sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+        />
+      </Avatar>
+    )
+  }
+
+  const initial = brandName ? String(brandName).trim().charAt(0).toUpperCase() : (message.senderName?.charAt(0) ?? '?')
+
+  return (
+    <Avatar
+      sx={{
+        width: '38px',
+        height: '38px',
+        bgcolor: 'chat.bg'
+      }}
+    >
+      <Typography variant='subtitle2' color='text.primary'>
+        {initial}
+      </Typography>
+    </Avatar>
+  )
+}
+
+/**
+ * 일반 채팅 메시지 렌더링 (아바타 + 말풍선)
+ */
+const RegularChatMessage = ({ message, timeStr }) => {
+  const isUser = message.senderType === 'USER'
+  const isLeft = isUser
+
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 2,
+        width: '100%'
+      }}
+    >
+      {isLeft && (
+        <>
+          {/* 사용자 아바타 - 채널 아이콘 */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
+            <Avatar
+              sx={{
+                width: 38,
+                height: 38
+              }}
+            >
+              <Box
+                component='img'
+                src={getChannelIcon(message.channelName)}
+                alt={message.channelName}
+                sx={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain'
+                }}
+              />
+            </Avatar>
+            <Typography variant='body2Medium' color='text.main' sx={{ fontSize: '12px' }}>
+              {message.senderName || '고객'}
+            </Typography>
+          </Box>
+
+          <Box sx={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'flex-start' }}>
+            <MessageBubble message={message} isLeft={true} timeStr={timeStr} />
+          </Box>
+        </>
+      )}
+
+      {!isLeft && (
+        <>
+          <Box sx={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'flex-end' }}>
+            <MessageBubble message={message} isLeft={false} timeStr={timeStr} />
+          </Box>
+
+          {/* 상담사/시스템 아바타 */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
+            <AgentAvatar message={message} />
+            <Typography variant='body2Medium' color='text.main' sx={{ fontSize: '12px' }}>
+              {message.senderType === 'SYSTEM' ? '시스템' : '상담사'}
+            </Typography>
+          </Box>
+        </>
+      )}
+    </Box>
+  )
+}
+
+/**
+ * 개별 채팅 메시지 컴포넌트
+ */
+const ChatMessageItem = ({ message, banWords = [] }) => {
+  const timeStr = useMemo(() => formatTime(message.createDate), [message.createDate])
+  const isAlertBar = ALERTBAR_MESSAGE_TYPES.has(message.messageType)
+
+  // BAN_WORD: 버블로 표시, 금지어만 텍스트 색상 = 배경색 (드래그로 확인)
+  if (message.messageType === 'BAN_WORD') {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: 1, width: '100%' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
+          <Avatar sx={{ width: 38, height: 38, bgcolor: 'warning.main', padding: '8px' }}>
+            <Box
+              component='img'
+              src={getChannelIcon(message.channelName)}
+              alt={message.channelName}
+              sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
+            />
+          </Avatar>
+          <Typography variant='body2Medium' color='text.main' sx={{ fontSize: '12px' }}>
+            {message.senderName || '고객'}
+          </Typography>
+        </Box>
+        <Box sx={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'flex-start' }}>
+          <BanWordBubble message={message} timeStr={timeStr} banWords={banWords} />
+        </Box>
+      </Box>
+    )
+  }
+
+  // START 메시지 특별 처리: StatusMessage + 실제 메시지
+  if (message.messageType === 'START') {
+    const dateOnly = extractDate(message.createDate)
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, width: '100%' }}>
+        <StatusMessage
+          type={STATUS_MESSAGE_TYPES.CONSULT_START}
+          agentName={message.senderName !== '시스템' ? message.senderName : undefined}
+          date={dateOnly}
+        />
+        <RegularChatMessage message={message} timeStr={timeStr} />
+      </Box>
+    )
+  }
+
+  // 1단계: 시스템 메시지(CONNECT/HOLD/END/TAKE_OVER/AUTO_CLOSE) => StatusMessage 표시
+  if (isAlertBar) {
+    const statusProps = mapAlertBarMessageToStatus(message)
+    if (statusProps) return <StatusMessage {...statusProps} />
+    return null
+  }
+
+  // 2단계(채팅 정렬): USER(좌) / 그 외(AGENT/SYSTEM)(우)
+  // 3단계(content 내부 타입): text/photo/video/combination/file 실제 UI 처리
+  return <RegularChatMessage message={message} timeStr={timeStr} />
+}
+
+/**
+ * 채팅 메시지 리스트 컴포넌트
+ * @param {Object} props
+ * @param {Array} props.messages - 채팅 메시지 배열
+ * @param {string[]} [props.banWords] - 금지어 목록 (BAN_WORD 메시지에서 텍스트 색상 처리용)
+ */
+const ChatMessageList = ({ messages = [], banWords = [] }) => {
+  const sortedMessages = useMemo(() => [...messages].sort((a, b) => (a.id ?? 0) - (b.id ?? 0)), [messages])
+
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 4,
+        width: '100%'
+      }}
+    >
+      {sortedMessages.map(message => (
+        <ChatMessageItem key={message.id} message={message} banWords={banWords} />
+      ))}
+    </Box>
+  )
+}
+
+export default ChatMessageList

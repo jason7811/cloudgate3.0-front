@@ -1,4 +1,4 @@
-const chatCustomerMockData = {
+const ChatCustomerMockData = {
   code: 0,
   message: '성공',
   data: {
@@ -16,3 +16,265 @@ const chatCustomerMockData = {
     remarks: '{"address":{}}'
   }
 }
+
+const ChatMockData = {
+  code: 0,
+  message: null,
+  totalPages: 1,
+  totalElements: 10,
+  currentPage: 1,
+  data: [
+    // PHOTO - USER (고객이 이미지 전송)
+    {
+      id: 26576650,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'PHOTO',
+      content: '{"url":"https://picsum.photos/300/200"}',
+      gnbs: [],
+      senderType: 'USER',
+      senderId: 2328897,
+      senderName: '홍길동',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-29 14:05:00',
+      surveySendTiming: null,
+      isNewMessage: false
+    },
+    // PHOTO - AGENT (상담사가 이미지 전송)
+    {
+      id: 26576649,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'PHOTO',
+      content: '{"url":"https://picsum.photos/400/300"}',
+      gnbs: [],
+      senderType: 'AGENT',
+      senderId: 4476,
+      senderName: '임아정',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-29 14:03:00',
+      surveySendTiming: null,
+      isNewMessage: false
+    },
+    // VIDEO - USER
+    {
+      id: 26576648,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'VIDEO',
+      content: '{"url":"https://example.com/video.mp4"}',
+      gnbs: [],
+      senderType: 'USER',
+      senderId: 2328897,
+      senderName: '홍길동',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-29 14:00:00',
+      surveySendTiming: null,
+      isNewMessage: false
+    },
+    // TEXT - AGENT
+    {
+      id: 26576647,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'TEXT',
+      content: '{"text":"안녕하세요. 문의하신 내용 확인했습니다."}',
+      gnbs: [],
+      senderType: 'AGENT',
+      senderId: 4476,
+      senderName: '임아정',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-29 13:51:26',
+      surveySendTiming: null,
+      isNewMessage: false
+    },
+    // FILE - USER
+    {
+      id: 26576645,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'FILE',
+      content: '{"fileName":"견적서.pdf","url":"https://example.com/files/quote.pdf"}',
+      gnbs: [],
+      senderType: 'USER',
+      senderId: 2328897,
+      senderName: '홍길동',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-29 13:50:00',
+      surveySendTiming: null,
+      isNewMessage: false
+    },
+    // BAN_WORD - 숨김 처리 테스트
+    {
+      id: 26576644,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'BAN_WORD',
+      content: '{"text":"금칙어가 포함된 메시지입니다"}',
+      gnbs: [],
+      senderType: 'USER',
+      senderId: 2328897,
+      senderName: '홍길동',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-29 13:49:00',
+      surveySendTiming: null,
+      isNewMessage: false
+    },
+    // END - 시스템 메시지
+    {
+      id: 26576643,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'END',
+      content: '{"text":"상담이 종료되었습니다."}',
+      gnbs: [],
+      senderType: 'SYSTEM',
+      senderId: -1,
+      senderName: '시스템',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-29 13:48:00',
+      surveySendTiming: null,
+      isNewMessage: false
+    },
+    // AUTO_CLOSE - 시스템 메시지
+    {
+      id: 26576642,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'AUTO_CLOSE',
+      content: '{"text":"5분간 응답이 없어 자동으로 상담이 종료됩니다."}',
+      gnbs: [],
+      senderType: 'SYSTEM',
+      senderId: -1,
+      senderName: '시스템',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-29 13:47:00',
+      surveySendTiming: null,
+      isNewMessage: false
+    },
+    {
+      id: 26576646,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'HOLD',
+      content: '{"text":"보류중인 상담이 다시 시작되었습니다."}',
+      gnbs: [],
+      senderType: 'SYSTEM',
+      senderId: -1,
+      senderName: '시스템',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-29 13:51:26',
+      surveySendTiming: null,
+      isNewMessage: false
+    },
+    {
+      id: 26576604,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'HOLD',
+      content: '{"text":"임아정 상담사가 상담을 보류했습니다."}',
+      gnbs: [],
+      senderType: 'SYSTEM',
+      senderId: -1,
+      senderName: '시스템',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-29 09:57:40',
+      surveySendTiming: null,
+      isNewMessage: false
+    },
+    {
+      id: 26576603,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'START',
+      content: '{"text":"상담을 시작합니다. ❤️\\nhttps://www.naver.com"}',
+      gnbs: [],
+      senderType: 'AGENT',
+      senderId: 4476,
+      senderName: '임아정',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-29 09:50:03',
+      surveySendTiming: null,
+      isNewMessage: false
+    },
+    {
+      id: 26576526,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'TEXT',
+      content: '{"text":"ㅁ"}',
+      gnbs: [],
+      senderType: 'USER',
+      senderId: 2328897,
+      senderName: '',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-28 13:55:19',
+      surveySendTiming: null,
+      isNewMessage: false
+    },
+    {
+      id: 26576525,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'TEXT',
+      content: '{"text":"대기인원은 44명 입니다.  잠시 기다려 주세요!"}',
+      gnbs: [],
+      senderType: 'SYSTEM',
+      senderId: -1,
+      senderName: '시스템',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-28 13:55:18',
+      surveySendTiming: null,
+      isNewMessage: false
+    },
+    {
+      id: 26576524,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'TEXT',
+      content: '{"text":"상담 대기 메세지 입니다.❤️1 수정\\nhttps://www.naver.com"}',
+      gnbs: [],
+      senderType: 'SYSTEM',
+      senderId: -1,
+      senderName: '시스템',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-28 13:55:18',
+      surveySendTiming: null,
+      isNewMessage: false
+    },
+
+    {
+      id: 26576521,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'TEXT',
+      content:
+        '{"text":"1:1 채팅을 요청하셨습니다. 채팅내용은 상담 품질관리를 위해 클라우드게이트에 저장됩니다. 상담을 시작하려면 메시지를 입력해주세요. 채팅을 원치 않으시면 \\"!종료\\"를 입력해주세요.상담원은 여러분의 가족 중 한명일 수 있습니다.원할한 처리를 위해 상호 존중을 부탁드리며 상대방에 대한 거친 표현은 민형사상 문제가 될 수 https://www.naver.com"}',
+      gnbs: [],
+      senderType: 'SYSTEM',
+      senderId: -1,
+      senderName: '시스템',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-28 13:55:16',
+      surveySendTiming: null,
+      isNewMessage: false
+    }
+  ]
+}
+
+export { ChatMockData, ChatCustomerMockData }

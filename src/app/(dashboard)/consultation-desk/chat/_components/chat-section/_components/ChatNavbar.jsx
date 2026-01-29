@@ -47,7 +47,7 @@ const ChatNavbar = ({ containerWidth }) => {
         <Box>
           <div className='flex items-center gap-2'>
             <Typography variant='body1Medium' color='text.main'>
-              ChatNavbar
+              홍길동
             </Typography>
             <Chip
               label='010-1234-5678'
@@ -67,7 +67,7 @@ const ChatNavbar = ({ containerWidth }) => {
           </div>
           <div className='flex items-center gap-2'>
             <Typography variant='body2Medium' color='success.main'>
-              홍길동
+              상담 중
             </Typography>
             <Typography variant='body2' color='text.subtitle'>
               (2026-01-28 10:00)

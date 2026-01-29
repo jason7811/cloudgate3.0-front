@@ -29,7 +29,6 @@ const Layout = props => {
 
   return (
     <>
-      <AuthInit />
       <LayoutWrapper
         systemMode={systemMode}
         verticalLayout={

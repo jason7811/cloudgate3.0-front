@@ -61,8 +61,8 @@ export default function ChatConsultationDeskPage() {
   const LEFTMENU_WIDTH = 360 // LeftMenu 너비
   const LEFTMENU_GAP = 15 // LeftMenu와 ChatSection 사이 gap
   const RESIZER_WIDTH = 15 // Resizer 너비
-  const CHATSECTION_MIN_WIDTH = 200 // ChatSection 최소 너비
-  const RIGHTMENU_MIN_WIDTH = 200 // RightMenu 최소 너비
+  const CHATSECTION_MIN_WIDTH = 425 // ChatSection 최소 너비
+  const RIGHTMENU_MIN_WIDTH = 425 // RightMenu 최소 너비
 
   // Resizer에서 마우스 다운 시 리사이징 시작
   const handleMouseDown = () => {

@@ -142,7 +142,7 @@ const WaitingDropdown = ({ waitingChats = [] }) => {
         }}
         onClick={() => handleDropdown('open')}
       >
-        <i className='tabler-message-circle' style={{ fontSize: '20px', color: theme.palette.primary.contrastText }} />
+        <i className='tabler-message-dots' style={{ fontSize: '20px', color: theme.palette.primary.contrastText }} />
         <Typography variant='body2Medium' color='text.white'>
           {waitingCount >= 999 ? '999+' : waitingCount}
         </Typography>

@@ -121,7 +121,7 @@ const ChatNavbar = ({ containerWidth }) => {
           }}
         >
           {!isWide && (
-            <>
+            <div>
               <MenuItem onClick={() => {}}>고객 정보</MenuItem>
               <MenuItem onClick={() => {}}>주문 정보</MenuItem>
               <MenuItem onClick={() => {}}>상품 검색</MenuItem>
@@ -130,7 +130,7 @@ const ChatNavbar = ({ containerWidth }) => {
               <MenuItem onClick={() => {}}>개인 템플릿</MenuItem>
               <MenuItem onClick={() => {}}>상담 내역</MenuItem>
               <Divider variant='middle' flexItem sx={{ alignSelf: 'center', height: 'auto', mx: 4 }} />
-            </>
+            </div>
           )}
           <MenuItem onClick={() => {}}>담당자 배분</MenuItem>
           <MenuItem onClick={() => {}}>상담 종료</MenuItem>

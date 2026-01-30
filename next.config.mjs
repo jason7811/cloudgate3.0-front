@@ -19,15 +19,19 @@ const nextConfig = {
   generateBuildId: async () => {
     return 'build-' + Date.now()
   },
-  // 개발 환경에서만 외부 API CORS 문제 해결을 위한 프록시 설정
-  // 프로덕션 빌드(output: 'export')에서는 작동하지 않음
+  // 개발 환경 전용 rewrites: 정적 export 환경에서는 적용되지 않으므로
+  // 빌드 시 Next 경고를 없애기 위해 개발 전용으로 분기 처리합니다.
   async rewrites() {
-    return [
-      {
-        source: '/aichatapi/:path*',
-        destination: 'http://tess.himart.co.kr:80/aichatapi/:path*'
-      }
-    ]
+    if (process.env.NODE_ENV === 'development') {
+      return [
+        {
+          source: '/aichatapi/:path*',
+          destination: 'http://tess.himart.co.kr:80/aichatapi/:path*'
+        }
+      ]
+    }
+    // production (static export)에서는 빈 배열 반환
+    return []
   }
   // Static export에서는 redirects 사용 불가, 클라이언트에서 처리해야 함
   // redirects: async () => {

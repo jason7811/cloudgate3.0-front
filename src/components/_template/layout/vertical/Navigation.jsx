@@ -124,7 +124,9 @@ const Navigation = props => {
     menusFetchInProgress = true
     let mounted = true
 
-    api.auth().menus()
+    api
+      .auth()
+      .menus()
       .then(res => {
         if (!mounted) return
         const maybeBody = res?.data ?? res
@@ -143,7 +145,7 @@ const Navigation = props => {
               })
             )
           } catch (e) {
-            console.error('Navigation: setAgentAuthority failed ->', e)
+            console.log('Navigation: setAgentAuthority failed ->', e)
           }
         }
       })

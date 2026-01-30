@@ -68,7 +68,7 @@ const ChatMockData = {
       gnbs: [],
       senderType: 'USER',
       senderId: 2328897,
-      senderName: '홍길동',
+      senderName: '개똥',
       channelName: 'WEB_CHAT',
       createDate: '2026-01-29 14:05:00',
       surveySendTiming: null,

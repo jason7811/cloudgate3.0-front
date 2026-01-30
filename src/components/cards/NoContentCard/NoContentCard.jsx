@@ -23,6 +23,7 @@ export const NoContentCard = ({
   height = '260px',
   width = CONTENT_WIDTH,
   children,
+  shadow = true,
   sx
 }) => {
   const defaultMessage = '등록된 데이터가 없습니다.'
@@ -43,7 +44,7 @@ export const NoContentCard = ({
   }
 
   return (
-    <BaseCard sx={{ height: height, width: width, ...sx }}>
+    <BaseCard width={width} sx={{ height: height, boxShadow: shadow ? 'var(--mui-customShadows-md)' : 'none', ...sx }}>
       <BaseCardContent
         sx={{
           height: '100%',

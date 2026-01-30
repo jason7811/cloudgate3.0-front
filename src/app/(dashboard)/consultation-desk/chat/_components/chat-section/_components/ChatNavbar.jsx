@@ -8,6 +8,7 @@ import { useRef, useState } from 'react'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import { getChannelIcon } from '../../shared/util'
+import AssignAgentDialog from './AssignAgentDialog'
 
 const ChatNavbarButton = ({ icon, onClick }) => {
   return (
@@ -25,6 +26,11 @@ const ChatNavbar = ({ containerWidth, customer = {} }) => {
   const customerPhone = customer.phoneNumber || '-'
   const userKey = customer.userKey || '-'
   const channelIcon = getChannelIcon(customer.channelName) || null
+  const [assignAgentDialogOpen, setAssignAgentDialogOpen] = useState(false)
+
+  const assignAgentHandler = () => {
+    setAssignAgentDialogOpen(true)
+  }
 
   return (
     <Box
@@ -141,10 +147,11 @@ const ChatNavbar = ({ containerWidth, customer = {} }) => {
               <Divider variant='middle' flexItem sx={{ alignSelf: 'center', height: 'auto', mx: 4 }} />
             </div>
           )}
-          <MenuItem onClick={() => {}}>담당자 배정</MenuItem>
+          <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
           <MenuItem onClick={() => {}}>상담 종료</MenuItem>
         </Menu>
       </Box>
+      <AssignAgentDialog open={assignAgentDialogOpen} onClose={() => setAssignAgentDialogOpen(false)} />
     </Box>
   )
 }

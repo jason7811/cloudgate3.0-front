@@ -1,21 +1,15 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-
 import { useSearchParams } from 'next/navigation'
-
 import { Controller, useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 
+/* MUI Imports */
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
-
-import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
-import { useBrandName } from '@/components/navigation/TitleHeader/hooks/useBrandName'
-
-/* MUI Imports */
 
 /* Core Components Imports */
 import CustomTextField from '@core/components/mui/TextField'
@@ -24,16 +18,27 @@ import CustomTextField from '@core/components/mui/TextField'
 import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
 import BaseTitleCard from '@/@brand/components/BaseTitleCard'
 import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
+import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
+import { useBrandName } from '@/components/navigation/TitleHeader/hooks/useBrandName'
 
-const GeneralSettingForm = () => {
+/* brand API Imports */
+import api from '@/api/brandApi'
+
+const GeneralSettingForm = ({ baseData }) => {
   // useGeneralSetting 로직 통합
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
   const brandName = useBrandName(brandId)
+
   const [uploadedFile, setUploadedFile] = useState(null)
+  const [uploadedFileUrl, setUploadedFileUrl] = useState(null)
   const fileInputRef = useRef(null)
-  const [profileImage, setProfileImage] = useState(null)
+
+  // const [profileImage, setProfileImage] = useState(null)
+  const [profileImageFile, setProfileImageFile] = useState(null) // File
+  const [profileImageUrl, setProfileImageUrl] = useState('') // string
   const profileImageInputRef = useRef(null)
+  const [originalSettingData, setOriginalSettingData] = useState({})
 
   const {
     control,
@@ -45,18 +50,56 @@ const GeneralSettingForm = () => {
   } = useForm({
     defaultValues: {
       contentName: '',
-      ticketId: '',
+      ticketSymbol: '',
       homepageUrl: '',
       businessName: '',
       businessRegistrationNumber: '',
-      storeIntroduction: ''
+      storeIntroduction: '',
+      businessLicensePath: '',
+      brandIconPath: ''
     },
     mode: 'onChange',
     resolver: yupResolver(VALIDATION_SCHEMAS.baseSetting)
   })
 
-  const ticketId = watch('ticketId')
+  const contentName = watch('contentName')
+  const ticketSymbol = watch('ticketSymbol')
+  const homepageUrl = watch('homepageUrl')
+  const businessName = watch('businessName')
+  const businessRegistrationNumber = watch('businessRegistrationNumber')
   const storeIntroduction = watch('storeIntroduction')
+  const businessLicensePath = watch('businessLicensePath')
+  const brandIconPath = watch('brandIconPath')
+
+  useEffect(() => {
+    if (baseData) {
+      setOriginalSettingData(baseData)
+    }
+  }, [baseData])
+
+  useEffect(() => {
+    if (!baseData) return
+
+    reset({
+      contentName: baseData.brandName ?? '',
+      ticketSymbol: baseData.ticketSymbol ?? '',
+      homepageUrl: baseData.homepageUrl ?? '',
+      businessName: baseData.businessName ?? '',
+      businessRegistrationNumber: baseData.businessNumber ?? '',
+      storeIntroduction: baseData.introduce ?? '',
+      businessLicensePath: baseData.businessLicense ?? '',
+      brandIconPath: baseData.brandIcon ?? ''
+    })
+
+    // 파일/이미지는 form 외부 state
+    if (baseData.businessLicense) {
+      setUploadedFileUrl(baseData.businessLicense)
+    }
+
+    if (baseData.brandIcon) {
+      setProfileImageUrl(baseData.brandIcon)
+    }
+  }, [baseData, reset])
 
   // 브랜드명 자동 입력
   useEffect(() => {
@@ -102,12 +145,16 @@ const GeneralSettingForm = () => {
         return
       }
 
-      setProfileImage(file)
+      // setProfileImage(file)
+      setProfileImageFile(file)
+      setProfileImageUrl(URL.createObjectURL(file))
     }
   }
 
   const handleRemoveProfileImage = () => {
-    setProfileImage(null)
+    // setProfileImage(null)
+    setProfileImageFile(null)
+    setProfileImageUrl('')
 
     if (profileImageInputRef.current) {
       profileImageInputRef.current.value = ''
@@ -115,7 +162,39 @@ const GeneralSettingForm = () => {
   }
 
   const handleSave = () => {
-    console.log('저장')
+    // console.log('저장 e.target.value ->', e)
+
+    const Data = {
+      brandId: brandId,
+      sendData: {
+        brandIcon: brandIconPath || '',
+        homepageUrl: homepageUrl || '',
+        introduce: storeIntroduction || '',
+        ticketSymbol: ticketSymbol || '',
+        brandInfo: {
+          businessLicense: businessLicensePath || '',
+          businessName: businessName || '',
+          businessNumber: businessRegistrationNumber || ''
+        }
+      }
+    }
+    api
+      .brandManagement()
+      .saveBrandSettings(Data)
+      .then(res => {
+        try {
+          if (res.data.code === 0) {
+            // const payload = res?.data?.data ?? res?.data ?? res
+            // 완료 알림 표시 (초기화 시 설정한 메시지 사용)
+            successAlert.showAlert(successAlert.alertMessage)
+          }
+        } catch (e) {
+          console.log(e)
+        }
+      })
+      .catch(err => {
+        console.error('CounselNotice 항목 삭제 error ->', err)
+      })
   }
 
   return (
@@ -150,7 +229,7 @@ const GeneralSettingForm = () => {
         <Grid size={{ xs: 12 }} container spacing={6}>
           <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', gap: '10px' }}>
             <Controller
-              name='ticketId'
+              name='ticketSymbol'
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <CustomTextField
@@ -168,7 +247,7 @@ const GeneralSettingForm = () => {
             <Button
               variant='outlined'
               color='secondary'
-              disabled={!ticketId.trim()}
+              disabled={!ticketSymbol.trim()}
               sx={{ whiteSpace: 'nowrap', px: 5, height: 'fit-content', alignSelf: 'flex-end' }}
             >
               중복체크
@@ -235,6 +314,7 @@ const GeneralSettingForm = () => {
             label='사업자 등록증'
             accept='.pdf,.jpg,.jpeg,.png'
             maxFileSizeMB='2'
+            uploadedFileUrl={uploadedFileUrl}
             uploadedFile={uploadedFile}
             fileInputRef={fileInputRef}
             onFileChange={handleFileChange}
@@ -275,7 +355,7 @@ const GeneralSettingForm = () => {
                   (
                 </Box>
                 <Box component='span' sx={{ color: 'primary.main' }}>
-                  {profileImage ? (profileImage.size / (1024 * 1024)).toFixed(1) : '0'}MB
+                  {profileImageFile ? (profileImageFile.size / (1024 * 1024)).toFixed(1) : '0'}MB
                 </Box>
                 <Box component='span' sx={{ color: 'text.disabled' }}>
                   /2MB)
@@ -298,9 +378,10 @@ const GeneralSettingForm = () => {
                     flexShrink: 0
                   }}
                 >
-                  {profileImage ? (
+                  {profileImageUrl ? (
                     <img
-                      src={URL.createObjectURL(profileImage)}
+                      // src={URL.createObjectURL(profileImage)}
+                      src={profileImageUrl}
                       alt='프로필 이미지'
                       style={{
                         width: '100%',
@@ -345,7 +426,7 @@ const GeneralSettingForm = () => {
                       color='secondary'
                       size='small'
                       onClick={handleRemoveProfileImage}
-                      disabled={!profileImage}
+                      disabled={!profileImageFile}
                     >
                       초기화
                     </Button>

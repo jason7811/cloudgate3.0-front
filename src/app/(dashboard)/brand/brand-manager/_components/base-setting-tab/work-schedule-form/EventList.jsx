@@ -21,7 +21,7 @@ import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 import NoContentCard from '@/components/cards/NoContentCard/NoContentCard'
 
 // Redux Imports
-import { selectedEvent, selectedDate, setCurrentMonth, deleteEvent, filterEvents } from '@store/calendar'
+import { selectedEvent, selectedDate, setCurrentMonth } from '@store/calendar'
 
 // Utils Imports
 import {
@@ -42,7 +42,7 @@ const CALENDAR_TYPES = {
 
 const EMPTY_EVENTS_MESSAGE = '등록된 일정이 없습니다.'
 
-const EventList = ({ handleAddEventSidebarToggle }) => {
+const EventList = ({ handleAddEventSidebarToggle, onDeleteRequest }) => {
   const theme = useTheme()
   const dispatch = useDispatch()
   const calendarStore = useSelector(state => state.calendarReducer)
@@ -51,7 +51,7 @@ const EventList = ({ handleAddEventSidebarToggle }) => {
   // useWorkCalendar 로직 통합
   const [selectedEventIds, setSelectedEventIds] = useState([])
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
-  const [deleteSuccessOpen, setDeleteSuccessOpen] = useState(false)
+  // const [deleteSuccessOpen, setDeleteSuccessOpen] = useState(false)
 
   // 현재 월의 일정 필터링
   const monthlyEvents = useMemo(() => {
@@ -90,17 +90,9 @@ const EventList = ({ handleAddEventSidebarToggle }) => {
     setDeleteConfirmOpen(false)
 
     if (buttonName === 'ok') {
-      selectedEventIds.forEach(eventId => {
-        dispatch(deleteEvent(eventId))
-      })
-      dispatch(filterEvents())
+      onDeleteRequest(selectedEventIds)
       setSelectedEventIds([])
-      setDeleteSuccessOpen(true)
     }
-  }
-
-  const handleDeleteSuccessClose = () => {
-    setDeleteSuccessOpen(false)
   }
 
   // 이벤트 클릭 핸들러
@@ -306,8 +298,8 @@ const EventList = ({ handleAddEventSidebarToggle }) => {
         callbackAlertEvent={handleDeleteConfirm}
       />
 
-      {/* 삭제 성공 메시지 */}
-      <AlertTwc message='삭제되었습니다.' isOpen={deleteSuccessOpen} callbackAlertEvent={handleDeleteSuccessClose} />
+      {/* 삭제 성공 메시지
+      <AlertTwc message='삭제되었습니다.' isOpen={deleteSuccessOpen} callbackAlertEvent={handleDeleteSuccessClose} /> */}
     </Box>
   )
 }

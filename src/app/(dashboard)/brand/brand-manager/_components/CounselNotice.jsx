@@ -14,7 +14,6 @@ import { CustomTable } from '@/components/display/CustomTable'
 import { SearchFilterBox } from '@/components/forms/SearchFilterBox'
 import NoticeDialog from './counsel-notice-tab/NoticeDialog'
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
-// import { getTableData } from '@/app/(dashboard)/brand/brand-manager/_components/shared/mockData'
 
 /* brand API Imports */
 import api from '@/api/brandApi'
@@ -22,9 +21,6 @@ import api from '@/api/brandApi'
 function CounselNotice() {
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
-
-  // useCounselNotice 로직 통합
-  // const tableData = useMemo(() => getTableData(brandId), [brandId])
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedRow, setSelectedRow] = useState(null)

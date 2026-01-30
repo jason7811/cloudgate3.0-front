@@ -11,6 +11,7 @@ const FileUploadWithChip = ({
   accept = '.pdf,.jpg,.jpeg,.png',
   maxFileSizeMB = 2,
   uploadedFile,
+  uploadedFileUrl,
   fileInputRef,
   onFileChange,
   onRemoveFile,
@@ -36,14 +37,14 @@ const FileUploadWithChip = ({
   labelSx = {}
 }) => {
   const handleDownloadFile = () => {
-    if (!uploadedFile) return
+    if (!uploadedFile && !uploadedFileUrl) return
 
     // Blob URL 생성
-    const url = URL.createObjectURL(uploadedFile)
+    const url = uploadedFileUrl ? uploadedFileUrl : URL.createObjectURL(uploadedFile)
     const link = document.createElement('a')
 
     link.href = url
-    link.download = uploadedFile.name
+    link.download = uploadedFileUrl ? uploadedFileUrl : uploadedFile.name
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -76,8 +77,9 @@ const FileUploadWithChip = ({
           color={buttonColor}
           sx={buttonSx}
         />
-        {uploadedFile ? (
+        {uploadedFile || uploadedFileUrl ? (
           <FileUploadChip
+            uploadedFileUrl={uploadedFileUrl}
             uploadedFile={uploadedFile}
             onDelete={onRemoveFile}
             onClick={handleDownloadFile}

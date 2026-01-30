@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import { useEffect } from 'react'
 
 /* Custom Components Imports */
 import AddScheduleBtn from './AddScheduleBtn'
@@ -21,7 +21,7 @@ const ScheduleForm = ({ initialSchedules, onSchedulesChange, checkboxLabel }) =>
   } = useScheduleForm(initialSchedules)
 
   // schedules가 변경될 때마다 부모 컴포넌트에 알림
-  React.useEffect(() => {
+  useEffect(() => {
     if (onSchedulesChange) {
       onSchedulesChange(schedules)
     }

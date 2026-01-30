@@ -28,6 +28,8 @@ const AppCalendar = ({ handleAddEventSidebarToggle: externalHandleAddEventSideba
   const dispatch = useDispatch()
   const calendarStore = useSelector(state => state.calendarReducer)
   const mdAbove = useMediaQuery(theme => theme.breakpoints.up('md'))
+
+  // Handlers
   const handleLeftSidebarToggle = () => setLeftSidebarOpen(!leftSidebarOpen)
 
   const handleAddEventSidebarToggle = () => {

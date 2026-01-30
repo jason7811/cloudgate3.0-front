@@ -6,8 +6,8 @@ const ChatCustomerMockData = {
     userKey: '0601d840-eb84-11f0-9a90-c1be09c4689a',
     moduleChannelId: 617,
     channelName: 'WEB_CHAT',
-    name: 'hhh',
-    phoneNumber: '76564774',
+    name: '',
+    phoneNumber: '',
     email: 'dfsg@naver.com',
     birth: null,
     gender: 'UNKNOWN',
@@ -65,7 +65,7 @@ const ChatMockData = {
       brandName: '클라우드게이트',
       chatRoomId: 1619140300521,
       messageType: 'VIDEO',
-      content: '{"url":"https://example.com/video.mp4"}',
+      content: '{"url":"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"}',
       gnbs: [],
       senderType: 'USER',
       senderId: 2328897,
@@ -109,14 +109,14 @@ const ChatMockData = {
       surveySendTiming: null,
       isNewMessage: false
     },
-    // BAN_WORD - 숨김 처리 테스트
+    // USER + TEXT + 금칙어 포함 → 금칙어 부분 숨김 처리 테스트 (banWords에 '금칙어' 등 포함 시)
     {
       id: 26576644,
       brandId: 4,
       brandName: '클라우드게이트',
       chatRoomId: 1619140300521,
-      messageType: 'BAN_WORD',
-      content: '{"text":"금칙어가 포함된 메시지입니다"}',
+      messageType: 'TEXT',
+      content: '{"text":"금칙어가 금금금금칙어포함된 금금금금금 메시지입니다"}',
       gnbs: [],
       senderType: 'USER',
       senderId: 2328897,

@@ -4,8 +4,9 @@ import Typography from '@mui/material/Typography'
 import Avatar from '@mui/material/Avatar'
 import Divider from '@mui/material/Divider'
 import StatusMessage, { STATUS_MESSAGE_TYPES } from './StatusMessage'
+import { formatDate } from '../../shared/format'
 
-// messageType ∈ {CONNECT, HOLD, END, TAKE_OVER, AUTO_CLOSE} => alertBar (START는 제외)
+// messageType = {CONNECT, HOLD, END, TAKE_OVER, AUTO_CLOSE} => alertBar (START는 제외)
 const ALERTBAR_MESSAGE_TYPES = new Set(['CONNECT', 'HOLD', 'END', 'TAKE_OVER', 'AUTO_CLOSE'])
 
 /**
@@ -44,8 +45,6 @@ const extractDate = dateStr => {
 
 /**
  * content JSON 문자열 파싱
- * @param {string} contentStr - JSON 문자열
- * @returns {Object} 파싱된 객체
  */
 const parseContent = contentStr => {
   try {
@@ -57,6 +56,7 @@ const parseContent = contentStr => {
 
 /**
  * 텍스트를 금지어 기준으로 분할 (금지어 구간은 isBanWord: true)
+ * 예: text="안녕 금칙어 예시", banWords=["금칙어"] → [{text:"안녕 ", isBanWord:false}, {text:"금칙어", isBanWord:true}, {text:" 예시", isBanWord:false}]
  * @param {string} text - 원문
  * @param {string[]} banWords - 금지어 목록
  * @returns {{ text: string, isBanWord: boolean }[]}
@@ -66,10 +66,12 @@ const splitTextByBanWords = (text, banWords = []) => {
 
   const segments = []
   let remaining = text
+  // 긴 금지어부터 매칭하기 위해 길이 내림차순 정렬 (예: "금칙어예시"가 "금칙어"보다 먼저 매칭되도록)
   const sortedBanWords = [...banWords].filter(Boolean).sort((a, b) => b.length - a.length)
 
   while (remaining.length > 0) {
     let found = false
+    // 현재 남은 문자열의 "맨 앞"이 어떤 금지어로 시작하는지 확인
     for (const word of sortedBanWords) {
       if (remaining.startsWith(word)) {
         segments.push({ text: word, isBanWord: true })
@@ -79,20 +81,35 @@ const splitTextByBanWords = (text, banWords = []) => {
       }
     }
     if (!found) {
+      // 맨 앞에 금지어가 없으면, 남은 문자열 안에서 가장 먼저 등장하는 금지어 위치 찾기
       const nextBanIndex = sortedBanWords.reduce((idx, word) => {
         const i = remaining.indexOf(word)
         return i >= 0 && (idx < 0 || i < idx) ? i : idx
       }, -1)
       if (nextBanIndex < 0) {
+        // 금지어가 더 이상 없으면 나머지 전부를 일반 구간으로 넣고 종료
         segments.push({ text: remaining, isBanWord: false })
         break
       }
+      // nextBanIndex 앞까지는 일반 텍스트, 그 다음부터는 다음 루프에서 금지어로 처리
       segments.push({ text: remaining.slice(0, nextBanIndex), isBanWord: false })
       remaining = remaining.slice(nextBanIndex)
     }
   }
 
   return segments.length ? segments : [{ text, isBanWord: false }]
+}
+
+/**
+ * 텍스트에 금칙어가 하나라도 포함되어 있는지 여부
+ * @param {string} text - 원문
+ * @param {string[]} banWords - 금지어 목록
+ * @returns {boolean}
+ */
+const textContainsBanWord = (text, banWords = []) => {
+  if (!text || !banWords?.length) return false
+  const normalized = String(text)
+  return banWords.some(word => word && normalized.includes(word))
 }
 
 /**
@@ -136,6 +153,7 @@ const mapAlertBarMessageToStatus = message => {
         date: dateOnly
       }
     case 'HOLD':
+      // HOLD 타입 중 보류 / 재시작 구분
       if (text.includes('다시 시작')) return { type: STATUS_MESSAGE_TYPES.CONSULT_RESUME, date: dateOnly }
       return {
         type: STATUS_MESSAGE_TYPES.CONSULT_HOLD,
@@ -167,7 +185,7 @@ const mapAlertBarMessageToStatus = message => {
 }
 
 /**
- * BAN_WORD 메시지용 버블: 금지어만 배경색과 동일한 글자색으로 표시 (드래그 시 확인 가능)
+ * USER TEXT 메시지 중 금칙어가 포함된 경우용 버블: 금지어만 배경색과 동일한 글자색으로 표시 (드래그 시 확인 가능)
  */
 const BanWordBubble = ({ message, timeStr, banWords = [] }) => {
   const content = useMemo(() => parseContent(message.content), [message.content])
@@ -206,7 +224,9 @@ const BanWordBubble = ({ message, timeStr, banWords = [] }) => {
                 sx={{
                   color: bubbleBg,
                   backgroundColor: 'transparent',
-                  userSelect: 'text'
+                  userSelect: 'text',
+                  borderBottom: '1px solid',
+                  borderBottomColor: 'divider'
                 }}
               >
                 {seg.text}
@@ -229,18 +249,21 @@ const BanWordBubble = ({ message, timeStr, banWords = [] }) => {
 /**
  * 3단계(content 내부 타입) 처리: text/photo/video/combination/file
  */
+//* 채팅 말풍선 UI 컴포넌트
 const MessageBubble = ({ message, isLeft, timeStr }) => {
   const content = useMemo(() => parseContent(message.content), [message.content])
 
   const bubbleBg = isLeft ? 'background.paper' : 'secondary.dark'
   const bubbleTextColor = isLeft ? 'text.primary' : 'text.white'
 
+  //* 텍스트 렌더링
   const renderText = text => (
     <Typography variant='body2' sx={{ color: bubbleTextColor, whiteSpace: 'pre-wrap' }}>
       {text}
     </Typography>
   )
 
+  //* 시간 렌더링
   const renderTimeRow = () => {
     if (!timeStr) return null
     return isLeft ? (
@@ -248,11 +271,9 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
         <Typography variant='mini' color='text.subtitle'>
           {timeStr}
         </Typography>
-        <i className='tabler-checks' style={{ fontSize: '18px', color: 'var(--mui-palette-success-main)' }} />
       </Box>
     ) : (
       <Box sx={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end' }}>
-        <i className='tabler-checks' style={{ fontSize: '18px', color: 'var(--mui-palette-success-main)' }} />
         <Typography variant='mini' color='text.subtitle'>
           {timeStr}
         </Typography>
@@ -260,6 +281,7 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
     )
   }
 
+  //* 말풍선 컨테이너 컴포넌트: sender에 따른 좌측/우측 정렬, 시간 렌더링
   const Container = ({ children }) => (
     <Box
       sx={{
@@ -301,6 +323,7 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
     </Container>
   )
 
+  //* 메시지 타입에 따른 렌더링
   switch (message.messageType) {
     case 'TEXT': {
       return <Container>{renderText(content?.text || '')}</Container>
@@ -319,8 +342,10 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
               />
               {url && (
                 <>
-                  <Divider sx={{ my: 1, borderColor: 'rgba(255,255,255,0.2)' }} />
-                  <Typography variant='body2' sx={{ color: bubbleTextColor, opacity: 0.9, wordBreak: 'break-word' }}>
+                  <Typography
+                    variant='body2'
+                    sx={{ color: bubbleTextColor, opacity: 0.9, wordBreak: 'break-word', mt: '10px' }}
+                  >
                     {url}
                   </Typography>
                 </>
@@ -347,18 +372,51 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
       const url = content?.url || content?.fileUrl || content?.path
       return (
         <Container>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <i
-              className='tabler-video'
-              style={{
-                fontSize: '18px',
-                color: isLeft ? 'var(--mui-palette-text-secondary)' : 'white'
-              }}
-            />
-            <Typography variant='body2' sx={{ color: bubbleTextColor, wordBreak: 'break-word' }}>
-              동영상{url ? `: ${url}` : ''}
-            </Typography>
-          </Box>
+          {url ? (
+            <>
+              <Box
+                sx={{
+                  width: 300,
+                  maxWidth: '100%',
+                  borderRadius: '10px',
+                  overflow: 'hidden',
+                  backgroundColor: '#000'
+                }}
+              >
+                <video
+                  src={url}
+                  controls
+                  playsInline
+                  preload='metadata'
+                  style={{
+                    width: '100%',
+                    display: 'block',
+                    verticalAlign: 'middle'
+                  }}
+                >
+                  해당 브라우저에서 동영상을 재생할 수 없습니다.
+                </video>
+              </Box>
+              <Box sx={{ width: 300, maxWidth: '100%', mt: '10px' }}>
+                <Typography variant='body2' sx={{ color: bubbleTextColor, opacity: 0.9, wordBreak: 'break-word' }}>
+                  {url}
+                </Typography>
+              </Box>
+            </>
+          ) : (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <i
+                className='tabler-video'
+                style={{
+                  fontSize: '18px',
+                  color: isLeft ? 'var(--mui-palette-text-secondary)' : 'white'
+                }}
+              />
+              <Typography variant='body2' sx={{ color: bubbleTextColor }}>
+                동영상
+              </Typography>
+            </Box>
+          )}
         </Container>
       )
     }
@@ -457,7 +515,9 @@ const AgentAvatar = ({ message }) => {
       sx={{
         width: '38px',
         height: '38px',
-        bgcolor: 'chat.bg'
+        bgcolor: 'customColors.chatBg',
+        border: '1px solid',
+        borderColor: 'divider'
       }}
     >
       <Typography variant='subtitle2' color='text.primary'>
@@ -542,28 +602,32 @@ const ChatMessageItem = ({ message, banWords = [] }) => {
   const timeStr = useMemo(() => formatTime(message.createDate), [message.createDate])
   const isAlertBar = ALERTBAR_MESSAGE_TYPES.has(message.messageType)
 
-  // BAN_WORD: 버블로 표시, 금지어만 텍스트 색상 = 배경색 (드래그로 확인)
-  if (message.messageType === 'BAN_WORD') {
-    return (
-      <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: 1, width: '100%' }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
-          <Avatar sx={{ width: 38, height: 38, bgcolor: 'warning.main', padding: '8px' }}>
-            <Box
-              component='img'
-              src={getChannelIcon(message.channelName)}
-              alt={message.channelName}
-              sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
-            />
-          </Avatar>
-          <Typography variant='body2Medium' color='text.main' sx={{ fontSize: '12px' }}>
-            {message.senderName || '고객'}
-          </Typography>
+  // USER + TEXT 메시지 중 금칙어가 포함된 경우: 금칙어 부분만 배경색과 동일하게 표시 (드래그로 확인)
+  if (message.senderType === 'USER' && message.messageType === 'TEXT' && banWords?.length > 0) {
+    const content = parseContent(message.content)
+    const text = content?.text ?? ''
+    if (textContainsBanWord(text, banWords)) {
+      return (
+        <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: 1, width: '100%' }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
+            <Avatar sx={{ width: 38, height: 38, backgroundColor: 'chat.bg' }}>
+              <Box
+                component='img'
+                src={getChannelIcon(message.channelName)}
+                alt={message.channelName}
+                sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
+              />
+            </Avatar>
+            <Typography variant='body2Medium' color='text.main' sx={{ fontSize: '12px' }}>
+              {message.senderName || '고객'}
+            </Typography>
+          </Box>
+          <Box sx={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'flex-start' }}>
+            <BanWordBubble message={message} timeStr={timeStr} banWords={banWords} />
+          </Box>
         </Box>
-        <Box sx={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'flex-start' }}>
-          <BanWordBubble message={message} timeStr={timeStr} banWords={banWords} />
-        </Box>
-      </Box>
-    )
+      )
+    }
   }
 
   // START 메시지 특별 처리: StatusMessage + 실제 메시지
@@ -594,12 +658,13 @@ const ChatMessageItem = ({ message, banWords = [] }) => {
 }
 
 /**
- * 채팅 메시지 리스트 컴포넌트
+// * 채팅 메시지 리스트 컴포넌트
  * @param {Object} props
  * @param {Array} props.messages - 채팅 메시지 배열
- * @param {string[]} [props.banWords] - 금지어 목록 (BAN_WORD 메시지에서 텍스트 색상 처리용)
+ * @param {string[]} [props.banWords] - 금지어 목록 (USER TEXT 메시지에서 금칙어 포함 시 텍스트 색상 처리용)
  */
 const ChatMessageList = ({ messages = [], banWords = [] }) => {
+  // 시간순으로 재정렬
   const sortedMessages = useMemo(() => [...messages].sort((a, b) => (a.id ?? 0) - (b.id ?? 0)), [messages])
 
   return (
@@ -611,9 +676,28 @@ const ChatMessageList = ({ messages = [], banWords = [] }) => {
         width: '100%'
       }}
     >
-      {sortedMessages.map(message => (
-        <ChatMessageItem key={message.id} message={message} banWords={banWords} />
-      ))}
+      {sortedMessages.map((message, index) => {
+        const currentDate = extractDate(message.createDate)
+        const prevDate = index > 0 ? extractDate(sortedMessages[index - 1].createDate) : null
+        const showDateDivider = currentDate && currentDate !== prevDate
+
+        return (
+          <Box key={message.id} sx={{ display: 'flex', flexDirection: 'column', gap: 4, width: '100%' }}>
+            {/* 날짜 구분선 렌더링 */}
+            {showDateDivider && (
+              <Divider
+                sx={{ '&.MuiDivider-root': { '&::before, &::after': { borderColor: 'secondary.lightOpacity' } } }}
+              >
+                <Typography variant='body2' color='text.primary'>
+                  {formatDate(currentDate)}
+                </Typography>
+              </Divider>
+            )}
+            {/* 개별 채팅 메시지 렌더링 */}
+            <ChatMessageItem message={message} banWords={banWords} />
+          </Box>
+        )
+      })}
     </Box>
   )
 }

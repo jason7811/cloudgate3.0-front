@@ -5,7 +5,7 @@ import ChatNavbar from './_components/ChatNavbar'
 import ChatInputField from './_components/ChatInputField'
 import ChatMessageList from './_components/ChatMessageList'
 import BanWordNotice from './_components/BanWordNotice'
-import { ChatMockData } from '../shared/chatMockData'
+import { ChatMockData, ChatCustomerMockData } from '../shared/chatMockData'
 import { banMockData } from '../shared/banMockData'
 
 function ChatSection() {
@@ -16,6 +16,7 @@ function ChatSection() {
   const banConfig = banMockData?.data?.[0]
   const useBanWord = banConfig?.useBanWord ?? false
   const banWords = banConfig?.banWords ?? []
+  const customer = ChatCustomerMockData?.data ?? {}
 
   useEffect(() => {
     const updateWidth = () => {
@@ -49,7 +50,7 @@ function ChatSection() {
       }}
     >
       <Box sx={{ flexShrink: 0 }}>
-        <ChatNavbar containerWidth={width} />
+        <ChatNavbar containerWidth={width} customer={customer} />
       </Box>
       <Box
         sx={{
@@ -67,7 +68,7 @@ function ChatSection() {
       <Box sx={{ flexShrink: 0, p: 4, pt: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <ChatInputField />
       </Box>
-      {/* 금칙어 노티: 채팅 영역 위에 띄워서 배경으로 채팅이 비치게 */}
+      {/* 금칙어 노티 */}
       {useBanWord && (
         <Box
           sx={{

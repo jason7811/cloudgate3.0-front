@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+import { formatDate } from '../../shared/format'
 
 //* 상태 메시지 타입
 export const STATUS_MESSAGE_TYPES = {
@@ -11,29 +12,6 @@ export const STATUS_MESSAGE_TYPES = {
   AUTO_END_5MIN: 'AUTO_END_5MIN', // 5분 후 자동 종료
   AUTO_END_3MIN: 'AUTO_END_3MIN', // 3분 후 자동 종료
   CONSULT_END: 'CONSULT_END' // 상담 종료
-}
-
-/**
- * 날짜를 yyyy년 mm월 dd일 형식으로 변환
- * @param {string} [date] - yyyy-mm-dd 형식의 날짜
- * @returns {string} yyyy년 mm월 dd일 형식의 날짜 문자열
- */
-const formatDate = date => {
-  if (!date) return ''
-
-  // yyyy-mm-dd 형식 파싱
-  const parts = date.split('-')
-  if (parts.length !== 3) return date
-
-  const year = parts[0]
-  const month = parts[1]
-  const day = parts[2]
-
-  // 앞의 0 제거 (예: 01 -> 1)
-  const monthNum = parseInt(month, 10)
-  const dayNum = parseInt(day, 10)
-
-  return `${year}년 ${monthNum}월 ${dayNum}일`
 }
 
 /**

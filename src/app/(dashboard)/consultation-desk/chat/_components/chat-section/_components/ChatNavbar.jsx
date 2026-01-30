@@ -7,7 +7,6 @@ import Chip from '@mui/material/Chip'
 import { useRef, useState } from 'react'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
-
 const ChatNavbarButton = ({ icon, onClick }) => {
   return (
     <IconButton sx={{ padding: '7px !important' }} onClick={onClick}>
@@ -16,10 +15,13 @@ const ChatNavbarButton = ({ icon, onClick }) => {
   )
 }
 
-const ChatNavbar = ({ containerWidth }) => {
+const ChatNavbar = ({ containerWidth, customer = {} }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const dropdownAnchorRef = useRef(null)
   const isWide = containerWidth >= 590
+  const customerName = customer.name
+  const customerPhone = customer.phoneNumber || '-'
+  const userKey = customer.userKey || '-'
 
   return (
     <Box
@@ -47,23 +49,25 @@ const ChatNavbar = ({ containerWidth }) => {
         <Box>
           <div className='flex items-center gap-2'>
             <Typography variant='body1Medium' color='text.main'>
-              홍길동
+              {customerName || userKey}
             </Typography>
-            <Chip
-              label='010-1234-5678'
-              sx={{
-                backgroundColor: 'text.lighterOpacity',
-                m: 0,
-                p: 0,
-                minHeight: 0,
-                height: 'auto',
-                '& .MuiChip-label': {
+            {customerPhone && customerPhone !== '-' && (
+              <Chip
+                label={customerPhone}
+                sx={{
+                  backgroundColor: 'text.lighterOpacity',
+                  m: 0,
                   p: 0,
-                  px: '10px',
-                  py: '2px'
-                }
-              }}
-            />
+                  minHeight: 0,
+                  height: 'auto',
+                  '& .MuiChip-label': {
+                    p: 0,
+                    px: '10px',
+                    py: '2px'
+                  }
+                }}
+              />
+            )}
           </div>
           <div className='flex items-center gap-2'>
             <Typography variant='body2Medium' color='success.main'>

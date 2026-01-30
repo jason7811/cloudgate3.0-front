@@ -5,6 +5,7 @@ import { alpha } from '@mui/material/styles'
 
 const FileUploadChip = ({
   uploadedFile,
+  uploadedFileUrl,
   onDelete,
   onClick,
   color = 'secondary',
@@ -13,17 +14,18 @@ const FileUploadChip = ({
   sx = {},
   ...props
 }) => {
-  if (!uploadedFile) return null
+  if (!uploadedFile && !uploadedFileUrl) return null
 
   const handleClick = () => {
     if (onClick) {
       onClick()
     } else {
       // 기본 다운로드 동작
-      const url = URL.createObjectURL(uploadedFile)
+      const url = uploadedFileUrl ? uploadedFileUrl : URL.createObjectURL(uploadedFile)
       const link = document.createElement('a')
+
       link.href = url
-      link.download = uploadedFile.name
+      link.download = uploadedFileUrl ? uploadedFileUrl : uploadedFile.name
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
@@ -33,7 +35,7 @@ const FileUploadChip = ({
 
   const chip = (
     <Chip
-      label={uploadedFile.name}
+      label={uploadedFileUrl ? uploadedFileUrl : uploadedFile.name}
       onDelete={onDelete}
       onClick={handleClick}
       color={color}
@@ -55,7 +57,7 @@ const FileUploadChip = ({
   )
 
   return showTooltip ? (
-    <Tooltip title={uploadedFile.name} arrow>
+    <Tooltip title={uploadedFileUrl ? uploadedFileUrl : uploadedFile.nam} arrow>
       {chip}
     </Tooltip>
   ) : (

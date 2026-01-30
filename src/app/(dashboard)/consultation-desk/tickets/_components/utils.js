@@ -1,9 +1,10 @@
 /**
  * 날짜와 시간을 분리하여 반환
  */
-export const formatDateTime = (dateTimeString) => {
+export const formatDateTime = dateTimeString => {
   if (!dateTimeString) return null
   const [date, time] = dateTimeString.split(' ')
+
   return { date, time }
 }
 
@@ -12,12 +13,14 @@ export const formatDateTime = (dateTimeString) => {
  */
 export const getInitialDateRange = () => {
   const endDate = new Date()
+
   endDate.setHours(23, 59, 59, 999)
-  
+
   const startDate = new Date()
+
   startDate.setDate(startDate.getDate() - 30)
   startDate.setHours(0, 0, 0, 0)
-  
+
   return { startDate, endDate }
 }
 

@@ -1,4 +1,5 @@
 import toast from 'react-hot-toast'
+
 import GuideToast from '@/components/toast/GuideToast'
 import RefreshToast from '@/components/toast/RefreshToast'
 
@@ -26,7 +27,7 @@ export const toastRefresh = (
  * Guide 모드 토스트
  * 가로 310px, 배경색 background.paper
  */
-export const toastGuide = ({ title, content, icon = 'tabler-info-circle', duration = 3000, ...options } = {}) => {
+export const toastGuide = ({ title, content, icon = 'tabler-alert-triangle', duration = 3000, ...options } = {}) => {
   return toast.custom(
     t => <GuideToast title={title} content={content} icon={icon} onClose={() => toast.dismiss(t.id)} />,
     {

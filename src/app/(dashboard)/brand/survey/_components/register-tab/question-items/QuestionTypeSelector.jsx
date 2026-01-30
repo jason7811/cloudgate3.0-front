@@ -12,15 +12,13 @@ import { SelectTwc } from '@/components/forms/SelectTwc'
 import { CheckboxTwc } from '@/components/forms/Checkbox'
 
 /* Constants */
-import {
-  SURVEY_TYPE_OPTIONS,
-  REPLY_REQUIRED_OPTIONS
-} from '@/app/(dashboard)/brand/survey/_components/shared/const'
+import { SURVEY_TYPE_OPTIONS, REPLY_REQUIRED_OPTIONS } from '@/app/(dashboard)/brand/survey/_components/shared/const'
 
 const QuestionTypeSelector = ({ surveyType, replyRequired, onSurveyTypeChange, onReplyRequiredChange }) => {
   // 설문조사 유형 선택 핸들러
   const handleSelectCallback = data => {
     const value = data[SURVEY_TYPE_OPTIONS.id] || ''
+
     onSurveyTypeChange(value)
   }
 

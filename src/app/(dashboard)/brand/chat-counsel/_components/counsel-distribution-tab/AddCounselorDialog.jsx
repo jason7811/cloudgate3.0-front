@@ -1,17 +1,23 @@
 import { useState, useEffect } from 'react'
+
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
 import Fade from '@mui/material/Fade'
-import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
+
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import CustomTextField from '@/@core/components/mui/TextField'
+
 import InputAdornment from '@mui/material/InputAdornment'
-import CustomChip from '../shared/CustomChip'
+
 import IconButton from '@mui/material/IconButton'
+
+import CustomTextField from '@/@core/components/mui/TextField'
+import CustomChip from '../shared/UserCustomChip'
+
+import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import { COUNSELOR_LIST } from '../shared/mockData'
 
 const CounselorCard = ({ counselor, onRemove, onAdd }) => {
@@ -156,14 +162,32 @@ const CounselorPanel = ({
   )
 }
 
-const AddCounselorDialog = ({ isOpen, callbackClose, selectedCategory, assignedCounselors = [] }) => {
+const AddCounselorDialog = ({
+  isOpen,
+  callbackClose,
+  selectedCategory,
+  assignedCounselors = [],
+  availableAgents = []
+}) => {
   const [leftSearchValue, setLeftSearchValue] = useState('')
   const [rightSearchValue, setRightSearchValue] = useState('')
   const [selectedCounselors, setSelectedCounselors] = useState([...assignedCounselors])
 
   // 전체 상담사 중 이미 선택된 상담사 제외
-  const availableCounselors = COUNSELOR_LIST.filter(
+  const availableCounselors = availableAgents.filter(
     counselor => !selectedCounselors.some(selected => selected.id === counselor.id)
+  )
+
+  const filteredAvailableCounselors = availableCounselors.filter(
+    counselor =>
+      counselor.name.toLowerCase().includes(leftSearchValue.toLowerCase()) ||
+      counselor.email.toLowerCase().includes(leftSearchValue.toLowerCase())
+  )
+
+  const filteredSelectedCounselors = selectedCounselors.filter(
+    counselor =>
+      counselor.name.toLowerCase().includes(rightSearchValue.toLowerCase()) ||
+      counselor.email.toLowerCase().includes(rightSearchValue.toLowerCase())
   )
 
   const handleAddCounselor = counselor => {
@@ -175,9 +199,7 @@ const AddCounselorDialog = ({ isOpen, callbackClose, selectedCategory, assignedC
   }
 
   const handleSave = () => {
-    // TODO: 선택된 상담사들을 저장하는 로직
-    console.log('선택된 상담사:', selectedCounselors)
-    callbackClose()
+    callbackClose({ categoryId: selectedCategory.data.id, agentIds: selectedCounselors.map(c => c.id) })
   }
 
   const handleClose = () => {
@@ -209,7 +231,7 @@ const AddCounselorDialog = ({ isOpen, callbackClose, selectedCategory, assignedC
           >
             <CounselorPanel
               title='전체 상담사'
-              counselors={availableCounselors}
+              counselors={filteredAvailableCounselors}
               searchValue={leftSearchValue}
               onSearchChange={setLeftSearchValue}
               onCounselorClick={handleAddCounselor}
@@ -220,7 +242,7 @@ const AddCounselorDialog = ({ isOpen, callbackClose, selectedCategory, assignedC
           <Grid size={6} sx={{ height: '100%' }}>
             <CounselorPanel
               title='담당 상담사'
-              counselors={selectedCounselors}
+              counselors={filteredSelectedCounselors}
               searchValue={rightSearchValue}
               onSearchChange={setRightSearchValue}
               onCounselorClick={handleRemoveCounselor}

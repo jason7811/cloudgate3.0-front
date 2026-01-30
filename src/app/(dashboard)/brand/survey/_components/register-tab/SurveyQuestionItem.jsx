@@ -4,7 +4,10 @@
  * 설문조사 질문 항목 컴포넌트
  * 질문 유형 선택, 질문 입력, 답변 입력, 액션 버튼을 포함하는 메인 컴포넌트
  */
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
+
+import { useSearchParams } from 'next/navigation'
+
 import { Controller, useForm } from 'react-hook-form'
 
 /* MUI Components */
@@ -19,34 +22,119 @@ import { QuestionInputStyle } from './style'
 import CustomTextField from '@core/components/mui/TextField'
 import { QuestionTypeSelector, OptionalAnswer, SubjectiveAnswer } from './question-items'
 
-const SurveyQuestionItem = ({ surveyItemId, surveyItems, onSurveyItemsChange, onDeleteQuestion }) => {
+const SurveyQuestionItem = ({
+  surveyItemId,
+  surveyItems,
+  onSurveyItemsChange,
+  onDeleteQuestion,
+  updateSurveyItemById,
+  saveFieldError,
+  surveyItem
+}) => {
   // 설문조사 유형 (single: 객관식 단일, multiple: 객관식 복수, subjective: 주관식)
   const [surveyType, setSurveyType] = useState('single')
+
   // 답변 필수 여부
   const [replyRequired, setReplyRequired] = useState('')
+
   // 객관식 답변 항목 목록
-  const [answerItems, setAnswerItems] = useState([{ id: 1, value: '', checked: false }])
+  const [answerItems, setAnswerItems] = useState([{ id: 1, value: '' }])
+
+  const requestRef = useRef({ templateType: 'RADIO', mandatory: false, title: '', buttons: [] })
 
   // react-hook-form 컨트롤러
-  const { control } = useForm({
+  const { control, watch, setValue } = useForm({
     defaultValues: {
       question: '',
       subjectiveAnswer: ''
     }
   })
 
+  const searchParams = useSearchParams()
+  const surveyId = searchParams.get('surveyId')
+
+  useEffect(() => {
+    if (surveyId) {
+      // 수정 화면 데이터 세팅
+      if (surveyItem.templateId) {
+        setValue('question', surveyItem.title)
+        setSurveyType(
+          surveyItem.templateType === 'RADIO'
+            ? 'single'
+            : surveyItem.templateType === 'CHECKBOX'
+              ? 'multiple'
+              : 'subjective'
+        )
+        setAnswerItems(
+          surveyItem.buttons.map(v => {
+            return {
+              id: v.key,
+              value: v.value
+            }
+          })
+        )
+      }
+    }
+  }, [surveyId])
+
+  // 폼 필드 실시간 감시 (실시간 값 추적)
+  const question = watch('question') // 질문 제목
+
+  const changeQuestion = event => {
+    const question = event.target.value
+
+    requestRef.current = {
+      ...requestRef.current,
+      title: question
+    }
+
+    requestAnimationFrame(() => {
+      updateSurveyItemById(surveyItemId, requestRef.current)
+    })
+
+    setValue('question', question)
+  }
+
   // 설문조사 유형 변경 핸들러
   const handleSurveyTypeChange = newType => {
     setSurveyType(newType)
+
     // 유형 변경 시 답변 항목 초기화
-    setAnswerItems([{ id: 1, value: '', checked: false }])
+    setAnswerItems([{ id: 1, value: '' }])
+
+    requestRef.current = {
+      ...requestRef.current,
+      templateType: newType === 'single' ? 'RADIO' : newType === 'multiple' ? 'CHECKBOX' : 'TEXT',
+      buttons: []
+    }
+    requestAnimationFrame(() => {
+      updateSurveyItemById(surveyItemId, requestRef.current)
+    })
   }
 
   // 객관식 답변 추가 핸들러
   const handleAddAnswer = () => {
+    let buttons = []
+
     setAnswerItems(prev => {
       const newId = Math.max(...prev.map(item => item.id), 0) + 1
-      return [...prev, { id: newId, value: '', checked: false }]
+
+      buttons = [...prev, { id: newId, value: '' }]
+
+      return [...prev, { id: newId, value: '' }]
+    })
+
+    requestRef.current = {
+      ...requestRef.current,
+      buttons: buttons.map(v => {
+        return {
+          value: v.value
+        }
+      })
+    }
+
+    requestAnimationFrame(() => {
+      updateSurveyItemById(surveyItemId, requestRef.current)
     })
   }
 
@@ -57,7 +145,29 @@ const SurveyQuestionItem = ({ surveyItemId, surveyItems, onSurveyItemsChange, on
   const renderAnswerComponent = () => {
     // 객관식 (단일/복수)
     if (surveyType === 'single' || surveyType === 'multiple') {
-      return <OptionalAnswer filterType={surveyType} answerItems={answerItems} onAnswerItemsChange={setAnswerItems} />
+      return (
+        <OptionalAnswer
+          filterType={surveyType}
+          answerItems={answerItems}
+          onAnswerItemsChange={value => {
+            setAnswerItems(value)
+
+            requestRef.current = {
+              ...requestRef.current,
+              buttons: value.map(v => {
+                return {
+                  value: v.value
+                }
+              })
+            }
+
+            requestAnimationFrame(() => {
+              updateSurveyItemById(surveyItemId, requestRef.current)
+            })
+          }}
+          saveFieldError={saveFieldError}
+        />
+      )
     }
 
     // 주관식
@@ -82,7 +192,13 @@ const SurveyQuestionItem = ({ surveyItemId, surveyItems, onSurveyItemsChange, on
           surveyType={surveyType}
           replyRequired={replyRequired}
           onSurveyTypeChange={handleSurveyTypeChange}
-          onReplyRequiredChange={setReplyRequired}
+          onReplyRequiredChange={value => {
+            setReplyRequired(value)
+            requestRef.current = { ...requestRef.current, mandatory: value === 'replyRequired' }
+            requestAnimationFrame(() => {
+              updateSurveyItemById(surveyItemId, requestRef.current)
+            })
+          }}
         />
 
         {/* 질문/답변 입력 */}
@@ -95,8 +211,13 @@ const SurveyQuestionItem = ({ surveyItemId, surveyItems, onSurveyItemsChange, on
                 <>
                   <CustomTextField
                     {...field}
+                    onChange={changeQuestion}
                     sx={QuestionInputStyle.questionTextField}
                     placeholder='설문조사 질문 내용을 입력하세요.'
+                    error={saveFieldError && (!question || !question.length)}
+                    helperText={
+                      saveFieldError && (!question || !question.length) ? '설문조사 질문 내용을 입력해 주세요.' : ''
+                    }
                   />
                   <Divider sx={QuestionInputStyle.divider} />
                 </>

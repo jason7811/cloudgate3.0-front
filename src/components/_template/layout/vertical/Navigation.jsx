@@ -7,6 +7,8 @@ import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
+import { useDispatch, useSelector } from 'react-redux'
+
 // MUI Imports
 import { styled, useColorScheme, useTheme } from '@mui/material/styles'
 
@@ -25,7 +27,8 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import CustomAutocomplete from '@core/components/mui/Autocomplete'
 
 // Data Imports
-import mockBrands from '@/data/mockBrands'
+import { setAgentAuthority } from '@/store/workplaceSlice'
+import api from '@/api'
 
 const StyledBoxForShadow = styled('div')(({ theme }) => ({
   top: 60,
@@ -69,6 +72,9 @@ const Navigation = props => {
   const { mode: muiMode, systemMode: muiSystemMode } = useColorScheme()
   const theme = useTheme()
 
+  const dispatch = useDispatch()
+  const brandInfosFromStore = useSelector(state => state.workplaceSlice?.authority?.brandInfos ?? null)
+
   // Refs
   const shadowRef = useRef(null)
 
@@ -103,6 +109,35 @@ const Navigation = props => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.layout])
 
+  // 클라이언트에서 워크플레이스 정보 받아와 스토어에 저장
+  useEffect(() => {
+    let mounted = true
+
+    api
+      .getWorkplaceInfo()
+      .getWorkplaceInfoData()
+      .then(res => {
+        if (!mounted) return
+        // console.log('Navigation: getWorkplaceInfo raw ->', res)
+        const maybeBody = res?.data ?? res
+        const payload = maybeBody?.data ?? maybeBody
+        // console.log('Navigation: getWorkplaceInfo payload ->', payload)
+        if (payload) {
+          try {
+            dispatch(setAgentAuthority(payload))
+            localStorage.setItem('agent-authority', JSON.stringify(payload))
+          } catch (e) {
+            console.error('Navigation: setAgentAuthority failed ->', e)
+          }
+        }
+      })
+      .catch(err => console.error('Navigation: getWorkplaceInfo error ->', err))
+
+    return () => {
+      mounted = false
+    }
+  }, [dispatch])
+
   return (
     // eslint-disable-next-line lines-around-comment
     // Sidebar Vertical Menu
@@ -136,7 +171,7 @@ const Navigation = props => {
       <VerticalMenu scrollMenu={scrollMenu} />
       <StyledSelectWrapper className='p-3'>
         <CustomAutocomplete
-          options={mockBrands}
+          options={brandInfosFromStore ?? []}
           getOptionLabel={option => option.name || ''}
           onChange={(event, newValue) => {
             if (newValue && newValue.id) {

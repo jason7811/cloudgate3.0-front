@@ -12,6 +12,7 @@ const api = {
       getSubscribeURL: data => authRequest.get(`/api/brand/subscribeUrls`, { params: data.sendData })
     }
   },
+
   // 상담데스크 보드 (전체, 루트 페이지)
   board() {
     return {

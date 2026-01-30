@@ -1,6 +1,7 @@
 'use client'
 
 import { Box, Typography, Chip } from '@mui/material'
+
 import { FileUploadButton, FileUploadChip } from '@/components/inputs/FileUploadWithChip'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
 import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'

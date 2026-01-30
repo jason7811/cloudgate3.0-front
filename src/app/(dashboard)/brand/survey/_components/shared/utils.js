@@ -3,8 +3,10 @@ export const getByteLength = str => {
   if (!str) return 0
 
   let byteLength = 0
+
   for (let i = 0; i < str.length; i++) {
     const char = str.charAt(i)
+
     // 한글, 한자 등 (유니코드 범위: 0xAC00-0xD7A3, 0x4E00-0x9FFF 등)
     if (/[ㄱ-ㅎ|ㅏ-ㅣ|가-힣|一-龥]/.test(char)) {
       byteLength += 2
@@ -20,6 +22,7 @@ export const getByteLength = str => {
 // 날짜 포맷팅 (YYYY.MM.DD)
 export const formatDate = dateString => {
   const date = new Date(dateString)
+
   return date.toLocaleDateString('ko-KR', {
     year: 'numeric',
     month: '2-digit',
@@ -38,16 +41,15 @@ export const getActualSurveyStatus = survey => {
   const endDate = new Date(survey.endDate)
 
   // waiting 상태는 별도로 관리되는 상태이므로 그대로 유지
-  if (survey.surveyType === 'waiting') {
+  if (survey.surveyStatus === 'WAITING') {
     return 'waiting'
   }
 
-  // 기간에 따라 상태 계산
-  if (now < startDate) {
+  if (survey.surveyStatus === 'RESERVED') {
     return 'scheduled' // 예정
-  } else if (now >= startDate && now <= endDate) {
+  } else if (survey.surveyStatus === 'ACTIVE') {
     return 'in-progress' // 진행
-  } else {
+  } else if (survey.surveyStatus === 'COMPLETED') {
     return 'completed' // 완료
   }
 }
@@ -71,6 +73,7 @@ export const filterSurveys = (surveys, filterType) => {
       return surveysWithActualStatus.sort((a, b) => {
         if (a.actualStatus === 'in-progress' && b.actualStatus !== 'in-progress') return -1
         if (a.actualStatus !== 'in-progress' && b.actualStatus === 'in-progress') return 1
+
         return new Date(b.startDate) - new Date(a.startDate)
       })
     case 'in-progress': // 진행

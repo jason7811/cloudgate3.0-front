@@ -1,25 +1,77 @@
 'use client'
 
-import BaseTitleCard from '@/@brand/components/BaseTitleCard'
-import { RadioGroup, Switch } from '@mui/material'
-import RadioBox from '@/components/forms/RadioBox/RadioBox'
-import { Radio } from '@mui/material'
-import { useState } from 'react'
+/* React Imports */
+import { useState, useEffect } from 'react'
+
+/* MUI Imports */
+import { Radio, RadioGroup, Switch } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+
+/* Custom Components Imports */
+import RadioBox from '@/components/forms/RadioBox/RadioBox'
+import BaseTitleCard from '@/@brand/components/BaseTitleCard'
 import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
+import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
+
+/* Constants Imports */
 import { VERIFICATION_SETTING_TOOLTIP_CONTENTS } from '@/app/(dashboard)/brand/brand-manager/_components/shared'
 
-const VertificationSettingForm = () => {
-  const [isUsed, setIsUsed] = useState('unused')
-  const [vertificationType, setVertificationType] = useState('sms')
+/* brand API Imports */
+import api from '@/api/brandApi'
+
+const VertificationSettingForm = ({ customerAuth }) => {
+  const [isUsed, setIsUsed] = useState(false)
+  const [vertificationType, setVertificationType] = useState('SMS')
   const [kakaoFailMessageUsed, setKakaoFailMessageUsed] = useState(false)
+  const [customOptId, setCustomOptId] = useState(null)
+  const [successDialogOpen, setSuccessDialogOpen] = useState(false) // 등록 성공
+
+  useEffect(() => {
+    // console.log('변화가 생긴경우 customerAuth -> ', customerAuth)
+    setCustomOptId(customerAuth.authenticationId ?? null)
+    setIsUsed(customerAuth.useAuthentication ?? false)
+    setVertificationType(customerAuth.sendChannel ?? 'SMS')
+    setKakaoFailMessageUsed(customerAuth.useMessageOnFail ?? false)
+  }, [customerAuth])
 
   const handleSave = () => {
-    console.log('저장')
+    // console.log('저장 isUsed -> ', isUsed)
+
+    const Data = {
+      authenticationId: customOptId,
+      sendData: {
+        definitionName: 'AUTHENTICATION',
+        data: JSON.stringify({
+          useAuthentication: isUsed,
+          authenticationNumberSendChannel: vertificationType,
+          useAlternativeMessageOnFail: kakaoFailMessageUsed,
+          useWebchatRepeat: null
+        })
+      }
+    }
+    api
+      .brandManagement()
+      .saveCustomerAuthSettings(Data)
+      .then(res => {
+        try {
+          if (res.status === 200) {
+            setSuccessDialogOpen(true)
+          }
+        } catch (e) {
+          console.log(e)
+        }
+      })
+      .catch(err => {
+        console.error('상담 대기 안내 설정 저장 error ->', err)
+      })
+  }
+
+  const handleSuccessDialogClose = () => {
+    setSuccessDialogOpen(false)
   }
 
   return (
@@ -30,11 +82,15 @@ const VertificationSettingForm = () => {
         onSave={handleSave}
         showSaveButton={true}
       >
-        <RadioGroup name='vertification-setting-group' value={isUsed} onChange={e => setIsUsed(e.target.value)}>
+        <RadioGroup
+          name='vertification-setting-group'
+          value={String(isUsed)}
+          onChange={e => setIsUsed(e.target.value === 'true')}
+        >
           <Grid container spacing={'20px'}>
             <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
               <RadioBox
-                value='used'
+                value='true'
                 label='사용'
                 caption='본인 인증 알림톡 템플릿은 1개만 등록 가능. 수정 시 기존 템플릿 삭제 후 새 템플릿 등록 가능.'
                 control={<Radio />}
@@ -42,7 +98,7 @@ const VertificationSettingForm = () => {
             </Grid>
             <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
               <RadioBox
-                value='unused'
+                value='false'
                 label='사용 안 함'
                 caption='알림톡 템플릿을 삭제하면 본인 인증 사용 설정이 자동으로 "사용 안 함"으로 변경.'
                 control={<Radio />}
@@ -50,7 +106,7 @@ const VertificationSettingForm = () => {
             </Grid>
           </Grid>
         </RadioGroup>
-        {isUsed === 'used' && (
+        {isUsed && (
           <Grid size={{ xs: 12 }} sx={{ display: 'flex', flexDirection: 'column' }}>
             <StyledRadioBox focus={true} padding='12px'>
               <RadioGroup
@@ -62,7 +118,7 @@ const VertificationSettingForm = () => {
                 <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 4, width: '100%' }}>
                   <FormControlLabel
                     sx={{ gap: '10px', whiteSpace: 'nowrap', margin: 0, marginTop: 2 }}
-                    value='sms'
+                    value='SMS'
                     control={<Radio />}
                     label={
                       <Typography variant='body1Medium' color='text.primary'>
@@ -84,7 +140,7 @@ const VertificationSettingForm = () => {
                   <Box sx={{ flex: 1, display: 'flex', alignItems: 'center' }}>
                     <FormControlLabel
                       sx={{ gap: '10px', whiteSpace: 'nowrap', margin: 0, marginBottom: '3px' }}
-                      value='kakao'
+                      value='KAKAO_INSTANT_MESSAGE'
                       control={<Radio />}
                       label={
                         <Typography variant='body1Medium' color='text.primary'>
@@ -123,6 +179,15 @@ const VertificationSettingForm = () => {
             </StyledRadioBox>
           </Grid>
         )}
+        {/* 본인인증 설정 완료 알림 */}
+        <AlertTwc
+          title=''
+          message='본인인증 설정이 저장되었습니다.'
+          isOpen={successDialogOpen}
+          useCancel={false}
+          setButton={{ name: '확인', color: 'primary' }}
+          callbackAlertEvent={handleSuccessDialogClose}
+        />
       </BaseTitleCard>
     </Grid>
   )

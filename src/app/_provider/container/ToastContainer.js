@@ -14,6 +14,7 @@ const ToastContainer = ({ children }) => {
           right: '24px !important',
           zIndex: isMobile ? `${theme.zIndex.drawer - 1} !important` : `${theme.zIndex.drawer + 1} !important`
         },
+
         // 기본 토스트 스타일 (하위 호환성)
         '& .react-hot-toast': {
           fontWeight: 400,

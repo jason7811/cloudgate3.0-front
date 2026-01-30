@@ -1,5 +1,5 @@
 // 지점 목록
-export const branchList = [
+export const brandList = [
   { id: '1', name: '강남점' },
   { id: '2', name: '서초점' },
   { id: '3', name: '송파점' }
@@ -7,22 +7,23 @@ export const branchList = [
 
 // 인입채널 목록
 export const channelList = [
-  { id: 'kakao', name: '카카오톡' },
-  { id: 'webchat', name: '웹채팅' },
-  { id: 'phone', name: '전화' },
-  { id: 'email', name: '이메일' }
+  { id: 'talk', name: '톡' },
+  { id: 'chatbot', name: '챗봇' },
+  { id: 'memo', name: '메모' },
+  { id: 'message', name: '메시지' }
 ]
 
 // 티켓 상태 목록
 export const ticketStatusList = [
-  { id: 'open', name: '진행중' },
-  { id: 'pending', name: '대기중' },
-  { id: 'closed', name: '완료' },
-  { id: 'cancelled', name: '취소' }
+  { id: 'active', name: '활성' },
+  { id: 'inactive', name: '비활성' },
+  { id: 'resolved', name: '해결' },
+  { id: 'pending', name: '보류' }
 ]
 
 // 우선순위 목록
 export const priorityList = [
+  { id: 'emergency', name: '긴급' },
   { id: 'high', name: '높음' },
   { id: 'medium', name: '보통' },
   { id: 'low', name: '낮음' }
@@ -59,33 +60,3 @@ export const assigneeTypeList = [
   { id: 'active', name: '활성 멤버' },
   { id: 'inactive', name: '비활성 멤버' }
 ]
-
-// 초기 검색 데이터
-export const initialSearchData = {
-  branchName: 'all',
-  startDate: null,
-  endDate: null,
-  customerSearch: '',
-  ticketSearch: '',
-  selectedPreset: '',
-  channels: '',
-  ticketStatus: '',
-  priority: '',
-  tag: '',
-  consultationType: '',
-  consultationType2: '',
-  consultationType3: ''
-}
-
-// 기본 검색 설정
-export const defaultSearchConfig = {
-  brandName: true,
-  dateRange: true,
-  customerSearch: true,
-  ticketSearch: true,
-  channels: true,
-  ticketStatus: true,
-  priority: true,
-  tag: true,
-  consultationType: true
-}

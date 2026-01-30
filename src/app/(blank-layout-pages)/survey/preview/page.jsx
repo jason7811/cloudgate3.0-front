@@ -1,6 +1,9 @@
 'use client'
 
-import React from 'react'
+import { useState, useEffect } from 'react'
+
+import { useSearchParams } from 'next/navigation'
+
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Radio from '@mui/material/Radio'
@@ -9,11 +12,15 @@ import FormControl from '@mui/material/FormControl'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import FormGroup from '@mui/material/FormGroup'
 import Checkbox from '@mui/material/Checkbox'
-import CustomTextField from '@/@core/components/mui/TextField'
+
 import Divider from '@mui/material/Divider'
-import { formatDate, getImageSrc } from './utils'
-import { SurveyPreviewCard } from './styles'
 import Button from '@mui/material/Button'
+
+import CustomTextField from '@/@core/components/mui/TextField'
+import { SURVEY_MOCK_DATA } from '@/app/(dashboard)/brand/survey/_components/shared/mockData'
+import { formatDate, getImageSrc } from './_components/utils'
+import { SurveyPreviewCard } from './_components/styles'
+import api from '@/api/brandApi'
 
 // 질문 타입에 따른 답변 컴포넌트 렌더링
 const QuestionAnswer = ({ questionType, answerList }) => {
@@ -75,18 +82,46 @@ const QuestionAnswer = ({ questionType, answerList }) => {
   return null
 }
 
-function SurveyPreviewClient({ survey }) {
+function SurveyPreviewPage() {
+  const searchParams = useSearchParams()
+  const surveyId = searchParams.get('surveyId')
+  const surveyIdNum = surveyId ? parseInt(surveyId) : null
+  const [survey, setSurvey] = useState(null)
+
+  // 설문조사 데이터 찾기
+  useEffect(() => {
+    api
+      .surveyManageApi()
+      .getFetchSurvey({
+        sendData: {
+          surveyId: surveyIdNum
+        }
+      })
+      .then(result => {
+        if (result.data.code !== 0) throw result.data.message
+        setSurvey(result.data.data)
+      })
+  }, [surveyIdNum])
+
+  if (!survey) {
+    return (
+      <Box sx={{ p: 4, textAlign: 'center' }}>
+        <Typography variant='h6'>설문조사를 찾을 수 없습니다.</Typography>
+      </Box>
+    )
+  }
+
   return (
     <Box sx={{ width: '100%', minHeight: '100vh' }}>
       {/* 상단 영역 (배경색: paper) */}
       <Box sx={{ backgroundColor: 'background.paper', width: '100%' }}>
         <Box sx={{ maxWidth: '900px', margin: '0 auto' }}>
           {/* 이미지 */}
-          {survey.image && getImageSrc(survey.image) && (
+          {survey.surveyImage && (
             <Box
               component='img'
-              src={getImageSrc(survey.image)}
-              alt={survey.title}
+              src={survey.surveyImage}
+              alt={survey.surveyName}
               sx={{
                 width: '100%',
                 height: '245px',
@@ -98,7 +133,7 @@ function SurveyPreviewClient({ survey }) {
           <Box sx={{ p: 6, display: 'flex', flexDirection: 'column', gap: 3 }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               {/* 제목 */}
-              <Typography variant='h4'>{survey.title}</Typography>
+              <Typography variant='h4'>{survey.surveyName}</Typography>
 
               {/* 기간 */}
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -123,7 +158,7 @@ function SurveyPreviewClient({ survey }) {
 
             {/* 설명 */}
             <Typography variant='body1' color='text.secondary'>
-              {survey.description}
+              {survey.surveyContent}
             </Typography>
           </Box>
         </Box>
@@ -132,22 +167,36 @@ function SurveyPreviewClient({ survey }) {
 
       <Box sx={{ backgroundColor: 'customColors.bodyBg', width: '100%', pb: 4 }}>
         <Box sx={{ maxWidth: '900px', margin: '0 auto', p: 6 }}>
-          {survey.contents.map((content, _) => (
-            <SurveyPreviewCard key={content.id}>
+          {survey.surveyTemplates.map((content, _) => (
+            <SurveyPreviewCard key={content.templateId}>
               {/* 질문 제목 (필수 표시 포함) */}
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, px: '6px' }}>
-                {content.essential && (
+                {content.mandatory && (
                   <Typography variant='h5' component='span' color='primary.main'>
                     (필수)
                   </Typography>
                 )}
                 <Typography variant='h5' component='span'>
-                  {content.question}
+                  {content.title}
                 </Typography>
               </Box>
 
               {/* 답변 영역 */}
-              <QuestionAnswer questionType={content.questionType} answerList={content.answerList} />
+              <QuestionAnswer
+                questionType={
+                  content.templateType === 'RADIO'
+                    ? 'single-choice'
+                    : content.templateType === 'CHECKBOX'
+                      ? 'multi-choice'
+                      : 'essay'
+                }
+                answerList={content.buttons.map(v => {
+                  return {
+                    answer: v.value,
+                    id: v.key
+                  }
+                })}
+              />
             </SurveyPreviewCard>
           ))}
           <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
@@ -161,5 +210,4 @@ function SurveyPreviewClient({ survey }) {
   )
 }
 
-export default SurveyPreviewClient
-
+export default SurveyPreviewPage

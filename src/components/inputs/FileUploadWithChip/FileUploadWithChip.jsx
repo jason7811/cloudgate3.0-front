@@ -1,6 +1,7 @@
 'use client'
 
 import { Box, Typography } from '@mui/material'
+
 import FileUploadButton from './FileUploadButton'
 import FileUploadChip from './FileUploadChip'
 import FileUploadLabel from './FileUploadLabel'
@@ -10,6 +11,7 @@ const FileUploadWithChip = ({
   accept = '.pdf,.jpg,.jpeg,.png',
   maxFileSizeMB = 2,
   uploadedFile,
+  uploadedFileUrl,
   fileInputRef,
   onFileChange,
   onRemoveFile,
@@ -17,31 +19,36 @@ const FileUploadWithChip = ({
   useStorage = 'true',
   disabled = false,
   noContentlabel = '업로드된 파일이 없습니다.',
+
   // Button props
   buttonLabel = '파일 업로드',
   buttonSize = 'small',
   buttonVariant = 'contained',
   buttonColor = 'primary',
   buttonSx = { px: '14px', py: '6px' },
+
   // Chip props
   chipColor = 'secondary',
   chipVariant = 'tonal',
   chipSx = {},
+
   // Label props
   labelVariant = 'InputLabel',
   labelSx = {}
 }) => {
   const handleDownloadFile = () => {
-    if (!uploadedFile) return
+    if (!uploadedFile && !uploadedFileUrl) return
 
     // Blob URL 생성
-    const url = URL.createObjectURL(uploadedFile)
+    const url = uploadedFileUrl ? uploadedFileUrl : URL.createObjectURL(uploadedFile)
     const link = document.createElement('a')
+
     link.href = url
-    link.download = uploadedFile.name
+    link.download = uploadedFileUrl ? uploadedFileUrl : uploadedFile.name
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
+
     // 메모리 해제
     URL.revokeObjectURL(url)
   }
@@ -70,8 +77,9 @@ const FileUploadWithChip = ({
           color={buttonColor}
           sx={buttonSx}
         />
-        {uploadedFile ? (
+        {uploadedFile || uploadedFileUrl ? (
           <FileUploadChip
+            uploadedFileUrl={uploadedFileUrl}
             uploadedFile={uploadedFile}
             onDelete={onRemoveFile}
             onClick={handleDownloadFile}

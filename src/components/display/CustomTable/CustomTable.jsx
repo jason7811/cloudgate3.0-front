@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
+
 import Box from '@mui/material/Box'
 import Table from '@mui/material/Table'
 import TableBody from '@mui/material/TableBody'
@@ -19,17 +20,69 @@ import MenuItem from '@mui/material/MenuItem'
 import FormControl from '@mui/material/FormControl'
 import { visuallyHidden } from '@mui/utils'
 import { Divider } from '@mui/material'
-import { NoContentCard } from '@/components/cards/NoContentCard'
 import Button from '@mui/material/Button'
+
+import { NoContentCard } from '@/components/cards/NoContentCard'
+
+import dateFormatters from '@/utils/formatters/dateFormatter'
+
+// * 날짜 포맷팅 헬퍼 함수
+function formatDateCell(cellValue, dateLayout = 'vertical', timeFormat = 'HH:mm:ss') {
+  if (!cellValue) return '-'
+
+  const { date, time } = dateFormatters.dateTimeToObject(cellValue)
+
+  if (!date) return '-'
+
+  // timeFormat에 따라 시간 포맷팅 (HH:mm 또는 HH:mm:ss)
+  let formattedTime = time
+
+  if (time && timeFormat === 'HH:mm') {
+    // HH:mm:ss에서 초 부분 제거
+    formattedTime = time.substring(0, 5)
+  }
+
+  if (dateLayout === 'horizontal') {
+    // 한 줄로 표시 (날짜 시간)
+    return (
+      <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+        <Typography variant='body2' color='text.primary'>
+          {date}
+        </Typography>
+        {formattedTime && (
+          <Typography variant='body2' color='text.secondary'>
+            {formattedTime}
+          </Typography>
+        )}
+      </Box>
+    )
+  } else {
+    // 세로로 표시 (기본값)
+    return (
+      <Box sx={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}>
+        <Typography variant='body2' color='text.primary'>
+          {date}
+        </Typography>
+        {formattedTime && (
+          <Typography variant='body2' color='text.secondary'>
+            {formattedTime}
+          </Typography>
+        )}
+      </Box>
+    )
+  }
+}
 
 // * 정렬 비교 함수
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
     return -1
   }
+
   if (b[orderBy] > a[orderBy]) {
     return 1
   }
+
   return 0
 }
 
@@ -42,16 +95,7 @@ function getComparator(order, orderBy) {
 
 // * 테이블 툴바 컴포넌트
 function EnhancedTableToolbar(props) {
-  const {
-    numSelected,
-    title,
-    rowsPerPage,
-    onRowsPerPageChange,
-    onAddClick,
-    onDeleteClick,
-    useSampleDownload,
-    onSampleDownloadClick
-  } = props
+  const { selected, title, rowsPerPage, onRowsPerPageChange, buttonList, onButtonEvent } = props
 
   return (
     <Toolbar
@@ -61,19 +105,57 @@ function EnhancedTableToolbar(props) {
       <Typography variant='h5' id='tableTitle' component='div'>
         {title}
       </Typography>
-
+      {/* 버튼 */}
       <Box sx={{ display: 'flex', gap: '10px', marginLeft: 'auto', alignItems: 'center' }}>
-        <IconButton onClick={onDeleteClick} disabled={numSelected === 0 || !onDeleteClick} title='삭제'>
-          <i className='tabler-trash' />
-        </IconButton>
-        <IconButton onClick={onAddClick} disabled={!onAddClick} title='추가'>
-          <i className='tabler-plus' />
-        </IconButton>
-        {useSampleDownload && (
-          <Button variant='tonal' color='success' onClick={onSampleDownloadClick}>
-            액셀 다운로드
-          </Button>
-        )}
+        {buttonList &&
+          buttonList.map(button => {
+            const iconClass =
+              button.icon ||
+              (button.id === 'deleteRow' ? 'tabler-trash' : button.id === 'addRow' ? 'tabler-plus' : null)
+
+            if (iconClass && button.name) {
+              return (
+                <Button
+                  key={button.id}
+                  variant={button.variant || 'outlined'}
+                  color={button.color || 'secondary'}
+                  startIcon={<i className={iconClass} />}
+                  onClick={event => onButtonEvent?.(event, { id: button.id, selected: selected })}
+                  disabled={button.useSelNum ? selected.length === 0 : false}
+                >
+                  {button.name}
+                </Button>
+              )
+            } else {
+              if (iconClass) {
+                return (
+                  <IconButton
+                    key={button.id}
+                    onClick={event => onButtonEvent?.(event, { id: button.id, selected: selected })}
+                    disabled={button.id === 'deleteRow' ? selected.length === 0 : false}
+                  >
+                    <i className={iconClass} />
+                  </IconButton>
+                )
+              }
+
+              if (button.name) {
+                return (
+                  <Button
+                    key={button.id}
+                    variant={button.variant || 'outlined'}
+                    color={button.color || 'secondary'}
+                    onClick={event => onButtonEvent?.(event, { id: button.id, selected: selected })}
+                    disabled={button.useSelNum ? selected.length === 0 : false}
+                  >
+                    {button.name}
+                  </Button>
+                )
+              }
+            }
+
+            return null
+          })}
         <FormControl size='small' sx={{ minWidth: 80 }}>
           <Select value={rowsPerPage} onChange={onRowsPerPageChange} displayEmpty sx={{ height: '36px' }}>
             <MenuItem value={15}>15</MenuItem>
@@ -98,6 +180,7 @@ function EnhancedTableHead(props) {
   // 커스텀 정렬 아이콘 컴포넌트
   const CustomSortIcon = props => {
     const { direction } = props
+
     if (direction === 'desc') {
       return (
         <i
@@ -113,6 +196,7 @@ function EnhancedTableHead(props) {
         />
       )
     }
+
     return (
       <i
         className='tabler-chevron-down'
@@ -192,20 +276,22 @@ export default function CustomTable({
   data = [],
   headCells = [],
   onRowClick,
+  buttonList,
+  onButtonEvent,
   onSelectedChange,
-  onAddClick,
-  onDeleteClick,
   emptyMessage = '등록된 데이터가 없습니다.',
-  useSampleDownload = false,
-  onSampleDownloadClick,
   disabled = false,
-  isActionActive
+  isActionActive,
+  page,
+  rowsPerPage,
+  onPageChange,
+  onRowsPerPageChange
 }) {
   const [order, setOrder] = useState('asc')
   const [orderBy, setOrderBy] = useState(null)
   const [selected, setSelected] = useState([])
-  const [page, setPage] = useState(1)
-  const [rowsPerPage, setRowsPerPage] = useState(15)
+  // const [page, setPage] = useState(1)
+  // const [rowsPerPage, setRowsPerPage] = useState(15)
   const [activeRowId, setActiveRowId] = useState(null)
 
   // 정렬 가능한 컬럼 ID 배열 생성 (headCells에서 sortable이 true인 것만)
@@ -213,49 +299,62 @@ export default function CustomTable({
     return headCells.filter(headCell => headCell.sortable === true).map(headCell => headCell.id)
   }, [headCells])
 
+  // 정렬 이벤트 핸들러
   const handleRequestSort = (event, property) => {
     if (!sortableColumns.includes(property)) return
 
     const isAsc = orderBy === property && order === 'asc'
+
     setOrder(isAsc ? 'desc' : 'asc')
     setOrderBy(property)
   }
 
+  // 전체 선택 이벤트 핸들러
   const handleSelectAllClick = event => {
     if (event.target.checked) {
       const newSelected = data.map(n => n.id)
+
       setSelected(newSelected)
       onSelectedChange?.(newSelected)
+
       return
     }
+
     setSelected([])
     onSelectedChange?.([])
   }
 
+  // 체크박스 클릭 이벤트 핸들러 (로직 단순화)
   const handleClick = (event, id) => {
     const selectedIndex = selected.indexOf(id)
     let newSelected = []
 
     if (selectedIndex === -1) {
-      newSelected = newSelected.concat(selected, id)
-    } else if (selectedIndex === 0) {
-      newSelected = newSelected.concat(selected.slice(1))
-    } else if (selectedIndex === selected.length - 1) {
-      newSelected = newSelected.concat(selected.slice(0, -1))
-    } else if (selectedIndex > 0) {
-      newSelected = newSelected.concat(selected.slice(0, selectedIndex), selected.slice(selectedIndex + 1))
+      newSelected = [...selected, id]
+    } else {
+      newSelected = selected.filter(selectedId => selectedId !== id)
     }
+
+    console.log('선택된 항목:', newSelected)
     setSelected(newSelected)
     onSelectedChange?.(newSelected)
   }
 
+  // 현재 페이지 변경 이벤트 핸들러
+  // const handleChangePage = (event, value) => {
+  //   setPage(value)
+  // }
   const handleChangePage = (event, value) => {
-    setPage(value)
+    onPageChange?.(event, value)
   }
 
+  // 페이지네이션 행 수 변경 이벤트 핸들러
+  // const handleChangeRowsPerPage = event => {
+  //   setRowsPerPage(parseInt(event.target.value, 10))
+  //   setPage(1)
+  // }
   const handleChangeRowsPerPage = event => {
-    setRowsPerPage(parseInt(event.target.value, 10))
-    setPage(1)
+    onRowsPerPageChange?.(event)
   }
 
   // 모달이 닫히면 (isActionActive가 false가 되면) 하이라이트 해제
@@ -270,14 +369,15 @@ export default function CustomTable({
     let sortedData = [...data]
 
     // isPinned이 true인 항목들을 먼저 분리 (정렬 제외)
-    const pinnedItems = sortedData.filter(item => item.isPinned === true)
-    const unpinnedItems = sortedData.filter(item => !item.isPinned || item.isPinned === false)
+    const pinnedItems = sortedData.filter(item => item.isPin === true)
+    const unpinnedItems = sortedData.filter(item => !item.isPin || item.isPin === false)
 
     // 일반 항목들만 정렬 적용 (고정된 항목은 정렬 제외)
     if (orderBy && sortableColumns.includes(orderBy)) {
       // headCell에서 sortKey가 있으면 그것을 사용, 없으면 orderBy 사용
       const headCell = headCells.find(hc => hc.id === orderBy)
       const actualSortKey = headCell?.sortKey || orderBy
+
       unpinnedItems.sort(getComparator(order, actualSortKey))
     }
 
@@ -295,7 +395,7 @@ export default function CustomTable({
   }, [data, order, orderBy, page, rowsPerPage, headCells])
 
   // 페이지네이션 계산 (고정된 항목을 제외한 일반 항목들만 계산)
-  const pinnedCount = useMemo(() => data.filter(item => item.isPinned === true).length, [data])
+  const pinnedCount = useMemo(() => data.filter(item => item.isPin === true).length, [data])
   const unpinnedCount = data.length - pinnedCount
   const availableRowsPerPage = Math.max(1, rowsPerPage - pinnedCount)
   const totalPages = Math.ceil(unpinnedCount / availableRowsPerPage) || 1
@@ -303,14 +403,13 @@ export default function CustomTable({
   return (
     <Box sx={{ width: '100%' }}>
       <EnhancedTableToolbar
+        selected={selected}
         numSelected={selected.length}
         title={title}
         rowsPerPage={rowsPerPage}
         onRowsPerPageChange={handleChangeRowsPerPage}
-        onAddClick={onAddClick}
-        onDeleteClick={onDeleteClick}
-        useSampleDownload={useSampleDownload}
-        onSampleDownloadClick={onSampleDownloadClick}
+        buttonList={buttonList}
+        onButtonEvent={onButtonEvent}
       />
       <Divider />
       <TableContainer>
@@ -386,10 +485,24 @@ export default function CustomTable({
                     </TableCell>
                     {headCells.map((headCell, cellIndex) => {
                       const cellValue = row[headCell.id]
-                      const cellContent = headCell.render ? headCell.render(cellValue, row) : cellValue
+
+                      // render 함수가 있으면 우선 사용
+                      let cellContent
+
+                      if (headCell.render) {
+                        cellContent = headCell.render(cellValue, row)
+                      }
+
+                      // type = date 인 경우 날짜 포맷팅
+                      else if (headCell.type === 'date') {
+                        cellContent = formatDateCell(cellValue, headCell.dateLayout, headCell.timeFormat)
+                      } else {
+                        cellContent = cellValue
+                      }
+
                       const isFirstCell = cellIndex === 0
-                      const isPinned = row.isPinned === true
-                      const showPinnedIcon = headCell.showPinnedIcon === true
+                      const isPin = !!row.isPin
+                      const showPinnedIcon = headCell.showPinnedIcon === 'true'
 
                       return (
                         <TableCell
@@ -410,7 +523,7 @@ export default function CustomTable({
                             ...(headCell.cellMargin && { margin: headCell.cellMargin })
                           }}
                         >
-                          {showPinnedIcon && isPinned ? (
+                          {showPinnedIcon && isPin ? (
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                               <i className='tabler-pin' style={{ fontSize: '20px' }} />
                               {cellContent}

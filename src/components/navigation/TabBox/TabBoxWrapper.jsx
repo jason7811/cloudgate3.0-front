@@ -2,6 +2,7 @@
 
 // React Imports
 import { useState, useEffect } from 'react'
+
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
 // Component Imports
@@ -33,11 +34,14 @@ const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
     if (tabParam) {
       // 쿼리 파라미터로 전달된 탭이 children에 있는지 확인
       const foundChildTab = tabData.flatMap(tab => tab.children || []).find(child => child.value === tabParam)
+
       if (foundChildTab) {
         return tabParam
       }
+
       // 쿼리 파라미터로 전달된 탭이 parent에 있는지 확인
       const foundParentTab = tabData.find(tab => tab.value === tabParam)
+
       if (foundParentTab) {
         return tabParam
       }
@@ -50,6 +54,7 @@ const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
     if (segments.length > 0) {
       const lastSegment = segments[segments.length - 1]
       const parentTab = tabData.find(tab => tab.route === lastSegment)
+
       if (parentTab) {
         return parentTab.value
       }
@@ -69,6 +74,7 @@ const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
 
   const handleTabBoxCallback = event => {
     const { data } = event
+
     setActiveTab(data)
 
     // 탭 데이터 찾기
@@ -81,9 +87,11 @@ const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
     if (childTab) {
       // children인 경우 부모 탭의 route로 라우팅하고 쿼리 파라미터 추가
       const parentTabForChild = tabData.find(tab => tab.children?.some(child => child.value === data))
+
       if (parentTabForChild?.route) {
         // 쿼리 파라미터로 children의 value 전달
         const queryParams = new URLSearchParams()
+
         if (paramValue) queryParams.set(paramKey, paramValue)
         queryParams.set('tab', data)
         router.push(`${basePath}/${parentTabForChild.route}?${queryParams.toString()}`)
@@ -91,6 +99,7 @@ const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
     } else if (parentTab?.route) {
       // parent인 경우 route로 라우팅
       const queryParams = new URLSearchParams()
+
       if (paramValue) queryParams.set(paramKey, paramValue)
       router.push(`${basePath}/${parentTab.route}?${queryParams.toString()}`)
     }

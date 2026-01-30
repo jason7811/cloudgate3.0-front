@@ -1,8 +1,11 @@
 'use client'
 
 import { Suspense } from 'react'
+
 import { useSearchParams } from 'next/navigation'
+
 import Grid from '@mui/material/Grid2'
+
 import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 import SurveySetting from './_components/setting-tab/SurveySetting'
 import SurveyRegister from './_components/register-tab/SurveyRegister'

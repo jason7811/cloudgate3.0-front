@@ -7,6 +7,7 @@ import { events } from '@/components/utils/Calendar/data'
 // 데이터를 FullCalendar 형식으로 변환하는 함수
 const convertToFullCalendarFormat = eventData => {
   const eventDate = new Date(eventData.date)
+
   eventDate.setHours(0, 0, 0, 0)
 
   const calendarType = eventData.workType === '근무' ? '근무일' : '휴무일'
@@ -37,8 +38,8 @@ const convertToFullCalendarFormat = eventData => {
 const convertedEvents = events.map(convertToFullCalendarFormat)
 
 const initialState = {
-  events: convertedEvents,
-  filteredEvents: convertedEvents,
+  events: [],
+  filteredEvents: [],
   selectedEvent: null,
   selectedDate: null,
   selectedCalendars: ['전체', '근무일', '휴무일'],
@@ -50,6 +51,7 @@ const filterEventsUsingCheckbox = (events, selectedCalendars) => {
   if (selectedCalendars.includes('전체')) {
     return events
   }
+
   // 선택된 캘린더 타입에 맞는 이벤트만 필터링
   return events.filter(event => selectedCalendars.includes(event.extendedProps?.calendar))
 }
@@ -62,28 +64,17 @@ export const calendarSlice = createSlice({
       state.filteredEvents = filterEventsUsingCheckbox(state.events, state.selectedCalendars)
     },
     addEvent: (state, action) => {
-      const newEvent = { ...action.payload, id: `${parseInt(state.events[state.events.length - 1]?.id ?? '0') + 1}` }
-      state.events.push(newEvent)
+      // payload는 이미 FullCalendar 형식
+      state.events.push(action.payload)
       state.filteredEvents = filterEventsUsingCheckbox(state.events, state.selectedCalendars)
     },
     updateEvent: (state, action) => {
-      state.events = state.events.map(event => {
-        if (action.payload._def && event.id === action.payload._def.publicId) {
-          return {
-            id: event.id,
-            url: action.payload._def.url,
-            title: action.payload._def.title,
-            allDay: action.payload._def.allDay,
-            end: action.payload._instance.range.end,
-            start: action.payload._instance.range.start,
-            extendedProps: action.payload._def.extendedProps
-          }
-        } else if (event.id === action.payload.id) {
-          return action.payload
-        } else {
-          return event
-        }
-      })
+      const index = state.events.findIndex(event => event.id === action.payload.id)
+
+      if (index !== -1) {
+        state.events[index] = action.payload
+      }
+
       state.filteredEvents = filterEventsUsingCheckbox(state.events, state.selectedCalendars)
     },
     deleteEvent: (state, action) => {
@@ -117,13 +108,16 @@ export const calendarSlice = createSlice({
 
         if (index !== -1) {
           state.selectedCalendars.splice(index, 1)
+
           // "전체"가 선택되어 있으면 제거
           const allIndex = state.selectedCalendars.indexOf('전체')
+
           if (allIndex !== -1) {
             state.selectedCalendars.splice(allIndex, 1)
           }
         } else {
           state.selectedCalendars.push(label)
+
           // 모든 필터가 선택되면 "전체"도 추가
           if (state.selectedCalendars.includes('근무일') && state.selectedCalendars.includes('휴무일')) {
             state.selectedCalendars.push('전체')
@@ -136,9 +130,16 @@ export const calendarSlice = createSlice({
     filterAllCalendarLabels: (state, action) => {
       state.selectedCalendars = action.payload ? ['전체', '근무일', '휴무일'] : []
       state.filteredEvents = filterEventsUsingCheckbox(state.events, state.selectedCalendars)
+    },
+    setEventsFromApi: (state, action) => {
+      const convertedEvents = action.payload.map(convertToFullCalendarFormat)
+
+      state.events = convertedEvents
+      state.filteredEvents = filterEventsUsingCheckbox(convertedEvents, state.selectedCalendars)
     }
   }
 })
+
 export const {
   filterEvents,
   addEvent,
@@ -148,6 +149,7 @@ export const {
   selectedDate,
   setCurrentMonth,
   filterCalendarLabel,
-  filterAllCalendarLabels
+  filterAllCalendarLabels,
+  setEventsFromApi
 } = calendarSlice.actions
 export default calendarSlice.reducer

@@ -1,10 +1,13 @@
 'use client'
 
 import { useRef } from 'react'
+
 import classnames from 'classnames'
 import Box from '@mui/material/Box'
-import CustomIconButton from '@core/components/mui/IconButton'
+
 import { useEditorState } from '@tiptap/react'
+
+import CustomIconButton from '@core/components/mui/IconButton'
 
 // 툴바 버튼 설정
 const toolbarButtons = [
@@ -56,6 +59,7 @@ const NoticeEditorToolbar = ({ editor, onImageClick, onLinkClick, linkButtonRef 
       {/* 포맷팅 버튼들 */}
       {toolbarButtons.map(({ id, icon, command, isActive }) => {
         const active = isActive(editor)
+
         return (
           <CustomIconButton
             key={id}

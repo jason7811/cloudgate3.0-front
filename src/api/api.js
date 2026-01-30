@@ -14,6 +14,19 @@ const api = {
       signupInvite: data => noAuthRequest.patch(`/api/v1/accounts/${data.accountId}/invitation`, data),
       menus: () => authRequest.get('/api/v1/my/menus')
     }
+  },
+  getWorkplaceInfo() {
+    return {
+      getWorkplaceInfoData: () => authRequest.get('/api/v1/my/menus'),
+      getAgentStatusInfo: () => authRequest.get('/api/v1/my/status-info'),
+      getAgentWorkingInfo: () =>
+        authRequest.get('/api/v1/form/working-status', { params: { workingStatusSearchType: 'HEADER' } }),
+      getBannerInfo: () => authRequest.get('/api/v1/banners'),
+      getSystemNoticeInfo: data => authRequest.get('/api/v2/system-notices', { params: data.sendData }),
+      getNoticeInfo: data => authRequest.get('/api/v1/my/notices', { params: data.sendData }),
+      getTalkSummaryInfo: () => authRequest.get('/api/v1/dashboard/total-talk-summary'),
+      getAgentSummaryInfo: () => authRequest.get('/api/v1/dashboard/today-agent-summary')
+    }
   }
 }
 

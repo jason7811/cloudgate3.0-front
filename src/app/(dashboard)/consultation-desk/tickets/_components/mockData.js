@@ -2,10 +2,13 @@
 export const mockTicketData = [
   {
     id: 'TICKET-001',
-    branchName: '1',
-    channel: 'kakao',
-    priority: 'high',
-    status: 'open',
+    branchName: '강남점',
+    channel: '카카오톡',
+    priority: '높음',
+    status: {
+      code: 'ACTIVE',
+      desc: '활성'
+    },
     consultationType: {
       category: ['배송', '설치', '배송 단계배송단계배송단계배송단계배송단계배송단계배송단계'],
       type: '배송 지연 문의'
@@ -20,10 +23,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-002',
-    branchName: '2',
-    channel: 'webchat',
-    priority: 'medium',
-    status: 'pending',
+    branchName: '서초점',
+    channel: '웹채팅',
+    priority: '보통',
+    status: {
+      code: 'ACTIVE',
+      desc: '활성'
+    },
     consultationType: {
       category: ['상품', '재고', '재고 확인'],
       type: '재고 문의'
@@ -38,10 +44,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-003',
-    branchName: '1',
-    channel: 'phone',
-    priority: 'low',
-    status: 'closed',
+    branchName: '강남점',
+    channel: '전화',
+    priority: '낮음',
+    status: {
+      code: 'INACTIVE',
+      desc: '비활성'
+    },
     consultationType: {
       category: ['교환', '반품', '교환 처리'],
       type: '사이즈 교환 요청'
@@ -56,10 +65,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-004',
-    branchName: '3',
-    channel: 'email',
-    priority: 'high',
-    status: 'open',
+    branchName: '송파점',
+    channel: '이메일',
+    priority: '높음',
+    status: {
+      code: 'ACTIVE',
+      desc: '활성'
+    },
     consultationType: {
       category: ['환불', '처리', '환불 단계'],
       type: '환불 요청'
@@ -74,10 +86,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-005',
-    branchName: '1',
-    channel: 'kakao',
-    priority: 'medium',
-    status: 'open',
+    branchName: '강남점',
+    channel: '카카오톡',
+    priority: '보통',
+    status: {
+      code: 'ACTIVE',
+      desc: '활성'
+    },
     consultationType: {
       category: ['상품', '추천', '상품 추천'],
       type: '상품 추천 문의'
@@ -92,10 +107,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-006',
-    branchName: '2',
-    channel: 'webchat',
-    priority: 'low',
-    status: 'pending',
+    branchName: '서초점',
+    channel: '웹채팅',
+    priority: '낮음',
+    status: {
+      code: 'ACTIVE',
+      desc: '활성'
+    },
     consultationType: {
       category: ['회원', '가입', '회원 가입'],
       type: '회원가입 문의'
@@ -110,10 +128,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-007',
-    branchName: '3',
-    channel: 'phone',
-    priority: 'high',
-    status: 'open',
+    branchName: '송파점',
+    channel: '전화',
+    priority: '높음',
+    status: {
+      code: 'ACTIVE',
+      desc: '활성'
+    },
     consultationType: {
       category: ['주문', '취소', '주문 취소'],
       type: '주문 취소 요청'
@@ -128,10 +149,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-008',
-    branchName: '1',
-    channel: 'kakao',
-    priority: 'medium',
-    status: 'closed',
+    branchName: '강남점',
+    channel: '카카오톡',
+    priority: '보통',
+    status: {
+      code: 'INACTIVE',
+      desc: '비활성'
+    },
     consultationType: {
       category: ['서비스', '만족도', '서비스 평가'],
       type: '서비스 만족도'
@@ -146,10 +170,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-009',
-    branchName: '2',
-    channel: 'email',
-    priority: 'low',
-    status: 'open',
+    branchName: '서초점',
+    channel: '이메일',
+    priority: '낮음',
+    status: {
+      code: 'ACTIVE',
+      desc: '활성'
+    },
     consultationType: {
       category: ['쿠폰', '사용', '쿠폰 사용'],
       type: '쿠폰 사용 문의'
@@ -164,10 +191,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-010',
-    branchName: '3',
-    channel: 'webchat',
-    priority: 'high',
-    status: 'pending',
+    branchName: '송파점',
+    channel: '웹채팅',
+    priority: '높음',
+    status: {
+      code: 'ACTIVE',
+      desc: '활성'
+    },
     consultationType: {
       category: ['불만', '접수', '불만 처리'],
       type: '상품 불만 접수'
@@ -182,10 +212,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-011',
-    branchName: '1',
-    channel: 'phone',
-    priority: 'medium',
-    status: 'open',
+    branchName: '강남점',
+    channel: '전화',
+    priority: '보통',
+    status: {
+      code: 'ACTIVE',
+      desc: '활성'
+    },
     consultationType: {
       category: ['배송', '주소', '주소 변경'],
       type: '배송 주소 변경'
@@ -200,10 +233,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-012',
-    branchName: '2',
-    channel: 'kakao',
-    priority: 'low',
-    status: 'closed',
+    branchName: '서초점',
+    channel: '카카오톡',
+    priority: '낮음',
+    status: {
+      code: 'INACTIVE',
+      desc: '비활성'
+    },
     consultationType: {
       category: ['포인트', '적립', '포인트 적립'],
       type: '포인트 적립 문의'
@@ -218,10 +254,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-013',
-    branchName: '3',
-    channel: 'email',
-    priority: 'high',
-    status: 'open',
+    branchName: '송파점',
+    channel: '이메일',
+    priority: '높음',
+    status: {
+      code: 'ACTIVE',
+      desc: '활성'
+    },
     consultationType: {
       category: ['결제', '오류', '결제 처리'],
       type: '결제 오류 문의'
@@ -236,10 +275,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-014',
-    branchName: '1',
-    channel: 'webchat',
-    priority: 'medium',
-    status: 'pending',
+    branchName: '강남점',
+    channel: '웹채팅',
+    priority: '보통',
+    status: {
+      code: 'ACTIVE',
+      desc: '활성'
+    },
     consultationType: {
       category: ['상품', '재고', '재고 확인'],
       type: '상품 재고 문의'
@@ -254,10 +296,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-015',
-    branchName: '2',
-    channel: 'phone',
-    priority: 'low',
-    status: 'open',
+    branchName: '서초점',
+    channel: '전화',
+    priority: '낮음',
+    status: {
+      code: 'ACTIVE',
+      desc: '활성'
+    },
     consultationType: {
       category: ['이벤트', '참여', '이벤트 참여'],
       type: '이벤트 참여 문의'
@@ -272,10 +317,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-016',
-    branchName: '2',
-    channel: 'phone',
-    priority: 'low',
-    status: 'open',
+    branchName: '서초점',
+    channel: '전화',
+    priority: '낮음',
+    status: {
+      code: 'ACTIVE',
+      desc: '활성'
+    },
     consultationType: {
       category: ['이벤트', '참여', '이벤트 참여'],
       type: '이벤트 참여 문의'
@@ -290,10 +338,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-017',
-    branchName: '2',
-    channel: 'phone',
-    priority: 'low',
-    status: 'open',
+    branchName: '서초점',
+    channel: '전화',
+    priority: '낮음',
+    status: {
+      code: 'ACTIVE',
+      desc: '활성'
+    },
     consultationType: {
       category: ['이벤트', '참여', '이벤트 참여'],
       type: '이벤트 참여 문의'
@@ -308,10 +359,13 @@ export const mockTicketData = [
   },
   {
     id: 'TICKET-018',
-    branchName: '2',
-    channel: 'phone',
-    priority: 'low',
-    status: 'open',
+    branchName: '서초점',
+    channel: '전화',
+    priority: '낮음',
+    status: {
+      code: 'ACTIVE',
+      desc: '활성'
+    },
     consultationType: {
       category: ['이벤트', '참여', '이벤트 참여'],
       type: '이벤트 참여 문의'

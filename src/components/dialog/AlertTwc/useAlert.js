@@ -27,6 +27,7 @@ export const useAlert = (initialData = { title: '', message: '', process: '' }) 
     if (data) {
       setAlertMessage(data)
     }
+
     setAlertOpen(true)
   }, [])
 

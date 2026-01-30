@@ -28,6 +28,7 @@ const AutoEndSettingView = () => {
     if (data?.applyTimeHour) {
       setApplyTimeHour(data.applyTimeHour)
     }
+
     if (data?.applyTimeMinute) {
       setApplyTimeMinute(data.applyTimeMinute)
     }

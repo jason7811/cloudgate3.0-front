@@ -1,6 +1,6 @@
 import Chip from '@mui/material/Chip'
 
-const CustomChip = ({
+const UserCustomChip = ({
   label,
   color = 'secondary.light',
   icon = <i className='tabler-user ml-2' style={{ fontSize: '14px', color: 'white' }} />,
@@ -25,4 +25,4 @@ const CustomChip = ({
   )
 }
 
-export default CustomChip
+export default UserCustomChip

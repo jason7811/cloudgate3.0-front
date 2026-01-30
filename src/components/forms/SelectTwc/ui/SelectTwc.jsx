@@ -45,6 +45,7 @@ const SelectTwc = props => {
     if (!value) return ''
     if (useAll && value === 'all') return '전체'
     const selectedItem = Array.isArray(listData.data) && listData.data.find(item => item.id === value)
+
     return selectedItem ? selectedItem.name : ''
   }
 
@@ -61,6 +62,7 @@ const SelectTwc = props => {
           if (!selected) {
             return <span style={{ color: 'var(--mui-palette-text-disabled)' }}>{listData.placeholder || ''}</span>
           }
+
           return getSelectedText()
         },
         MenuProps: {

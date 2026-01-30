@@ -1,6 +1,8 @@
 import React from 'react'
+
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 
 const InfoBox = ({ children, content, width = CONTENT_WIDTH, title, icon, sx = {} }) => {
@@ -13,6 +15,7 @@ const InfoBox = ({ children, content, width = CONTENT_WIDTH, title, icon, sx = {
             // 객체 형태인 경우 (text, color 등 포함)
             if (typeof item === 'object' && item !== null && !React.isValidElement(item)) {
               const { text, color, sx: itemSx, ...restProps } = item
+
               return (
                 <Typography
                   key={index}
@@ -29,10 +32,12 @@ const InfoBox = ({ children, content, width = CONTENT_WIDTH, title, icon, sx = {
                 </Typography>
               )
             }
+
             // ReactNode인 경우 그대로 렌더링
             if (React.isValidElement(item)) {
               return <Box key={index}>{item}</Box>
             }
+
             // 문자열인 경우 기본 처리
             return (
               <Typography
@@ -51,6 +56,7 @@ const InfoBox = ({ children, content, width = CONTENT_WIDTH, title, icon, sx = {
         </>
       )
     }
+
     // 문자열인 경우 기존 방식 유지
     return (
       <Typography variant='body2' color='text.secondary' sx={{ whiteSpace: 'pre-line' }}>

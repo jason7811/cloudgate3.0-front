@@ -1,9 +1,19 @@
 'use client'
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
+
 import Grid from '@mui/material/Grid2'
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
+import Collapse from '@mui/material/Collapse'
+
+import RadioGroup from '@mui/material/RadioGroup'
+
+import Radio from '@mui/material/Radio'
+
+import Typography from '@mui/material/Typography'
+
+import FormControlLabel from '@mui/material/FormControlLabel'
 
 import { BaseCard, BaseCardContent } from '@/@brand/components'
 import CustomTextField from '@/@core/components/mui/TextField'
@@ -11,6 +21,9 @@ import CustomAutocomplete from '@/@core/components/mui/Autocomplete'
 import { SelectTwc } from '@/components/forms/SelectTwc'
 import { DatePresetSelector } from '@/components/forms/PresetSelector'
 import { CheckboxTwc } from '@/components/forms/Checkbox'
+import { MultiSelectTwc } from '@/components/forms/MultiSelectTwc'
+import AutoCompleteSwitch from '@/components/forms/AutoCompleteSwitch/AutoCompleteSwitch'
+
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 
 /**
@@ -32,6 +45,7 @@ const SearchFilterBox = ({
 }) => {
   const [searchData, setSearchData] = useState({})
   const [isExpanded, setIsExpanded] = useState(false)
+  const [contentOpacity, setContentOpacity] = useState(isExpanded ? 1 : 0)
   const [isInit, setIsInit] = useState(false)
 
   // 확장 가능한 필터가 있는지 확인
@@ -76,6 +90,7 @@ const SearchFilterBox = ({
 
       if (defaultValue !== undefined) {
         initData[id] = defaultValue
+
         return
       }
 
@@ -94,7 +109,29 @@ const SearchFilterBox = ({
           initData[id] = ''
           break
         case 'datePreset':
-          initData[id] = { startDate: null, endDate: null, selectedPreset: '' }
+          // useAll이 true인 경우 전체를 기본값으로 설정
+          initData[id] = {
+            startDate: null,
+            endDate: null,
+            selectedPreset: item.useAll === true ? 'all' : null
+          }
+          break
+        case 'date':
+          // useAll이 true인 경우 전체를 기본값으로 설정
+          initData[id] = {
+            startDate: null,
+            endDate: null,
+            selectedPreset: item.useAll === true ? 'all' : null
+          }
+          break
+        case 'multiSelect':
+          initData[id] = []
+          break
+        case 'autocompleteSwitch':
+          initData[id] = ''
+          break
+        case 'radio':
+          initData[id] = ''
           break
         default:
           initData[id] = ''
@@ -108,7 +145,14 @@ const SearchFilterBox = ({
    * 검색 버튼 비활성화 여부 확인
    */
   const isSearchButtonDisabled = () => {
-    return searchList.some(item => item.required && !searchData[item.id])
+    return searchList.some(item => {
+      if (!item.required) return false
+      const v = searchData[item.id]
+
+      if (Array.isArray(v)) return v.length === 0
+
+      return !v
+    })
   }
 
   /**
@@ -116,6 +160,7 @@ const SearchFilterBox = ({
    */
   const handleChangeText = event => {
     const { name, value } = event.target
+
     const updated = {
       ...searchData,
       [name]: value
@@ -127,6 +172,25 @@ const SearchFilterBox = ({
       callbackEvent({
         callbackType: 'searchValue',
         data: { id: name, type: 'textField', value }
+      })
+    }
+  }
+
+  /**
+   * 라디오 버튼 값 변경 핸들러
+   */
+  const handleRadioChange = (itemId, value) => {
+    const updated = {
+      ...searchData,
+      [itemId]: value
+    }
+
+    setSearchData(updated)
+
+    if (callbackEvent) {
+      callbackEvent({
+        callbackType: 'searchValue',
+        data: { id: itemId, type: 'radio', value }
       })
     }
   }
@@ -172,6 +236,7 @@ const SearchFilterBox = ({
    */
   const handleAutocompleteChange = (item, newValue) => {
     const value = newValue ? newValue.id : ''
+
     const updated = {
       ...searchData,
       [item.id]: value
@@ -192,16 +257,16 @@ const SearchFilterBox = ({
    */
   const handleDateRangeChange = (item, dates) => {
     const [start, end] = dates
-    const updated = {
-      ...searchData,
+
+    // 함수형 업데이트로 최신 상태 참조하여 selectedPreset 유지
+    setSearchData(prev => ({
+      ...prev,
       [item.id]: {
-        ...searchData[item.id],
+        ...prev[item.id],
         startDate: start,
         endDate: end
       }
-    }
-
-    setSearchData(updated)
+    }))
 
     if (callbackEvent) {
       callbackEvent({
@@ -215,15 +280,14 @@ const SearchFilterBox = ({
    * 프리셋 변경 핸들러
    */
   const handlePresetChange = (item, preset) => {
-    const updated = {
-      ...searchData,
+    // 함수형 업데이트로 최신 상태 참조
+    setSearchData(prev => ({
+      ...prev,
       [item.id]: {
-        ...searchData[item.id],
-        selectedPreset: preset.label || preset
+        ...prev[item.id],
+        selectedPreset: preset
       }
-    }
-
-    setSearchData(updated)
+    }))
 
     if (callbackEvent) {
       callbackEvent({
@@ -245,6 +309,7 @@ const SearchFilterBox = ({
    */
   const handleReset = useCallback(() => {
     const resetData = searchInit(searchList)
+
     setSearchData(resetData)
 
     if (onReset) {
@@ -258,19 +323,30 @@ const SearchFilterBox = ({
   const filterOptions = (options, { inputValue }) => {
     if (!inputValue) return options
     const searchLower = inputValue.toLowerCase()
+
     return options.filter(option => option.name?.toLowerCase().includes(searchLower))
   }
+
+  /**
+   * Autocomplete "전체" 옵션 생성
+   */
+  const getAllAutocompleteOption = useCallback(item => {
+    const name = item.allLabel || item.placeholder || '전체'
+
+    return { id: 'all', name }
+  }, [])
 
   /**
    * Autocomplete 값 가져오기
    */
   const getAutocompleteValue = item => {
     const value = searchData[item.id]
+
     if (!value) return null
 
     // all 옵션 처리
-    if (item.allOption && value === 'all') {
-      return item.allOption
+    if (item.useAll === true && value === 'all') {
+      return getAllAutocompleteOption(item)
     }
 
     return item.data?.find(option => option.id === value) || null
@@ -286,6 +362,7 @@ const SearchFilterBox = ({
         sx: { flexGrow: 1, minWidth: 300 }
       }
     }
+
     if (item.breakpoints) {
       return item.breakpoints
     }
@@ -339,7 +416,7 @@ const SearchFilterBox = ({
           <SelectTwc
             listData={item}
             value={searchData[item.id] || ''}
-            useAll={item.useAll}
+            useAll={item.useAll === true}
             isDisabled={isThisDisabled}
             callbackData={callbackData}
             isInit={isInit}
@@ -353,15 +430,57 @@ const SearchFilterBox = ({
             listData={item}
             value={searchData[item.id] || ''}
             isRow={item.isRow !== false}
+            useAll={item.useAll === true}
             callbackData={callbackData}
             disabled={isThisDisabled}
           />
         )}
 
+        {/* 라디오 버튼 그룹 */}
+        {item.type === 'radio' && (
+          <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+            {item.label && (
+              <Typography color='text.primary' variant='InputLabel' sx={{ mb: 1 }}>
+                {item.label}
+              </Typography>
+            )}
+            <RadioGroup
+              row={item.isRow === true}
+              aria-label={item.id}
+              name={item.id}
+              value={searchData[item.id] || ''}
+              onChange={event => handleRadioChange(item.id, event.target.value)}
+              sx={{
+                display: 'flex',
+                flexDirection: item.isRow === true ? 'row' : 'column',
+                flexWrap: 'nowrap',
+                gap: 1
+              }}
+            >
+              {item.data &&
+                item.data.map((option, index) => (
+                  <FormControlLabel
+                    key={option.id || option.value || index}
+                    value={option.id || option.value}
+                    control={<Radio />}
+                    label={option.name || option.label}
+                    sx={{
+                      margin: 0,
+                      whiteSpace: 'nowrap',
+                      '& .MuiFormControlLabel-label': {
+                        whiteSpace: 'nowrap'
+                      }
+                    }}
+                  />
+                ))}
+            </RadioGroup>
+          </Box>
+        )}
+
         {/* Autocomplete */}
         {item.type === 'autocomplete' && (
           <CustomAutocomplete
-            options={item.allOption ? [item.allOption, ...(item.data || [])] : item.data || []}
+            options={item.useAll === true ? [getAllAutocompleteOption(item), ...(item.data || [])] : item.data || []}
             getOptionLabel={option => option.name || ''}
             value={getAutocompleteValue(item)}
             onChange={(event, newValue) => handleAutocompleteChange(item, newValue)}
@@ -374,15 +493,18 @@ const SearchFilterBox = ({
         )}
 
         {/* 날짜 프리셋 선택기 */}
-        {item.type === 'datePreset' && (
+        {(item.type === 'datePreset' || item.type === 'date') && (
           <DatePresetSelector
             startDate={searchData[item.id]?.startDate}
             endDate={searchData[item.id]?.endDate}
-            onDateRangeChange={dates => handleDateRangeChange(item, dates)}
             selectedPreset={searchData[item.id]?.selectedPreset}
+            onDateRangeChange={dates => handleDateRangeChange(item, dates)}
             onPresetChange={preset => handlePresetChange(item, preset)}
             label={item.label || '검색 기간'}
             defaultPreset={item.defaultPreset !== false}
+            useAll={item.useAll === true}
+            dateLayout={item.dateLayout}
+            timeFormat={item.timeFormat}
           />
         )}
 
@@ -391,9 +513,11 @@ const SearchFilterBox = ({
           item.render &&
           item.render(searchData[item.id], searchData, updatedData => {
             setSearchData(prev => ({ ...prev, ...updatedData }))
+
             if (callbackEvent) {
               Object.keys(updatedData).forEach(key => {
                 const matchedItem = searchList.find(i => i.id === key)
+
                 if (matchedItem) {
                   callbackEvent({
                     callbackType: 'searchValue',
@@ -403,18 +527,40 @@ const SearchFilterBox = ({
               })
             }
           })}
+
+        {/* MultiSelect */}
+        {item.type === 'multiSelect' && (
+          <MultiSelectTwc
+            listData={item}
+            value={searchData[item.id] || []}
+            useAll={item.useAll === true}
+            isDisabled={isThisDisabled}
+            callbackData={callbackData}
+          />
+        )}
+
+        {/* AutocompleteSwitch */}
+        {item.type === 'autocompleteSwitch' && (
+          <AutoCompleteSwitch
+            listData={item}
+            value={searchData[item.id] || ''}
+            searchData={searchData}
+            useAll={item.useAll === true}
+            isDisabled={isThisDisabled}
+            callbackData={callbackData}
+          />
+        )}
       </Grid>
     )
   }
 
   return (
     <BaseCard width={width}>
-      <BaseCardContent>
-        <Grid container spacing={4}>
-          {/* 기본 필터 영역 */}
+      {/* 상단: 기본 필터 영역 + 더보기 버튼 */}
+      <BaseCardContent sx={{ pb: 2 }}>
+        <Grid container spacing={4} sx={{ alignItems: 'flex-end' }}>
           {searchList.filter(item => !item.expandable).map(item => renderFilter(item))}
 
-          {/* 더보기 버튼 */}
           {hasAdvancedFilters && (
             <Grid size={12}>
               <Button
@@ -432,11 +578,41 @@ const SearchFilterBox = ({
               </Button>
             </Grid>
           )}
+        </Grid>
+      </BaseCardContent>
 
-          {/* 확장 필터 영역 */}
-          {isExpanded && searchList.filter(item => item.expandable).map(item => renderFilter(item))}
+      {/* 중간: 확장 필터 영역 (노란 배경) */}
+      <BaseCardContent sx={{ px: 0, py: 0 }}>
+        <Box
+          sx={{
+            backgroundColor: isExpanded ? '#F7F7F7' : 'transparent',
+            pt: isExpanded ? 4 : 0,
+            pb: isExpanded ? 4 : 0,
+            px: 6,
+            transition: 'background-color 200ms ease, padding-bottom 200ms ease'
+          }}
+        >
+          <Collapse
+            in={isExpanded}
+            timeout={200}
+            unmountOnExit={false}
+            onEntering={() => setContentOpacity(1)}
+            onExiting={() => setContentOpacity(0)}
+          >
+            <Grid
+              container
+              spacing={4}
+              sx={{ alignItems: 'flex-end', opacity: contentOpacity, transition: 'opacity 200ms ease' }}
+            >
+              {searchList.filter(item => item.expandable).map(item => renderFilter(item))}
+            </Grid>
+          </Collapse>
+        </Box>
+      </BaseCardContent>
 
-          {/* 검색 버튼들 */}
+      {/* 하단: 검색 버튼들 */}
+      <BaseCardContent>
+        <Grid container>
           <Grid size={12}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
               {onReset && (

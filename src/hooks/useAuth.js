@@ -1,7 +1,9 @@
 'use client'
 
 import { useCallback } from 'react'
+
 import { useRouter, usePathname } from 'next/navigation'
+
 import { useDispatch } from 'react-redux'
 import secureLocalStorage from 'react-secure-storage'
 import { jwtDecode } from 'jwt-decode'
@@ -33,6 +35,7 @@ export const useAuth = () => {
 
       // 1. 토큰을 로컬 스토리지에 저장
       secureLocalStorage.setItem('token', token)
+
       if (refreshToken) {
         secureLocalStorage.setItem('refreshToken', refreshToken)
       }
@@ -41,6 +44,7 @@ export const useAuth = () => {
       if (token) {
         try {
           const baseApi = await import('@/api/baseApi')
+
           baseApi.default.tokenUpdate(token)
         } catch (e) {
           console.error('baseApi 토큰 업데이트 실패:', e)
@@ -94,11 +98,13 @@ export const useAuth = () => {
         dispatch(authState('expired'))
         router.push('/login')
       }
+
       // case 2 : 중복 로그인으로 인한 로그아웃
       else if (type === 'duplicateLogin') {
         dispatch(authState('conflict'))
         router.push('/login')
       }
+
       // case 3 : 일반 로그아웃
       else {
         // Redux 상태 초기화

@@ -1,4 +1,5 @@
 import { Box } from '@mui/material'
+
 import { BaseCard, BaseCardContent } from '@brand/components'
 import { StatusBadge } from './StatusBadge'
 import { ItemInfo } from './ItemInfo'
@@ -38,6 +39,7 @@ export const ItemCard = ({ statusBadge, info, actions = {}, children, extraConte
               metaItems={info.metaItems}
               width={info.width}
               sx={info.sx}
+              onClick={actions.hasButtons?.onEdit}
             />
           )}
 
@@ -52,6 +54,7 @@ export const ItemCard = ({ statusBadge, info, actions = {}, children, extraConte
                 ml: 'auto',
                 textAlign: 'right'
               }}
+              onClick={actions.hasButtons.onEdit}
             >
               {extraContent}
             </Box>

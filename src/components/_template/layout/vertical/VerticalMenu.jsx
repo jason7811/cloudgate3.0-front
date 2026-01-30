@@ -7,6 +7,8 @@ import { useTheme } from '@mui/material/styles'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 
 // Component Imports
+import { useSelector } from 'react-redux'
+
 import { Menu } from '@menu/vertical-menu'
 import { GenerateVerticalMenu } from '@/components/_template/GenerateMenu'
 
@@ -38,8 +40,11 @@ const VerticalMenu = ({ scrollMenu, menuData }) => {
   const { isBreakpointReached, transitionDuration } = verticalNavOptions
   const ScrollWrapper = isBreakpointReached ? 'div' : PerfectScrollbar
 
+  // store에 있는 brandInfos가 있다면 verticalMenuData에 전달해 메뉴를 동적으로 생성
+  const brandInfosFromStore = useSelector(state => state.workplaceSlice?.authority?.brandInfos ?? null)
+
   // menuData가 prop으로 전달되지 않으면 기본 메뉴 데이터 사용
-  const dataToUse = menuData || verticalMenuData()
+  const dataToUse = menuData || verticalMenuData(brandInfosFromStore)
 
   return (
     // eslint-disable-next-line lines-around-comment

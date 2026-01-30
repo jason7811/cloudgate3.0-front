@@ -66,6 +66,7 @@ const menuItemStyles = (verticalNavOptions, theme) => {
         borderRadius: 'var(--mui-shape-borderRadius)',
         transition: `padding-inline-start ${transitionDuration}ms ease-in-out`
       }),
+
       // 3뎁스(level 2) 메뉴 텍스트 색상 변경 (선택되지 않은 경우에만)
       ...(level === 2 &&
         !active && {

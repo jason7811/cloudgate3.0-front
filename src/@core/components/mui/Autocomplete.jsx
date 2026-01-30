@@ -11,6 +11,7 @@ const CustomAutocomplete = forwardRef((props, ref) => {
     <Autocomplete
       {...props}
       ref={ref}
+      noOptionsText={props.noOptionsText ?? '검색 결과가 없습니다.'}
       slots={{
         paper: props => <Paper {...props} />
       }}

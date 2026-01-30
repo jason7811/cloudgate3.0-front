@@ -12,6 +12,7 @@ export const generateTimeOptions = ({ interval = 5, startHour = 0, endHour = 24 
   for (let hour = startHour; hour < endHour; hour++) {
     for (let minute = 0; minute < 60; minute += interval) {
       const timeString = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+
       options.push({ value: timeString, label: timeString })
     }
   }

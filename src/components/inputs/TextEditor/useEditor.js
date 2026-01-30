@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+
 import { useEditor } from '@tiptap/react'
+
 import { editorExtensions } from './editorConfig'
 
 export const useNoticeEditor = (initialContent = '', onContentUpdate) => {
@@ -13,6 +15,7 @@ export const useNoticeEditor = (initialContent = '', onContentUpdate) => {
     content: initialContent,
     onUpdate: ({ editor }) => {
       const html = editor.getHTML()
+
       contentRef.current = html
       onContentUpdate?.(html)
     }
@@ -28,4 +31,3 @@ export const useNoticeEditor = (initialContent = '', onContentUpdate) => {
 
   return { editor }
 }
-

@@ -12,22 +12,26 @@ export function setTokens(token, refreshToken) {
 
 export function getAccessToken() {
   if (typeof window === 'undefined') return null
+
   return localStorage.getItem(ACCESS_TOKEN_KEY)
 }
 
 export function getRefreshToken() {
   if (typeof window === 'undefined') return null
+
   return localStorage.getItem(REFRESH_TOKEN_KEY)
 }
 
 export function parseLoginToken() {
   const token = getAccessToken()
+
   if (!token) return null
 
   try {
     return jwtDecode(token)
   } catch (e) {
     console.error('Failed to decode token', e)
+
     return null
   }
 }

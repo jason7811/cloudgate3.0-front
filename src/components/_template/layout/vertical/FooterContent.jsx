@@ -7,11 +7,12 @@ import Link from 'next/link'
 import classnames from 'classnames'
 
 // Hook Imports
+import { Typography } from '@mui/material'
+
 import useVerticalNav from '@menu/hooks/useVerticalNav'
 
 // Util Imports
 import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
-import { Typography } from '@mui/material'
 
 const FooterContent = () => {
   // Hooks

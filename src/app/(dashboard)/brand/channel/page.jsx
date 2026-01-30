@@ -1,8 +1,11 @@
 'use client'
 
 import { Suspense, useState } from 'react'
+
 import { useSearchParams } from 'next/navigation'
+
 import Grid from '@mui/material/Grid2'
+
 import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 import BaseTitleCard from '@brand/components/BaseTitleCard'
 import ChannelItem from './_components/ChannelItem'
@@ -39,11 +42,14 @@ function ChannelPageContent() {
     if (channel.channelType === 'webchat') {
       return
     }
+
     // 메시지 채널도 모달 열기
     if (channel.channelType === 'message') {
       setOpenModal({ type: channel.channelType, channel })
+
       return
     }
+
     // 나머지 채널 처리
     setOpenModal({ type: channel.channelType, channel })
   }
@@ -54,7 +60,8 @@ function ChannelPageContent() {
       channel.channelType === 'webchat' ||
       channel.channelType === 'message' ||
       channel.channelType === 'kakao_counsel' ||
-      channel.channelType === 'kakao_alarm'
+      channel.channelType === 'kakao_alarm' ||
+      channel.channelType === 'naver_talk'
     ) {
       setOpenModal({ type: channel.channelType, channel })
     }
@@ -66,6 +73,7 @@ function ChannelPageContent() {
 
   const handleGuideClick = channelId => {
     console.log('이용가이드 클릭', channelId)
+
     // TODO: 이용가이드 모달/페이지
   }
 
@@ -198,6 +206,7 @@ function ChannelPageContent() {
           onClose={handleCloseModal}
           status={openModal.channel.status || 'none'}
           isLinked={openModal.channel.isLinked}
+          channel={openModal.channel}
         />
       )}
 

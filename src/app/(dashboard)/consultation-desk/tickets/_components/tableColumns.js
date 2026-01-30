@@ -1,8 +1,6 @@
 import Box from '@mui/material/Box'
 import Chip from '@mui/material/Chip'
 import { Typography } from '@mui/material'
-import { branchList, channelList, priorityList } from './const'
-import { formatDateTime } from './utils'
 
 /**
  * 테이블 컬럼 정의
@@ -13,30 +11,14 @@ export const createTableColumns = () => [
     label: '지점명',
     align: 'center',
     cellAlign: 'center',
-    width: '100px',
-    render: (value, row) => {
-      const branch = branchList.find(b => b.id === row.branchName)
-      return (
-        <Typography variant='body2' color='text.primary'>
-          {branch?.name || value}
-        </Typography>
-      )
-    }
+    width: '100px'
   },
   {
     id: 'channel',
     label: '인입채널',
     align: 'center',
     cellAlign: 'center',
-    width: '120px',
-    render: (value, row) => {
-      const channel = channelList.find(c => c.id === row.channel)
-      return (
-        <Typography variant='body2' color='text.primary'>
-          {channel?.name || value}
-        </Typography>
-      )
-    }
+    width: '120px'
   },
   {
     id: 'priority',
@@ -44,15 +26,7 @@ export const createTableColumns = () => [
     align: 'center',
     cellAlign: 'center',
     width: '100px',
-    sortable: true,
-    render: (value, row) => {
-      const priority = priorityList.find(p => p.id === row.priority)
-      return (
-        <Typography variant='body2' color='text.primary'>
-          {priority?.name || value}
-        </Typography>
-      )
-    }
+    sortable: true
   },
   {
     id: 'status',
@@ -61,10 +35,9 @@ export const createTableColumns = () => [
     cellAlign: 'center',
     width: '100px',
     render: (value, row) => {
-      const isActive = row.status === 'open' || row.status === 'pending'
       return (
         <Typography variant='body2' color='text.primary'>
-          {isActive ? '활성' : '비활성'}
+          {row.status?.desc || value?.desc || '-'}
         </Typography>
       )
     }
@@ -129,12 +102,7 @@ export const createTableColumns = () => [
     label: '담당자',
     align: 'center',
     cellAlign: 'center',
-    width: '100px',
-    render: value => (
-      <Typography variant='body2' color='text.primary'>
-        {value}
-      </Typography>
-    )
+    width: '100px'
   },
   {
     id: 'requestDate',
@@ -143,22 +111,7 @@ export const createTableColumns = () => [
     cellAlign: 'center',
     width: '150px',
     sortable: true,
-    render: value => {
-      if (!value) return '-'
-      const { date, time } = formatDateTime(value)
-      return (
-        <Box sx={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}>
-          <Typography variant='body2' color='text.primary'>
-            {date}
-          </Typography>
-          {time && (
-            <Typography variant='body2' color='text.secondary'>
-              {time}
-            </Typography>
-          )}
-        </Box>
-      )
-    }
+    type: 'date'
   },
   {
     id: 'updatedAt',
@@ -167,22 +120,7 @@ export const createTableColumns = () => [
     cellAlign: 'center',
     width: '150px',
     sortable: true,
-    render: value => {
-      if (!value) return value
-      const { date, time } = formatDateTime(value)
-      return (
-        <Box sx={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}>
-          <Typography variant='body2' color='text.primary'>
-            {date}
-          </Typography>
-          {time && (
-            <Typography variant='body2' color='text.secondary'>
-              {time}
-            </Typography>
-          )}
-        </Box>
-      )
-    }
+    type: 'date'
   },
   {
     id: 'memo',
@@ -213,6 +151,7 @@ export const createTableColumns = () => [
     cellAlign: 'center',
     render: (value, row) => {
       if (!row.tags || row.tags.length === 0) return '-'
+
       return (
         <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', justifyContent: 'center' }}>
           {row.tags.map((tag, index) => (

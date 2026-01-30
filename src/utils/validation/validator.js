@@ -34,9 +34,11 @@ const COMMON_FIELDS = {
 
       // 한글이 포함된 경우 완성형 한글(가-힣)만 허용 (자음+모음 조합)
       const hasKorean = /[가-힣]/.test(value)
+
       if (hasKorean) {
         // 완성형 한글이 아닌 자음/모음 단독 입력 체크
         const hasInvalidKorean = /[ㄱ-ㅎㅏ-ㅣ]/.test(value)
+
         if (hasInvalidKorean) return false
       }
 
@@ -53,6 +55,7 @@ const COMMON_FIELDS = {
   url: yup.string().test('url-format', '올바른 URL 형식을 입력해주세요.', function (value) {
     if (!value || value.trim() === '') return true // 빈 값은 통과 (선택적 필드)
     const urlPattern = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/
+
     return urlPattern.test(value)
   }),
 
@@ -61,6 +64,7 @@ const COMMON_FIELDS = {
     .string()
     .test('business-number-format', '사업자 등록번호 형식이 올바르지 않습니다. (예: 111-00-12345)', function (value) {
       if (!value || value.trim() === '') return true // 빈 값은 통과 (선택적 필드)
+
       return /^\d{3}-\d{2}-\d{5}$/.test(value)
     }),
 
@@ -154,6 +158,7 @@ export const VALIDATION_SCHEMAS = {
       .of(
         yup.string().test('phone-format', '숫자만 입력해주세요.', value => {
           if (!value || value.trim() === '') return true // 빈 값은 허용
+
           return /^[0-9]+$/.test(value)
         })
       )
@@ -164,6 +169,7 @@ export const VALIDATION_SCHEMAS = {
       .of(
         yup.string().test('phone-format', '숫자만 입력해주세요.', value => {
           if (!value || value.trim() === '') return true // 빈 값은 허용
+
           return /^[0-9]+$/.test(value)
         })
       )
@@ -173,10 +179,18 @@ export const VALIDATION_SCHEMAS = {
         then: schema =>
           schema.test('at-least-one', '최소 1개의 수신거부 번호가 필요합니다.', value => {
             if (!value || !Array.isArray(value)) return false
+
             return value.some(num => num && num.trim() !== '')
           }),
         otherwise: schema => schema
       })
+  }),
+
+  // 네이버톡톡 연동 폼
+  naverTalk: yup.object().shape({
+    naverTalkAccountId: yup.string().required('톡톡 계정 ID를 입력해주세요.'),
+    naverTalkApiKey: yup.string().required('보내기 API 키를 입력해주세요.'),
+    naverTalkWebhookUrl: COMMON_FIELDS.url
   })
 }
 

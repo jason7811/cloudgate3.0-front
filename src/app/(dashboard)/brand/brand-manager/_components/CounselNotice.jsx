@@ -2,22 +2,25 @@
 
 import { useState, useCallback, useMemo, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
+
+/* MUI Components */
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+
+/* Custom Components */
 import { BaseCard, BaseCardContent } from '@brand/components'
 import { CustomTable } from '@/components/display/CustomTable'
 import { SearchFilterBox } from '@/components/forms/SearchFilterBox'
 import NoticeDialog from './counsel-notice-tab/NoticeDialog'
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
-import { getTableData } from '@/app/(dashboard)/brand/brand-manager/_components/shared/mockData'
+
+/* brand API Imports */
+import api from '@/api/brandApi'
 
 function CounselNotice() {
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
-
-  // useCounselNotice 로직 통합
-  const tableData = useMemo(() => getTableData(brandId), [brandId])
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedRow, setSelectedRow] = useState(null)
@@ -27,15 +30,11 @@ function CounselNotice() {
   const [deleteSuccessAlertOpen, setDeleteSuccessAlertOpen] = useState(false)
 
   // 검색 관련 상태
-  const [filteredData, setFilteredData] = useState(tableData)
+  const [tableData, setTableData] = useState([]) // 원본 데이터
+  const [filteredData, setFilteredData] = useState([])
   const [hasSearched, setHasSearched] = useState(false) // 검색 실행 여부
-
-  // tableData가 변경되면 filteredData도 업데이트
-  useEffect(() => {
-    setFilteredData(tableData)
-    setHasSearched(false)
-  }, [tableData])
-
+  const [page, setPage] = useState(1)
+  const [rowsPerPage, setRowsPerPage] = useState(15)
   // 검색 필터 리스트 정의
   const searchList = useMemo(
     () => [
@@ -51,10 +50,45 @@ function CounselNotice() {
     []
   )
 
-  const handleDialogClose = () => {
+  const fetchNoticeList = useCallback(() => {
+    const Data = {
+      sendData: {
+        brandId: brandId,
+        page: page,
+        size: rowsPerPage,
+        title: ''
+      }
+    }
+
+    api
+      .brandManagement()
+      .searchConsultationNotices(Data)
+      .then(res => {
+        console.log('CounselNotice: 설문조사 목록 검색 res ->', res)
+        const payload = res?.data?.data ?? res?.data ?? res
+
+        if (payload) {
+          setTableData(payload)
+          setFilteredData(payload)
+          setHasSearched(false)
+        }
+      })
+      .catch(err => console.log('CounselNotice: 설문조사 목록 검색 error ->', err))
+  }, [brandId, page, rowsPerPage])
+
+  useEffect(() => {
+    fetchNoticeList()
+  }, [fetchNoticeList])
+
+  const handleDialogClose = (shouldRefresh = false) => {
+    console.log('부모창에서 다이어로그 닫기 handleDialogClose')
     setIsDialogOpen(false)
     setSelectedRow(null)
     setDialogMode('edit')
+
+    if (shouldRefresh) {
+      fetchNoticeList()
+    }
   }
 
   const handleAddClick = () => {
@@ -63,19 +97,40 @@ function CounselNotice() {
     setIsDialogOpen(true)
   }
 
-  const handleDeleteClick = () => {
-    if (selectedIds.length > 0) {
+  const handleDeleteClick = ids => {
+    console.log('삭제 버튼 클릭  ids => ', ids)
+    if (ids.length > 0) {
       setDeleteAlertOpen(true)
     }
   }
 
   const handleDeleteConfirm = buttonName => {
-    setDeleteAlertOpen(false)
     if (buttonName === 'ok') {
-      // 추후 삭제 로직 추가
-      setSelectedIds([])
-      // 삭제 완료 alert 표시
-      setDeleteSuccessAlertOpen(true)
+      const idsString = selectedIds.join(',')
+      const Data = {
+        sendData: {
+          ids: idsString
+        }
+      }
+      api
+        .brandManagement()
+        .deleteConsultationNotice(Data)
+        .then(res => {
+          try {
+            if (res.data.code === 0) {
+              setDeleteAlertOpen(false)
+              fetchNoticeList()
+
+              setSelectedIds([])
+              setDeleteSuccessAlertOpen(true) // ✅ 성공 시에만 표시
+            }
+          } catch (e) {
+            console.log(e)
+          }
+        })
+        .catch(err => {
+          console.error('CounselNotice 항목 삭제 error ->', err)
+        })
     }
   }
 
@@ -83,32 +138,60 @@ function CounselNotice() {
     setDeleteSuccessAlertOpen(false)
   }
 
+  const handleChangePage = (event, newPage) => {
+    // console.log('페이지 변경:', newPage)
+    setPage(newPage)
+  }
+
+  const handleChangeRowsPerPage = event => {
+    // console.log('페이지네이션 행 수:', event.target.value)
+    setRowsPerPage(parseInt(event.target.value, 10))
+    setPage(1)
+  }
+
   // 검색 실행 핸들러
   const handleSearch = useCallback(
     filters => {
-      // 검색 데이터를 기반으로 필터링
-      const keyword = (filters.keyword || '').trim().toLowerCase()
+      const keyword = (filters.keyword || '').trim()
 
+      // 검색어 없을 경우 → 전체 목록 재조회
       if (!keyword) {
-        // 검색어가 없으면 전체 데이터 표시
         setFilteredData(tableData)
         setHasSearched(false)
         return
       }
 
-      // 검색 실행 표시
       setHasSearched(true)
 
-      // 제목에서만 검색
-      const filtered = tableData.filter(item => {
-        return item.title?.toLowerCase().includes(keyword)
-      })
+      const Data = {
+        sendData: {
+          brandId: brandId,
+          page: page,
+          size: rowsPerPage,
+          title: keyword
+        }
+      }
 
-      setFilteredData(filtered)
+      api
+        .brandManagement()
+        .searchConsultationNotices(Data)
+        .then(res => {
+          console.log('CounselNotice 검색 결과 ->', res)
 
-      // 실제 API 호출 여기서 처리
+          const payload = res?.data?.data ?? res?.data ?? res
+
+          if (Array.isArray(payload)) {
+            setFilteredData(payload)
+          } else {
+            setFilteredData([])
+          }
+        })
+        .catch(err => {
+          console.error('CounselNotice 검색 error ->', err)
+          setFilteredData([])
+        })
     },
-    [tableData]
+    [brandId, tableData]
   )
 
   // 검색 초기화 핸들러
@@ -117,7 +200,9 @@ function CounselNotice() {
     setHasSearched(false)
   }, [tableData])
 
+  // 행 클릭 핸들러 (모달 열기 등 동작)
   const handleRowClick = row => {
+    console.log('행 클릭', row)
     setSelectedRow(row)
     setDialogMode('edit')
     setIsDialogOpen(true)
@@ -131,39 +216,43 @@ function CounselNotice() {
       label: '제목',
       align: 'center',
       cellAlign: 'left',
-      showPinnedIcon: true
+      showPinnedIcon: 'true'
     },
     {
-      id: 'registeredDate',
+      id: 'createDate',
       label: '등록일',
       align: 'center',
       width: '180px',
       sortable: true, // 정렬 가능
-      render: value => {
-        if (!value) return value
-        const [date, time] = value.split(' ')
-        return (
-          <Box sx={{ display: 'inline-flex', flexDirection: 'row', alignItems: 'center', gap: '2px' }}>
-            <Typography variant='body2' color='text.primary'>
-              {date}
-            </Typography>
-            {time && (
-              <Typography variant='body2' color='text.secondary'>
-                {time}
-              </Typography>
-            )}
-          </Box>
-        )
-      }
+      type: 'date',
+      dateLayout: 'horizontal'
     },
     {
-      id: 'isExposed',
+      id: 'status',
       label: '노출여부',
       align: 'center',
       width: '120px',
-      render: value => (value ? '노출' : '비노출')
+      render: value => (value === 'SHOW' ? '노출' : '비노출')
     }
   ]
+
+  useEffect(() => {
+    console.log('selectedIds 변경됨:', selectedIds)
+  }, [selectedIds])
+
+  const handleButtonEvent = useCallback((event, data) => {
+    console.log('버튼 콜백 이벤트:', data)
+
+    if (data.id === 'deleteRow') {
+      if (data.selected && data.selected.length > 0) {
+        // 선택된 항목들을 selectedIds에 설정
+        setSelectedIds(data.selected)
+        handleDeleteClick(data.selected)
+      }
+    } else if (data.id === 'addRow') {
+      handleAddClick()
+    }
+  }, [])
 
   return (
     <Grid container rowSpacing={6}>
@@ -181,16 +270,19 @@ function CounselNotice() {
             title='공지사항 목록'
             data={filteredData}
             headCells={headCells}
+            buttonList={[{ id: 'deleteRow' }, { id: 'addRow' }]}
             onRowClick={handleRowClick}
-            onSelectedChange={setSelectedIds}
-            onAddClick={handleAddClick}
-            onDeleteClick={handleDeleteClick}
+            onButtonEvent={handleButtonEvent}
+            isActionActive={isDialogOpen} // 모달 열림 여부 체크 (해당 상태에 따라서 테이블 셀 배경 색상 적용/해제)
+            page={page}
+            rowsPerPage={rowsPerPage}
+            onPageChange={handleChangePage}
+            onRowsPerPageChange={handleChangeRowsPerPage}
             emptyMessage={
               hasSearched && filteredData.length === 0
                 ? '검색 결과가 없습니다.\n다른 키워드로 검색해보세요.'
                 : '등록된 상담 공지 사항이 없습니다.'
             }
-            isActionActive={isDialogOpen}
           />
         </BaseCard>
         <NoticeDialog open={isDialogOpen} onClose={handleDialogClose} data={selectedRow} mode={dialogMode} />

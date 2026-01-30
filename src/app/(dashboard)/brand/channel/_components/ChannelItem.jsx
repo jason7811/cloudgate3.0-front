@@ -33,11 +33,13 @@ const ChannelItem = ({
     } else if (channelType === 'webchat' && isLinked && isEnabled === true) {
       return '(사용 중)'
     }
+
     // 메시지, 카카오 알림톡: 연동 요청 중, 반려 상태 표시
     if ((channelType === 'message' || channelType === 'kakao_alarm') && !isLinked) {
       if (status === 'pending') return '(연동 요청 중)'
       if (status === 'rejected') return '(반려)'
     }
+
     return null
   }
 
@@ -49,6 +51,7 @@ const ChannelItem = ({
     if (onGuideClick) {
       onGuideClick()
     }
+
     // channelType에 맞는 링크 열기
     if (channelType && CHANNEL_GUIDE_URL[channelType]) {
       window.open(CHANNEL_GUIDE_URL[channelType], '_blank')

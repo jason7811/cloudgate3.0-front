@@ -62,8 +62,12 @@ export default function useLoginCard() {
   // 1. 실제 로그인 submit 로직
   // -----------------------------
   const onSubmit = async ({ id, password }) => {
+    console.log('로그인 시도:', { id, password })
+    console.log('아이디 저장 여부:', saveCheckId)
     // 아이디 저장
     writeSavedId(saveCheckId.isSave ? { isSave: true, id } : DEFAULT_SAVE_ID)
+
+    return
 
     try {
       // 1) 먼저 일반 로그인 시도

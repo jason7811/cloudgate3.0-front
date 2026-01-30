@@ -1,6 +1,6 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import { formatDate } from '../../shared/format'
+import { formatDate } from '../../shared/util'
 
 //* 상태 메시지 타입
 export const STATUS_MESSAGE_TYPES = {

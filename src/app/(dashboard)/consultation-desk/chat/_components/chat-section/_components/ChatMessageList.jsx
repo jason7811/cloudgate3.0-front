@@ -4,8 +4,9 @@ import Typography from '@mui/material/Typography'
 import Avatar from '@mui/material/Avatar'
 import Divider from '@mui/material/Divider'
 import StatusMessage, { STATUS_MESSAGE_TYPES } from './StatusMessage'
-import { formatDate } from '../../shared/format'
-import { Button } from '@mui/material'
+import { formatDate } from '../../shared/util'
+import { Button, IconButton } from '@mui/material'
+import { getChannelIcon } from '../../shared/util'
 
 // messageType = {CONNECT, HOLD, END, TAKE_OVER, AUTO_CLOSE} => alertBar (START는 제외)
 const ALERTBAR_MESSAGE_TYPES = new Set(['CONNECT', 'HOLD', 'END', 'TAKE_OVER', 'AUTO_CLOSE'])
@@ -111,30 +112,6 @@ const textContainsBanWord = (text, banWords = []) => {
   if (!text || !banWords?.length) return false
   const normalized = String(text)
   return banWords.some(word => word && normalized.includes(word))
-}
-
-/**
- * 채널명에 따른 아이콘 경로 반환
- * @param {string} channelName - 채널 이름 (예: WEB_CHAT, KAKAO_COUNSEL, NAVER_TALK, EMAIL)
- * @returns {string} 아이콘 경로
- */
-const getChannelIcon = channelName => {
-  switch (channelName) {
-    case 'WEB_CHAT':
-      return '/images/icon/webchat_icon.svg'
-    case 'KAKAO_COUNSEL':
-    case 'KAKAO':
-      return '/images/icon/kakao_counsel_icon.svg'
-    case 'KAKAO_ALARM':
-      return '/images/icon/kakao_alarm_icon.svg'
-    case 'NAVER_TALK':
-    case 'NAVER':
-      return '/images/icon/naver_talk_icon.svg'
-    case 'EMAIL':
-      return '/images/icon/email_icon.svg'
-    default:
-      return '/images/icon/message_icon.svg' // 기본 아이콘
-  }
 }
 
 /**
@@ -309,19 +286,55 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
     </Box>
   )
 
-  // 지원하지 않는 타입은 일단 텍스트 fallback(추후 확장용)
+  // 지원하지 않는 타입
   const renderUnsupported = () => (
-    <Container>
-      <Typography variant='body2' sx={{ color: bubbleTextColor, opacity: 0.9 }}>
-        messageType: [{message.messageType}]
-      </Typography>
-      {content?.text ? (
-        <>
-          <Divider sx={{ my: 1, borderColor: isLeft ? 'grey.300' : 'rgba(255,255,255,0.2)' }} />
-          {renderText(content.text)}
-        </>
-      ) : null}
-    </Container>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: isLeft ? 'flex-start' : 'flex-end',
+        width: '100%',
+        gap: '4px'
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 2,
+          maxWidth: '70%'
+        }}
+      >
+        <Box
+          sx={{
+            backgroundColor: bubbleBg,
+            borderRadius: '6px',
+            ...(isLeft ? { borderTopLeftRadius: 0 } : { borderTopRightRadius: 0 }),
+            px: '16px',
+            py: '10px'
+          }}
+        >
+          <Typography variant='body2' sx={{ color: bubbleTextColor }}>
+            미리보기가 지원되지 않는 파일 형식입니다.
+          </Typography>
+        </Box>
+        <IconButton
+          sx={{
+            backgroundColor: 'background.paper',
+            flexShrink: 0,
+            color: 'primary.main',
+            '& i': { fontSize: '18px' }
+          }}
+          onClick={() => {
+            console.log('messageType: ', message.messageType)
+          }}
+        >
+          <i className='tabler-download' />
+        </IconButton>
+      </Box>
+      {renderTimeRow()}
+    </Box>
   )
 
   //* 메시지 타입에 따른 렌더링
@@ -343,10 +356,7 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
               />
               {url && (
                 <>
-                  <Typography
-                    variant='body2'
-                    sx={{ color: bubbleTextColor, opacity: 0.9, wordBreak: 'break-word', mt: '10px' }}
-                  >
+                  <Typography variant='body2' sx={{ color: bubbleTextColor, wordBreak: 'break-word', mt: '10px' }}>
                     {url}
                   </Typography>
                 </>
@@ -399,7 +409,7 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
                 </video>
               </Box>
               <Box sx={{ width: 300, maxWidth: '100%', mt: '10px' }}>
-                <Typography variant='body2' sx={{ color: bubbleTextColor, opacity: 0.9, wordBreak: 'break-word' }}>
+                <Typography variant='body2' sx={{ color: bubbleTextColor, wordBreak: 'break-word' }}>
                   {url}
                 </Typography>
               </Box>
@@ -441,7 +451,7 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
           {url ? (
             <>
               <Divider sx={{ my: 1, borderColor: isLeft ? 'grey.300' : 'rgba(255,255,255,0.2)' }} />
-              <Typography variant='body2' sx={{ color: bubbleTextColor, opacity: 0.9, wordBreak: 'break-word' }}>
+              <Typography variant='body2' sx={{ color: bubbleTextColor, wordBreak: 'break-word' }}>
                 {url}
               </Typography>
             </>

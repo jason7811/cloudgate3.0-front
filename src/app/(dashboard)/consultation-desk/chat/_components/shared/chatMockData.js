@@ -43,6 +43,22 @@ const ChatMockData = {
       isNewMessage: false
     },
     {
+      id: 26578226,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'AUDIO',
+      content: '{"url":"https://picsum.photos/300/200"}',
+      gnbs: [],
+      senderType: 'USER',
+      senderId: 2328897,
+      senderName: '홍길동',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-29 14:05:00',
+      surveySendTiming: null,
+      isNewMessage: false
+    },
+    {
       id: 26576650,
       brandId: 4,
       brandName: '클라우드게이트',

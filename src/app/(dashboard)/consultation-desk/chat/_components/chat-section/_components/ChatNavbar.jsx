@@ -7,6 +7,8 @@ import Chip from '@mui/material/Chip'
 import { useRef, useState } from 'react'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
+import { getChannelIcon } from '../../shared/util'
+
 const ChatNavbarButton = ({ icon, onClick }) => {
   return (
     <IconButton sx={{ padding: '7px !important' }} onClick={onClick}>
@@ -22,6 +24,7 @@ const ChatNavbar = ({ containerWidth, customer = {} }) => {
   const customerName = customer.name
   const customerPhone = customer.phoneNumber || '-'
   const userKey = customer.userKey || '-'
+  const channelIcon = getChannelIcon(customer.channelName) || null
 
   return (
     <Box
@@ -36,10 +39,12 @@ const ChatNavbar = ({ containerWidth, customer = {} }) => {
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
         <Box
+          component='img'
+          src={channelIcon}
+          alt={customer.channelName}
           sx={{
             display: 'flex',
             gap: '4px',
-            p: '14px',
             borderRadius: '50%',
             backgroundColor: 'customColors.chatBg',
             width: '38px',

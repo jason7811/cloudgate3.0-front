@@ -21,7 +21,7 @@ import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 import NoContentCard from '@/components/cards/NoContentCard/NoContentCard'
 
 // Redux Imports
-import { selectedEvent, selectedDate, setCurrentMonth, deleteEvent, filterEvents } from '@store/calendar'
+import { selectedEvent, selectedDate, setCurrentMonth } from '@store/calendar'
 
 // Utils Imports
 import {
@@ -86,19 +86,6 @@ const EventList = ({ handleAddEventSidebarToggle, onDeleteRequest }) => {
     setDeleteConfirmOpen(true)
   }
 
-  // const handleDeleteConfirm = buttonName => {
-  //   setDeleteConfirmOpen(false)
-
-  //   if (buttonName === 'ok') {
-  //     // 삭제동작을 여기서 바로 할지 상위로 올려서 처리할지 고민
-  //     selectedEventIds.forEach(eventId => {
-  //       dispatch(deleteEvent(eventId))
-  //     })
-  //     dispatch(filterEvents())
-  //     setSelectedEventIds([])
-  //     setDeleteSuccessOpen(true)
-  //   }
-  // }
   const handleDeleteConfirm = buttonName => {
     setDeleteConfirmOpen(false)
 
@@ -107,10 +94,6 @@ const EventList = ({ handleAddEventSidebarToggle, onDeleteRequest }) => {
       setSelectedEventIds([])
     }
   }
-
-  // const handleDeleteSuccessClose = () => {
-  //   setDeleteSuccessOpen(false)
-  // }
 
   // 이벤트 클릭 핸들러
   const handleEventClick = (event, e) => {

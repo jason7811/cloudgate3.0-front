@@ -17,7 +17,7 @@ import EventList from './work-schedule-form/EventList'
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 
 /* Slice Imports */
-import { setEventsFromApi, addEvent, updateEvent } from '@/store/calendar'
+import { setEventsFromApi, addEvent, updateEvent, deleteEvent, filterEvents } from '@/store/calendar'
 
 /* brand API Imports */
 import api from '@/api/brandApi'
@@ -35,6 +35,10 @@ const WorkScheduleForm = ({ workSchedule }) => {
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
 
+  const [failRegisterDialogMsg, setFailRegisterDialogMsg] = useState(
+    '휴무/근무일이 등록되지 않았습니다.\n다시 확인하고 등록해주세요.'
+  )
+
   const convertApiToCalendarEvent = useCallback(
     item => ({
       id: String(item.id),
@@ -47,12 +51,11 @@ const WorkScheduleForm = ({ workSchedule }) => {
     []
   )
 
-  // useEffect(() => {
-  //   if (workSchedule) {
-  //     console.log('workSchedule', workSchedule)
-  //     console.log('calendarStore', calendarStore)
-  //   }
-  // }, [workSchedule])
+  useEffect(() => {
+    if (failRegisterDialogOpen) {
+      console.log('failRegisterDialogMsg updated ->', failRegisterDialogMsg)
+    }
+  }, [failRegisterDialogMsg, failRegisterDialogOpen])
 
   useEffect(() => {
     if (!workSchedule || !Array.isArray(workSchedule)) return
@@ -104,17 +107,6 @@ const WorkScheduleForm = ({ workSchedule }) => {
     const dd = String(date.getDate()).padStart(2, '0')
     return `${yyyy}-${mm}-${dd}`
   }
-
-  // const deleteEvent = async id => {
-  //   try {
-  //     const res = await api.brandManagement().deleteWorkdayManagement(id)
-  //     if (res.status === 200) {
-  //       setSuccessDialogOpen(true)
-  //     }
-  //   } catch (e) {
-  //     console.log(e)
-  //   }
-  // }
 
   const addCalendarEvent = async (action, payload) => {
     // 취소 버튼인 경우
@@ -177,8 +169,11 @@ const WorkScheduleForm = ({ workSchedule }) => {
         setAddEventSidebarOpen(false)
       }
     } catch (error) {
+      if (error.code === 'PAST_DATES_CAN_NOT_BE_CREATED') {
+      }
+      setFailRegisterDialogMsg(error.message)
       setFailRegisterDialogOpen(true)
-      console.error('[addCalendarEvent] 일정 저장 실패', error)
+      console.log('[addCalendarEvent] 일정 저장 실패. failRegisterDialogMsg ->', failRegisterDialogMsg)
     }
   }
 
@@ -199,7 +194,7 @@ const WorkScheduleForm = ({ workSchedule }) => {
         .deleteWorkdayManagement(Data)
         .then(res => {
           try {
-            console.log('res.data ->', res.data)
+            // console.log('res.data ->', res.data)
             selectedIds.forEach(id => {
               dispatch(deleteEvent(id))
             })
@@ -214,11 +209,11 @@ const WorkScheduleForm = ({ workSchedule }) => {
           }
         })
         .catch(err => {
-          console.error('CounselNotice 항목 삭제 error ->', err)
+          console.log('CounselNotice 항목 삭제 error ->', err)
         })
       // setDeleteSuccessOpen(true)
     } catch (error) {
-      console.error('[handleDeleteEvents] 삭제 실패', error)
+      console.log('[handleDeleteEvents] 삭제 실패', error)
       setFailRegisterDialogOpen(true)
     }
   }

@@ -26,10 +26,11 @@ const WorkScheduleForm = ({ workSchedule }) => {
   const dispatch = useDispatch()
   const calendarStore = useSelector(state => state.calendarReducer)
 
+  const [isCreate, setIsCreate] = useState('create')
   const [addEventSidebarOpen, setAddEventSidebarOpen] = useState(false) // 이벤트 등록/수정 다이어로그
   const [successDialogOpen, setSuccessDialogOpen] = useState(false) // 등록 성공
   const [failRegisterDialogOpen, setFailRegisterDialogOpen] = useState(false) // 등록 실패
-  const [isCreate, setIsCreate] = useState('create')
+  const [deleteSuccessOpen, setDeleteSuccessOpen] = useState(false)
 
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
@@ -46,13 +47,12 @@ const WorkScheduleForm = ({ workSchedule }) => {
     []
   )
 
-  useEffect(() => {
-    if (workSchedule) {
-      console.log('workSchedule', workSchedule)
-      console.log('calendarStore', calendarStore)
-      // item.isWorkingStatus ? '근무' : '휴무'
-    }
-  }, [workSchedule])
+  // useEffect(() => {
+  //   if (workSchedule) {
+  //     console.log('workSchedule', workSchedule)
+  //     console.log('calendarStore', calendarStore)
+  //   }
+  // }, [workSchedule])
 
   useEffect(() => {
     if (!workSchedule || !Array.isArray(workSchedule)) return
@@ -88,6 +88,15 @@ const WorkScheduleForm = ({ workSchedule }) => {
     }
   }
 
+  const toHHmmss = time => {
+    if (!time) return null
+    // 이미 HH:mm:ss 인 경우 그대로 반환
+    if (/^\d{2}:\d{2}:\d{2}$/.test(time)) return time
+    // HH:mm → HH:mm:00
+    if (/^\d{2}:\d{2}$/.test(time)) return `${time}:00`
+    return time
+  }
+
   const formatDateLocal = date => {
     if (!(date instanceof Date)) return ''
     const yyyy = date.getFullYear()
@@ -96,20 +105,20 @@ const WorkScheduleForm = ({ workSchedule }) => {
     return `${yyyy}-${mm}-${dd}`
   }
 
-  const handleSuccessDialogClose = () => {
-    setSuccessDialogOpen(false)
-  }
-
-  const handleFailDialogClose = () => {
-    setFailRegisterDialogOpen(false)
-  }
+  // const deleteEvent = async id => {
+  //   try {
+  //     const res = await api.brandManagement().deleteWorkdayManagement(id)
+  //     if (res.status === 200) {
+  //       setSuccessDialogOpen(true)
+  //     }
+  //   } catch (e) {
+  //     console.log(e)
+  //   }
+  // }
 
   const addCalendarEvent = async (action, payload) => {
-    // console.log('[addCalendarEvent] payload -> ', payload)
-
-    // 취소 버튼인 경우 → 아무 것도 하지 않음
+    // 취소 버튼인 경우
     if (action === 'cancel') {
-      console.log('[addCalendarEvent] cancel')
       setIsCreate('create')
       setAddEventSidebarOpen(!addEventSidebarOpen)
       return
@@ -129,13 +138,10 @@ const WorkScheduleForm = ({ workSchedule }) => {
         day,
         description: payload?.event?.extendedProps?.content || '',
         isWorkingStatus: payload?.event?.extendedProps?.calendar === '근무일',
-        startTime: payload?.event?.extendedProps?.startTime || null,
-        endTime: payload?.event?.extendedProps?.endTime || null
+        startTime: toHHmmss(payload?.event?.extendedProps?.startTime) || null,
+        endTime: toHHmmss(payload?.event?.extendedProps?.endTime) || null
       }
     }
-
-    // console.log('[addCalendarEvent] 2222 payload -> ', payload)
-    console.log('[addCalendarEvent] apiPayload', apiPayload)
 
     try {
       if (action === 'create') {
@@ -176,6 +182,59 @@ const WorkScheduleForm = ({ workSchedule }) => {
     }
   }
 
+  const handleDeleteEvents = async selectedIds => {
+    // console.log('삭제할 이벤트 selectedIds ->', selectedIds)
+    if (!selectedIds || selectedIds.length === 0) return
+
+    try {
+      const idsString = selectedIds.join(',')
+      const Data = {
+        sendData: {
+          brandId,
+          scheduleIds: idsString
+        }
+      }
+      api
+        .brandManagement()
+        .deleteWorkdayManagement(Data)
+        .then(res => {
+          try {
+            console.log('res.data ->', res.data)
+            selectedIds.forEach(id => {
+              dispatch(deleteEvent(id))
+            })
+
+            dispatch(filterEvents())
+            setDeleteSuccessOpen(true)
+            // TODO:  scheduleIds: idsString reducer 갱신
+            // if (res.data === 'OK') setDeleteSuccessOpen(true)
+          } catch (e) {
+            setFailRegisterDialogOpen(true)
+            console.log(e)
+          }
+        })
+        .catch(err => {
+          console.error('CounselNotice 항목 삭제 error ->', err)
+        })
+      // setDeleteSuccessOpen(true)
+    } catch (error) {
+      console.error('[handleDeleteEvents] 삭제 실패', error)
+      setFailRegisterDialogOpen(true)
+    }
+  }
+
+  const handleSuccessDialogClose = () => {
+    setSuccessDialogOpen(false)
+  }
+
+  const handleFailDialogClose = () => {
+    setFailRegisterDialogOpen(false)
+  }
+
+  const handleDeleteSuccessClose = () => {
+    setDeleteSuccessOpen(false)
+  }
+
   return (
     <BaseCard sx={{ height: '700px', display: 'flex', flexDirection: 'column' }}>
       <BaseCardContent sx={{ paddingBottom: 4, borderBottom: '1px solid var(--border-color)' }}>
@@ -200,14 +259,17 @@ const WorkScheduleForm = ({ workSchedule }) => {
           <CalendarWrapper handleAddEventSidebarToggle={calendarControlHandeler} />
         </Box>
         <Box sx={{ flex: '1', display: 'flex', flexDirection: 'column', height: '100%' }}>
-          <EventList handleAddEventSidebarToggle={() => setAddEventSidebarOpen(!addEventSidebarOpen)} />
+          <EventList
+            handleAddEventSidebarToggle={() => setAddEventSidebarOpen(!addEventSidebarOpen)}
+            onDeleteRequest={handleDeleteEvents}
+          />
         </Box>
       </Box>
 
       <AddEventDialog
-        dispatch={dispatch}
-        calendarStore={calendarStore}
         addEventSidebarOpen={addEventSidebarOpen}
+        dispatch={dispatch} // reducer 갱신을 위한 dispatch
+        calendarStore={calendarStore}
         handleAddEventSidebarToggle={addCalendarEvent}
       />
       {/* 등록/수정 완료 알림 */}
@@ -223,11 +285,18 @@ const WorkScheduleForm = ({ workSchedule }) => {
       {/* TODO: 근무일 등록 실패  다이얼로그 없음 */}
       <AlertTwc
         title=''
-        message='휴무/근무일이 등록이 되지 않았습니다.<br/>다시 확인하고 등록해주세요.'
+        message='휴무/근무일이 등록이 되지 않았습니다.\n다시 확인하고 등록해주세요.'
         isOpen={failRegisterDialogOpen}
         useCancel={false}
         setButton={{ name: '확인', color: 'primary' }}
         callbackAlertEvent={handleFailDialogClose}
+      />
+
+      {/* 근무일 삭제 성공 메시지 */}
+      <AlertTwc
+        message='휴무/근무일이 삭제되었습니다.'
+        isOpen={deleteSuccessOpen}
+        callbackAlertEvent={handleDeleteSuccessClose}
       />
     </BaseCard>
   )

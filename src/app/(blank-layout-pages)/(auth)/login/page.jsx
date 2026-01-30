@@ -1,5 +1,6 @@
 // MUI Imports
 import Box from '@mui/material/Box'
+import { Suspense } from 'react'
 
 // Component Imports
 import LoginCard from './_components/LoginCard'
@@ -15,7 +16,9 @@ const LoginPage = () => {
 
   return (
     <Box className='content-center'>
-      <LoginCard mode={mode} />
+      <Suspense fallback={<Box className='content-center'>Loading...</Box>}>
+        <LoginCard mode={mode} />
+      </Suspense>
     </Box>
   )
 }

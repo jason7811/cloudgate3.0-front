@@ -9,7 +9,7 @@ import { ToastContainer } from '@/app/_provider/container'
 import ThemeProvider from '@/components/_template/theme'
 import { store } from '@/store'
 
-export default function AppProviders({ children, direction, systemMode, settingsCookie, mode }) {
+export default function ClientProviders({ children, direction, systemMode, settingsCookie, mode }) {
   return (
     <ReduxProvider store={store}>
       <SettingsProvider settingsCookie={settingsCookie} mode={mode}>

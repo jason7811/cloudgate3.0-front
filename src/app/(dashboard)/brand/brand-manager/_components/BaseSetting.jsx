@@ -41,15 +41,15 @@ function BaseSetting() {
   const [basicInfo, setBasicInfo] = useState({})
   // 상담 운영 일정
   const [workingScheduleInfo, setWorkingScheduleInfo] = useState({})
+
+  // 휴무/근무일 관리
+  const [workSchedule, setWorkSchedule] = useState([])
+
   // 상담 대기 안내 설정
   const [waitingGuide, setWaitingGuide] = useState(false)
 
-  // 휴무/근무일 관리
-
   // 고객 본인 인증 설정
   const [customerAuth, setCustomerAuth] = useState({})
-
-  // 지점 삭제
 
   const mapApiScheduleToForm = apiSchedules => {
     if (!Array.isArray(apiSchedules)) return []
@@ -94,7 +94,7 @@ function BaseSetting() {
         const auth = data.authentication
 
         setBaseSetting(res.data)
-        console.log('진입해서 처음 치는 api 응답값 baseSetting : ', res.data)
+        // console.log('진입해서 처음 치는 api 응답값 baseSetting : ', res.data)
 
         // 기본 설정
         setBasicInfo({
@@ -144,10 +144,11 @@ function BaseSetting() {
           workingScheduleValid: !(overtimeInfo.overtimeForwardDTO?.USE_OVERTIME_FORWARD_MESSAGE ?? false)
         })
 
+        // 휴무 근무일 관리
+        setWorkSchedule(data.scheduleManagementDTOs ?? [])
+
         // 상담 대기 안내 설정
         setWaitingGuide(data.waitingMessageSend ?? false)
-
-        // 휴무 근무일 관리
 
         // 고객 본인 인증 설정
         const channelAllowInfo = {
@@ -200,7 +201,7 @@ function BaseSetting() {
       <GeneralSettingForm baseData={basicInfo} />
       <ConsultingScheduleForm brandId={brandId} workSchedule={workingScheduleInfo} />
       <WaitingGuideForm waitingGuide={waitingGuide} />
-      <WorkScheduleForm workSchedule={baseSetting.workSchedule} />
+      <WorkScheduleForm workSchedule={workSchedule} />
       <VertificationSettingForm customerAuth={customerAuth} />
       <DeleteBrandForm />
     </Grid>

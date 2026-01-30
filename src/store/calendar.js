@@ -38,8 +38,8 @@ const convertToFullCalendarFormat = eventData => {
 const convertedEvents = events.map(convertToFullCalendarFormat)
 
 const initialState = {
-  events: convertedEvents,
-  filteredEvents: convertedEvents,
+  events: [],
+  filteredEvents: [],
   selectedEvent: null,
   selectedDate: null,
   selectedCalendars: ['전체', '근무일', '휴무일'],
@@ -64,29 +64,17 @@ export const calendarSlice = createSlice({
       state.filteredEvents = filterEventsUsingCheckbox(state.events, state.selectedCalendars)
     },
     addEvent: (state, action) => {
-      const newEvent = { ...action.payload, id: `${parseInt(state.events[state.events.length - 1]?.id ?? '0') + 1}` }
-
-      state.events.push(newEvent)
+      // payload는 이미 FullCalendar 형식
+      state.events.push(action.payload)
       state.filteredEvents = filterEventsUsingCheckbox(state.events, state.selectedCalendars)
     },
     updateEvent: (state, action) => {
-      state.events = state.events.map(event => {
-        if (action.payload._def && event.id === action.payload._def.publicId) {
-          return {
-            id: event.id,
-            url: action.payload._def.url,
-            title: action.payload._def.title,
-            allDay: action.payload._def.allDay,
-            end: action.payload._instance.range.end,
-            start: action.payload._instance.range.start,
-            extendedProps: action.payload._def.extendedProps
-          }
-        } else if (event.id === action.payload.id) {
-          return action.payload
-        } else {
-          return event
-        }
-      })
+      const index = state.events.findIndex(event => event.id === action.payload.id)
+
+      if (index !== -1) {
+        state.events[index] = action.payload
+      }
+
       state.filteredEvents = filterEventsUsingCheckbox(state.events, state.selectedCalendars)
     },
     deleteEvent: (state, action) => {
@@ -142,9 +130,16 @@ export const calendarSlice = createSlice({
     filterAllCalendarLabels: (state, action) => {
       state.selectedCalendars = action.payload ? ['전체', '근무일', '휴무일'] : []
       state.filteredEvents = filterEventsUsingCheckbox(state.events, state.selectedCalendars)
+    },
+    setEventsFromApi: (state, action) => {
+      const convertedEvents = action.payload.map(convertToFullCalendarFormat)
+
+      state.events = convertedEvents
+      state.filteredEvents = filterEventsUsingCheckbox(convertedEvents, state.selectedCalendars)
     }
   }
 })
+
 export const {
   filterEvents,
   addEvent,
@@ -154,6 +149,7 @@ export const {
   selectedDate,
   setCurrentMonth,
   filterCalendarLabel,
-  filterAllCalendarLabels
+  filterAllCalendarLabels,
+  setEventsFromApi
 } = calendarSlice.actions
 export default calendarSlice.reducer

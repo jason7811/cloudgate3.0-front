@@ -30,6 +30,14 @@ const api = {
       // 휴무/근무일 관리 저장
       saveWorkdayManagement: data =>
         authRequest.patch(`/api/v3/brands/${data.brandId}/schedule-managements`, { params: data.sendData }),
+      // 휴일/근무일 일정 추가
+      addWorkdayManagement: data =>
+        authRequest.post(`/api/v3/brands/${data.brandId}/schedule-managements`, data.sendData),
+      // 휴일/근무일 일정 수정
+      updateWorkdayManagement: data =>
+        authRequest.patch(`/api/v2/schedule-managements/${data.scheduleId}`, data.sendData),
+      // 휴일/근무일 일정 삭제
+      deleteWorkdayManagement: data => authRequest.delete(`/api/v2/schedule-managements`, { params: data.sendData }),
 
       // 상담 대기 안내 설정 저장 OK
       saveWaitNoticeSettings: data =>

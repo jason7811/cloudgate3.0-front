@@ -81,7 +81,7 @@ const ConsultingScheduleForm = ({ brandId, workSchedule }) => {
   }
 
   useEffect(() => {
-    console.log('workSchedule ->', workSchedule)
+    // console.log('workSchedule ->', workSchedule)
     if (workSchedule) {
       setSchedules(workSchedule.workingScheduleList ?? defaultSchedule)
       setCounselRegistration(workSchedule.outOfWorkingStatus ? 'true' : 'false')
@@ -97,7 +97,7 @@ const ConsultingScheduleForm = ({ brandId, workSchedule }) => {
 
     const workingScheduleViews = []
 
-    // 1️⃣ 요일별 근무시간
+    // 요일별 근무시간
     schedules.forEach(schedule => {
       if (!schedule.days) return
 
@@ -117,11 +117,10 @@ const ConsultingScheduleForm = ({ brandId, workSchedule }) => {
       })
     })
 
-    // 2️⃣ 점심시간 (LUNCH)
+    // 점심시간 (LUNCH)
     if (workSchedule.lunch?.enabled) {
       const { startTime, endTime } = workSchedule.lunch
 
-      // 방어 로직 (운영 안정성)
       if (startTime && endTime) {
         workingScheduleViews.push({
           workingType: 'LUNCH',
@@ -131,7 +130,7 @@ const ConsultingScheduleForm = ({ brandId, workSchedule }) => {
       }
     }
 
-    // 3️⃣ payload 구성
+    // payload 구성
     const sendData = {
       brandId,
       outOfWorkingStatus: counselRegistration === 'true' ? true : (false ?? false),

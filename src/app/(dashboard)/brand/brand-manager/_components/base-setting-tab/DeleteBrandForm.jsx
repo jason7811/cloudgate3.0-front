@@ -43,7 +43,7 @@ const DeleteBrandForm = () => {
       .brandManagement()
       .checkActiveChatRoom(Data)
       .then(res => {
-        console.log('res.data ->', res.data)
+        // console.log('res.data ->', res.data)
         try {
           if (res.data.exists) {
             setDisableDialogOpen(true)

@@ -120,20 +120,13 @@ const AddAssistantDialog = ({ isOpen, callbackClose, brandId, aiFaqAssistantData
         .then(res => {
           if (res.status !== 200) {
             setFailRegisterDialogOpen(true)
-            // this.$alertMsg(
-            //   '파일 데이터 또는 파일 형식 오류로<br />등록이 되지 않았습니다.<br />다시 확인하고 등록해 주세요.'
-            // )
           } else {
-            // 2. 성공 시에만 성공 다이얼로그
             setSuccessDialogOpen(true)
           }
         })
         .catch(err => console.log('어시스턴트 삭제 실패:', err))
     } catch (error) {
       console.log('어시스턴트 삭제 실패:', error)
-
-      // 실패 안내 UI (toast, alert 등)
-      // setErrorDialogOpen(true)
     } finally {
       // 3. 모든 처리 이후 상태 정리
       setUploadedFile(null)
@@ -144,6 +137,14 @@ const AddAssistantDialog = ({ isOpen, callbackClose, brandId, aiFaqAssistantData
 
   const handleSuccessDialogClose = () => {
     setSuccessDialogOpen(false)
+  }
+
+  const handleWarrningDialogClose = () => {
+    setWarrningDialogOpen(false)
+  }
+
+  const handleFailDialogClose = () => {
+    setFailRegisterDialogOpen(false)
   }
 
   return (
@@ -232,7 +233,7 @@ const AddAssistantDialog = ({ isOpen, callbackClose, brandId, aiFaqAssistantData
           isOpen={warrningDialogOpen}
           useCancel={false}
           setButton={{ name: '확인', color: 'primary' }}
-          callbackAlertEvent={handleSuccessDialogClose}
+          callbackAlertEvent={handleWarrningDialogClose}
         />
 
         {/* 등록 실패 (파일오류 등) */}
@@ -242,7 +243,7 @@ const AddAssistantDialog = ({ isOpen, callbackClose, brandId, aiFaqAssistantData
           isOpen={failRegisterDialogOpen}
           useCancel={false}
           setButton={{ name: '확인', color: 'primary' }}
-          callbackAlertEvent={handleSuccessDialogClose}
+          callbackAlertEvent={handleFailDialogClose}
         />
       </Dialog>
     </>

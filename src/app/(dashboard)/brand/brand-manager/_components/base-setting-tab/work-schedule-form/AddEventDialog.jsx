@@ -25,14 +25,8 @@ import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import AppReactDatepicker from '@/components/utils/Calendar/AppReactDatepicker'
 import DoubleSelect from '@/components/forms/CustomSelect/DoubleSelect'
 
-// Slice Imports
-import { addEvent, deleteEvent, updateEvent, selectedEvent, filterEvents } from '@store/calendar'
-
 // Formatter Imports
 import { generateTimeOptions } from '@utils/formatters'
-
-// Vars
-const capitalize = string => string && string[0].toUpperCase() + string.slice(1)
 
 // 시간 옵션 생성 (00:00 ~ 23:45, 15분 단위)
 const timeOptions = generateTimeOptions({ interval: 15 })
@@ -122,49 +116,34 @@ const AddEventDialog = props => {
     }
   }, [setValue, calendarStore.selectedEvent, calendarStore.selectedDate])
 
-  const handleSidebarClose = () => {
+  const resetDialogUI = () => {
     clearErrors()
-    dispatch(selectedEvent(null))
-    handleAddEventSidebarToggle()
     setTimeMenuAnchor(null)
     setTimeMenuOpen(false)
   }
 
   const onSubmit = data => {
-    // 날짜가 없으면 오늘 날짜로 설정
-    const eventDate = values.date || new Date()
-
+    const eventDate = new Date(values.date || new Date())
     eventDate.setHours(0, 0, 0, 0)
 
     const modifiedEvent = {
-      url: '',
       title: values.calendar === '근무일' ? '근무일' : '휴무일',
+      start: eventDate,
       end: eventDate,
       allDay: true,
-      start: eventDate,
       extendedProps: {
-        calendar: capitalize(values.calendar),
-        content: data.content || undefined
+        calendar: values.calendar,
+        startTime: values.calendar === '근무일' ? values.startTime : null,
+        endTime: values.calendar === '근무일' ? values.endTime : null,
+        content: data.content?.trim() || ''
       }
     }
 
-    // 근무일인 경우에만 시간 추가
-    if (values.calendar === '근무일') {
-      modifiedEvent.extendedProps.startTime = values.startTime
-      modifiedEvent.extendedProps.endTime = values.endTime
-    }
+    resetDialogUI()
 
-    if (
-      calendarStore.selectedEvent === null ||
-      (calendarStore.selectedEvent !== null && !calendarStore.selectedEvent.title.length)
-    ) {
-      dispatch(addEvent(modifiedEvent))
-    } else {
-      dispatch(updateEvent({ ...modifiedEvent, id: calendarStore.selectedEvent.id }))
-    }
-
-    dispatch(filterEvents())
-    handleSidebarClose()
+    handleAddEventSidebarToggle(isEditMode ? 'update' : 'create', {
+      event: modifiedEvent
+    })
   }
 
   const handleTimeMenuToggle = event => {
@@ -210,10 +189,18 @@ const AddEventDialog = props => {
   const RenderDialogFooter = () => {
     return (
       <>
-        <Button variant='tonal' color='secondary' onClick={handleSidebarClose}>
+        <Button
+          name='cancel'
+          variant='tonal'
+          color='secondary'
+          onClick={() => {
+            resetDialogUI()
+            handleAddEventSidebarToggle('cancel')
+          }}
+        >
           취소
         </Button>
-        <Button type='submit' variant='contained' disabled={isEditMode && !hasChanges}>
+        <Button name='ok' type='submit' variant='contained' disabled={isEditMode && !hasChanges}>
           {isEditMode ? '수정' : '등록'}
         </Button>
       </>
@@ -231,7 +218,10 @@ const AddEventDialog = props => {
       maxWidth='sm' // 650px
       fullWidth
       open={addEventSidebarOpen}
-      onClose={handleSidebarClose}
+      onClose={() => {
+        resetDialogUI()
+        handleAddEventSidebarToggle('cancel')
+      }}
       TransitionComponent={Fade}
     >
       <form onSubmit={handleSubmit(onSubmit)} autoComplete='off'>

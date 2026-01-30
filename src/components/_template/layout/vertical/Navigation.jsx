@@ -29,6 +29,7 @@ import CustomAutocomplete from '@core/components/mui/Autocomplete'
 // Data Imports
 import { setAgentAuthority } from '@/store/workplaceSlice'
 import api from '@/api'
+import secureLocalStorage from 'react-secure-storage'
 
 const StyledBoxForShadow = styled('div')(({ theme }) => ({
   top: 60,
@@ -125,7 +126,14 @@ const Navigation = props => {
         if (payload) {
           try {
             dispatch(setAgentAuthority(payload))
-            localStorage.setItem('agent-authority', JSON.stringify(payload))
+            try {
+              secureLocalStorage.setItem('agent-authority', JSON.stringify(payload))
+            } catch (e) {
+              // fallback
+              try {
+                localStorage.setItem('agent-authority', JSON.stringify(payload))
+              } catch (_) {}
+            }
           } catch (e) {
             console.error('Navigation: setAgentAuthority failed ->', e)
           }

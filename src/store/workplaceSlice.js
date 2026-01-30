@@ -1,5 +1,6 @@
 // store/workplaceSlice.js
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+import secureLocalStorage from 'react-secure-storage'
 
 const initialState = {
   authority: {
@@ -32,7 +33,16 @@ export const getMyMenu = createAsyncThunk(
 
       const res = rs.data
 
-      localStorage.setItem('agent-authority', JSON.stringify(res))
+      if (typeof window !== 'undefined' && res) {
+        try {
+          secureLocalStorage.setItem('agent-authority', JSON.stringify(res))
+        } catch (e) {
+          // fallback to localStorage if secure storage fails
+          try {
+            localStorage.setItem('agent-authority', JSON.stringify(res))
+          } catch (_) {}
+        }
+      }
 
       return res
     } catch (e) {

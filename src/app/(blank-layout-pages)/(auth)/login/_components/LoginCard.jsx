@@ -46,6 +46,7 @@ import {
 import { writeSavedId, readSavedId } from '@/utils/storage/authStorage'
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 import { getErrorMessage } from '@/utils/errors/error-code'
+import secureLocalStorage from 'react-secure-storage'
 
 /**
  * Constants
@@ -134,13 +135,18 @@ export default function LoginCard() {
         console.log('=== 로그인 후 Menus API 호출 성공 ===')
         console.log('Menus 데이터:', menusResponse.data)
 
-        // Vue와 동일하게 localStorage에 저장
+        // 암호화된 저장소에 저장 (fallback: localStorage)
         if (typeof window !== 'undefined' && menusResponse.data) {
           try {
-            localStorage.setItem('agent-authority', JSON.stringify(menusResponse.data))
-            console.log('agent-authority가 localStorage에 저장되었습니다.')
+            secureLocalStorage.setItem('agent-authority', JSON.stringify(menusResponse.data))
+            console.log('agent-authority가 secureLocalStorage에 저장되었습니다.')
           } catch (e) {
-            console.error('localStorage 저장 실패:', e)
+            try {
+              localStorage.setItem('agent-authority', JSON.stringify(menusResponse.data))
+              console.log('agent-authority가 localStorage에 저장되었습니다.')
+            } catch (err) {
+              console.error('localStorage 저장 실패:', err)
+            }
           }
         }
       } catch (menusError) {
@@ -300,9 +306,13 @@ export default function LoginCard() {
 
             if (typeof window !== 'undefined' && menusResponse.data) {
               try {
-                localStorage.setItem('agent-authority', JSON.stringify(menusResponse.data))
+                secureLocalStorage.setItem('agent-authority', JSON.stringify(menusResponse.data))
               } catch (e) {
-                console.error('localStorage 저장 실패:', e)
+                try {
+                  localStorage.setItem('agent-authority', JSON.stringify(menusResponse.data))
+                } catch (err) {
+                  console.error('localStorage 저장 실패:', err)
+                }
               }
             }
           } catch (menusError) {

@@ -11,6 +11,7 @@ import { jwtDecode } from 'jwt-decode'
 import api from '@/api'
 import { userInfo } from '@/store/userInfoSlice'
 import { authState, setLoading } from '@/store/authStateSlice'
+import { setAgentAuthority } from '@/store/workplaceSlice'
 
 /**
  * 인증 관련 액션을 제공하는 커스텀 훅
@@ -92,6 +93,14 @@ export const useAuth = () => {
       // 로컬 스토리지에서 토큰 제거
       secureLocalStorage.removeItem('token')
       secureLocalStorage.removeItem('refreshToken')
+      // 로컬스토리지에 저장된 권한 정보 제거
+      try {
+        secureLocalStorage.removeItem('agent-authority')
+      } catch (e) {
+        try {
+          localStorage.removeItem('agent-authority')
+        } catch (_) {}
+      }
 
       // case 1 : 토큰 에러로 인한 로그아웃
       if (type === 'tokenError') {
@@ -109,6 +118,15 @@ export const useAuth = () => {
       else {
         // Redux 상태 초기화
         dispatch(userInfo(null))
+        // workplace 권한 초기화
+        dispatch(
+          setAgentAuthority({
+            accountId: null,
+            brandInfos: [],
+            menus: {},
+            workplace: {}
+          })
+        )
         dispatch(authState(null))
         dispatch(setLoading(false))
 

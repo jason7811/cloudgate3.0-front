@@ -5,6 +5,7 @@ import Avatar from '@mui/material/Avatar'
 import Divider from '@mui/material/Divider'
 import StatusMessage, { STATUS_MESSAGE_TYPES } from './StatusMessage'
 import { formatDate } from '../../shared/format'
+import { Button } from '@mui/material'
 
 // messageType = {CONNECT, HOLD, END, TAKE_OVER, AUTO_CLOSE} => alertBar (START는 제외)
 const ALERTBAR_MESSAGE_TYPES = new Set(['CONNECT', 'HOLD', 'END', 'TAKE_OVER', 'AUTO_CLOSE'])
@@ -448,8 +449,59 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
         </Container>
       )
     }
+
+    case 'COMBINATION': {
+      const combinationText = content?.text ?? ''
+      const combinationButtons = content?.buttons ?? []
+      return (
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            flexDirection: 'column',
+            gap: '12px',
+            minWidth: '192px',
+            maxWidth: '338px',
+            backgroundColor: bubbleBg,
+            borderRadius: '6px',
+            borderTopRightRadius: 0,
+            px: '16px',
+            py: '10px'
+          }}
+        >
+          {combinationText && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%' }}>
+              <Typography variant='body2' sx={{ color: bubbleTextColor, whiteSpace: 'pre-wrap' }}>
+                {combinationText}
+              </Typography>
+            </Box>
+          )}
+          {combinationButtons.length > 0 && (
+            <div className='flex flex-col w-full gap-2'>
+              {combinationButtons.map((btn, idx) => (
+                <Button
+                  key={btn.code ?? idx}
+                  variant='contained'
+                  size='small'
+                  sx={{
+                    width: '100%',
+                    backgroundColor: 'white !important',
+                    '&:hover': { backgroundColor: 'grey.100 !important' },
+                    boxShadow: 'none !important',
+                    px: '12px'
+                  }}
+                >
+                  <Box component='span' sx={{ color: 'text.primary' }}>
+                    {btn.data ?? ''}
+                  </Box>
+                </Button>
+              ))}
+            </div>
+          )}
+        </Box>
+      )
+    }
     // 추후 구현
-    case 'COMBINATION':
     case 'AUDIO':
     case 'SCENARIO':
     case 'SURVEY':
@@ -472,6 +524,7 @@ const AgentAvatar = ({ message }) => {
   const brandName = message.brandName ?? message.brandName ?? ''
   const brandImage = message.brandImage ?? message.brandImageUrl
 
+  // 시스템 아바타
   if (isSystem) {
     return (
       <Avatar
@@ -489,6 +542,7 @@ const AgentAvatar = ({ message }) => {
     )
   }
 
+  // 지점 아바타 (이미지가 있는 경우)
   if (brandImage) {
     return (
       <Avatar
@@ -509,7 +563,7 @@ const AgentAvatar = ({ message }) => {
   }
 
   const initial = brandName ? String(brandName).trim().charAt(0).toUpperCase() : (message.senderName?.charAt(0) ?? '?')
-
+  // 지점 아바타 (이미지가 없는 경우: 지점명 첫 글자)
   return (
     <Avatar
       sx={{

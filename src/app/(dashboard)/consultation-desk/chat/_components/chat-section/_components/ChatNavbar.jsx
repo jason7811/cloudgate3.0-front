@@ -136,7 +136,7 @@ const ChatNavbar = ({ containerWidth, customer = {} }) => {
               <Divider variant='middle' flexItem sx={{ alignSelf: 'center', height: 'auto', mx: 4 }} />
             </div>
           )}
-          <MenuItem onClick={() => {}}>담당자 배분</MenuItem>
+          <MenuItem onClick={() => {}}>담당자 배정</MenuItem>
           <MenuItem onClick={() => {}}>상담 종료</MenuItem>
         </Menu>
       </Box>

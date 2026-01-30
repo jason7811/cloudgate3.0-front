@@ -26,6 +26,23 @@ const ChatMockData = {
   data: [
     // PHOTO - USER (고객이 이미지 전송)
     {
+      id: 26577336,
+      brandId: 4,
+      brandName: '클라우드게이트',
+      chatRoomId: 1619140300521,
+      messageType: 'COMBINATION',
+      content:
+        '{"buttons":[{"type":"TEXT","data":"클라우드게이트QA TALK 상담 분류","code":"3636"},{"type":"TEXT","data":"띄어쓰기없이상담분류입력하면줄바꿈이되나","code":"4140"},{"type":"TEXT","data":"길길길길길","code":"4145"},{"type":"TEXT","data":"지훈배분분류","code":"4146"},{"type":"TEXT","data":"형열배분분류","code":"4147"},{"type":"TEXT","data":"1","code":"9863"},{"type":"TEXT","data":"2","code":"9855"},{"type":"TEXT","data":"3","code":"9856"},{"type":"TEXT","data":"4","code":"9871"},{"type":"TEXT","data":"5","code":"9870"},{"type":"TEXT","data":"6","code":"9872"}],"text":"안녕하세요. 클라우드게이트QA입니다."}',
+      gnbs: [],
+      senderType: 'SYSTEM',
+      senderId: -1,
+      senderName: '시스템',
+      channelName: 'WEB_CHAT',
+      createDate: '2026-01-30 11:49:34',
+      surveySendTiming: null,
+      isNewMessage: false
+    },
+    {
       id: 26576650,
       brandId: 4,
       brandName: '클라우드게이트',

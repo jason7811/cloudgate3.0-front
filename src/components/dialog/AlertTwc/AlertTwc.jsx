@@ -19,7 +19,7 @@ import Dialog from '@mui/material/Dialog'
  * @param {function} callbackAlertEvent - 다이얼로그 이벤트 콜백 함수
  */
 const AlertTwc = props => {
-  const { title, message, isOpen, useCancel, setButton, callbackAlertEvent } = props
+  const { title, message, isOpen, useCancel, setButton, callbackAlertEvent, confirmDisabled } = props
 
   // Dialog 닫기 핸들러 (backdrop, escapeKeyDown 처리)
   const handleClose = (event, reason) => {
@@ -69,7 +69,13 @@ const AlertTwc = props => {
           </Button>
         )}
         {/* 확인 버튼 */}
-        <Button name='ok' variant='contained' color={setButton?.color || 'primary'} onClick={buttonClickHandler}>
+        <Button
+          name='ok'
+          variant='contained'
+          color={setButton?.color || 'primary'}
+          onClick={buttonClickHandler}
+          disabled={confirmDisabled}
+        >
           {setButton?.name || '확인'}
         </Button>
       </DialogActions>

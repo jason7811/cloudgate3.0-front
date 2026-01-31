@@ -8,6 +8,7 @@ import ChatSection from './_components/chat-section/ChatSection'
 import Navbar from './_components/navbar/Navbar'
 import RightMenu from './_components/right-menu/RightMenu'
 import { mockChatData, mockWaitData } from './_components/shared'
+import { commonLayoutClasses } from '@layouts/utils/layoutClasses'
 
 export default function ChatConsultationDeskPage() {
   const [rightMenuWidth, setRightMenuWidth] = useState(425)
@@ -95,19 +96,33 @@ export default function ChatConsultationDeskPage() {
   }
 
   return (
-    <Grid
-      container
-      flexDirection='column'
-      sx={{ gap: '24px' }}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseUp}
+    <Box
+      className={commonLayoutClasses.contentHeightFixed}
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        flex: 1,
+        minHeight: 0
+      }}
     >
-      <Grid size={12}>
-        <Navbar waitingChats={waitingChats} onChatStart={handleChatStart} />
-      </Grid>
+      <Grid
+        container
+        flexDirection='column'
+        sx={{ gap: '24px', flex: 1, minHeight: 0 }}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
+      >
+        <Grid size={12} sx={{ flexShrink: 0 }}>
+          <Navbar waitingChats={waitingChats} onChatStart={handleChatStart} />
+        </Grid>
 
-      <Grid container flexDirection='row' size={12} sx={{ height: '820px', flexWrap: 'nowrap', gap: '15px' }}>
+        <Grid
+          container
+          flexDirection='row'
+          size={12}
+          sx={{ flex: 1, minHeight: 0, flexWrap: 'nowrap', gap: '15px' }}
+        >
         <Grid sx={{ flexShrink: 0 }}>
           <LeftMenu allChatData={allChatData} />
         </Grid>
@@ -131,7 +146,8 @@ export default function ChatConsultationDeskPage() {
             <RightMenu />
           </Grid>
         </Grid>
+        </Grid>
       </Grid>
-    </Grid>
+    </Box>
   )
 }

@@ -20,6 +20,9 @@ const api = {
       // 기본 설정값 저장(패치) OK
       saveBrandSettings: data => authRequest.patch(`/api/v3/brands/${data.brandId}`, { params: data.sendData }),
 
+      // 티켓 ID 중복체크
+      checkDuplicateTid: data => authRequest.get(`/api/ticketBrand/symbol/${data.ticketSymbol}`),
+
       // 파일 업로드
       fileUpload: data => authMultiPartRequest.post('/api/external/fileUpload', { params: data.formData }),
 

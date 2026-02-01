@@ -22,7 +22,7 @@ function ChannelPageContent() {
   const brandId = searchParams.get('brandId')
 
   // 브랜드별 채널 데이터 가져오기
-  const channelData = getChannelData(brandId)
+  const channelData = getChannelData('6737')
 
   // 연동 완료된 채널
   const linkedChannels = channelData.filter(channel => channel.isLinked === true)

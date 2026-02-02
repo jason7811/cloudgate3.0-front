@@ -43,10 +43,13 @@ export const useScheduleForm = (initialSchedules = null) => {
     setSchedules(prev => prev.map(s => (s.id === scheduleId ? { ...s, ...updates } : s)))
   }
 
-  // 스케줄 추가
+  // 스케줄 추가 (API에서 id가 문자열(groupKey)로 올 수 있으므로, 새 id는 숫자로 고유 생성)
   const handleAddSchedule = () => {
     setSchedules(prev => {
-      const newId = Math.max(...prev.map(s => s.id), 0) + 1
+      const numericIds = prev
+        .map(s => s.id)
+        .filter(id => typeof id === 'number' && !Number.isNaN(id))
+      const newId = numericIds.length ? Math.max(...numericIds, 0) + 1 : 1
 
       return [
         ...prev,

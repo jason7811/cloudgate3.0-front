@@ -20,7 +20,7 @@ const channelDataByBrand = {
   6737: [
     {
       id: 1,
-      channelType: 'webchat', // 웹챗/챗봇
+      channelType: 'web_chat', // 웹챗/챗봇
       icon: '/images/icon/webchat_icon.svg',
       title: '웹챗/챗봇',
       isLinked: true, // 기본적으로 연동되어 있음
@@ -29,7 +29,7 @@ const channelDataByBrand = {
     },
     {
       id: 2,
-      channelType: 'message',
+      channelType: 'sms',
       icon: '/images/icon/message_icon.svg',
       title: '문자 메시지',
       isLinked: false,
@@ -53,7 +53,7 @@ const channelDataByBrand = {
     },
     {
       id: 4,
-      channelType: 'kakao_alarm',
+      channelType: 'kakao_instant_message',
       icon: '/images/icon/kakao_alarm_icon.svg',
       title: '카카오 알림톡',
       isLinked: true,
@@ -64,7 +64,7 @@ const channelDataByBrand = {
     },
     {
       id: 5,
-      channelType: 'kakao_counsel',
+      channelType: 'kakao_talk',
       icon: '/images/icon/kakao_counsel_icon.svg',
       title: '카카오 상담톡',
       isLinked: true,
@@ -74,7 +74,7 @@ const channelDataByBrand = {
   6736: [
     {
       id: 1,
-      channelType: 'kakao_counsel',
+      channelType: 'kakao_talk',
       icon: '/images/icon/kakao_counsel_icon.svg',
       title: '카카오 상담톡',
       isLinked: false,
@@ -103,7 +103,7 @@ const channelDataByBrand = {
     },
     {
       id: 3,
-      channelType: 'webchat',
+      channelType: 'web_chat',
       icon: '/images/icon/webchat_icon.svg',
       title: '웹챗/챗봇',
       isLinked: true,
@@ -112,14 +112,14 @@ const channelDataByBrand = {
     },
     {
       id: 4,
-      channelType: 'message',
+      channelType: 'sms',
       icon: '/images/icon/message_icon.svg',
       title: '메시지',
       isLinked: false
     },
     {
       id: 5,
-      channelType: 'kakao_alarm',
+      channelType: 'kakao_instant_message',
       icon: '/images/icon/kakao_alarm_icon.svg',
       title: '카카오 알림톡',
       isLinked: false

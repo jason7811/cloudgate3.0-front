@@ -1,15 +1,16 @@
 'use client'
 
-import { Suspense, useState } from 'react'
-
+/* React Imports */
+import { Suspense, useState, useEffect, useMemo } from 'react'
 import { useSearchParams } from 'next/navigation'
 
+/* MUI Imports */
 import Grid from '@mui/material/Grid2'
 
+/* Custom Components Imports */
 import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 import BaseTitleCard from '@brand/components/BaseTitleCard'
 import ChannelItem from './_components/ChannelItem'
-import { getChannelData } from './_components/mockData'
 import WebChatDialog from './_components/webchat/WebChatDialog'
 import MessageDialog from './_components/message/MessageDialog'
 import KakaoAlarmDialog from './_components/kakao-alarm/KakaoAlarmDialog'
@@ -17,18 +18,66 @@ import KakaoCounselDialog from './_components/kakao-counsel/KakaoCounselDialog'
 import AutoTimeoutSettingDialog from './_components/kakao-counsel/AutoTimeoutSettingDialog'
 import NaverTalkDialog from './_components/naver-talk/NaverTalkDialog'
 
+/* brand API Imports */
+import api from '@/api/brandApi'
+
+import { adaptChannelList } from './_components/shared/utils'
+import { formatChannelList } from './_components/shared/channelFormatter'
+
 function ChannelPageContent() {
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
 
+  const [enableChannelList, setEnableChannelList] = useState([])
+  const [disableChannelList, setDisableChannelList] = useState([])
+  const [emailChannelList, setEmailChannelList] = useState([])
+
   // 브랜드별 채널 데이터 가져오기
-  const channelData = getChannelData('6737')
+  // const channelData = getChannelData('6737')
+
+  useEffect(() => {
+    if (!brandId) return
+
+    const fetchChannelInfo = async () => {
+      try {
+        const res = await api.channelLinkApi().getAllChannelInfo({
+          brandId: brandId
+        })
+
+        const apiList = res?.data || []
+        const adapted = adaptChannelList(apiList)
+        // console.log('채널정보 불러오기 adapted', adapted)
+        const enableFormatted = formatChannelList(adapted.enableList)
+        const disableFormatted = formatChannelList(adapted.disableList)
+
+        // console.log('adapted enable', adapted.enableList)
+        // console.log('formatted enable', enableFormatted)
+
+        setEnableChannelList(enableFormatted)
+        setDisableChannelList(disableFormatted)
+        setEmailChannelList(adapted.emailChannelList)
+      } catch (error) {
+        console.log('채널 리스트 조회 실패', error)
+
+        // 운영 안정성: 실패 시 초기화
+        setEnableChannelList([])
+        setDisableChannelList([])
+        setEmailChannelList([])
+      }
+    }
+
+    fetchChannelInfo()
+  }, [brandId])
 
   // 연동 완료된 채널
-  const linkedChannels = channelData.filter(channel => channel.isLinked === true)
+  // const linkedChannels = channelData.filter(channel => channel.isLinked === true)
+  const linkedChannels = enableChannelList
 
   // 연동 전 채널
-  const unlinkedChannels = channelData.filter(channel => channel.isLinked === false)
+  // const unlinkedChannels = channelData.filter(channel => channel.isLinked === false)
+  const unlinkedChannels = disableChannelList
+
+  // 이메일 체널은 별도 분리
 
   // 모달 상태 관리
   const [openModal, setOpenModal] = useState({ type: null, channel: null })
@@ -37,14 +86,15 @@ function ChannelPageContent() {
 
   // 핸들러 함수들
   const handleLinkClick = channel => {
+    console.log('연동 클릭', channel)
     // 웹챗/챗봇은 상세 버튼으로 처리
     // 메시지는 연동 요청 중 상태일 때도 모달 열기
-    if (channel.channelType === 'webchat') {
+    if (channel.channelType === 'web_chat') {
       return
     }
 
     // 메시지 채널도 모달 열기
-    if (channel.channelType === 'message') {
+    if (channel.channelType === 'sms') {
       setOpenModal({ type: channel.channelType, channel })
 
       return
@@ -56,11 +106,13 @@ function ChannelPageContent() {
 
   const handleDetailClick = channel => {
     // 웹챗/챗봇, 메시지, 카카오 상담톡, 카카오 알림톡은 상세 버튼으로 모달 열기
+
+    console.log('상세버튼 클릭', channel)
     if (
-      channel.channelType === 'webchat' ||
-      channel.channelType === 'message' ||
-      channel.channelType === 'kakao_counsel' ||
-      channel.channelType === 'kakao_alarm' ||
+      channel.channelType === 'web_chat' ||
+      channel.channelType === 'sms' ||
+      channel.channelType === 'kakao_talk' ||
+      channel.channelType === 'kakao_instant_message' ||
       channel.channelType === 'naver_talk'
     ) {
       setOpenModal({ type: channel.channelType, channel })
@@ -103,7 +155,7 @@ function ChannelPageContent() {
                 {linkedChannels.length > 0 ? (
                   linkedChannels.map((channel, index) => (
                     <ChannelItem
-                      key={channel.id}
+                      key={channel.id || `${channel.channelType}-${index}`}
                       icon={channel.icon}
                       title={channel.title}
                       linkedDate={channel.linkedDate}
@@ -132,7 +184,7 @@ function ChannelPageContent() {
                 {unlinkedChannels.length > 0 ? (
                   unlinkedChannels.map((channel, index) => (
                     <ChannelItem
-                      key={channel.id}
+                      key={channel.id || `${channel.channelType}-${index}`}
                       icon={channel.icon}
                       title={channel.title}
                       isLinked={channel.isLinked}
@@ -156,9 +208,9 @@ function ChannelPageContent() {
       {/* 모달들 */}
 
       {/* 웹챗/챗봇 모달 */}
-      {openModal.type === 'webchat' && openModal.channel && (
+      {openModal.type === 'web_chat' && openModal.channel && (
         <WebChatDialog
-          isOpen={openModal.type === 'webchat'}
+          isOpen={openModal.type === 'web_chat'}
           onClose={handleCloseModal}
           status={openModal.channel.status || 'none'}
           isLinked={openModal.channel.isLinked}
@@ -167,9 +219,9 @@ function ChannelPageContent() {
       )}
 
       {/* 문자 메시지 모달 */}
-      {openModal.type === 'message' && openModal.channel && (
+      {openModal.type === 'sms' && openModal.channel && (
         <MessageDialog
-          isOpen={openModal.type === 'message'}
+          isOpen={openModal.type === 'sms'}
           onClose={handleCloseModal}
           status={openModal.channel.status || 'none'}
           isLinked={openModal.channel.isLinked}
@@ -178,9 +230,9 @@ function ChannelPageContent() {
       )}
 
       {/* 카카오 알림톡 모달 */}
-      {openModal.type === 'kakao_alarm' && openModal.channel && (
+      {openModal.type === 'kakao_instant_message' && openModal.channel && (
         <KakaoAlarmDialog
-          isOpen={openModal.type === 'kakao_alarm'}
+          isOpen={openModal.type === 'kakao_instant_message'}
           onClose={handleCloseModal}
           status={openModal.channel.status || 'none'}
           isLinked={openModal.channel.isLinked}
@@ -189,9 +241,9 @@ function ChannelPageContent() {
       )}
 
       {/* 카카오 상담톡 모달 */}
-      {openModal.type === 'kakao_counsel' && openModal.channel && (
+      {openModal.type === 'kakao_talk' && openModal.channel && (
         <KakaoCounselDialog
-          isOpen={openModal.type === 'kakao_counsel'}
+          isOpen={openModal.type === 'kakao_talk'}
           onClose={handleCloseModal}
           status={openModal.channel.status || 'none'}
           isLinked={openModal.channel.isLinked}

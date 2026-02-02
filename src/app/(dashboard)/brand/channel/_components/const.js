@@ -1,10 +1,10 @@
 import { Typography } from '@mui/material'
 
 export const CHANNEL_GUIDE_URL = {
-  webchat: 'https://thewhitecommunication.notion.site/cec838d03a554db590492aaff5ea26d4',
+  web_chat: 'https://thewhitecommunication.notion.site/cec838d03a554db590492aaff5ea26d4',
   message: 'https://thewhitecommunication.notion.site/ca88bd6d3adf4b788dcdb69e26c53504',
-  kakao_alarm: 'https://thewhitecommunication.notion.site/809766b5160b4354980b93832b3ee622',
-  kakao_counsel: 'https://thewhitecommunication.notion.site/ef6ab26d280f42888eda30ccbfdbccb6',
+  kakao_instant_message: 'https://thewhitecommunication.notion.site/809766b5160b4354980b93832b3ee622',
+  kakao_talk: 'https://thewhitecommunication.notion.site/ef6ab26d280f42888eda30ccbfdbccb6',
   naver_talk: 'https://thewhitecommunication.notion.site/edf84815ee52488d8b64e39cfa72ebc7',
   email: 'https://thewhitecommunication.notion.site/ac46d9c8b8504979ae969516ede23e7a'
 }

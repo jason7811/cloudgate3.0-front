@@ -16,7 +16,7 @@ const ChannelItem = ({
   linkedDate,
   isLinked = false,
   status = 'none', // 'none' | 'pending' | 'rejected'
-  channelType, // 'webchat' | 'message' | 'kakao_counsel' | 'kakao_alarm' | 'naver_talk'
+  channelType, // 'web_chat' | 'sms' | 'kakao_talk' | 'kakao_instant_message' | 'naver_talk'
   isEnabled, // 웹챗/챗봇용: 사용/사용 안 함
 
   onLinkClick,
@@ -28,14 +28,14 @@ const ChannelItem = ({
   // 상태 텍스트
   const getStatusText = () => {
     // 웹챗/챗봇: 사용 중 / 사용 안 함 상태 표시
-    if (channelType === 'webchat' && isLinked && isEnabled === false) {
+    if (channelType === 'web_chat' && isLinked && isEnabled === false) {
       return '(사용 안 함)'
-    } else if (channelType === 'webchat' && isLinked && isEnabled === true) {
+    } else if (channelType === 'web_chat' && isLinked && isEnabled === true) {
       return '(사용 중)'
     }
 
     // 메시지, 카카오 알림톡: 연동 요청 중, 반려 상태 표시
-    if ((channelType === 'message' || channelType === 'kakao_alarm') && !isLinked) {
+    if ((channelType === 'sms' || channelType === 'kakao_instant_message') && !isLinked) {
       if (status === 'pending') return '(연동 요청 중)'
       if (status === 'rejected') return '(반려)'
     }
@@ -61,7 +61,7 @@ const ChannelItem = ({
   // 연동 완료 상태의 버튼들 렌더링
   const renderLinkedButtons = () => {
     // 카카오 상담톡: 자동 종료 설정 + 상세
-    if (channelType === 'kakao_counsel') {
+    if (channelType === 'kakao_talk') {
       return (
         <>
           <Button variant='outlined' color='primary' size='small' onClick={onAutoCloseClick}>

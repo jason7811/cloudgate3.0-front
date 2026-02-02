@@ -32,13 +32,13 @@ const GeneralSettingForm = ({ baseData }) => {
 
   const [uploadedFile, setUploadedFile] = useState(null)
   const [uploadedFileUrl, setUploadedFileUrl] = useState(null)
-  const fileInputRef = useRef(null)
-
   // const [profileImage, setProfileImage] = useState(null)
   const [profileImageFile, setProfileImageFile] = useState(null) // File
   const [profileImageUrl, setProfileImageUrl] = useState('') // string
-  const profileImageInputRef = useRef(null)
   const [originalSettingData, setOriginalSettingData] = useState({})
+
+  const fileInputRef = useRef(null)
+  const profileImageInputRef = useRef(null)
 
   const {
     control,

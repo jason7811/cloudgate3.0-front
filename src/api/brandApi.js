@@ -7,26 +7,24 @@ const api = {
   // 지점관리 (브랜드관리) - 기본 설정, 상담 공지사항
   brandManagement() {
     return {
-      // 브랜드 생성
+      // 브랜드 생성 OK
       createBrand: data => authRequest.post(`api/v1/work-places/${data.workplaceId}/brands`, data.sendData),
-      // 브랜드 삭제 전 상담방 체크
+      // 브랜드 삭제 전 상담방 체크 OK
       checkActiveChatRoom: data => authRequest.get('/api/v2/chat-rooms/live', { params: data.sendData }),
-      // 브랜드 삭제
+      // 브랜드 삭제 OK
       deleteBrand: data => authRequest.delete(`/api/v3/brands/${data.brandId}`),
 
       // 브랜드 기본값 조회 OK
       getBrandSettings: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/basic-setting`),
-
       // 기본 설정값 저장(패치) OK
       saveBrandSettings: data => authRequest.patch(`/api/v3/brands/${data.brandId}`, { params: data.sendData }),
-
-      // 티켓 ID 중복체크
+      // 티켓 ID 중복체크 OK
       checkDuplicateTid: data => authRequest.get(`/api/ticketBrand/symbol/${data.ticketSymbol}`),
 
       // 파일 업로드
       fileUpload: data => authMultiPartRequest.post('/api/external/fileUpload', { params: data.formData }),
 
-      // 상담 운영 일정 저장
+      // 상담 운영 일정 저장 OK
       saveConsultationSchedule: data =>
         authRequest.patch(`/api/v1/service/brands/${data.brandId}/working-schedules`, data.sendData),
 
@@ -39,7 +37,7 @@ const api = {
       // 휴일/근무일 일정 수정 OK
       updateWorkdayManagement: data =>
         authRequest.patch(`/api/v2/schedule-managements/${data.scheduleId}`, data.sendData),
-      // 휴일/근무일 일정 삭제
+      // 휴일/근무일 일정 삭제 OK
       deleteWorkdayManagement: data => authRequest.delete(`/api/v2/schedule-managements`, { params: data.sendData }),
 
       // 상담 대기 안내 설정 저장 OK
@@ -66,7 +64,7 @@ const api = {
   channelLinkApi() {
     return {
       // 전체 연동 현황 조회
-      getIntegrationOverview: data => authRequest.get('/api/channel/integrations', { params: data.sendData }),
+      getAllChannelInfo: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/module-channels`),
 
       // 웹챗/챗봇 - 사용 설정 조회/저장
       getWebchatSettings: data => authRequest.get(`/api/channel/webchat/${data.brandId}/settings`),

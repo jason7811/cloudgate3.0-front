@@ -9,6 +9,7 @@ import Image from 'next/image'
  * - number → px, string → 그대로 ('24px'/'2rem'/'100%')
  * - width 모드에서는 심볼:로고 = 24:96 로 가로폭 분할
  * - height 지정 시: 심볼 높이 = 지정값, 로고 높이 = 원본 비율 유지 (24:18)
+ * - showWordmark: 상태값(isCollapsed, isHovered)으로 제어, false면 워드마크만 숨김
  */
 export default function CloudgateLogo({
   width,
@@ -17,6 +18,8 @@ export default function CloudgateLogo({
   className = '',
   leftWeight = 24,
   rightWeight = 96,
+  showWordmark = true,
+  transitionDuration = 200,
   style
 }) {
   const hasHeight = height !== undefined && height !== null
@@ -66,6 +69,16 @@ export default function CloudgateLogo({
     logoImgStyle = { height: '100%', width: 'auto', display: 'block' }
   }
 
+  // 상태값(showWordmark)으로 워드마크 표시/숨김
+  const wordmarkWrapperStyle = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    maxWidth: showWordmark ? 120 : 0,
+    opacity: showWordmark ? 1 : 0,
+    overflow: 'hidden',
+    transition: `max-width ${transitionDuration}ms ease-in-out, opacity ${transitionDuration}ms ease-in-out`
+  }
+
   return (
     <div className={className} style={containerStyle}>
       <Image
@@ -76,14 +89,16 @@ export default function CloudgateLogo({
         priority
         style={symbolImgStyle}
       />
-      <Image
-        src='/images/logos/cloudgate_logo.svg'
-        alt='Cloudgate Wordmark'
-        width={96}
-        height={18}
-        priority
-        style={logoImgStyle}
-      />
+      <span style={wordmarkWrapperStyle}>
+        <Image
+          src='/images/logos/cloudgate_logo.svg'
+          alt='Cloudgate Wordmark'
+          width={96}
+          height={18}
+          priority
+          style={logoImgStyle}
+        />
+      </span>
     </div>
   )
 }

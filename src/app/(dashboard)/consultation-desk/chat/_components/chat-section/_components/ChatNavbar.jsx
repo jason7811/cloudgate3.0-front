@@ -33,6 +33,15 @@ const formatConsultTime = dateStr => {
   return s.replace(/-/g, '.').slice(0, 16)
 }
 
+/** 전화번호 포맷: 11111111 → 010-1111-1111 (8자리면 010- 붙이고 중간에 -) */
+const formatPhoneNumber = value => {
+  if (value == null || value === '') return ''
+  const digits = String(value).replace(/\D/g, '')
+  if (digits.length === 8) return `010-${digits.slice(0, 4)}-${digits.slice(4)}`
+  if (digits.length === 11 && digits.startsWith('010')) return `010-${digits.slice(3, 7)}-${digits.slice(7)}`
+  return value
+}
+
 const ChatNavbarButton = ({ icon, onClick }) => {
   return (
     <IconButton sx={{ padding: '7px !important' }} onClick={onClick}>
@@ -50,7 +59,7 @@ const ChatNavbar = ({ containerWidth, roomDetail = null, hasChatRoom = false }) 
   const customer = roomDetail?.customer ?? {}
   const customerName = customer.name ?? ''
   const userKey = customer.userKey ?? ''
-  const customerPhone = customer.phoneNumber ?? ''
+  const customerPhone = formatPhoneNumber(customer.phoneNumber ?? '')
   const channelName = roomDetail?.moduleChannel?.channelName?.code ?? roomDetail?.moduleChannel?.channelName ?? ''
   const channelIcon = hasChatRoom ? getChannelIcon(channelName) || null : null
   const statusLabel = roomDetail?.status != null ? (STATUS_LABEL_MAP[roomDetail.status] ?? roomDetail.status) : ''
@@ -96,10 +105,28 @@ const ChatNavbar = ({ containerWidth, roomDetail = null, hasChatRoom = false }) 
           )}
         </Box>
         <Box sx={{ display: 'flex', flexDirection: 'column', p: 1 }}>
-          <div className='flex items-center gap-2'>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              minWidth: 0,
+              maxWidth: '293px',
+              overflow: 'hidden'
+            }}
+          >
             {hasChatRoom ? (
               <>
-                <Typography variant='body1Medium' color='text.main'>
+                <Typography
+                  variant='body1Medium'
+                  color='text.main'
+                  sx={{
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    minWidth: 0
+                  }}
+                >
                   {customerName || userKey || '-'}
                 </Typography>
                 {customerPhone && (
@@ -125,7 +152,7 @@ const ChatNavbar = ({ containerWidth, roomDetail = null, hasChatRoom = false }) 
                 선택된 상담이 없습니다.
               </Typography>
             )}
-          </div>
+          </Box>
           {hasChatRoom && (statusLabel || consultTime) && (
             <div className='flex items-center gap-2'>
               {statusLabel && (

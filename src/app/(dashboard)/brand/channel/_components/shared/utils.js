@@ -26,7 +26,6 @@ export const adaptChannelList = (apiList = [], urlList = null) => {
 
   apiList.forEach(item => {
     const channelCode = item.channelName?.code
-
     if (EXCLUDE_CHANNEL_CODES.has(channelCode)) return
 
     if (CHANNEL_DESC_OVERRIDE[channelCode]) {
@@ -42,6 +41,8 @@ export const adaptChannelList = (apiList = [], urlList = null) => {
     }
 
     const statusCode = item.channelStatusType?.code
+    item.isUseEnabled = Boolean(item.dataJson?.use)
+
     if (STATUS_DESC_OVERRIDE[statusCode] !== undefined) {
       item.channelStatusType.desc = STATUS_DESC_OVERRIDE[statusCode]
     }

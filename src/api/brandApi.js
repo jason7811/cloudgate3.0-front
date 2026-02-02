@@ -63,12 +63,11 @@ const api = {
   // 채널연동
   channelLinkApi() {
     return {
-      // 전체 연동 현황 조회
+      // 전체 연동 현황 조회 OK
       getAllChannelInfo: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/module-channels`),
 
       // 웹챗/챗봇 - 사용여부 설정 저장
-      saveWebchatSettings: data =>
-        authRequest.patch(`/api/v3/brands/${data.brandId}/web-chat`, { params: data.sendData }),
+      saveWebchatSettings: data => authRequest.patch(`/api/v3/brands/${data.brandId}/web-chat`, data.sendData),
 
       // 웹챗/챗봇 - 디자인 설정 조회/저장
       getWebchatDesign: data => authRequest.get(`/api/channel/webchat/${data.brandId}/design`),

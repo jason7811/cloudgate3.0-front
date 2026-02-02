@@ -117,7 +117,48 @@ function ChannelPageContent() {
     }
   }
 
-  const handleCloseModal = () => {
+  const handleCloseModal = async payload => {
+    console.log('handleCloseModal payload => ', payload)
+    /*
+  {
+    step: 0, // 0: 사용/미사용, 1:상담자동종료, 2: SDK푸시알림
+    action: 'save', // save 다른체널인경우 다양하게 적용가능
+    use: 'true' // 사용/미사용 설정값
+  }
+  */
+
+    if (payload.action === 'save' && payload.step === 0) {
+      // 채널 연동 상태 저장
+      try {
+        const Data = {
+          brandId: brandId,
+          sendData: {
+            use: payload.use
+          }
+        }
+
+        const res = await api.channelLinkApi().saveWebchatSettings(Data)
+
+        const apiList = res?.data || []
+        const adapted = adaptChannelList(apiList)
+        // console.log('채널정보 불러오기 adapted', adapted)
+
+        const enableFormatted = formatChannelList(adapted.enableList)
+
+        // console.log('adapted enable', adapted.enableList)
+        // console.log('formatted enable', enableFormatted)
+
+        setEnableChannelList(enableFormatted)
+      } catch (error) {
+        console.log('채널 리스트 조회 실패', error)
+
+        // 운영 안정성: 실패 시 초기화
+        setEnableChannelList([])
+        setDisableChannelList([])
+        setEmailChannelList([])
+      }
+    }
+
     setOpenModal({ type: null, channel: null })
   }
 

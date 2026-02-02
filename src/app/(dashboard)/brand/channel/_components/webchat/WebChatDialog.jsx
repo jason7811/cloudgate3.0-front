@@ -26,17 +26,28 @@ const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
   const [isSDKPushAlarmValid, setIsSDKPushAlarmValid] = useState(true)
 
   useEffect(() => {
-    if (isOpen) {
-      setUse(Boolean(isEnabled))
-    }
+    if (!isOpen) return
+    setUse(isEnabled ? 'true' : 'false')
   }, [isEnabled, isOpen])
 
+  // const handleUseChange = event => {
+  //   setUse(event.target.value === true || event.target.value === 'true')
+  // }
+
+  const handleDialogClose = action => {
+    onClose({
+      step: currentStep,
+      action, // 'cancel' | 'save' | 'next'
+      use
+    })
+  }
+
   const handleUseChange = event => {
-    setUse(event.target.value === true || event.target.value === 'true')
+    console.log('handleUseChange', event.target.value)
+    setUse(event.target.value)
   }
 
   const handleNext = () => {
-    console.log('next')
     if (currentStep === 0) {
       if (use !== isEnabled) {
         console.log('API 호출 후 다음 이동')
@@ -65,6 +76,8 @@ const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
       return <Typography variant='body1'>연동 전 상태입니다.</Typography>
     }
 
+    console.log('getContent  use =>', use)
+    console.log('getContent  currentStep =>', currentStep)
     switch (currentStep) {
       case 0:
         return <UseSettingView value={use} onChange={handleUseChange} />
@@ -110,7 +123,8 @@ const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
                 variant='contained'
                 color='primary'
                 disabled={isLastStep && !isSDKPushAlarmValid}
-                onClick={isLastStep || (!isUsed && isFirstStep) ? onClose : handleNext}
+                // onClick={isLastStep || (!isUsed && isFirstStep) ? onClose : handleNext}
+                onClick={isLastStep || (!isUsed && isFirstStep) ? () => handleDialogClose('save') : handleNext}
               >
                 {/* 웹챗 사용 안 함 / 마지막 step일 경우 저장, 이외에는 다음 버튼 */}
                 {isLastStep ? (

@@ -4,7 +4,7 @@ export const authStateSlice = createSlice({
   name: 'authState',
   initialState: {
     info: null, // 'expired' | 'conflict' | null
-    loading: false // 로딩 상태
+    loading: true // 로딩 상태 (초기 인증 확인 중)
   },
   reducers: {
     authState: (state, action) => {

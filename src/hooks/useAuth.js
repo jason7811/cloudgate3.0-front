@@ -9,8 +9,10 @@ import secureLocalStorage from 'react-secure-storage'
 import { jwtDecode } from 'jwt-decode'
 
 import api from '@/api'
+import workplaceApi from '@/api/workplaceApi'
 import { userInfo } from '@/store/userInfoSlice'
 import { authState, setLoading } from '@/store/authStateSlice'
+import { setAgentAuthority } from '@/store/workplaceSlice'
 
 /**
  * 인증 관련 액션을 제공하는 커스텀 훅
@@ -26,12 +28,12 @@ export const useAuth = () => {
   /**
    * 로그인 성공 시 공통 처리
    * - 토큰 저장
-   * - Redux에 사용자 정보 저장
+   * - 토큰이 정상이면 바로 GET /api/v1/accounts/{accountId} 호출 후 Redux에만 저장 (accountId = token.details.accountId)
    * - 로딩 상태 종료
    */
   const applyLoginResult = useCallback(
     async loginResponse => {
-      const { token, refreshToken, detail: userData } = loginResponse
+      const { token, refreshToken, detail } = loginResponse
 
       // 1. 토큰을 로컬 스토리지에 저장
       secureLocalStorage.setItem('token', token)
@@ -40,7 +42,7 @@ export const useAuth = () => {
         secureLocalStorage.setItem('refreshToken', refreshToken)
       }
 
-      // 2. baseApi의 authRequest에 토큰 업데이트 (axios 인스턴스 기본 헤더에 토큰 설정)
+      // 2. baseApi의 authRequest에 토큰 업데이트 (이후 getAccount 호출 시 헤더에 토큰 포함)
       if (token) {
         try {
           const baseApi = await import('@/api/baseApi')
@@ -51,10 +53,40 @@ export const useAuth = () => {
         }
       }
 
-      // 3. Redux 스토어에 사용자 정보 저장
-      dispatch(userInfo(userData))
+      // 3. 토큰이 정상이면 바로 GET /api/v1/accounts/{accountId} 호출하여 Redux에 저장
+      if (!token) {
+        dispatch(setLoading(false))
+        return
+      }
 
-      // 4. 로딩 상태 종료
+      // 토큰 구조: { sub, details: "{ \"accountId\", \"agentId\", ... }", iss, iat, exp } → details 파싱 후 accountId 사용
+      let accountId = null
+      try {
+        const decoded = jwtDecode(token)
+        const details = typeof decoded.details === 'string' ? JSON.parse(decoded.details || '{}') : decoded.details || {}
+        accountId = details.accountId
+      } catch (e) {
+        console.warn('applyLoginResult: token decode/parse 실패 ->', e?.message ?? e)
+      }
+
+      if (!accountId) {
+        console.warn('applyLoginResult: accountId를 찾을 수 없음 (token.details 또는 loginResponse.detail 확인)')
+        dispatch(setLoading(false))
+        return
+      }
+
+      try {
+        const res = await workplaceApi.accountManagement().getAccount({ accountId })
+        const maybeBody = res?.data ?? res
+        const accountData = maybeBody?.data ?? maybeBody
+
+        if (accountData) {
+          dispatch(userInfo(accountData))
+        }
+      } catch (e) {
+        console.warn('applyLoginResult: getAccount 실패 ->', e?.message ?? e)
+      }
+
       dispatch(setLoading(false))
     },
     [dispatch]
@@ -92,6 +124,14 @@ export const useAuth = () => {
       // 로컬 스토리지에서 토큰 제거
       secureLocalStorage.removeItem('token')
       secureLocalStorage.removeItem('refreshToken')
+      // 로컬스토리지에 저장된 권한 정보 제거
+      try {
+        secureLocalStorage.removeItem('agent-authority')
+      } catch (e) {
+        try {
+          localStorage.removeItem('agent-authority')
+        } catch (_) {}
+      }
 
       // case 1 : 토큰 에러로 인한 로그아웃
       if (type === 'tokenError') {
@@ -109,6 +149,15 @@ export const useAuth = () => {
       else {
         // Redux 상태 초기화
         dispatch(userInfo(null))
+        // workplace 권한 초기화
+        dispatch(
+          setAgentAuthority({
+            accountId: null,
+            brandInfos: [],
+            menus: {},
+            workplace: {}
+          })
+        )
         dispatch(authState(null))
         dispatch(setLoading(false))
 

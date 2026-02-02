@@ -1,63 +1,64 @@
 'use client'
 
-import { useState, useRef, useMemo } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
+import { useSelector } from 'react-redux'
 import { Box } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import LeftMenu from './_components/left-menu/LeftMenu'
 import ChatSection from './_components/chat-section/ChatSection'
 import Navbar from './_components/navbar/Navbar'
 import RightMenu from './_components/right-menu/RightMenu'
-import { mockChatData, mockWaitData } from './_components/shared'
 import { commonLayoutClasses } from '@layouts/utils/layoutClasses'
+import api from '@/api/deskApi'
 
 export default function ChatConsultationDeskPage() {
   const [rightMenuWidth, setRightMenuWidth] = useState(425)
   const isResizing = useRef(false)
+  // const agentId = useSelector(state => state.userInfo?.info?.id ?? state.userInfo?.info?.agentId)
+  const [waitingChats, setWaitingChats] = useState([])
+  const [optimisticChatStartRoomId, setOptimisticChatStartRoomId] = useState(null)
+  const [selectedChatRoomId, setSelectedChatRoomId] = useState(null)
 
-  // 대기중/상담중 데이터 상태 관리
-  const [waitingChats, setWaitingChats] = useState(() => [...mockWaitData.data])
-  const [activeChats, setActiveChats] = useState(() => [...mockChatData.data])
+  // 임시 agentId, 추후 redux userInfo 사용
+  const agentId = '4517'
+  // Navbar용 대기중 채팅 리스트: getWaitingStatus API로 별도 조회 (LeftMenu 전체 탭과 분리)
+  useEffect(() => {
+    api
+      .waitingQue()
+      .getWaitingStatus({ sendData: {} })
+      .then(res => {
+        // waiting-status 응답: { code, message, data: { totalPages, chatRooms: [...], ... } }
+        const raw = res?.data
+        const list =
+          raw?.data?.chatRooms ?? raw?.data ?? raw?.content ?? raw?.chatRooms ?? (Array.isArray(raw) ? raw : [])
+        const arr = Array.isArray(list) ? list : []
+        setWaitingChats(arr)
+      })
+      .catch(() => setWaitingChats([]))
+  }, [])
 
-  // 대기중 → 상담중으로 변경하는 핸들러
-  const handleChatStart = chatRoomId => {
-    setWaitingChats(prev => {
-      const chatToMove = prev.find(chat => chat.chatRoomId === chatRoomId)
-      if (!chatToMove) return prev
-
-      // 상태를 ACTIVE로 변경하고 agent 정보 추가 (임시로 기본값 설정)
-      const updatedChat = {
-        ...chatToMove,
-        status: 'ACTIVE',
-        agent: {
-          callWorkingStatus: 'WORKING',
-          createBy: 'user1',
-          createDate: Date.now(),
-          email: 'agent@thewc.co.kr',
-          id: 1,
-          loginId: 'agent123',
-          modifyBy: 'user1',
-          modifyDate: Date.now(),
-          name: '상담사',
-          ticketAgentId: 1000,
-          workingStatus: 'WORKING'
-        },
-        startTime: new Date().toISOString()
+  const handleChatStart = useCallback(
+    chatRoomId => {
+      setOptimisticChatStartRoomId(chatRoomId)
+      setSelectedChatRoomId(chatRoomId)
+      if (agentId != null && chatRoomId != null) {
+        api
+          .board()
+          .pickChatRoom({ sendData: { agentId: Number(agentId), chatRoomId: Number(chatRoomId) } })
+          .then(() => {
+            setWaitingChats(prev =>
+              prev.filter(chat => chat.chatRoomId != null && String(chat.chatRoomId) !== String(chatRoomId))
+            )
+          })
+          .catch(() => {})
       }
+    },
+    [agentId]
+  )
 
-      // activeChats에 추가
-      setActiveChats(prev => [...prev, updatedChat])
-
-      // waitingChats에서 제거
-      return prev.filter(chat => chat.chatRoomId !== chatRoomId)
-    })
-  }
-
-  // LeftMenu에서 사용할 통합 데이터
-  const allChatData = useMemo(() => {
-    return [...activeChats, ...waitingChats]
-  }, [activeChats, waitingChats])
-
-  // 새 메시지 상태도 함께 전달 (필요시)
+  const handleOptimisticChatStartApplied = useCallback(() => {
+    setOptimisticChatStartRoomId(null)
+  }, [])
 
   const LEFTMENU_WIDTH = 360 // LeftMenu 너비
   const LEFTMENU_GAP = 15 // LeftMenu와 ChatSection 사이 gap
@@ -117,35 +118,34 @@ export default function ChatConsultationDeskPage() {
           <Navbar waitingChats={waitingChats} onChatStart={handleChatStart} />
         </Grid>
 
-        <Grid
-          container
-          flexDirection='row'
-          size={12}
-          sx={{ flex: 1, minHeight: 0, flexWrap: 'nowrap', gap: '15px' }}
-        >
-        <Grid sx={{ flexShrink: 0 }}>
-          <LeftMenu allChatData={allChatData} />
-        </Grid>
-
-        <Grid container flexDirection='row' sx={{ flexGrow: 1, flexWrap: 'nowrap', gap: 0 }}>
-          <Grid sx={{ flexGrow: 1, minWidth: `${CHATSECTION_MIN_WIDTH}px` }}>
-            <ChatSection />
+        <Grid container flexDirection='row' size={12} sx={{ flex: 1, minHeight: 0, flexWrap: 'nowrap', gap: '15px' }}>
+          <Grid sx={{ flexShrink: 0 }}>
+            <LeftMenu
+              optimisticChatStartRoomId={optimisticChatStartRoomId}
+              onOptimisticChatStartApplied={handleOptimisticChatStartApplied}
+              onSelectChatRoom={setSelectedChatRoomId}
+            />
           </Grid>
 
-          <Box
-            onMouseDown={handleMouseDown}
-            sx={{
-              width: `${RESIZER_WIDTH}px`,
-              flexShrink: 0,
-              cursor: 'col-resize',
-              backgroundColor: 'transparent'
-            }}
-          />
+          <Grid container flexDirection='row' sx={{ flexGrow: 1, flexWrap: 'nowrap', gap: 0 }}>
+            <Grid sx={{ flexGrow: 1, minWidth: `${CHATSECTION_MIN_WIDTH}px` }}>
+              <ChatSection chatRoomId={selectedChatRoomId} />
+            </Grid>
 
-          <Grid sx={{ flexShrink: 0, width: `${rightMenuWidth}px`, minWidth: `${RIGHTMENU_MIN_WIDTH}px` }}>
-            <RightMenu />
+            <Box
+              onMouseDown={handleMouseDown}
+              sx={{
+                width: `${RESIZER_WIDTH}px`,
+                flexShrink: 0,
+                cursor: 'col-resize',
+                backgroundColor: 'transparent'
+              }}
+            />
+
+            <Grid sx={{ flexShrink: 0, width: `${rightMenuWidth}px`, minWidth: `${RIGHTMENU_MIN_WIDTH}px` }}>
+              <RightMenu />
+            </Grid>
           </Grid>
-        </Grid>
         </Grid>
       </Grid>
     </Box>

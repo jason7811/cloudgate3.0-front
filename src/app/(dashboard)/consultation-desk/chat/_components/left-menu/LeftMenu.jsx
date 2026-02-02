@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 
-import { Box } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import Card from '@mui/material/Card'
 import TabPanel from '@mui/lab/TabPanel'
@@ -14,93 +14,270 @@ import { SelectTwc } from '@/components/forms/SelectTwc'
 import CustomTextField from '@/@core/components/mui/TextField'
 import AppReactDatepicker from '@/components/inputs/DatePicker/AppReactDatepicker'
 
-import {
-  mapChatToListItem,
-  mockChatData,
-  mockWaitData
-} from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
+import api from '@/api/deskApi'
+import { mapChatToListItem } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
 import {
   formatDate,
   getDefaultDateRange,
   performSearch,
   filterByDateRange,
   filterByStatusFilter,
-  filterByBrand,
-  calculateStatusCounts
+  SEARCH_FILTER_OPTIONS,
+  FILTER_MENU_OPTIONS,
+  MAIN_API_STATUS,
+  PAGE_SIZE,
+  SUMMARY_API_STATUS_MAP,
+  ALL_TAB_STATUSES,
+  ALL_TAB_PAGE_SIZE,
+  SEARCH_TYPE_MAP,
+  INITIAL_CHAT_LIST_BY_STATUS,
+  INITIAL_TOTAL_ELEMENTS_BY_STATUS,
+  INITIAL_PAGE_BY_STATUS,
+  INITIAL_HAS_MORE_BY_STATUS,
+  INITIAL_LOADING_MORE_BY_STATUS,
+  STATUS_TAB_ITEMS
 } from './shared'
-import { SEARCH_FILTER_OPTIONS, FILTER_MENU_OPTIONS } from './shared'
 import { StatusTabBox, LeftMenuHeader, FilterMenuCustom, ChatCard } from './ui'
 
-// 정사각형 아이콘 버튼 컴포넌트
-const CustomIconButton = ({ color = 'secondary', variant = 'outlined', size = 'small', onClick, icon }) => {
-  return (
-    <Button
-      color={color}
-      variant={variant}
-      size={size}
-      onClick={onClick}
-      sx={{ minWidth: '30px', width: '30px', height: '30px', p: 0, borderRadius: '6px' }}
-    >
-      <i className={icon} style={{ fontSize: '20px' }} />
-    </Button>
-  )
+/** API 응답에서 목록 배열 추출 (메인/전체: data, Summary: data 또는 content) */
+const getListFromRes = (res, useContent = false) => {
+  const data = res?.data
+  const list = data?.data ?? (useContent ? data?.content : undefined) ?? data ?? []
+  return Array.isArray(list) ? list : []
 }
 
-const LeftMenu = ({ allChatData: propAllChatData }) => {
-  // 지점 선택
+/** API 응답에서 totalElements 추출 */
+const getTotalFromRes = (res, fallback = 0) => {
+  const t = res?.data?.totalElements ?? fallback
+  return typeof t === 'number' ? t : 0
+}
+
+/** 정사각형 아이콘 버튼 (검색/필터/날짜 등 액션용) */
+const CustomIconButton = ({ color = 'secondary', variant = 'outlined', size = 'small', onClick, icon }) => (
+  <Button
+    color={color}
+    variant={variant}
+    size={size}
+    onClick={onClick}
+    sx={{ minWidth: '30px', width: '30px', height: '30px', p: 0, borderRadius: '6px' }}
+  >
+    <i className={icon} style={{ fontSize: '20px' }} />
+  </Button>
+)
+
+const LeftMenu = ({ optimisticChatStartRoomId, onOptimisticChatStartApplied, onSelectChatRoom }) => {
+  // — State: 목록·로딩·페이지네이션 —
   const [brandSelectValue, setBrandSelectValue] = useState([])
+  const [chatListByStatus, setChatListByStatus] = useState(INITIAL_CHAT_LIST_BY_STATUS)
+  const [totalElementsByStatus, setTotalElementsByStatus] = useState(INITIAL_TOTAL_ELEMENTS_BY_STATUS)
+  const [loadingByStatus, setLoadingByStatus] = useState({})
+  const [errorByStatus, setErrorByStatus] = useState({})
+  const [pageByStatus, setPageByStatus] = useState(INITIAL_PAGE_BY_STATUS)
+  const [hasMoreByStatus, setHasMoreByStatus] = useState(INITIAL_HAS_MORE_BY_STATUS)
+  const [loadingMoreByStatus, setLoadingMoreByStatus] = useState(INITIAL_LOADING_MORE_BY_STATUS)
 
-  // 상태 탭
+  // — State: 탭·검색·필터·날짜 —
   const [statusTabValue, setStatusTabValue] = useState('all')
-
-  // 검색 필터 선택
-  const [searchFilterSelectValue, setSearchFilterSelectValue] = useState('userKey')
-
-  // 검색어 필터링 값 (엔터 입력 시 업데이트)
+  const [searchFilterSelectValue, setSearchFilterSelectValue] = useState('name')
   const [searchValue, setSearchValue] = useState('')
   const searchInputRef = useRef(null)
-
-  // 날짜 범위 선택 - 기본값: 오늘부터 1개월 전까지
-  // 초기값을 함수로 전달하여 컴포넌트 마운트 시 한 번만 계산되도록 함
-  const [startDateRange, setStartDateRange] = useState(() => {
-    const defaultRange = getDefaultDateRange()
-    return defaultRange.start
-  })
-  const [endDateRange, setEndDateRange] = useState(() => {
-    const defaultRange = getDefaultDateRange()
-    return defaultRange.end
-  })
-
-  // 날짜 선택기 영역 열림/닫힘 상태
+  const [startDateRange, setStartDateRange] = useState(() => getDefaultDateRange().start)
+  const [endDateRange, setEndDateRange] = useState(() => getDefaultDateRange().end)
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
-
-  // 날짜 선택기 ref
   const datePickerRef = useRef(null)
-
-  // 필터 메뉴 상태
   const [filterMenuAnchorEl, setFilterMenuAnchorEl] = useState(null)
   const isFilterMenuOpen = Boolean(filterMenuAnchorEl)
+  const [filterSelectValue, setFilterSelectValue] = useState(() => FILTER_MENU_OPTIONS.map(option => String(option.id)))
+  const [newMessageStatus, setNewMessageStatus] = useState({})
 
-  // 필터 선택 값 - 기본값: 전체 선택
-  const defaultFilterSelectValue = useMemo(() => {
-    return FILTER_MENU_OPTIONS.map(option => String(option.id))
-  }, [])
+  const brandIds = useMemo(
+    () => (Array.isArray(brandSelectValue) ? brandSelectValue.map(String) : []),
+    [brandSelectValue]
+  )
 
-  // 필터 선택 값
-  const [filterSelectValue, setFilterSelectValue] = useState(defaultFilterSelectValue)
+  // — Effects: 브랜드 변경 시 목록 재조회 —
+  useEffect(() => {
+    if (brandIds.length === 0) {
+      setChatListByStatus(INITIAL_CHAT_LIST_BY_STATUS)
+      setTotalElementsByStatus(INITIAL_TOTAL_ELEMENTS_BY_STATUS)
+      setLoadingByStatus({})
+      setErrorByStatus({})
+      return
+    }
 
-  // 새 메시지 상태 관리 (chatRoomId: boolean) - badge 표시 여부 결정
-  // 초기값: 목데이터에서 newMessage가 true인 채팅방들
-  const [newMessageStatus, setNewMessageStatus] = useState(() => {
+    const brandIdsStr = brandIds.join(',')
+    const mainParams = {
+      brandIds: brandIdsStr,
+      isAll: false,
+      isPage: true,
+      page: 1,
+      size: PAGE_SIZE
+    }
+    const summaryParams = { brandIds: brandIdsStr, page: 1, size: PAGE_SIZE }
+
+    const abortController = new AbortController()
+
+    const runFetches = async () => {
+      const newLoading = { all: true }
+      MAIN_API_STATUS.forEach(s => {
+        newLoading[s] = true
+      })
+      newLoading.SUMMARY_WAITING = true
+      newLoading.COMPLETED = true
+      setLoadingByStatus(prev => ({ ...prev, ...newLoading }))
+      setErrorByStatus({})
+
+      const results = { ...INITIAL_CHAT_LIST_BY_STATUS }
+      const totalElements = { ...INITIAL_TOTAL_ELEMENTS_BY_STATUS }
+
+      // 메인 API: 상태별 호출 → data + totalElements 저장
+      await Promise.all(
+        MAIN_API_STATUS.map(async status => {
+          try {
+            const res = await api.chatRoomList().getChatRoomListByStatus({
+              sendData: { ...mainParams, statuses: status }
+            })
+            results[status] = getListFromRes(res)
+            totalElements[status] = getTotalFromRes(res, results[status].length)
+          } catch (err) {
+            if (err.name !== 'AbortError') {
+              setErrorByStatus(prev => ({ ...prev, [status]: err }))
+            }
+            results[status] = []
+            totalElements[status] = 0
+          } finally {
+            setLoadingByStatus(prev => ({ ...prev, [status]: false }))
+          }
+        })
+      )
+
+      // Summary API: status=WAIT(후처리), status=COMPLETED(완료) 각각 호출
+      for (const [resultKey, apiStatus] of Object.entries(SUMMARY_API_STATUS_MAP)) {
+        try {
+          const res = await api.chatRoomList().getSummaryChatRoomListByStatus({
+            sendData: { ...summaryParams, status: apiStatus }
+          })
+          results[resultKey] = getListFromRes(res, true)
+          totalElements[resultKey] = getTotalFromRes(res, results[resultKey].length)
+        } catch (err) {
+          if (err.name !== 'AbortError') {
+            setErrorByStatus(prev => ({ ...prev, [resultKey]: err }))
+          }
+          results[resultKey] = []
+          totalElements[resultKey] = 0
+        } finally {
+          setLoadingByStatus(prev => ({ ...prev, [resultKey]: false }))
+        }
+      }
+
+      // 전체 탭: isAll=true, isPage=true 한 번 호출
+      try {
+        const searchType = SEARCH_TYPE_MAP[searchFilterSelectValue] ?? 'NAME'
+        const allRes = await api.chatRoomList().getChatRoomListByStatus({
+          sendData: {
+            brandIds: brandIdsStr,
+            statuses: ALL_TAB_STATUSES,
+            searchType,
+            keyword: searchValue ?? '',
+            startDate: formatDate(startDateRange),
+            endDate: formatDate(endDateRange),
+            page: 1,
+            size: ALL_TAB_PAGE_SIZE,
+            isAll: true,
+            isPage: true
+          }
+        })
+        results.all = getListFromRes(allRes)
+        totalElements.all = getTotalFromRes(allRes, results.all.length)
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          setErrorByStatus(prev => ({ ...prev, all: err }))
+        }
+        results.all = []
+        totalElements.all = 0
+      }
+
+      if (!abortController.signal.aborted) {
+        setChatListByStatus(results)
+        setTotalElementsByStatus(totalElements)
+        setPageByStatus({ ...INITIAL_PAGE_BY_STATUS })
+        setHasMoreByStatus(
+          Object.fromEntries(
+            Object.keys(INITIAL_HAS_MORE_BY_STATUS).map(key => [
+              key,
+              (results[key] ?? []).length < (totalElements[key] ?? 0)
+            ])
+          )
+        )
+      }
+    }
+
+    runFetches().finally(() => {
+      if (!abortController.signal.aborted) {
+        setLoadingByStatus(prev => ({ ...prev, all: false }))
+      }
+    })
+    return () => abortController.abort()
+  }, [brandIds.join(',')])
+
+  // Navbar에서 상담 시작 시 낙관적 업데이트: WAITING → ACTIVE
+  useEffect(() => {
+    if (!optimisticChatStartRoomId) return
+    const chatRoomId = optimisticChatStartRoomId
+    setChatListByStatus(prev => {
+      const waitingList = prev.WAITING ?? []
+      const chatToMove = waitingList.find(chat => chat.chatRoomId === chatRoomId)
+      if (!chatToMove) return prev
+      const updatedChat = {
+        ...chatToMove,
+        status: 'ACTIVE',
+        agent: {
+          callWorkingStatus: 'WORKING',
+          createBy: 'user1',
+          createDate: Date.now(),
+          email: 'agent@thewc.co.kr',
+          id: 1,
+          loginId: 'agent123',
+          modifyBy: 'user1',
+          modifyDate: Date.now(),
+          name: '상담사',
+          ticketAgentId: 1000,
+          workingStatus: 'WORKING'
+        },
+        startTime: new Date().toISOString()
+      }
+      const newWaiting = waitingList.filter(chat => chat.chatRoomId !== chatRoomId)
+      const newActive = [...(prev.ACTIVE ?? []), updatedChat]
+      const newAll = [
+        ...(prev.ASSIGN ?? []),
+        ...newActive,
+        ...(prev.HOLD ?? []),
+        ...(prev.SUMMARY_WAITING ?? []),
+        ...(prev.COMPLETED ?? []),
+        ...(prev.TAKE_OVER_ROOM ?? []),
+        ...newWaiting
+      ]
+      return {
+        ...prev,
+        WAITING: newWaiting,
+        ACTIVE: newActive,
+        all: newAll
+      }
+    })
+    onOptimisticChatStartApplied?.()
+  }, [optimisticChatStartRoomId, onOptimisticChatStartApplied])
+
+  // 새 메시지 상태 초기화: chatListByStatus 변경 시
+  useEffect(() => {
     const initialStatus = {}
-    const allChatData = propAllChatData || [...mockChatData.data, ...mockWaitData.data]
-    allChatData.forEach(chat => {
+    const allList = chatListByStatus.all ?? []
+    allList.forEach(chat => {
       if (chat.newMessage && chat.chatRoomId) {
         initialStatus[chat.chatRoomId] = true
       }
     })
-    return initialStatus
-  })
+    setNewMessageStatus(prev => ({ ...prev, ...initialStatus }))
+  }, [chatListByStatus.all?.length])
 
   // 탭 변경 시 검색어 및 검색 필터 초기화
   useEffect(() => {
@@ -108,65 +285,43 @@ const LeftMenu = ({ allChatData: propAllChatData }) => {
       searchInputRef.current.value = ''
     }
     setSearchValue('')
-    setSearchFilterSelectValue('userKey')
+    setSearchFilterSelectValue('name')
   }, [statusTabValue])
 
-  // 브랜드 필터링된 기본 데이터 (일반 채팅 + 대기중 데이터)
-  const brandFilteredData = useMemo(() => {
-    const allChatData = propAllChatData || [...mockChatData.data, ...mockWaitData.data]
-    return filterByBrand(allChatData, brandSelectValue)
-  }, [propAllChatData, brandSelectValue])
+  // — Derived: 탭 카운트·필터링·탭 리스트 —
+  const statusCounts = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.keys(INITIAL_HAS_MORE_BY_STATUS).map(key => [
+          key,
+          totalElementsByStatus[key] ?? (chatListByStatus[key] ?? []).length
+        ])
+      ),
+    [totalElementsByStatus, chatListByStatus]
+  )
 
-  // 상태별 카운트 계산 (브랜드 필터링 적용)
-  const statusCounts = useMemo(() => calculateStatusCounts(brandFilteredData), [brandFilteredData])
-
-  // 상태별 새 메시지 개수 계산 (newMessageStatus 상태 사용)
   const newMessageCounts = useMemo(() => {
-    const counts = {
-      ASSIGN: 0,
-      ACTIVE: 0,
-      HOLD: 0,
-      SUMMARY_WAITING: 0,
-      COMPLETED: 0,
-      TAKE_OVER_ROOM: 0,
-      WAITING: 0
-    }
-
-    brandFilteredData.forEach(chat => {
-      const status = chat.status
-      const chatRoomId = chat.chatRoomId
-      const hasNewMessage = newMessageStatus[chatRoomId] === true
-
-      if (status && counts.hasOwnProperty(status) && hasNewMessage) {
-        counts[status]++
-      }
+    const counts = {}
+    STATUS_TAB_ITEMS.forEach(({ value }) => {
+      if (value === 'all') return
+      counts[value] = 0
     })
-
+    STATUS_TAB_ITEMS.forEach(({ value }) => {
+      if (value === 'all') return
+      const list = chatListByStatus[value] ?? []
+      list.forEach(chat => {
+        if (newMessageStatus[chat.chatRoomId] === true) counts[value]++
+      })
+    })
     return counts
-  }, [brandFilteredData, newMessageStatus])
+  }, [chatListByStatus, newMessageStatus])
 
-  // 상태 탭 리스트 (고정값, 배지는 동적으로 계산)
   const statusTabListBase = useMemo(
-    () => [
-      { value: 'all', label: '전체', count: statusCounts.all },
-      { value: 'ASSIGN', label: '할당', count: statusCounts.ASSIGN },
-      { value: 'ACTIVE', label: '상담중', count: statusCounts.ACTIVE },
-      { value: 'HOLD', label: '보류', count: statusCounts.HOLD },
-      { value: 'SUMMARY_WAITING', label: '후처리', count: statusCounts.SUMMARY_WAITING },
-      { value: 'COMPLETED', label: '완료', count: statusCounts.COMPLETED },
-      { value: 'TAKE_OVER_ROOM', label: '이관', count: statusCounts.TAKE_OVER_ROOM }
-      //{ value: 'WAITING', label: '대기중', count: statusCounts.WAITING }
-    ],
+    () => STATUS_TAB_ITEMS.map(({ value, label }) => ({ value, label, count: statusCounts[value] })),
     [statusCounts]
   )
 
-  /**
-   * "전체 탭" 숫자 계산 전용 필터링
-   * - 현재 선택된 탭(statusTabValue)이 무엇이든 상관없이
-   * - 전체 탭에서 설정한 날짜/필터(그리고 옵션에 따라 검색) 기준으로만 계산
-   *
-   * 목적: 다른 탭으로 이동해도 "전체" 탭에 표시되는 숫자가 풀리지 않도록 유지
-   */
+  /** 전체 탭 전용: 날짜·필터·검색 적용 (다른 탭으로 이동해도 전체 탭 숫자 유지) */
   const applyAllTabFilters = useCallback(
     (data, options = {}) => {
       const { includeSearch = false } = options
@@ -187,67 +342,31 @@ const LeftMenu = ({ allChatData: propAllChatData }) => {
     [startDateRange, endDateRange, filterSelectValue, searchValue, searchFilterSelectValue]
   )
 
-  // 공통 필터링 로직
-  const applyFilters = useCallback(
-    (data, options = {}) => {
-      const { includeStatusFilter = false, includeSearch = true } = options
-      let result = data
+  // 현재 탭에 표시할 리스트: 전체 탭은 날짜·필터·검색 적용, 그 외 탭은 검색만 적용
+  const filteredChatList = useMemo(() => {
+    const list = chatListByStatus[statusTabValue] ?? []
+    if (statusTabValue === 'all') {
+      return applyAllTabFilters(list, { includeSearch: true })
+    }
+    if (searchValue?.trim()) {
+      return performSearch(list, searchFilterSelectValue, searchValue)
+    }
+    return list
+  }, [chatListByStatus, statusTabValue, applyAllTabFilters, searchValue, searchFilterSelectValue])
 
-      // 탭 박스 상태 필터링 (전체 탭일 때만 필터링 제외)
-      if (includeStatusFilter && statusTabValue !== 'all') {
-        result = result.filter(chat => chat.status === statusTabValue)
-      }
-
-      // 전체 탭일 때만 날짜 범위 필터링
-      const isAllTab = statusTabValue === 'all'
-      // 전체 탭일 때만 날짜 범위 필터링
-      if (isAllTab && startDateRange && endDateRange) {
-        result = filterByDateRange(result, startDateRange, endDateRange)
-      }
-      // 전체 탭일 때만 필터 메뉴 필터링
-      if (isAllTab) {
-        // 아무 것도 선택하지 않으면 빈 배열을 반환해야 하므로(=전체 해제),
-        // 길이 체크 없이 항상 filterByStatusFilter를 적용한다.
-        result = filterByStatusFilter(result, filterSelectValue, FILTER_MENU_OPTIONS)
-      }
-      // 검색 필터링
-      if (includeSearch && searchValue?.trim()) {
-        result = performSearch(result, searchFilterSelectValue, searchValue)
-      }
-
-      return result
-    },
-    [statusTabValue, startDateRange, endDateRange, filterSelectValue, searchValue, searchFilterSelectValue]
-  )
-
-  // StatusTabBox의 '전체' 탭 필터링된 개수 계산 (검색 제외)
-  const allTabFilteredCount = useMemo(
-    () => applyAllTabFilters(brandFilteredData, { includeSearch: false }).length,
-    [brandFilteredData, applyAllTabFilters]
-  )
-
-  // StatusTabBox의 각 탭별 필터링된 채팅 리스트 계산 (검색 포함)
-  const filteredChatList = useMemo(
-    () => applyFilters(brandFilteredData, { includeStatusFilter: true, includeSearch: true }),
-    [brandFilteredData, applyFilters]
-  )
-
-  // 상태 탭 리스트 (배지 포함)
+  // 상태 탭 리스트 (배지 포함) - 각 탭 count는 API totalElements 사용
   const statusTabList = useMemo(
     () =>
       statusTabListBase.map(tab => {
         if (tab.value === 'all') {
-          return { ...tab, count: allTabFilteredCount }
+          return { ...tab }
         }
         return { ...tab, badge: (newMessageCounts[tab.value] || 0) > 0 }
       }),
-    [statusTabListBase, allTabFilteredCount, newMessageCounts]
+    [statusTabListBase, newMessageCounts]
   )
 
-  /**
-   * 선택 변경 핸들러 (타입별 처리)
-   * @param {string} type - 'brand' | 'searchFilter' | 'filter'
-   */
+  // — Handlers —
   const handleSelectChange = (type, data) => {
     switch (type) {
       case 'brand':
@@ -278,7 +397,7 @@ const LeftMenu = ({ allChatData: propAllChatData }) => {
       searchInputRef.current.value = ''
     }
     setSearchValue('')
-    setSearchFilterSelectValue('userKey')
+    setSearchFilterSelectValue('name')
   }
 
   // 검색어 엔터 입력 핸들러
@@ -296,11 +415,6 @@ const LeftMenu = ({ allChatData: propAllChatData }) => {
     setEndDateRange(end)
   }
 
-  /**
-   * 필터 메뉴 열기/닫기 핸들러
-   * @param {Event} event
-   * @param {string} action - 'open' | 'close'
-   */
   const handleFilterMenuToggle = (event, action = 'close') => {
     if (action === 'open' && event) {
       setFilterMenuAnchorEl(event.currentTarget)
@@ -318,6 +432,98 @@ const LeftMenu = ({ allChatData: propAllChatData }) => {
       }))
     }
   }
+
+  // 모든 탭 공통 더보기: 다음 페이지 호출 후 해당 탭 리스트에 append
+  const handleLoadMore = useCallback(
+    async tabValue => {
+      if (brandIds.length === 0 || loadingMoreByStatus[tabValue] || !hasMoreByStatus[tabValue]) return
+      setLoadingMoreByStatus(prev => ({ ...prev, [tabValue]: true }))
+      const nextPage = (pageByStatus[tabValue] ?? 1) + 1
+      const brandIdsStr = brandIds.join(',')
+      try {
+        if (tabValue === 'all') {
+          const searchType = SEARCH_TYPE_MAP[searchFilterSelectValue] ?? 'NAME'
+          const res = await api.chatRoomList().getChatRoomListByStatus({
+            sendData: {
+              brandIds: brandIdsStr,
+              statuses: ALL_TAB_STATUSES,
+              searchType,
+              keyword: searchValue ?? '',
+              startDate: formatDate(startDateRange) || formatDate(getDefaultDateRange().start),
+              endDate: formatDate(endDateRange) || formatDate(getDefaultDateRange().end),
+              page: nextPage,
+              size: ALL_TAB_PAGE_SIZE,
+              isAll: true,
+              isPage: true
+            }
+          })
+          const newList = getListFromRes(res)
+          setChatListByStatus(prev => ({
+            ...prev,
+            all: [...(prev.all ?? []), ...newList]
+          }))
+          setHasMoreByStatus(prev => ({
+            ...prev,
+            all: newList.length >= ALL_TAB_PAGE_SIZE
+          }))
+        } else if (MAIN_API_STATUS.includes(tabValue)) {
+          const res = await api.chatRoomList().getChatRoomListByStatus({
+            sendData: {
+              brandIds: brandIdsStr,
+              statuses: tabValue,
+              isAll: false,
+              isPage: true,
+              page: nextPage,
+              size: PAGE_SIZE
+            }
+          })
+          const newList = getListFromRes(res)
+          setChatListByStatus(prev => ({
+            ...prev,
+            [tabValue]: [...(prev[tabValue] ?? []), ...newList]
+          }))
+          setHasMoreByStatus(prev => ({
+            ...prev,
+            [tabValue]: newList.length >= PAGE_SIZE
+          }))
+        } else if (SUMMARY_API_STATUS_MAP[tabValue]) {
+          const apiStatus = SUMMARY_API_STATUS_MAP[tabValue]
+          const res = await api.chatRoomList().getSummaryChatRoomListByStatus({
+            sendData: {
+              brandIds: brandIdsStr,
+              page: nextPage,
+              size: PAGE_SIZE,
+              status: apiStatus
+            }
+          })
+          const newList = getListFromRes(res, true)
+          setChatListByStatus(prev => ({
+            ...prev,
+            [tabValue]: [...(prev[tabValue] ?? []), ...newList]
+          }))
+          setHasMoreByStatus(prev => ({
+            ...prev,
+            [tabValue]: newList.length >= PAGE_SIZE
+          }))
+        }
+        setPageByStatus(prev => ({ ...prev, [tabValue]: nextPage }))
+      } catch (err) {
+        setErrorByStatus(prev => ({ ...prev, [tabValue]: err }))
+      } finally {
+        setLoadingMoreByStatus(prev => ({ ...prev, [tabValue]: false }))
+      }
+    },
+    [
+      brandIds,
+      pageByStatus,
+      hasMoreByStatus,
+      loadingMoreByStatus,
+      searchFilterSelectValue,
+      searchValue,
+      startDateRange,
+      endDateRange
+    ]
+  )
 
   return (
     <Card sx={{ width: '360px', height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -499,38 +705,79 @@ const LeftMenu = ({ allChatData: propAllChatData }) => {
                 </Box>
               </Box>
               <Box sx={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-                {statusTabList.map(tab => (
-                  <TabPanel
-                    key={tab.value}
-                    value={tab.value}
-                    sx={{
-                      height: '100%',
-                      overflowY: 'auto',
-                      p: 0,
-                      '&[hidden]': {
-                        display: 'none'
-                      }
-                    }}
-                  >
-                    <Box sx={{ display: 'flex', flexDirection: 'column', py: '10px', px: '12px' }}>
-                      {filteredChatList.map(chat => {
-                        const chatListItem = mapChatToListItem(chat)
-                        // newMessageStatus를 반영하여 hasNewMessage 업데이트
-                        const updatedChatListItem = {
-                          ...chatListItem,
-                          hasNewMessage: newMessageStatus[chatListItem.id] === true
+                {statusTabList.map(tab => {
+                  const isActiveTab = tab.value === statusTabValue
+                  const tabLoading = loadingByStatus[tab.value]
+                  const tabError = errorByStatus[tab.value]
+                  const listForTab = isActiveTab
+                    ? filteredChatList
+                    : searchValue?.trim()
+                      ? performSearch(chatListByStatus[tab.value] ?? [], searchFilterSelectValue, searchValue)
+                      : (chatListByStatus[tab.value] ?? [])
+                  return (
+                    <TabPanel
+                      key={tab.value}
+                      value={tab.value}
+                      sx={{
+                        height: '100%',
+                        overflowY: 'auto',
+                        p: 0,
+                        '&[hidden]': {
+                          display: 'none'
                         }
-                        return (
-                          <ChatCard
-                            key={chatListItem.id}
-                            data={updatedChatListItem}
-                            onClick={() => handleChatCardClick(chatListItem.id)}
-                          />
-                        )
-                      })}
-                    </Box>
-                  </TabPanel>
-                ))}
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', flexDirection: 'column', py: '10px', px: '12px' }}>
+                        {tabLoading ? (
+                          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 4 }}>
+                            <Typography variant='body2' color='text.secondary'>
+                              로딩 중...
+                            </Typography>
+                          </Box>
+                        ) : tabError ? (
+                          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 4 }}>
+                            <Typography variant='body2' color='error'>
+                              목록을 불러오지 못했습니다.
+                            </Typography>
+                          </Box>
+                        ) : (
+                          <>
+                            {listForTab.map(chat => {
+                              const chatListItem = mapChatToListItem(chat)
+                              const updatedChatListItem = {
+                                ...chatListItem,
+                                hasNewMessage: newMessageStatus[chatListItem.id] === true
+                              }
+                              return (
+                                <ChatCard
+                                  key={chatListItem.id}
+                                  data={updatedChatListItem}
+                                  onClick={() => {
+                                    handleChatCardClick(chatListItem.id)
+                                    onSelectChatRoom?.(chatListItem.id)
+                                  }}
+                                />
+                              )
+                            })}
+                            {hasMoreByStatus[tab.value] && (
+                              <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
+                                <Button
+                                  variant='outlined'
+                                  color='secondary'
+                                  size='small'
+                                  disabled={loadingMoreByStatus[tab.value]}
+                                  onClick={() => handleLoadMore(tab.value)}
+                                >
+                                  {loadingMoreByStatus[tab.value] ? '로딩 중...' : '더보기'}
+                                </Button>
+                              </Box>
+                            )}
+                          </>
+                        )}
+                      </Box>
+                    </TabPanel>
+                  )
+                })}
               </Box>
             </TabContext>
           </Box>

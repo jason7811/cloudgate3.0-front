@@ -18,14 +18,14 @@ const ChatNavbarButton = ({ icon, onClick }) => {
   )
 }
 
-const ChatNavbar = ({ containerWidth, customer = {} }) => {
+const ChatNavbar = ({ containerWidth, customer = {}, hasChatRoom = false }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const dropdownAnchorRef = useRef(null)
   const isWide = containerWidth >= 590
   const customerName = customer.name
   const customerPhone = customer.phoneNumber || '-'
   const userKey = customer.userKey || '-'
-  const channelIcon = getChannelIcon(customer.channelName) || null
+  const channelIcon = hasChatRoom ? getChannelIcon(customer.channelName) || null : null
   const [assignAgentDialogOpen, setAssignAgentDialogOpen] = useState(false)
 
   const assignAgentHandler = () => {
@@ -45,62 +45,93 @@ const ChatNavbar = ({ containerWidth, customer = {} }) => {
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
         <Box
-          component='img'
-          src={channelIcon}
-          alt={customer.channelName}
           sx={{
             display: 'flex',
-            gap: '4px',
+            alignItems: 'center',
+            justifyContent: 'center',
             borderRadius: '50%',
             backgroundColor: 'customColors.chatBg',
             width: '38px',
-            height: '38px'
+            height: '38px',
+            border: '1px solid',
+            borderColor: 'divider'
           }}
-        />
-        <Box>
+        >
+          {channelIcon ? (
+            <Box component='img' src={channelIcon} alt={customer.channelName} sx={{ width: '38px', height: '38px' }} />
+          ) : (
+            <i
+              className='tabler-message-dots'
+              style={{ fontSize: '18px', color: 'var(--mui-palette-text-secondary)' }}
+            />
+          )}
+        </Box>
+        <Box sx={{ display: 'flex', flexDirection: 'column', p: 1 }}>
           <div className='flex items-center gap-2'>
-            <Typography variant='body1Medium' color='text.main'>
-              {customerName || userKey}
-            </Typography>
-            {customerPhone && customerPhone !== '-' && (
-              <Chip
-                label={customerPhone}
-                sx={{
-                  backgroundColor: 'text.lighterOpacity',
-                  m: 0,
-                  p: 0,
-                  minHeight: 0,
-                  height: 'auto',
-                  '& .MuiChip-label': {
-                    p: 0,
-                    px: '10px',
-                    py: '2px'
-                  }
-                }}
-              />
+            {hasChatRoom ? (
+              <>
+                <Typography variant='body1Medium' color='text.main'>
+                  {customerName || userKey}
+                </Typography>
+                {customerPhone && customerPhone !== '-' && (
+                  <Chip
+                    label={customerPhone}
+                    sx={{
+                      backgroundColor: 'text.lighterOpacity',
+                      m: 0,
+                      p: 0,
+                      minHeight: 0,
+                      height: 'auto',
+                      '& .MuiChip-label': {
+                        p: 0,
+                        px: '10px',
+                        py: '2px'
+                      }
+                    }}
+                  />
+                )}
+              </>
+            ) : (
+              <Typography variant='body2' color='text.subtitle'>
+                선택된 상담이 없습니다.
+              </Typography>
             )}
           </div>
-          <div className='flex items-center gap-2'>
-            <Typography variant='body2Medium' color='success.main'>
-              상담 중
-            </Typography>
-            <Typography variant='body2' color='text.subtitle'>
-              (2026-01-28 10:00)
-            </Typography>
-          </div>
+          {hasChatRoom && (
+            <div className='flex items-center gap-2'>
+              <Typography variant='body2Medium' color='success.main'>
+                상담 중
+              </Typography>
+              <Typography variant='body2' color='text.subtitle'>
+                (2026-01-28 10:00)
+              </Typography>
+            </div>
+          )}
         </Box>
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px', p: '14px' }}>
         {isWide && (
           <>
-            <ChatNavbarButton icon='tabler-user' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-shopping-cart' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-file-search' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-file-ai' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-bookmark' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-star' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-history' onClick={() => {}} />
-            <Divider orientation='vertical' variant='middle' flexItem />
+            {hasChatRoom ? (
+              <>
+                <ChatNavbarButton icon='tabler-user' onClick={() => {}} />
+                <ChatNavbarButton icon='tabler-shopping-cart' onClick={() => {}} />
+                <ChatNavbarButton icon='tabler-file-search' onClick={() => {}} />
+                <ChatNavbarButton icon='tabler-file-ai' onClick={() => {}} />
+                <ChatNavbarButton icon='tabler-bookmark' onClick={() => {}} />
+                <ChatNavbarButton icon='tabler-star' onClick={() => {}} />
+                <ChatNavbarButton icon='tabler-history' onClick={() => {}} />
+                <Divider orientation='vertical' variant='middle' flexItem />
+              </>
+            ) : (
+              <>
+                <ChatNavbarButton icon='tabler-user' onClick={() => {}} />
+                <ChatNavbarButton icon='tabler-file-search' onClick={() => {}} />
+                <ChatNavbarButton icon='tabler-bookmark' onClick={() => {}} />
+                <ChatNavbarButton icon='tabler-star' onClick={() => {}} />
+                <Divider orientation='vertical' variant='middle' flexItem />
+              </>
+            )}
           </>
         )}
         <IconButton
@@ -137,18 +168,29 @@ const ChatNavbar = ({ containerWidth, customer = {} }) => {
         >
           {!isWide && (
             <div>
-              <MenuItem onClick={() => {}}>고객 정보</MenuItem>
-              <MenuItem onClick={() => {}}>주문 정보</MenuItem>
-              <MenuItem onClick={() => {}}>상품 검색</MenuItem>
-              <MenuItem onClick={() => {}}>AI FAQ 어시스턴트</MenuItem>
-              <MenuItem onClick={() => {}}>상담 템플릿</MenuItem>
-              <MenuItem onClick={() => {}}>개인 템플릿</MenuItem>
-              <MenuItem onClick={() => {}}>상담 내역</MenuItem>
-              <Divider variant='middle' flexItem sx={{ alignSelf: 'center', height: 'auto', mx: 4 }} />
+              {hasChatRoom ? (
+                <>
+                  <MenuItem onClick={() => {}}>고객 정보</MenuItem>
+                  <MenuItem onClick={() => {}}>주문 정보</MenuItem>
+                  <MenuItem onClick={() => {}}>상품 검색</MenuItem>
+                  <MenuItem onClick={() => {}}>AI FAQ 어시스턴트</MenuItem>
+                  <MenuItem onClick={() => {}}>상담 템플릿</MenuItem>
+                  <MenuItem onClick={() => {}}>개인 템플릿</MenuItem>
+                  <MenuItem onClick={() => {}}>상담 내역</MenuItem>
+                  <Divider variant='middle' flexItem sx={{ alignSelf: 'center', height: 'auto', mx: 4 }} />
+                  <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
+                  <MenuItem onClick={() => {}}>상담 종료</MenuItem>
+                </>
+              ) : (
+                <>
+                  <MenuItem onClick={() => {}}>고객 정보</MenuItem>
+                  <MenuItem onClick={() => {}}>상품 검색</MenuItem>
+                  <MenuItem onClick={() => {}}>상담 템플릿</MenuItem>
+                  <MenuItem onClick={() => {}}>개인 템플릿</MenuItem>
+                </>
+              )}
             </div>
           )}
-          <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
-          <MenuItem onClick={() => {}}>상담 종료</MenuItem>
         </Menu>
       </Box>
       <AssignAgentDialog open={assignAgentDialogOpen} onClose={() => setAssignAgentDialogOpen(false)} />

@@ -9,6 +9,21 @@ import MenuItem from '@mui/material/MenuItem'
 import Tooltip from '@mui/material/Tooltip'
 import dateFormatters from '@/utils/formatters/dateFormatter'
 
+/** API가 JSON 문자열(예: '{"text":"..."}')로 올 수 있음 → 표시용 문자열로 변환 */
+function toDisplayMessage(raw) {
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw)
+      if (typeof parsed === 'object' && parsed !== null && 'text' in parsed) return String(parsed.text)
+    } catch {
+      // ignore
+    }
+    return raw
+  }
+  if (typeof raw === 'object' && raw !== null && 'text' in raw) return String(raw.text)
+  return String(raw ?? '')
+}
+
 const ChatCard = ({ data, onClick }) => {
   const theme = useTheme()
   const [anchorEl, setAnchorEl] = useState(null)
@@ -22,7 +37,8 @@ const ChatCard = ({ data, onClick }) => {
   const timeAgo = cardData.relativeTime || cardData.timeAgo || ''
   const userName = cardData.customerName || cardData.userName || '알 수 없음'
   const category = cardData.categoryName || cardData.category || ''
-  const message = cardData.previewText || cardData.message || '메시지가 없습니다.'
+  const rawMessage = cardData.previewText || cardData.message || '메시지가 없습니다.'
+  const message = toDisplayMessage(rawMessage)
   const consultant = cardData.agentName || cardData.consultant || ''
   const timestamp = cardData.lastMessageTime || cardData.requestTime || cardData.timestamp || ''
   const status = cardData.statusLabel || cardData.status || '대기중'

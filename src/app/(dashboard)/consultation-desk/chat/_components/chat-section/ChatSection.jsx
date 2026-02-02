@@ -1,22 +1,60 @@
 import React, { useRef, useEffect, useState } from 'react'
 import Card from '@mui/material/Card'
 import Box from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
 import ChatNavbar from './_components/ChatNavbar'
 import ChatInputField from './_components/ChatInputField'
 import ChatMessageList from './_components/ChatMessageList'
-import BanWordNotice from './_components/BanWordNotice'
-import { ChatMockData, ChatCustomerMockData } from '../shared/chatMockData'
+// import BanWordNotice from './_components/BanWordNotice'
+import { ChatCustomerMockData } from '../shared/chatMockData'
 import { banMockData } from '../shared/banMockData'
+import api from '@/api/deskApi'
 
-function ChatSection() {
+const MESSAGE_LIST_PARAMS = { page: 1, size: 100, ascending: false }
+
+function ChatSection({ chatRoomId }) {
   const containerRef = useRef(null)
   const [width, setWidth] = useState(0)
-  const [banNoticeOpen, setBanNoticeOpen] = useState(true)
+  // const [banNoticeOpen, setBanNoticeOpen] = useState(true)
+  const [messages, setMessages] = useState([])
+  const [messagesLoading, setMessagesLoading] = useState(false)
+  const [messagesError, setMessagesError] = useState(null)
 
   const banConfig = banMockData?.data?.[0]
   const useBanWord = banConfig?.useBanWord ?? false
   const banWords = banConfig?.banWords ?? []
   const customer = ChatCustomerMockData?.data ?? {}
+
+  useEffect(() => {
+    if (!chatRoomId) {
+      setMessages([])
+      setMessagesError(null)
+      return
+    }
+    const controller = new AbortController()
+    setMessagesLoading(true)
+    setMessagesError(null)
+    api
+      .chatRoomTab()
+      .getMessageList({
+        chatRoomId,
+        sendData: MESSAGE_LIST_PARAMS
+      })
+      .then(res => {
+        if (controller.signal.aborted) return
+        const list = res.data?.data ?? res.data?.content ?? res.data ?? []
+        setMessages(Array.isArray(list) ? list : [])
+      })
+      .catch(err => {
+        if (controller.signal.aborted) return
+        setMessagesError(err)
+        setMessages([])
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setMessagesLoading(false)
+      })
+    return () => controller.abort()
+  }, [chatRoomId])
 
   useEffect(() => {
     const updateWidth = () => {
@@ -50,7 +88,7 @@ function ChatSection() {
       }}
     >
       <Box sx={{ flexShrink: 0 }}>
-        <ChatNavbar containerWidth={width} customer={customer} />
+        <ChatNavbar containerWidth={width} customer={customer} hasChatRoom={Boolean(chatRoomId)} />
       </Box>
       <Box
         sx={{
@@ -63,11 +101,27 @@ function ChatSection() {
           p: '16px'
         }}
       >
-        <ChatMessageList messages={ChatMockData.data || []} banWords={banWords} />
+        {messagesLoading ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 4 }}>
+            <Typography variant='body2' color='text.secondary'>
+              로딩 중...
+            </Typography>
+          </Box>
+        ) : messagesError ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 4 }}>
+            <Typography variant='body2' color='error'>
+              메시지 목록을 불러오지 못했습니다.
+            </Typography>
+          </Box>
+        ) : (
+          <ChatMessageList messages={messages} banWords={banWords} />
+        )}
       </Box>
-      <Box sx={{ flexShrink: 0, p: 4, pt: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <ChatInputField />
-      </Box>
+      {chatRoomId && (
+        <Box sx={{ flexShrink: 0, p: 4, pt: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <ChatInputField />
+        </Box>
+      )}
       {/* 금칙어 노티 */}
       {useBanWord && (
         <Box
@@ -84,9 +138,9 @@ function ChatSection() {
             pointerEvents: 'none'
           }}
         >
-          <Box sx={{ pointerEvents: 'auto' }}>
+          {/* <Box sx={{ pointerEvents: 'auto' }}>
             <BanWordNotice open={banNoticeOpen} onClose={() => setBanNoticeOpen(false)} />
-          </Box>
+          </Box> */}
         </Box>
       )}
     </Card>

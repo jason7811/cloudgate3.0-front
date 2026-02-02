@@ -5,30 +5,25 @@ import Typography from '@mui/material/Typography'
 import ChatNavbar from './_components/ChatNavbar'
 import ChatInputField from './_components/ChatInputField'
 import ChatMessageList from './_components/ChatMessageList'
-// import BanWordNotice from './_components/BanWordNotice'
-import { ChatCustomerMockData } from '../shared/chatMockData'
-import { banMockData } from '../shared/banMockData'
 import api from '@/api/deskApi'
 
 const MESSAGE_LIST_PARAMS = { page: 1, size: 100, ascending: false }
 
-function ChatSection({ chatRoomId }) {
+function ChatSection({ chatRoomId, optimisticChatStartRoomId, onOptimisticChatStartApplied }) {
   const containerRef = useRef(null)
   const [width, setWidth] = useState(0)
-  // const [banNoticeOpen, setBanNoticeOpen] = useState(true)
   const [messages, setMessages] = useState([])
   const [messagesLoading, setMessagesLoading] = useState(false)
   const [messagesError, setMessagesError] = useState(null)
-
-  const banConfig = banMockData?.data?.[0]
-  const useBanWord = banConfig?.useBanWord ?? false
-  const banWords = banConfig?.banWords ?? []
-  const customer = ChatCustomerMockData?.data ?? {}
+  const [roomDetail, setRoomDetail] = useState(null)
+  const [banWords, setBanWords] = useState([])
 
   useEffect(() => {
     if (!chatRoomId) {
       setMessages([])
       setMessagesError(null)
+      setRoomDetail(null)
+      setBanWords([])
       return
     }
     const controller = new AbortController()
@@ -55,6 +50,47 @@ function ChatSection({ chatRoomId }) {
       })
     return () => controller.abort()
   }, [chatRoomId])
+
+  useEffect(() => {
+    if (!chatRoomId) return
+    const controller = new AbortController()
+    api
+      .chatRoomTab()
+      .getBanWords({ chatRoomId, sendData: {} })
+      .then(res => {
+        if (controller.signal.aborted) return
+        const raw = res?.data
+        const list = raw?.data ?? raw?.banWords ?? raw?.content ?? (Array.isArray(raw) ? raw : [])
+        const arr = Array.isArray(list)
+          ? list.map(w => (typeof w === 'string' ? w : (w?.word ?? w?.name ?? String(w))))
+          : []
+        setBanWords(arr)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setBanWords([])
+      })
+    return () => controller.abort()
+  }, [chatRoomId])
+
+  useEffect(() => {
+    if (!chatRoomId) return
+    const controller = new AbortController()
+    api
+      .chatRoomTab()
+      .getChatRoomDetail({ chatRoomId, sendData: {} })
+      .then(res => {
+        if (controller.signal.aborted) return
+        const data = res.data?.data ?? res.data
+        setRoomDetail(data ?? null)
+        if (optimisticChatStartRoomId != null && String(chatRoomId) === String(optimisticChatStartRoomId)) {
+          onOptimisticChatStartApplied?.()
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setRoomDetail(null)
+      })
+    return () => controller.abort()
+  }, [chatRoomId, optimisticChatStartRoomId, onOptimisticChatStartApplied])
 
   useEffect(() => {
     const updateWidth = () => {
@@ -88,7 +124,15 @@ function ChatSection({ chatRoomId }) {
       }}
     >
       <Box sx={{ flexShrink: 0 }}>
-        <ChatNavbar containerWidth={width} customer={customer} hasChatRoom={Boolean(chatRoomId)} />
+        <ChatNavbar
+          containerWidth={width}
+          roomDetail={
+            chatRoomId && String(chatRoomId) === String(optimisticChatStartRoomId)
+              ? { ...(roomDetail || {}), status: 'ACTIVE' }
+              : roomDetail
+          }
+          hasChatRoom={Boolean(chatRoomId)}
+        />
       </Box>
       <Box
         sx={{
@@ -120,27 +164,6 @@ function ChatSection({ chatRoomId }) {
       {chatRoomId && (
         <Box sx={{ flexShrink: 0, p: 4, pt: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <ChatInputField />
-        </Box>
-      )}
-      {/* 금칙어 노티 */}
-      {useBanWord && (
-        <Box
-          sx={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: '80px',
-            transform: 'translateY(-100%)',
-            zIndex: 10,
-            display: 'flex',
-            justifyContent: 'center',
-            px: 2,
-            pointerEvents: 'none'
-          }}
-        >
-          {/* <Box sx={{ pointerEvents: 'auto' }}>
-            <BanWordNotice open={banNoticeOpen} onClose={() => setBanNoticeOpen(false)} />
-          </Box> */}
         </Box>
       )}
     </Card>

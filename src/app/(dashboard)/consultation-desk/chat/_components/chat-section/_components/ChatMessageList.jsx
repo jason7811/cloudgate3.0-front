@@ -463,34 +463,27 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
     case 'COMBINATION': {
       const combinationText = content?.text ?? ''
       const combinationButtons = content?.buttons ?? []
+      if (combinationButtons.length === 0) {
+        return <Container>{renderText(combinationText)}</Container>
+      }
       return (
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            flexDirection: 'column',
-            gap: '12px',
-            minWidth: '192px',
-            maxWidth: '338px',
-            backgroundColor: bubbleBg,
-            borderRadius: '6px',
-            borderTopRightRadius: 0,
-            px: '16px',
-            py: '10px'
-          }}
-        >
-          {combinationText && (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%' }}>
+        <Container>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px'
+            }}
+          >
+            {combinationText && (
               <Typography variant='body2' sx={{ color: bubbleTextColor, whiteSpace: 'pre-wrap' }}>
                 {combinationText}
               </Typography>
-            </Box>
-          )}
-          {combinationButtons.length > 0 && (
+            )}
             <div className='flex flex-col w-full gap-2'>
               {combinationButtons.map((btn, idx) => (
                 <Button
-                  key={btn.code ?? idx}
+                  key={idx}
                   variant='contained'
                   size='small'
                   sx={{
@@ -507,8 +500,8 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
                 </Button>
               ))}
             </div>
-          )}
-        </Box>
+          </Box>
+        </Container>
       )
     }
     // 추후 구현

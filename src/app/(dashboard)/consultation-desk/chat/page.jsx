@@ -14,13 +14,11 @@ import api from '@/api/deskApi'
 export default function ChatConsultationDeskPage() {
   const [rightMenuWidth, setRightMenuWidth] = useState(425)
   const isResizing = useRef(false)
-  // const agentId = useSelector(state => state.userInfo?.info?.id ?? state.userInfo?.info?.agentId)
+  const agentId = useSelector(state => state.userInfo?.info?.id)
   const [waitingChats, setWaitingChats] = useState([])
   const [optimisticChatStartRoomId, setOptimisticChatStartRoomId] = useState(null)
   const [selectedChatRoomId, setSelectedChatRoomId] = useState(null)
 
-  // 임시 agentId, 추후 redux userInfo 사용
-  const agentId = '4517'
   // Navbar용 대기중 채팅 리스트: getWaitingStatus API로 별도 조회 (LeftMenu 전체 탭과 분리)
   useEffect(() => {
     api
@@ -129,7 +127,11 @@ export default function ChatConsultationDeskPage() {
 
           <Grid container flexDirection='row' sx={{ flexGrow: 1, flexWrap: 'nowrap', gap: 0 }}>
             <Grid sx={{ flexGrow: 1, minWidth: `${CHATSECTION_MIN_WIDTH}px` }}>
-              <ChatSection chatRoomId={selectedChatRoomId} />
+              <ChatSection
+                chatRoomId={selectedChatRoomId}
+                optimisticChatStartRoomId={optimisticChatStartRoomId}
+                onOptimisticChatStartApplied={handleOptimisticChatStartApplied}
+              />
             </Grid>
 
             <Box

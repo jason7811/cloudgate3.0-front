@@ -43,7 +43,7 @@ export function mapChatToListItem(chat) {
 
     brandName: brand?.name ?? '-',
 
-    customerName: customer?.name ?? '알 수 없음',
+    customerName: customer?.name,
 
     categoryName: category?.displayName || '분류 없음',
 
@@ -65,7 +65,7 @@ export function mapChatToListItem(chat) {
 
     ratingAverage: customer?.ratingAverage,
 
-    channelName: moduleChannel?.channelName || '-',
+    channelName: moduleChannel?.channelName.code || '-',
 
     userKey: customer?.userKey || '-'
   }

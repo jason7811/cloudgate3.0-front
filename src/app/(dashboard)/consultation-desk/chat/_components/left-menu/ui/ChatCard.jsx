@@ -7,6 +7,8 @@ import IconButton from '@mui/material/IconButton'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import Tooltip from '@mui/material/Tooltip'
+import { formatDistanceToNow } from 'date-fns'
+import { ko } from 'date-fns/locale'
 import dateFormatters from '@/utils/formatters/dateFormatter'
 
 /** API가 JSON 문자열(예: '{"text":"..."}')로 올 수 있음 → 표시용 문자열로 변환 */
@@ -35,7 +37,7 @@ const ChatCard = ({ data, onClick }) => {
   // selector 데이터 구조에 맞춰 매핑
   const brandName = cardData.brandName || '-'
   const timeAgo = cardData.relativeTime || cardData.timeAgo || ''
-  const userName = cardData.customerName || cardData.userName || '알 수 없음'
+  const userName = cardData.customerName || cardData.userName || '고객'
   const category = cardData.categoryName || cardData.category || ''
   const rawMessage = cardData.previewText || cardData.message || '메시지가 없습니다.'
   const message = toDisplayMessage(rawMessage)

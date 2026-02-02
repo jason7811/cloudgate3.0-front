@@ -264,8 +264,8 @@ const LeftMenu = ({ optimisticChatStartRoomId, onOptimisticChatStartApplied, onS
         all: newAll
       }
     })
-    onOptimisticChatStartApplied?.()
-  }, [optimisticChatStartRoomId, onOptimisticChatStartApplied])
+    // optimisticChatStartRoomId 클리어는 ChatSection에서 roomDetail 로드 후 수행 (ChatNavbar에 상담중 표시 유지)
+  }, [optimisticChatStartRoomId])
 
   // 새 메시지 상태 초기화: chatListByStatus 변경 시
   useEffect(() => {
@@ -759,7 +759,7 @@ const LeftMenu = ({ optimisticChatStartRoomId, onOptimisticChatStartApplied, onS
                                 />
                               )
                             })}
-                            {hasMoreByStatus[tab.value] && (
+                            {hasMoreByStatus[tab.value] && listForTab.length > 0 && (
                               <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
                                 <Button
                                   variant='outlined'

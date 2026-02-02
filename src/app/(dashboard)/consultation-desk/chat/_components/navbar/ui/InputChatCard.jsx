@@ -26,7 +26,7 @@ const InputChatCard = ({ chatData, onClick }) => {
   const data = useMemo(() => (chatData ? mapChatToListItem(chatData) : null), [chatData])
 
   // 데이터 추출
-  const customerName = data?.customerName || '알 수 없음'
+  const customerName = data?.customerName || data?.userKey || '고객'
   const brandName = data?.brandName || '-'
   const categoryName = data?.categoryName || '분류 없음'
   const lastMessageTime = data?.lastMessageTime || data?.requestTime

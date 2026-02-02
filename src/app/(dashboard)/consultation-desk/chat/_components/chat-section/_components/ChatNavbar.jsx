@@ -10,6 +10,29 @@ import MenuItem from '@mui/material/MenuItem'
 import { getChannelIcon } from '../../shared/util'
 import AssignAgentDialog from './AssignAgentDialog'
 
+const STATUS_LABEL_MAP = {
+  ASSIGN: '할당',
+  ACTIVE: '상담중',
+  HOLD: '보류중',
+  SUMMARY_WAITING: '후처리',
+  COMPLETED: '완료',
+  TAKE_OVER_ROOM: '이관',
+  WAITING: '대기중'
+}
+
+const STATUS_COLOR_MAP = {
+  ACTIVE: 'success.main',
+  HOLD: 'info.main',
+  SUMMARY_WAITING: 'warning.main'
+}
+
+const formatConsultTime = dateStr => {
+  if (!dateStr) return ''
+  const s = String(dateStr).trim()
+  if (!s) return ''
+  return s.replace(/-/g, '.').slice(0, 16)
+}
+
 const ChatNavbarButton = ({ icon, onClick }) => {
   return (
     <IconButton sx={{ padding: '7px !important' }} onClick={onClick}>
@@ -18,15 +41,21 @@ const ChatNavbarButton = ({ icon, onClick }) => {
   )
 }
 
-const ChatNavbar = ({ containerWidth, customer = {}, hasChatRoom = false }) => {
+const ChatNavbar = ({ containerWidth, roomDetail = null, hasChatRoom = false }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const dropdownAnchorRef = useRef(null)
   const isWide = containerWidth >= 590
-  const customerName = customer.name
-  const customerPhone = customer.phoneNumber || '-'
-  const userKey = customer.userKey || '-'
-  const channelIcon = hasChatRoom ? getChannelIcon(customer.channelName) || null : null
   const [assignAgentDialogOpen, setAssignAgentDialogOpen] = useState(false)
+
+  const customer = roomDetail?.customer ?? {}
+  const customerName = customer.name ?? ''
+  const userKey = customer.userKey ?? ''
+  const customerPhone = customer.phoneNumber ?? ''
+  const channelName = roomDetail?.moduleChannel?.channelName?.code ?? roomDetail?.moduleChannel?.channelName ?? ''
+  const channelIcon = hasChatRoom ? getChannelIcon(channelName) || null : null
+  const statusLabel = roomDetail?.status != null ? (STATUS_LABEL_MAP[roomDetail.status] ?? roomDetail.status) : ''
+  const statusColor = (roomDetail?.status != null && STATUS_COLOR_MAP[roomDetail.status]) || 'text.secondary'
+  const consultTime = formatConsultTime(roomDetail?.createDate ?? roomDetail?.requestTime ?? '')
 
   const assignAgentHandler = () => {
     setAssignAgentDialogOpen(true)
@@ -58,7 +87,7 @@ const ChatNavbar = ({ containerWidth, customer = {}, hasChatRoom = false }) => {
           }}
         >
           {channelIcon ? (
-            <Box component='img' src={channelIcon} alt={customer.channelName} sx={{ width: '38px', height: '38px' }} />
+            <Box component='img' src={channelIcon} alt={channelName} sx={{ width: '38px', height: '38px' }} />
           ) : (
             <i
               className='tabler-message-dots'
@@ -71,9 +100,9 @@ const ChatNavbar = ({ containerWidth, customer = {}, hasChatRoom = false }) => {
             {hasChatRoom ? (
               <>
                 <Typography variant='body1Medium' color='text.main'>
-                  {customerName || userKey}
+                  {customerName || userKey || '-'}
                 </Typography>
-                {customerPhone && customerPhone !== '-' && (
+                {customerPhone && (
                   <Chip
                     label={customerPhone}
                     sx={{
@@ -97,79 +126,106 @@ const ChatNavbar = ({ containerWidth, customer = {}, hasChatRoom = false }) => {
               </Typography>
             )}
           </div>
-          {hasChatRoom && (
+          {hasChatRoom && (statusLabel || consultTime) && (
             <div className='flex items-center gap-2'>
-              <Typography variant='body2Medium' color='success.main'>
-                상담 중
-              </Typography>
-              <Typography variant='body2' color='text.subtitle'>
-                (2026-01-28 10:00)
-              </Typography>
+              {statusLabel && (
+                <Typography variant='body2Medium' color={statusColor}>
+                  {statusLabel}
+                </Typography>
+              )}
+              {consultTime && (
+                <Typography variant='body2' color='text.subtitle'>
+                  ({consultTime})
+                </Typography>
+              )}
             </div>
           )}
         </Box>
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px', p: '14px' }}>
-        {isWide && (
+        {/* 3. wide + 챗룸 미선택: 버튼 4개만, 쩜쩜쩜 없음 */}
+        {isWide && !hasChatRoom && (
           <>
-            {hasChatRoom ? (
-              <>
-                <ChatNavbarButton icon='tabler-user' onClick={() => {}} />
-                <ChatNavbarButton icon='tabler-shopping-cart' onClick={() => {}} />
-                <ChatNavbarButton icon='tabler-file-search' onClick={() => {}} />
-                <ChatNavbarButton icon='tabler-file-ai' onClick={() => {}} />
-                <ChatNavbarButton icon='tabler-bookmark' onClick={() => {}} />
-                <ChatNavbarButton icon='tabler-star' onClick={() => {}} />
-                <ChatNavbarButton icon='tabler-history' onClick={() => {}} />
-                <Divider orientation='vertical' variant='middle' flexItem />
-              </>
-            ) : (
-              <>
-                <ChatNavbarButton icon='tabler-user' onClick={() => {}} />
-                <ChatNavbarButton icon='tabler-file-search' onClick={() => {}} />
-                <ChatNavbarButton icon='tabler-bookmark' onClick={() => {}} />
-                <ChatNavbarButton icon='tabler-star' onClick={() => {}} />
-                <Divider orientation='vertical' variant='middle' flexItem />
-              </>
-            )}
+            <ChatNavbarButton icon='tabler-user' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-file-search' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-bookmark' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-star' onClick={() => {}} />
           </>
         )}
-        <IconButton
-          ref={dropdownAnchorRef}
-          sx={{
-            padding: '7px !important',
-            backgroundColor: dropdownOpen ? 'primary.lighterOpacity' : 'transparent',
-            '&:hover': {
-              backgroundColor: dropdownOpen ? 'primary.lighterOpacity' : 'action.hover'
-            }
-          }}
-          onClick={() => setDropdownOpen(prev => !prev)}
-        >
-          <i
-            className='tabler-dots-vertical'
-            style={{
-              fontSize: '20px',
-              color: dropdownOpen ? 'var(--mui-palette-primary-main)' : 'var(--mui-palette-secondary-main)'
-            }}
-          />
-        </IconButton>
-        <Menu
-          anchorEl={dropdownAnchorRef.current}
-          open={dropdownOpen}
-          onClose={() => setDropdownOpen(false)}
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'right'
-          }}
-          transformOrigin={{
-            vertical: 'top',
-            horizontal: 'right'
-          }}
-        >
-          {!isWide && (
-            <div>
+        {/* 4. wide + 챗룸 선택: 버튼 7개 + Divider + 쩜쩜쩜, 메뉴는 담당자 배정/상담 종료 */}
+        {isWide && hasChatRoom && (
+          <>
+            <ChatNavbarButton icon='tabler-user' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-shopping-cart' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-file-search' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-file-ai' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-bookmark' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-star' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-history' onClick={() => {}} />
+            <Divider orientation='vertical' variant='middle' flexItem />
+            <IconButton
+              ref={dropdownAnchorRef}
+              sx={{
+                padding: '7px !important',
+                backgroundColor: dropdownOpen ? 'primary.lighterOpacity' : 'transparent',
+                '&:hover': {
+                  backgroundColor: dropdownOpen ? 'primary.lighterOpacity' : 'action.hover'
+                }
+              }}
+              onClick={() => setDropdownOpen(prev => !prev)}
+            >
+              <i
+                className='tabler-dots-vertical'
+                style={{
+                  fontSize: '20px',
+                  color: dropdownOpen ? 'var(--mui-palette-primary-main)' : 'var(--mui-palette-secondary-main)'
+                }}
+              />
+            </IconButton>
+            <Menu
+              anchorEl={dropdownAnchorRef.current}
+              open={dropdownOpen}
+              onClose={() => setDropdownOpen(false)}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+              transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+              <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
+              <MenuItem onClick={() => {}}>상담 종료</MenuItem>
+            </Menu>
+          </>
+        )}
+        {/* 1. narrow + 챗룸 미선택: 쩜쩜쩜만, 메뉴는 고객정보/상품검색/상담템플릿/개인템플릿 */}
+        {/* 2. narrow + 챗룸 선택: 쩜쩜쩜만, 메뉴는 전부 */}
+        {!isWide && (
+          <>
+            <IconButton
+              ref={dropdownAnchorRef}
+              sx={{
+                padding: '7px !important',
+                backgroundColor: dropdownOpen ? 'primary.lighterOpacity' : 'transparent',
+                '&:hover': {
+                  backgroundColor: dropdownOpen ? 'primary.lighterOpacity' : 'action.hover'
+                }
+              }}
+              onClick={() => setDropdownOpen(prev => !prev)}
+            >
+              <i
+                className='tabler-dots-vertical'
+                style={{
+                  fontSize: '20px',
+                  color: dropdownOpen ? 'var(--mui-palette-primary-main)' : 'var(--mui-palette-secondary-main)'
+                }}
+              />
+            </IconButton>
+            <Menu
+              anchorEl={dropdownAnchorRef.current}
+              open={dropdownOpen}
+              onClose={() => setDropdownOpen(false)}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+              transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
               {hasChatRoom ? (
-                <>
+                <div>
                   <MenuItem onClick={() => {}}>고객 정보</MenuItem>
                   <MenuItem onClick={() => {}}>주문 정보</MenuItem>
                   <MenuItem onClick={() => {}}>상품 검색</MenuItem>
@@ -180,18 +236,18 @@ const ChatNavbar = ({ containerWidth, customer = {}, hasChatRoom = false }) => {
                   <Divider variant='middle' flexItem sx={{ alignSelf: 'center', height: 'auto', mx: 4 }} />
                   <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
                   <MenuItem onClick={() => {}}>상담 종료</MenuItem>
-                </>
+                </div>
               ) : (
-                <>
+                <div>
                   <MenuItem onClick={() => {}}>고객 정보</MenuItem>
                   <MenuItem onClick={() => {}}>상품 검색</MenuItem>
                   <MenuItem onClick={() => {}}>상담 템플릿</MenuItem>
                   <MenuItem onClick={() => {}}>개인 템플릿</MenuItem>
-                </>
+                </div>
               )}
-            </div>
-          )}
-        </Menu>
+            </Menu>
+          </>
+        )}
       </Box>
       <AssignAgentDialog open={assignAgentDialogOpen} onClose={() => setAssignAgentDialogOpen(false)} />
     </Box>

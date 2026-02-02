@@ -29,6 +29,10 @@ import CustomAutocomplete from '@core/components/mui/Autocomplete'
 // Data Imports
 import { setAgentAuthority } from '@/store/workplaceSlice'
 import api from '@/api'
+import secureLocalStorage from 'react-secure-storage'
+
+// menus API 동시 호출 방지 (Strict Mode 등으로 effect 2회 실행 시 1회만 요청)
+let menusFetchInProgress = false
 
 const StyledBoxForShadow = styled('div')(({ theme }) => ({
   top: 60,
@@ -109,34 +113,51 @@ const Navigation = props => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.layout])
 
-  // 클라이언트에서 워크플레이스 정보 받아와 스토어에 저장
+  // auth().menus() 1회 호출 후 Redux + localStorage에 저장, 이후 저장값 재사용 (토큰 있을 때만, 동시 요청 1회만)
   useEffect(() => {
+    const token = secureLocalStorage.getItem('token')
+    if (!token) return
+
+    if (brandInfosFromStore?.length > 0) return
+    if (menusFetchInProgress) return
+
+    menusFetchInProgress = true
     let mounted = true
 
-    api
-      .getWorkplaceInfo()
-      .getWorkplaceInfoData()
+    api.auth().menus()
       .then(res => {
         if (!mounted) return
-        // console.log('Navigation: getWorkplaceInfo raw ->', res)
         const maybeBody = res?.data ?? res
-        const payload = maybeBody?.data ?? maybeBody
-        // console.log('Navigation: getWorkplaceInfo payload ->', payload)
-        if (payload) {
+        const raw = maybeBody?.data ?? maybeBody
+        if (raw) {
           try {
-            dispatch(setAgentAuthority(payload))
-            localStorage.setItem('agent-authority', JSON.stringify(payload))
+            const brandInfos = Array.isArray(raw.brandInfos)
+              ? raw.brandInfos
+              : Array.isArray(raw.brands)
+                ? raw.brands
+                : []
+            dispatch(
+              setAgentAuthority({
+                ...raw,
+                brandInfos
+              })
+            )
           } catch (e) {
             console.error('Navigation: setAgentAuthority failed ->', e)
           }
         }
       })
-      .catch(err => console.error('Navigation: getWorkplaceInfo error ->', err))
+      .catch(err => {
+        if (mounted) console.warn('Navigation: getWorkplaceInfo skipped or failed ->', err?.message ?? err)
+      })
+      .finally(() => {
+        menusFetchInProgress = false
+      })
 
     return () => {
       mounted = false
     }
-  }, [dispatch])
+  }, [dispatch, brandInfosFromStore?.length])
 
   return (
     // eslint-disable-next-line lines-around-comment

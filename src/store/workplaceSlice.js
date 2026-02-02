@@ -32,8 +32,6 @@ export const getMyMenu = createAsyncThunk(
 
       const res = rs.data
 
-      localStorage.setItem('agent-authority', JSON.stringify(res))
-
       return res
     } catch (e) {
       if (typeof catchCallback === 'function') {
@@ -51,6 +49,7 @@ const workplaceSlice = createSlice({
   name: 'workplace',
   initialState,
   reducers: {
+    // /api/v1/my/menus 응답 저장 (Navigation에서 dispatch)
     setAgentAuthority(state, action) {
       state.authority = action.payload
     },

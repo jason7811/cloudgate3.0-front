@@ -10,7 +10,7 @@ import Typography from '@mui/material/Typography'
 
 /* Custom Components */
 import { BaseCard, BaseCardContent } from '@brand/components'
-import { CustomTable } from '@/components/display/CustomTable'
+import { CustomTable, getStoredRowsPerPage } from '@/components/display/CustomTable'
 import { SearchFilterBox } from '@/components/forms/SearchFilterBox'
 import NoticeDialog from './counsel-notice-tab/NoticeDialog'
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
@@ -34,7 +34,7 @@ function CounselNotice() {
   const [filteredData, setFilteredData] = useState([])
   const [hasSearched, setHasSearched] = useState(false) // 검색 실행 여부
   const [page, setPage] = useState(1)
-  const [rowsPerPage, setRowsPerPage] = useState(15)
+  const [rowsPerPage, setRowsPerPage] = useState(getStoredRowsPerPage)
   // 검색 필터 리스트 정의
   const searchList = useMemo(
     () => [

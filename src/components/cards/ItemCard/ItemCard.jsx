@@ -43,7 +43,7 @@ export const ItemCard = ({ statusBadge, info, actions = {}, children, extraConte
             />
           )}
 
-          {/* 추가 컨텐츠 */}
+          {/* 추가 컨텐츠 (클릭 시 수정으로 가지 않도록 onClick 제거 - 버튼 클릭 이벤트 버블링 방지) */}
           {extraContent && (
             <Box
               sx={{
@@ -54,7 +54,6 @@ export const ItemCard = ({ statusBadge, info, actions = {}, children, extraConte
                 ml: 'auto',
                 textAlign: 'right'
               }}
-              onClick={actions.hasButtons.onEdit}
             >
               {extraContent}
             </Box>

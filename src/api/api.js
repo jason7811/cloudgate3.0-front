@@ -2,7 +2,8 @@ import { authRequest, noAuthRequest, authMultiPartRequest } from './baseApi'
 
 /**
  * API 클라이언트
- *  */
+ * - /api/v1/my/menus 는 auth().menus() 로만 호출하고, 결과는 Redux(workplaceSlice) + localStorage에 저장 후 재사용
+ */
 const api = {
   auth() {
     return {
@@ -17,7 +18,6 @@ const api = {
   },
   getWorkplaceInfo() {
     return {
-      getWorkplaceInfoData: () => authRequest.get('/api/v1/my/menus'),
       getAgentStatusInfo: () => authRequest.get('/api/v1/my/status-info'),
       getAgentWorkingInfo: () =>
         authRequest.get('/api/v1/form/working-status', { params: { workingStatusSearchType: 'HEADER' } }),

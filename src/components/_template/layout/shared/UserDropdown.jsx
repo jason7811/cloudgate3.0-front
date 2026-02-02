@@ -1,12 +1,13 @@
 'use client'
 
-// React Imports
+/**
+ * UserDropdown
+ * - 헤더에 표시되는 사용자 메뉴(아이콘 클릭 시 드롭다운)
+ * - 사용자 정보 표시, 프로필 설정/비밀번호 변경/로그아웃 제공
+ */
+
 import { useRef, useState } from 'react'
 
-// Next Imports
-import { useRouter } from 'next/navigation'
-
-// MUI Imports
 import Popper from '@mui/material/Popper'
 import Fade from '@mui/material/Fade'
 import Paper from '@mui/material/Paper'
@@ -17,79 +18,85 @@ import Divider from '@mui/material/Divider'
 import MenuItem from '@mui/material/MenuItem'
 import Button from '@mui/material/Button'
 
-// Redux Imports
 import { useSelector } from 'react-redux'
 
-// Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
 import { useAuth } from '@/hooks/useAuth'
 
-// Utils Imports
 import dateFormatters from '@/utils/formatters/dateFormatter'
 import ProfileInfoDialog from './ProfileInfoDialog'
 import ChangePasswordDialog from './ChangePasswordDialog'
 
-// Styled component for badge content
-
 const UserDropdown = () => {
-  // States
-  const [open, setOpen] = useState(false)
-  const [openProfile, setOpenProfile] = useState(false)
-  const [openPassword, setOpenPassword] = useState(false)
+  // --- State ---
+  const [open, setOpen] = useState(false) // 드롭다운 열림 여부
+  const [openProfile, setOpenProfile] = useState(false) // 프로필 설정 다이얼로그
+  const [openPassword, setOpenPassword] = useState(false) // 비밀번호 변경 다이얼로그
+  const [logoutLoading, setLogoutLoading] = useState(false) // 로그아웃 요청 중 (중복 클릭 방지)
 
-  // Refs
-  const anchorRef = useRef(null)
+  const anchorRef = useRef(null) // Popper 기준 요소(유저 아이콘)
 
-  // Hooks
-  const router = useRouter()
+  // --- Hooks ---
   const { settings } = useSettings()
   const { logout } = useAuth()
   const userInfo = useSelector(state => state.userInfo.info)
 
-  // 날짜 포맷팅 함수 (YYYY.MM.DD)
-  const formatDate = dateFormatters.dateConvertToList(userInfo?.modifyDate)
+  // 가입일자 포맷 (년월일만, yyyy.MM.dd)
+  const joinDate = (dateFormatters.dateTimeToObject(userInfo?.createDate)?.date ?? '').replace(/-/g, '.')
 
-  const handleDropdownOpen = () => {
-    !open ? setOpen(true) : setOpen(false)
-  }
+  // 드롭다운 열기/닫기 토글
+  const handleDropdownToggle = () => setOpen(prev => !prev)
 
-  const handleDropdownClose = (event, url) => {
-    if (url) {
-      router.push(url)
-    }
-
-    if (anchorRef.current && anchorRef.current.contains(event?.target)) {
-      return
-    }
-
+  // 바깥 영역 클릭 시 드롭다운 닫기 (트리거 영역 클릭은 제외)
+  const handleDropdownClose = event => {
+    if (anchorRef.current?.contains(event?.target)) return
     setOpen(false)
   }
 
-  const handleClickOpen = type => {
-    if (type === 'profile') {
-      setOpenProfile(true)
-    } else if (type === 'password') {
-      setOpenPassword(true)
+  // 키보드 접근성: Enter/Space로 드롭다운 토글
+  const handleTriggerKeyDown = e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      handleDropdownToggle()
     }
   }
 
+  // 프로필 설정 / 비밀번호 변경 다이얼로그 열기
+  const handleClickOpen = type => {
+    if (type === 'profile') setOpenProfile(true)
+    else if (type === 'password') setOpenPassword(true)
+  }
+
+  // 로그아웃: 드롭다운 먼저 닫고 요청 후 userInfo 초기화되므로 빈 값이 보이지 않음
   const handleUserLogout = async () => {
+    setOpen(false)
+    setLogoutLoading(true)
     try {
       await logout()
     } catch (error) {
       console.error('로그아웃 중 에러 발생:', error)
+    } finally {
+      setLogoutLoading(false)
     }
   }
 
   return (
     <>
+      {/* 트리거: 사용자 아이콘 (클릭/키보드로 드롭다운 토글) */}
       <img
         ref={anchorRef}
         src='/images/avatars/User.svg'
-        alt='user icon'
-        onClick={handleDropdownOpen}
+        alt='사용자 메뉴'
+        role='button'
+        tabIndex={0}
+        aria-haspopup='true'
+        aria-expanded={open}
+        onClick={handleDropdownToggle}
+        onKeyDown={handleTriggerKeyDown}
         style={{ cursor: 'pointer' }}
       />
+
+      {/* 드롭다운 메뉴 */}
       <Popper
         open={open}
         transition
@@ -97,14 +104,7 @@ const UserDropdown = () => {
         placement='bottom-end'
         anchorEl={anchorRef.current}
         className='min-is-[240px] !mbs-3 z-[1]'
-        modifiers={[
-          {
-            name: 'offset',
-            options: {
-              offset: [25, 8]
-            }
-          }
-        ]}
+        modifiers={[{ name: 'offset', options: { offset: [25, 8] } }]}
       >
         {({ TransitionProps, placement }) => (
           <Fade
@@ -114,22 +114,26 @@ const UserDropdown = () => {
             }}
           >
             <Paper className={settings.skin === 'bordered' ? 'border shadow-none' : 'shadow-lg'}>
-              <ClickAwayListener onClickAway={e => handleDropdownClose(e)}>
+              <ClickAwayListener onClickAway={handleDropdownClose}>
                 <MenuList>
+                  {/* 사용자 정보 영역 */}
                   <div className='flex items-center plb-2 pli-6 gap-2' tabIndex={-1}>
                     <div className='flex items-start flex-col'>
                       <Typography variant='body1Medium' color='text.primary'>
-                        {userInfo?.name || '홍길동'}
+                        {userInfo?.name || '-'}
                       </Typography>
                       <Typography variant='body2' color='text.disabled'>
-                        {userInfo?.loginId || 'idididid'}
+                        {userInfo?.loginId || '-'}
                       </Typography>
                       <Typography variant='body2' color='text.disabled'>
-                        가입일자: {formatDate || '2020.20.20'}
+                        가입일자: {joinDate || '-'}
                       </Typography>
                     </div>
                   </div>
+
                   <Divider className='mlb-1' />
+
+                  {/* 메뉴 항목 */}
                   <MenuItem className='mli-2 gap-3' onClick={() => handleClickOpen('profile')}>
                     <i className='tabler-user' />
                     <Typography variant='body1' color='text.primary'>
@@ -143,18 +147,20 @@ const UserDropdown = () => {
                     </Typography>
                   </MenuItem>
 
+                  {/* 로그아웃 버튼 */}
                   <div className='flex items-center plb-2 pli-4'>
                     <Button
                       fullWidth
                       variant='contained'
                       color='error'
                       size='small'
-                      endIcon={<i className='tabler-logout' />}
+                      disabled={logoutLoading}
+                      endIcon={logoutLoading ? null : <i className='tabler-logout' />}
                       onClick={handleUserLogout}
                       sx={{ '& .MuiButton-endIcon': { marginInlineStart: 1.5 } }}
                     >
                       <Typography variant='ButtonSmall' color='text.white'>
-                        로그아웃
+                        {logoutLoading ? '로그아웃 중...' : '로그아웃'}
                       </Typography>
                     </Button>
                   </div>
@@ -164,6 +170,8 @@ const UserDropdown = () => {
           </Fade>
         )}
       </Popper>
+
+      {/* 다이얼로그 */}
       <ProfileInfoDialog isOpen={openProfile} callbackClose={() => setOpenProfile(false)} />
       <ChangePasswordDialog isOpen={openPassword} callbackClose={() => setOpenPassword(false)} />
     </>

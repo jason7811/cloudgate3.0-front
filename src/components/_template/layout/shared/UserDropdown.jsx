@@ -41,8 +41,8 @@ const UserDropdown = () => {
   const { logout } = useAuth()
   const userInfo = useSelector(state => state.userInfo.info)
 
-  // 가입일자 포맷 (YYYY.MM.DD)
-  const formatDate = dateFormatters.dateConvertToList(userInfo?.modifyDate)
+  // 가입일자 포맷 (년월일만, yyyy.MM.dd)
+  const joinDate = (dateFormatters.dateTimeToObject(userInfo?.createDate)?.date ?? '').replace(/-/g, '.')
 
   // 드롭다운 열기/닫기 토글
   const handleDropdownToggle = () => setOpen(prev => !prev)
@@ -120,13 +120,13 @@ const UserDropdown = () => {
                   <div className='flex items-center plb-2 pli-6 gap-2' tabIndex={-1}>
                     <div className='flex items-start flex-col'>
                       <Typography variant='body1Medium' color='text.primary'>
-                        {userInfo?.name || ''}
+                        {userInfo?.name || '-'}
                       </Typography>
                       <Typography variant='body2' color='text.disabled'>
-                        {userInfo?.loginId || ''}
+                        {userInfo?.loginId || '-'}
                       </Typography>
                       <Typography variant='body2' color='text.disabled'>
-                        가입일자: {formatDate || ''}
+                        가입일자: {joinDate || '-'}
                       </Typography>
                     </div>
                   </div>

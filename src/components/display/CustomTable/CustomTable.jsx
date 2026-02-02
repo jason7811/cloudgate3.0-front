@@ -26,6 +26,18 @@ import { NoContentCard } from '@/components/cards/NoContentCard'
 
 import dateFormatters from '@/utils/formatters/dateFormatter'
 
+// * rowsPerPage 로컬 스토리지 키 및 기본값
+export const ROWS_PER_PAGE_STORAGE_KEY = 'app.table.rowsPerPage'
+export const DEFAULT_ROWS_PER_PAGE = 15
+
+/** 로컬 스토리지에서 rowsPerPage 조회 (없으면 기본값 15) */
+export function getStoredRowsPerPage() {
+  if (typeof window === 'undefined') return DEFAULT_ROWS_PER_PAGE
+  const stored = localStorage.getItem(ROWS_PER_PAGE_STORAGE_KEY)
+  const num = parseInt(stored, 10)
+  return Number.isNaN(num) ? DEFAULT_ROWS_PER_PAGE : num
+}
+
 // * 날짜 포맷팅 헬퍼 함수
 function formatDateCell(cellValue, dateLayout = 'vertical', timeFormat = 'HH:mm:ss') {
   if (!cellValue) return '-'
@@ -290,9 +302,11 @@ export default function CustomTable({
   const [order, setOrder] = useState('asc')
   const [orderBy, setOrderBy] = useState(null)
   const [selected, setSelected] = useState([])
-  // const [page, setPage] = useState(1)
-  // const [rowsPerPage, setRowsPerPage] = useState(15)
+  const [internalRowsPerPage, setInternalRowsPerPage] = useState(getStoredRowsPerPage)
   const [activeRowId, setActiveRowId] = useState(null)
+
+  // 부모가 넘기면 controlled, 아니면 로컬 스토리지 기반 내부 state 사용
+  const effectiveRowsPerPage = rowsPerPage !== undefined ? rowsPerPage : internalRowsPerPage
 
   // 정렬 가능한 컬럼 ID 배열 생성 (headCells에서 sortable이 true인 것만)
   const sortableColumns = useMemo(() => {
@@ -348,13 +362,17 @@ export default function CustomTable({
     onPageChange?.(event, value)
   }
 
-  // 페이지네이션 행 수 변경 이벤트 핸들러
-  // const handleChangeRowsPerPage = event => {
-  //   setRowsPerPage(parseInt(event.target.value, 10))
-  //   setPage(1)
-  // }
+  // 페이지네이션 행 수 변경: 로컬 스토리지 저장 + 부모 콜백 또는 내부 state 갱신
   const handleChangeRowsPerPage = event => {
-    onRowsPerPageChange?.(event)
+    const value = parseInt(event.target.value, 10)
+    localStorage.setItem(ROWS_PER_PAGE_STORAGE_KEY, String(value))
+
+    if (onRowsPerPageChange) {
+      onRowsPerPageChange(event)
+    } else {
+      setInternalRowsPerPage(value)
+      onPageChange?.(event, 1)
+    }
   }
 
   // 모달이 닫히면 (isActionActive가 false가 되면) 하이라이트 해제
@@ -383,7 +401,7 @@ export default function CustomTable({
 
     // 고정된 항목들은 항상 포함하고, 일반 항목들만 페이지네이션 적용
     const pinnedCount = pinnedItems.length
-    const availableRowsPerPage = rowsPerPage - pinnedCount // 고정된 항목을 제외한 사용 가능한 행 수
+    const availableRowsPerPage = effectiveRowsPerPage - pinnedCount // 고정된 항목을 제외한 사용 가능한 행 수
 
     // 일반 항목들에 대한 페이지네이션 계산
     const unpinnedStartIndex = Math.max(0, (page - 1) * availableRowsPerPage)
@@ -392,12 +410,12 @@ export default function CustomTable({
 
     // 고정된 항목 + 해당 페이지의 일반 항목들
     return [...pinnedItems, ...unpinnedPageItems]
-  }, [data, order, orderBy, page, rowsPerPage, headCells])
+  }, [data, order, orderBy, page, effectiveRowsPerPage, headCells])
 
   // 페이지네이션 계산 (고정된 항목을 제외한 일반 항목들만 계산)
   const pinnedCount = useMemo(() => data.filter(item => item.isPin === true).length, [data])
   const unpinnedCount = data.length - pinnedCount
-  const availableRowsPerPage = Math.max(1, rowsPerPage - pinnedCount)
+  const availableRowsPerPage = Math.max(1, effectiveRowsPerPage - pinnedCount)
   const totalPages = Math.ceil(unpinnedCount / availableRowsPerPage) || 1
 
   return (
@@ -406,7 +424,7 @@ export default function CustomTable({
         selected={selected}
         numSelected={selected.length}
         title={title}
-        rowsPerPage={rowsPerPage}
+        rowsPerPage={effectiveRowsPerPage}
         onRowsPerPageChange={handleChangeRowsPerPage}
         buttonList={buttonList}
         onButtonEvent={onButtonEvent}

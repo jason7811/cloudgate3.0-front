@@ -14,10 +14,14 @@ import Link from 'next/link'
 
 /* Next.js / hooks */
 import { useRouter, useSearchParams } from 'next/navigation'
+import { useDispatch } from 'react-redux'
 import { useAuth } from '@/hooks/useAuth'
 
 /* API */
 import api from '@/api'
+
+/* Store */
+import { setAgentAuthority } from '@/store/workplaceSlice'
 
 /* MUI */
 import Box from '@mui/material/Box'
@@ -61,6 +65,7 @@ export default function LoginCard() {
   /* ------------------------- */
   const router = useRouter()
   const searchParams = useSearchParams()
+  const dispatch = useDispatch()
   const { applyLoginResult } = useAuth()
   const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert()
 
@@ -125,39 +130,31 @@ export default function LoginCard() {
         isAdminLogin: false
       })
 
-      // 2) 로그인 성공 시 공통 처리 (토큰 저장, Redux, setUser 등)
+      // 2) 로그인 성공 시 공통 처리 (토큰 저장, Redux, getAccount 등)
       await applyLoginResult(loginResponse.data)
 
-      // 3) menus API 호출 및 콘솔 로그
+      // 3) menus 호출 후 Redux에 저장 → 대시보드 진입 시 왼쪽 메뉴(지점 등)가 바로 참조 가능
       try {
-        const menusResponse = await api.auth().menus()
-
-        console.log('=== 로그인 후 Menus API 호출 성공 ===')
-        console.log('Menus 데이터:', menusResponse.data)
-
-        // 암호화된 저장소에 저장 (fallback: localStorage)
-        if (typeof window !== 'undefined' && menusResponse.data) {
-          try {
-            secureLocalStorage.setItem('agent-authority', JSON.stringify(menusResponse.data))
-            console.log('agent-authority가 secureLocalStorage에 저장되었습니다.')
-          } catch (e) {
-            try {
-              localStorage.setItem('agent-authority', JSON.stringify(menusResponse.data))
-              console.log('agent-authority가 localStorage에 저장되었습니다.')
-            } catch (err) {
-              console.error('localStorage 저장 실패:', err)
-            }
-          }
+        const menusRes = await api.auth().menus()
+        const body = menusRes?.data ?? menusRes
+        const raw = body?.data ?? body
+        if (raw) {
+          // API가 brandInfos 대신 brands 등 다른 키로 줄 수 있음 → 항상 brandInfos 보장
+          const brandInfos = Array.isArray(raw.brandInfos)
+            ? raw.brandInfos
+            : Array.isArray(raw.brands)
+              ? raw.brands
+              : []
+          dispatch(
+            setAgentAuthority({
+              ...raw,
+              brandInfos
+            })
+          )
         }
-      } catch (menusError) {
-        console.error('=== 로그인 후 Menus API 호출 실패 ===')
-        console.error('에러:', menusError)
-        console.error('에러 응답:', menusError.response)
-        console.error('에러 상태:', menusError.response?.status)
-        console.error('에러 데이터:', menusError.response?.data)
-      }
+      } catch (_) {}
 
-      // 4) 리다이렉트 URL 처리 (Vue의 this.$router.push와 동일 역할)
+      // 4) 리다이렉트
       const returnUrl = searchParams.get('returnUrl')
       const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : '/dashboard'
 
@@ -301,24 +298,6 @@ export default function LoginCard() {
 
           await applyLoginResult(retryResponse.data)
 
-          try {
-            const menusResponse = await api.auth().menus()
-
-            if (typeof window !== 'undefined' && menusResponse.data) {
-              try {
-                secureLocalStorage.setItem('agent-authority', JSON.stringify(menusResponse.data))
-              } catch (e) {
-                try {
-                  localStorage.setItem('agent-authority', JSON.stringify(menusResponse.data))
-                } catch (err) {
-                  console.error('localStorage 저장 실패:', err)
-                }
-              }
-            }
-          } catch (menusError) {
-            console.error('Menus API 호출 실패:', menusError)
-          }
-
           const returnUrl = searchParams.get('returnUrl')
           const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : '/dashboard'
 
@@ -443,9 +422,9 @@ export default function LoginCard() {
                     <Button fullWidth type='submit' variant='contained'>
                       로그인
                     </Button>
-                    <Button fullWidth type='button' variant='text' color='text.primary' component={Link} href='/signup'>
+                    {/* <Button fullWidth type='button' variant='text' color='text.primary' component={Link} href='/signup'>
                       회원가입
-                    </Button>
+                    </Button> */}
                   </AuthButtonGroup>
                 </AuthForm>
               </AuthContainer>

@@ -11,8 +11,8 @@ export const CHANNEL_GUIDE_URL = {
 
 // 사용 설정 라디오 옵션 (공통)
 export const USE_OPTIONS = [
-  { value: 'used', label: '사용' },
-  { value: 'unused', label: '사용 안 함' }
+  { value: true, label: '사용' },
+  { value: false, label: '사용안함' }
 ]
 
 // 자동 종료 적용 기준 옵션 (웹챗, 카카오 상담톡 자동 종료 설정)

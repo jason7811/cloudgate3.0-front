@@ -55,6 +55,8 @@ export const formatChannelList = apiList => {
 
       isLinked: Boolean(item.id),
 
+      isEnabled: STATUS_MAP[item.channelStatusType?.code] && dataJson.use,
+
       status: STATUS_MAP[item.channelStatusType?.code] || 'pending',
 
       linkedDate: item.createDate || null,

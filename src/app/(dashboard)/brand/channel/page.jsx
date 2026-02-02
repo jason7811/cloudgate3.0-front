@@ -96,7 +96,6 @@ function ChannelPageContent() {
     // 메시지 채널도 모달 열기
     if (channel.channelType === 'sms') {
       setOpenModal({ type: channel.channelType, channel })
-
       return
     }
 
@@ -106,7 +105,6 @@ function ChannelPageContent() {
 
   const handleDetailClick = channel => {
     // 웹챗/챗봇, 메시지, 카카오 상담톡, 카카오 알림톡은 상세 버튼으로 모달 열기
-
     console.log('상세버튼 클릭', channel)
     if (
       channel.channelType === 'web_chat' ||
@@ -125,7 +123,6 @@ function ChannelPageContent() {
 
   const handleGuideClick = channelId => {
     console.log('이용가이드 클릭', channelId)
-
     // TODO: 이용가이드 모달/페이지
   }
 

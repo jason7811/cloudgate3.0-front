@@ -28,10 +28,16 @@ const ChannelItem = ({
   // 상태 텍스트
   const getStatusText = () => {
     // 웹챗/챗봇: 사용 중 / 사용 안 함 상태 표시
+    if (channelType === 'web_chat') {
+      console.log('isLinked', isLinked)
+      console.log('isEnabled', isEnabled)
+    }
     if (channelType === 'web_chat' && isLinked && isEnabled === false) {
-      return '(사용 안 함)'
+      console.log('web_chat && isLinked && isEnabled === false 사용안함')
+      return '(사용안함)'
     } else if (channelType === 'web_chat' && isLinked && isEnabled === true) {
-      return '(사용 중)'
+      console.log('web_chat && isLinked && isEnabled === true 사용')
+      return '(사용)'
     }
 
     // 메시지, 카카오 알림톡: 연동 요청 중, 반려 상태 표시

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 // MUI Imports
 import { Box } from '@mui/material'
@@ -22,16 +22,34 @@ import { WEBCHAT_DIALOG_PROGRESS_ITEMS } from '../const'
 
 const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
   const [currentStep, setCurrentStep] = useState(0)
-  const [use, setUse] = useState('unused')
+  const [use, setUse] = useState('false')
   const [isSDKPushAlarmValid, setIsSDKPushAlarmValid] = useState(true)
 
+  useEffect(() => {
+    if (isOpen) {
+      setUse(Boolean(isEnabled))
+    }
+  }, [isEnabled, isOpen])
+
   const handleUseChange = event => {
-    setUse(event.target.value)
+    setUse(event.target.value === true || event.target.value === 'true')
   }
 
   const handleNext = () => {
+    console.log('next')
+    if (currentStep === 0) {
+      if (use !== isEnabled) {
+        console.log('API 호출 후 다음 이동')
+
+        // await updateUseAPI(use)
+
+        setCurrentStep(prev => prev + 1)
+        return
+      }
+    }
+
     if (currentStep < WEBCHAT_DIALOG_PROGRESS_ITEMS.length - 1) {
-      setCurrentStep(currentStep + 1)
+      setCurrentStep(prev => prev + 1)
     }
   }
 
@@ -60,7 +78,7 @@ const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
   }
 
   const content = getContent()
-  const isUsed = use === 'used'
+  const isUsed = use === 'true'
   const isFirstStep = currentStep === 0
   const isLastStep = currentStep === WEBCHAT_DIALOG_PROGRESS_ITEMS.length - 1
 
@@ -72,7 +90,7 @@ const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
       onClose={onClose}
       TransitionComponent={Fade}
     >
-      <CustomDialogTitle title='웹챗/챗봇' subtitle='웹챗/챗봇 설정을 합니다.' />
+      <CustomDialogTitle title='웹챗' subtitle='웹챗 관련 주요 설정을 관리할 수 있습니다.' />
       <DialogContent sx={{ px: 11, py: 11 }}>
         <Grid container spacing={4}>
           {/* 왼쪽: ProgressBox */}

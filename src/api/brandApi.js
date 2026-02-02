@@ -66,10 +66,9 @@ const api = {
       // 전체 연동 현황 조회
       getAllChannelInfo: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/module-channels`),
 
-      // 웹챗/챗봇 - 사용 설정 조회/저장
-      getWebchatSettings: data => authRequest.get(`/api/channel/webchat/${data.brandId}/settings`),
+      // 웹챗/챗봇 - 사용여부 설정 저장
       saveWebchatSettings: data =>
-        authRequest.post(`/api/channel/webchat/${data.brandId}/settings`, { params: data.sendData }),
+        authRequest.patch(`/api/v3/brands/${data.brandId}/web-chat`, { params: data.sendData }),
 
       // 웹챗/챗봇 - 디자인 설정 조회/저장
       getWebchatDesign: data => authRequest.get(`/api/channel/webchat/${data.brandId}/design`),

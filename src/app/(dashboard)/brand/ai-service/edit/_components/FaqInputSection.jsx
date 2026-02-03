@@ -32,8 +32,8 @@ const FaqInputSection = ({ control, errors, readOnly = false }) => {
         />
       </Grid>
 
-      {/* 답변 */}
-      <Grid size={12} sx={{ flex: 1, display: 'flex', flexDirection: 'column', height: '170px' }}>
+      {/* 답변 - 높이 190px 고정, 초과 시 인풋 내부 스크롤 */}
+      <Grid size={12} sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         <Controller
           name='answer'
           control={control}
@@ -51,18 +51,15 @@ const FaqInputSection = ({ control, errors, readOnly = false }) => {
               maxLength={1000}
               inputProps={{ maxLength: 1000, readOnly }}
               sx={{
-                flex: 1,
                 display: 'flex',
                 flexDirection: 'column',
                 '& .MuiInputBase-root': {
-                  flex: 1,
                   display: 'flex',
-                  height: '150px'
+                  height: '170px'
                 },
                 '& .MuiInputBase-input': {
-                  flex: 1,
-                  minHeight: '150px',
-                  height: '100%',
+                  height: '100% !important',
+                  minHeight: 'unset !important',
                   overflow: 'auto !important'
                 }
               }}

@@ -30,7 +30,11 @@ const LABEL_MODE = {
   }
 }
 
-const MENU_MAX_HEIGHT = 600
+/** 드롭다운 최대 노출 개수, 그 이상은 스크롤 */
+const MENU_VISIBLE_ITEMS = 6
+const MENU_ITEM_HEIGHT = 48
+const MENU_MAX_HEIGHT = MENU_VISIBLE_ITEMS * MENU_ITEM_HEIGHT
+
 const MENU_PROPS = {
   PaperProps: { sx: { maxHeight: MENU_MAX_HEIGHT }, style: { maxHeight: MENU_MAX_HEIGHT } },
   slotProps: {
@@ -99,9 +103,7 @@ const CategorySelect = ({
   const getCategoryOptions = useCallback(
     (type, baseOptions, dynamicItems, parentKey = null) => {
       const dynamicList = parentKey ? dynamicItems[parentKey] || [] : dynamicItems
-      const filtered = parentKey
-        ? baseOptions.filter(opt => !dynamicList.some(d => d.id === opt.id))
-        : baseOptions
+      const filtered = parentKey ? baseOptions.filter(opt => !dynamicList.some(d => d.id === opt.id)) : baseOptions
       if (allowNewCategory) {
         return [NEW_OPTION_MAP[type], ...dynamicList, ...filtered]
       }
@@ -123,11 +125,9 @@ const CategorySelect = ({
       const dynCat = dynamicOptions.category || []
       const dynSub = (category && dynamicOptions.subCategory?.[category]) || []
       const dynMinor = (subCategory && dynamicOptions.minorCategory?.[subCategory]) || []
-      const isMajorNew =
-        category && (String(category).startsWith('new_') || dynCat.some(o => o.id === category))
+      const isMajorNew = category && (String(category).startsWith('new_') || dynCat.some(o => o.id === category))
       const isMiddleNew =
-        subCategory &&
-        (String(subCategory).startsWith('new_') || (dynSub && dynSub.some(o => o.id === subCategory)))
+        subCategory && (String(subCategory).startsWith('new_') || (dynSub && dynSub.some(o => o.id === subCategory)))
 
       return {
         category: [NEW_OPTION_MAP.category, ...dynCat, ...cat],
@@ -161,14 +161,7 @@ const CategorySelect = ({
           ? getCategoryOptions('minorCategory', baseMinor, dynamicOptions.minorCategory, subCategory)
           : []
     }
-  }, [
-    category,
-    subCategory,
-    dynamicOptions,
-    getCategoryOptions,
-    externalCategoryOptionsData,
-    allowNewCategory
-  ])
+  }, [category, subCategory, dynamicOptions, getCategoryOptions, externalCategoryOptionsData, allowNewCategory])
 
   // --- "신규 추가" 선택 시 처리 (같은 값 재선택 = 추가 폼, 다른 값 = 하위 초기화)
   const handleCategoryChange = useCallback(
@@ -265,7 +258,12 @@ const CategorySelect = ({
           render={({ field }) => (
             <SelectTwc
               required
-              listData={{ id: 'category', ...(finalLabel && { label: finalLabel }), data: opts.category, placeholder: placeholders[0] }}
+              listData={{
+                id: 'category',
+                ...(finalLabel && { label: finalLabel }),
+                data: opts.category,
+                placeholder: placeholders[0]
+              }}
               menuProps={MENU_PROPS}
               value={field.value ?? ''}
               callbackData={data => {

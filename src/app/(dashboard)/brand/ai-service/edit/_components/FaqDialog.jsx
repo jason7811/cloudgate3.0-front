@@ -47,18 +47,25 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
     minorCategory: []
   })
 
-  // 신규 등록: 다이얼로그 열릴 때 폼 초기화 + 대분류 목록만 로드 (중·소분류는 선택 시 로드)
+  // 다이얼로그 닫힐 때 즉시 초기화 → 다시 열 때 직전 정보가 잠깐 보이는 현상 방지
+  useEffect(() => {
+    if (!isOpen) {
+      reset(DEFAULT_FORM_VALUES)
+      setCategoryOptionsData({ category: [], subCategory: [], minorCategory: [] })
+    }
+  }, [isOpen, reset])
+
+  // 신규 등록: 다이얼로그 열릴 때 대분류 목록만 로드 (폼/옵션은 닫을 때 이미 초기화됨)
   useEffect(() => {
     if (!isOpen) return
     if (!isEdit) {
-      reset(DEFAULT_FORM_VALUES)
       const loadMajorCategories = async () => {
         const res = await api.faqAssistantApi().getAIFaqCategories({ brandId })
         setCategoryOptionsData({ category: res?.data ?? [], subCategory: [], minorCategory: [] })
       }
       loadMajorCategories()
     }
-  }, [isOpen, isEdit, reset, brandId])
+  }, [isOpen, isEdit, brandId])
 
   // 수정: faqData 기준으로 카테고리 옵션 로드 + 폼 세팅 (대→중→소 순서)
   useEffect(() => {
@@ -66,7 +73,7 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
 
     const run = async () => {
       isInitializingRef.current = true
-      const categories = faqData.categories ?? []
+      const categories = (faqData.categories ?? []).filter(Boolean)
       const major = categories.find(c => c.depth === 1)
       const middle = categories.find(c => c.depth === 2)
       const minor = categories.find(c => c.depth === 3)
@@ -144,7 +151,7 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
     [onSave, handleClose]
   )
 
-  const categories = faqData?.categories ?? []
+  const categories = (faqData?.categories ?? []).filter(Boolean)
   const [majorCategoryName, middleCategoryName, minorCategoryName] = getMakeCategoryNames(categories)
 
   return (

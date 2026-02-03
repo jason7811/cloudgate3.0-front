@@ -288,7 +288,7 @@ function AiServiceEditPageContent() {
   )
 
   const resolveCategoryId = data => {
-    if (data.detailCategory) return Number(data.detailCategory)
+    if (data.minorCategory) return Number(data.minorCategory)
     if (data.subCategory) return Number(data.subCategory)
     if (data.category) return Number(data.category)
     return null
@@ -321,8 +321,8 @@ function AiServiceEditPageContent() {
               majorName: data.categoryName || null,
               middleId: data.subCategory ? Number(data.subCategory) : null,
               middleName: data.subCategoryName || null,
-              minorId: data.detailCategory ? Number(data.detailCategory) : null,
-              minorName: data.detailCategoryName || null
+              minorId: data.minorCategory ? Number(data.minorCategory) : null,
+              minorName: data.minorCategoryName || null
             }
           }
 
@@ -366,8 +366,8 @@ function AiServiceEditPageContent() {
               majorName: data.categoryName || null,
               middleId: data.subCategory ? Number(data.subCategory) : null,
               middleName: data.subCategoryName || null,
-              minorId: data.detailCategory ? Number(data.detailCategory) : null,
-              minorName: data.detailCategoryName || null
+              minorId: data.minorCategory ? Number(data.minorCategory) : null,
+              minorName: data.minorCategoryName || null
             }
           }
 

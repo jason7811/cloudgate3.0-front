@@ -3,9 +3,17 @@ import React from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 
-import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
+import { MAX_CONTENT_WIDTH, MIN_CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 
-const InfoBox = ({ children, content, width = CONTENT_WIDTH, title, icon, sx = {} }) => {
+const InfoBox = ({
+  children,
+  content,
+  maxWidth = MAX_CONTENT_WIDTH,
+  minWidth = MIN_CONTENT_WIDTH,
+  title,
+  icon,
+  sx = {}
+}) => {
   // content가 배열인 경우 처리
   const renderContent = () => {
     if (Array.isArray(content)) {
@@ -66,7 +74,19 @@ const InfoBox = ({ children, content, width = CONTENT_WIDTH, title, icon, sx = {
   }
 
   return (
-    <Box sx={{ backgroundColor: 'secondary.lighterOpacity', px: 5, py: 6, gap: 2, borderRadius: 1, width, ...sx }}>
+    <Box
+      sx={{
+        backgroundColor: 'secondary.lighterOpacity',
+        px: 5,
+        py: 6,
+        gap: 2,
+        borderRadius: 1,
+        maxWidth,
+        minWidth,
+        width: '100%',
+        ...sx
+      }}
+    >
       {/* 타이틀 영역 */}
       {(title || icon) && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: content || children ? 2 : 0 }}>

@@ -44,7 +44,8 @@ function CounselNotice() {
         label: '검색',
         placeholder: '검색어를 입력하세요.',
         data: '검색어를 입력하세요.',
-        flexGrow: true
+        flexGrow: true,
+        breakpoints: { size: 12 }
       }
     ],
     []

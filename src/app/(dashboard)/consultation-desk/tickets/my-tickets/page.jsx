@@ -4,8 +4,6 @@ import { useState, useCallback, useEffect, useMemo } from 'react'
 
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-
 import { BaseCard } from '@/@brand/components'
 import CustomTextField from '@/@core/components/mui/TextField'
 import CustomAutocomplete from '@/@core/components/mui/Autocomplete'
@@ -284,12 +282,12 @@ export default function MyTicketsPage() {
           initialSearchData={{}}
           onSearchEvent={handleSearchEvent}
           onReset={handleReset}
-          width='100%'
+          fullWidth={true}
         />
       </Grid>
 
       <Grid size={12}>
-        <BaseCard width='100%'>
+        <BaseCard fullWidth={true}>
           <Grid container spacing={4}>
             <Grid size={12}>
               <CustomTable

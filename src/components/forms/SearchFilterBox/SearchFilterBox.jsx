@@ -16,6 +16,7 @@ import Typography from '@mui/material/Typography'
 
 import FormControlLabel from '@mui/material/FormControlLabel'
 
+import Card from '@mui/material/Card'
 import { BaseCard, BaseCardContent } from '@/@brand/components'
 import CustomTextField from '@/@core/components/mui/TextField'
 import CustomAutocomplete from '@/@core/components/mui/Autocomplete'
@@ -35,6 +36,7 @@ import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
  * @param {object} initialSearchData - 초기 검색 데이터
  * @param {function} callbackEvent - 필터 값 변경 시 호출되는 콜백 함수
  * @param {function} onReset - 검색 초기화 시 호출되는 콜백 함수
+ * @param {boolean} fullWidth - true(기본): 가로 full, false: BaseCard 기본 max/min(960px 등) 적용
  */
 const SearchFilterBox = ({
   searchList,
@@ -42,7 +44,8 @@ const SearchFilterBox = ({
   initialSearchData,
   callbackEvent,
   onReset,
-  width = CONTENT_WIDTH
+  width = CONTENT_WIDTH,
+  fullWidth = false // true: 가로 full, false: BaseCard 기본 max/min(960px 등) 적용
 }) => {
   const [searchData, setSearchData] = useState({})
   const [isExpanded, setIsExpanded] = useState(false)
@@ -567,7 +570,7 @@ const SearchFilterBox = ({
   }
 
   return (
-    <BaseCard width={width}>
+    <BaseCard fullWidth={fullWidth}>
       {/* 상단: 기본 필터 영역 + 더보기 버튼 */}
       <BaseCardContent sx={{ pb: 2 }}>
         <Grid container spacing={4} sx={{ alignItems: 'flex-end' }}>

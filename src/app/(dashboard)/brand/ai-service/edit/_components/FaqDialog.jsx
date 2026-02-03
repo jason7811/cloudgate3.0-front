@@ -16,13 +16,18 @@ import InfoBox from '@/@brand/components/InfoBox'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { CategorySelect } from '@components/forms/CategorySelector'
 import FaqInputSection from './FaqInputSection'
-import { getMakeCategoryNames } from '@/utils/formatters/categoryFormatters'
+import { getMakeCategoryPath } from '@/utils/formatters/categoryFormatters'
 import api from '@/api/brandApi'
 import { FAQ_DIALOG_INFO_BOX_CONTENT } from '@/app/(dashboard)/brand/ai-service/_components/lib/const'
 import { faqSchema, DEFAULT_FORM_VALUES } from './const'
 
+/** 1: 미사용 FAQ 수정 | 2: 등록(카테고리만 세팅, 나머지 빈 값) | 3: 사용중 어시스턴트 FAQ 상세(읽기 전용) */
+const MODE = { EDIT: 'edit', REGISTER: 'register', DETAIL: 'detail' }
+
+const DIALOG_TITLE = { [MODE.EDIT]: 'FAQ 수정', [MODE.REGISTER]: 'FAQ 등록', [MODE.DETAIL]: 'FAQ 상세' }
+
 const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly = false, brandId }) => {
-  const isEdit = !!faqData
+  const mode = isReadOnly ? MODE.DETAIL : faqData ? MODE.EDIT : MODE.REGISTER
   const isInitializingRef = useRef(false)
 
   const {
@@ -55,21 +60,21 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
     }
   }, [isOpen, reset])
 
-  // 신규 등록: 다이얼로그 열릴 때 대분류 목록만 로드 (폼/옵션은 닫을 때 이미 초기화됨)
+  // 등록: 열릴 때 대분류 목록만 로드 (폼/옵션은 닫을 때 이미 초기화됨)
   useEffect(() => {
     if (!isOpen) return
-    if (!isEdit) {
+    if (mode === MODE.REGISTER) {
       const loadMajorCategories = async () => {
         const res = await api.faqAssistantApi().getAIFaqCategories({ brandId })
         setCategoryOptionsData({ category: res?.data ?? [], subCategory: [], minorCategory: [] })
       }
       loadMajorCategories()
     }
-  }, [isOpen, isEdit, brandId])
+  }, [isOpen, mode, brandId])
 
-  // 수정: faqData 기준으로 카테고리 옵션 로드 + 폼 세팅 (대→중→소 순서)
+  // 수정 / 상세: faqData 기준으로 카테고리 옵션 로드 + 폼 세팅 (대→중→소 순서)
   useEffect(() => {
-    if (!isOpen || !isEdit || !faqData || isReadOnly) return
+    if (!isOpen || !faqData || (mode !== MODE.EDIT && mode !== MODE.DETAIL)) return
 
     const run = async () => {
       isInitializingRef.current = true
@@ -107,11 +112,11 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
     }
 
     run()
-  }, [isOpen, isEdit, faqData, isReadOnly, brandId, setValue])
+  }, [isOpen, mode, faqData, brandId, setValue])
 
-  // 대분류 변경 시 중분류 옵션 재조회
+  // 대분류 변경 시 중분류 옵션 재조회 (상세 모드에서는 조회 안 함)
   useEffect(() => {
-    if (isInitializingRef.current || !isOpen || !category || isReadOnly) return
+    if (isInitializingRef.current || !isOpen || !category || mode === MODE.DETAIL) return
     const majorId = Number(category)
     if (Number.isNaN(majorId)) return
 
@@ -123,11 +128,11 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
         setValue('subCategory', '')
         setValue('minorCategory', '')
       })
-  }, [category, isOpen, isReadOnly, brandId, setValue])
+  }, [category, isOpen, mode, brandId, setValue])
 
   // 중분류 변경 시 소분류 옵션 재조회
   useEffect(() => {
-    if (isInitializingRef.current || !isOpen || !category || !subCategory || isReadOnly) return
+    if (isInitializingRef.current || !isOpen || !category || !subCategory || mode === MODE.DETAIL) return
     const majorId = Number(category)
     const middleId = Number(subCategory)
     if (Number.isNaN(majorId) || Number.isNaN(middleId)) return
@@ -139,7 +144,7 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
         setCategoryOptionsData(prev => ({ ...prev, minorCategory: res?.data ?? [] }))
         setValue('minorCategory', '')
       })
-  }, [category, subCategory, isOpen, isReadOnly, brandId, setValue])
+  }, [category, subCategory, isOpen, mode, brandId, setValue])
 
   const handleClose = useCallback(() => callbackClose?.(), [callbackClose])
 
@@ -152,14 +157,16 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
   )
 
   const categories = (faqData?.categories ?? []).filter(Boolean)
-  const [majorCategoryName, middleCategoryName, minorCategoryName] = getMakeCategoryNames(categories)
+  const categoryPath = getMakeCategoryPath(categories)
+
+  const isDetail = mode === MODE.DETAIL
 
   return (
     <Dialog maxWidth='sm' fullWidth open={isOpen} onClose={handleClose} TransitionComponent={Fade}>
-      <CustomDialogTitle title={isEdit ? 'FAQ 수정' : 'FAQ 등록'} />
+      <CustomDialogTitle title={DIALOG_TITLE[mode]} />
       <DialogContent sx={{ px: 11, pb: 6, textAlign: 'left' }}>
         <Grid container spacing={4} sx={{ display: 'flex', flexDirection: 'column' }}>
-          {!isReadOnly && (
+          {!isDetail && (
             <InfoBox
               width='full'
               title='FAQ 등록 안내'
@@ -168,57 +175,35 @@ const FaqDialog = ({ isOpen, callbackClose, faqData = null, onSave, isReadOnly =
             />
           )}
 
-          {!isReadOnly ? (
+          {!isDetail ? (
             <CategorySelect
               control={control}
               setValue={setValue}
               categoryOptionsData={categoryOptionsData}
               allowNewCategory
-              disabled={isReadOnly}
+              disabled={isDetail}
             />
           ) : (
-            <Grid
-              size={12}
-              container
-              spacing={2}
-              sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-end' }}
-            >
-              <Grid size={4}>
-                <CustomTextField
-                  required
-                  value={majorCategoryName}
-                  labelText='대분류'
-                  inputProps={{ readOnly: true }}
-                />
-              </Grid>
-              <Grid size={4}>
-                <CustomTextField
-                  required
-                  value={middleCategoryName}
-                  labelText='중분류'
-                  inputProps={{ readOnly: true }}
-                />
-              </Grid>
-              <Grid size={4}>
-                <CustomTextField
-                  required
-                  value={minorCategoryName}
-                  labelText='소분류'
-                  inputProps={{ readOnly: true }}
-                />
-              </Grid>
+            <Grid size={12}>
+              <CustomTextField
+                required
+                value={categoryPath}
+                labelText='질문 유형'
+                inputProps={{ readOnly: true }}
+                fullWidth
+              />
             </Grid>
           )}
 
-          <FaqInputSection control={control} errors={errors} readOnly={isReadOnly} />
+          <FaqInputSection control={control} errors={errors} readOnly={isDetail} />
         </Grid>
       </DialogContent>
       <DialogActions sx={{ justifyContent: 'center', px: 11, pb: 6, textAlign: 'center' }}>
         <Button variant='tonal' color='secondary' onClick={handleClose}>
           취소
         </Button>
-        <Button variant='contained' color='primary' onClick={isReadOnly ? handleClose : handleSubmit(onSubmit)}>
-          {isReadOnly ? '확인' : isEdit ? '수정' : '등록'}
+        <Button variant='contained' color='primary' onClick={isDetail ? handleClose : handleSubmit(onSubmit)}>
+          {isDetail ? '확인' : mode === MODE.EDIT ? '수정' : '등록'}
         </Button>
       </DialogActions>
     </Dialog>

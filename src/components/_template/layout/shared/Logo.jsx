@@ -1,8 +1,5 @@
 'use client'
 
-// React Imports
-import { useEffect, useRef } from 'react'
-
 // Third-party Imports
 import styled from '@emotion/styled'
 
@@ -11,36 +8,21 @@ import CloudgateLogo from '@/components/utils/Logo/CloudgateLogo'
 
 // Hook Imports
 import useVerticalNav from '@menu/hooks/useVerticalNav'
-import { useSettings } from '@core/hooks/useSettings'
 
 const LogoWrapper = styled.div`
   display: flex;
   align-items: center;
-  transition: ${({ transitionDuration }) => `opacity ${transitionDuration}ms ease-in-out`};
-
-  .logo-text {
-    opacity: ${({ isHovered, isCollapsed, isBreakpointReached }) =>
-      !isBreakpointReached && isCollapsed && !isHovered ? 0 : 1};
-    transition: ${({ transitionDuration }) => `opacity ${transitionDuration}ms ease-in-out`};
-  }
 `
 
 const Logo = ({ color }) => {
-  // Hooks
   const { isHovered, isCollapsed, transitionDuration, isBreakpointReached } = useVerticalNav()
-  const { settings } = useSettings()
 
-  // Vars
-  const { layout } = settings
+  // 상태값으로 워드마크 표시 여부: 접힘+호버아님+데스크톱 → 심볼만, 그 외 심볼+워드마크
+  const showWordmark = isBreakpointReached || !isCollapsed || isHovered
 
   return (
-    <LogoWrapper
-      isHovered={isHovered}
-      isCollapsed={isCollapsed}
-      transitionDuration={transitionDuration}
-      isBreakpointReached={isBreakpointReached}
-    >
-      <CloudgateLogo height={24} />
+    <LogoWrapper>
+      <CloudgateLogo height={24} showWordmark={showWordmark} transitionDuration={transitionDuration} />
     </LogoWrapper>
   )
 }

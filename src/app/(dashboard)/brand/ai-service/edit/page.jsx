@@ -50,6 +50,7 @@ function AiServiceEditPageContent() {
   const [aiFaqAssistanceDetailData, setAiFaqAssistanceDetailData] = useState([])
   const [aiFaqDetailData, setAiFaqDetailData] = useState({})
   const [brandInfo, setBrandInfo] = useState(null)
+  const [page, setPage] = useState(1)
 
   const [reloadKey, setReloadKey] = useState(0)
 
@@ -179,7 +180,9 @@ function AiServiceEditPageContent() {
   }
 
   // * FAQ 테이블 로직 * //
-  const sortedFaqs = aiFaqDetailData?.data || []
+  // API가 faqs를 { data: [...] } 또는 { data: [[...]] } 또는 [...] 로 줄 수 있음 → 항상 행 배열로 정규화
+  const rawFaqs = aiFaqDetailData?.data ?? (Array.isArray(aiFaqDetailData) ? aiFaqDetailData : [])
+  const sortedFaqs = Array.isArray(rawFaqs[0]) ? rawFaqs[0] : rawFaqs
 
   // FAQ 다이얼로그 상태 관리
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -432,7 +435,7 @@ function AiServiceEditPageContent() {
       cellAlign: 'left'
     },
     {
-      id: 'callSelectCount',
+      id: 'chatSelectCount',
       label: '답변 채택 수',
       align: 'center',
       width: '120px',
@@ -542,6 +545,7 @@ function AiServiceEditPageContent() {
             title={title}
             data={sortedFaqs}
             headCells={headCells}
+            page={page}
             buttonList={[
               { id: 'deleteRow' },
               { id: 'addRow' },

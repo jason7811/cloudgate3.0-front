@@ -2,7 +2,7 @@
 
 import { Box, Typography } from '@mui/material'
 
-import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
+import { MAX_CONTENT_WIDTH, MIN_CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 
 /**
  * 설문 항목 추가 버튼 컴포넌트
@@ -10,7 +10,9 @@ import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 const AddBoxButton = ({ onClick, children }) => {
   return (
     <Box
-      width={CONTENT_WIDTH}
+      width='100%'
+      maxWidth={MAX_CONTENT_WIDTH}
+      minWidth={MIN_CONTENT_WIDTH}
       height='63px'
       border={1}
       borderColor='customColors.inputBorder'

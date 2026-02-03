@@ -20,6 +20,7 @@ import Logo from '@/components/_template/layout/shared/Logo'
 // Hook Imports
 import useVerticalNav from '@menu/hooks/useVerticalNav'
 import { useSettings } from '@core/hooks/useSettings'
+import { useDeviceType } from '@/hooks/useDeviceType'
 
 // Style Imports
 import navigationCustomStyles from '@core/styles/vertical/navigationCustomStyles'
@@ -79,11 +80,15 @@ const Navigation = props => {
   const dispatch = useDispatch()
   const brandInfosFromStore = useSelector(state => state.workplaceSlice?.authority?.brandInfos ?? null)
 
+  const { isMobile, isTablet } = useDeviceType()
+
   // Refs
   const shadowRef = useRef(null)
 
   // Vars
   const { isCollapsed, isHovered, collapseVerticalNav, isBreakpointReached } = verticalNavOptions
+  // 시스템(UA)으로 태블릿/모바일 구분 → 접힌 상태에서도 토글 아이콘 표시, 햄버거(오버레이) 모드
+  const showNavCollapseIcons = !(isCollapsed && !isHovered) || isMobile
   const isSemiDark = settings.semiDark
   const currentMode = muiMode === 'system' ? muiSystemMode : muiMode || mode
   const isDark = currentMode === 'dark'
@@ -124,7 +129,9 @@ const Navigation = props => {
     menusFetchInProgress = true
     let mounted = true
 
-    api.auth().menus()
+    api
+      .auth()
+      .menus()
       .then(res => {
         if (!mounted) return
         const maybeBody = res?.data ?? res
@@ -163,6 +170,7 @@ const Navigation = props => {
     // eslint-disable-next-line lines-around-comment
     // Sidebar Vertical Menu
     <VerticalNav
+      forceBreakpointReached={isMobile}
       customStyles={navigationCustomStyles(verticalNavOptions, theme)}
       collapsedWidth={71}
       backgroundColor='var(--mui-palette-background-paper)'
@@ -179,7 +187,7 @@ const Navigation = props => {
         <Link href='/'>
           <Logo />
         </Link>
-        {!(isCollapsed && !isHovered) && (
+        {showNavCollapseIcons && (
           <NavCollapseIcons
             lockedIcon={<i className='tabler-circle-dot text-xl' />}
             unlockedIcon={<i className='tabler-circle text-xl' />}

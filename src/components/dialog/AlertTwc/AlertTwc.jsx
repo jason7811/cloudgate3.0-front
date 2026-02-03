@@ -18,31 +18,43 @@ import Dialog from '@mui/material/Dialog'
  * @param {object} setButton - 확인 버튼 설정 (name: 버튼 텍스트, color: 버튼 색상)
  * @param {function} callbackAlertEvent - 다이얼로그 이벤트 콜백 함수
  */
+const FOCUS_DELAY_MS = 100 // 포커스 이동 후 콜백 지연 (aria-hidden 경고 방지)
+
 const AlertTwc = props => {
   const { title, message, isOpen, useCancel, setButton, callbackAlertEvent, confirmDisabled } = props
 
-  // Dialog 닫기 핸들러 (backdrop, escapeKeyDown 처리)
-  const handleClose = (event, reason) => {
-    // 백드롭 클릭 시 닫기 방지
-    if (reason === 'backdropClick' || reason === 'escapeKeyDown') {
-      return
+  // aria-hidden 경고 방지 로직 추가
+  // -> 포커스를 body로 옮긴 뒤 지연 후 콜백 실행
+  const moveFocusAndClose = buttonName => {
+    const activeEl = document.activeElement
+    if (activeEl?.blur) activeEl.blur()
+
+    if (document.body) {
+      const hadTabindex = document.body.hasAttribute('tabindex')
+      if (!hadTabindex) document.body.setAttribute('tabindex', '-1')
+      document.body.focus({ preventScroll: true })
+      if (!hadTabindex) setTimeout(() => document.body.removeAttribute('tabindex'), 300)
     }
 
-    // 다른 방법으로 닫을 때는 콜백 호출
-    callbackAlertEvent?.('cancel')
+    setTimeout(() => {
+      callbackAlertEvent?.(buttonName)
+    }, FOCUS_DELAY_MS)
   }
 
-  // 버튼 클릭 핸들러 (버튼 name 전달하고 다이얼로그 닫기)
-  const buttonClickHandler = event => {
-    const buttonName = event.currentTarget.name
+  const handleClose = (event, reason) => {
+    if (reason === 'backdropClick' || reason === 'escapeKeyDown') return
+    moveFocusAndClose('cancel')
+  }
 
-    callbackAlertEvent?.(buttonName) // 콜백 호출 (버튼 이름 전달)
+  const buttonClickHandler = event => {
+    moveFocusAndClose(event.currentTarget.name)
   }
 
   return (
     <Dialog
       open={isOpen}
       onClose={handleClose}
+      disableRestoreFocus
       maxWidth={false}
       sx={{
         '& .MuiDialog-paper': {

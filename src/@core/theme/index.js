@@ -21,6 +21,7 @@ const theme = (settings, mode, direction, layoutType = 'dashboard') => {
       values: {
         xs: 0,
         sm: 650,
+        rg: 820,
         md: 900,
         lg: 1200,
         xl: 1536

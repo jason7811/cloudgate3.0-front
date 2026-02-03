@@ -19,7 +19,7 @@ const BaseTitleCard = ({
   disabled = false
 }) => {
   return (
-    <Grid container direction='column'>
+    <Grid container direction='column' sx={{ width: '100%', minWidth: 0 }}>
       <BaseCard>
         <BaseCardContent>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

@@ -6,6 +6,7 @@ import Grid from '@mui/material/Grid2'
 import Button from '@mui/material/Button'
 import Box from '@mui/material/Box'
 import Collapse from '@mui/material/Collapse'
+import InputAdornment from '@mui/material/InputAdornment'
 
 import RadioGroup from '@mui/material/RadioGroup'
 
@@ -384,7 +385,19 @@ const SearchFilterBox = ({
     }
 
     return (
-      <Grid key={item.id} {...gridProps}>
+      <Grid
+        key={item.id}
+        {...gridProps}
+        sx={
+          item.type === 'textField' && item.showSearchIcon
+            ? {
+                '& .MuiInputBase-inputAdornedStart': {
+                  paddingInlineStart: '8px !important'
+                }
+              }
+            : undefined
+        }
+      >
         {/* 텍스트 필드 */}
         {item.type === 'textField' && (
           <CustomTextField
@@ -400,10 +413,9 @@ const SearchFilterBox = ({
               item.showSearchIcon
                 ? {
                     startAdornment: (
-                      <i
-                        className='tabler-search'
-                        style={{ marginRight: 8, color: 'var(--mui-palette-text-secondary)' }}
-                      />
+                      <InputAdornment position='start'>
+                        <i className='tabler-search' style={{ color: 'var(--mui-palette-text-secondary)' }} />
+                      </InputAdornment>
                     )
                   }
                 : undefined

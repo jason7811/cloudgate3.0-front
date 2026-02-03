@@ -5,13 +5,7 @@ import { useSearchParams } from 'next/navigation'
 
 /* Mui Imports */
 import Grid from '@mui/material/Grid2'
-import { Box, Button, Typography } from '@mui/material'
-import Dialog from '@mui/material/Dialog'
-import DialogContent from '@mui/material/DialogContent'
-import Fade from '@mui/material/Fade'
-import { Controller, useForm } from 'react-hook-form'
-import DialogActions from '@mui/material/DialogActions'
-import { RadioGroup, Radio } from '@mui/material'
+import { Button } from '@mui/material'
 
 /* Custom Components Imports */
 import InfoBox from '@brand/components/InfoBox'
@@ -19,12 +13,9 @@ import { AssistantCard } from './AssistantCard'
 import { AddBoxButton } from '@brand/components'
 import { NoContentCard } from '@/components/cards/NoContentCard'
 import AddAssistantDialog from './AddAssistantDialog'
+import AssistantUsageDialog from './AssistantUsageDialog'
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
-import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
-import CustomTextField from '@core/components/mui/TextField'
-import RadioBox from '@/components/forms/RadioBox/RadioBox'
 import { useBrandName } from '@components/navigation/TitleHeader/hooks/useBrandName'
-import ChannelRadioBox from '@/app/(dashboard)/brand/channel/_components/ChannelRadioBox'
 
 /* brand API Imports */
 import api from '@/api/brandApi'
@@ -34,12 +25,6 @@ import { AI_FAQ_INFO_BOX_CONTENT } from '../faq-assistant-tab/shared/const'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 
 const AiFaq = () => {
-  const { setValue, getValues, control } = useForm({
-    defaultValues: {
-      brandName: ''
-    }
-  })
-
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
 
@@ -54,13 +39,6 @@ const AiFaq = () => {
   const [successDialogOpen, setSuccessDialogOpen] = useState(false)
   const [deleteCompleteDialogOpen, setDeleteCompleteDialogOpen] = useState(false)
   const [settingDialogOpen, setSettingDialogOpen] = useState(false)
-
-  setValue('brandName', useBrandName(brandId))
-
-  const USE_OPTIONS = [
-    { value: true, label: '사용' },
-    { value: false, label: '사용 안 함' }
-  ]
 
   useEffect(() => {
     let mounted = true
@@ -155,11 +133,6 @@ const AiFaq = () => {
 
   const handleSettingsDialogClose = () => {
     console.log('어시스턴트 설정 닫기 버튼 클릭 => 팝업닫음')
-    setSettingDialogOpen(false)
-  }
-
-  const cancleSettingsAssistant = () => {
-    console.log('어시스턴트 설정 취소 버튼 클릭 => 팝업닫음')
     setSettingDialogOpen(false)
   }
 
@@ -278,74 +251,17 @@ const AiFaq = () => {
       />
 
       {/* 어시스턴트 설정 다이얼로그 */}
-      <>
-        <Dialog
-          maxWidth='sm' // 650px
-          fullWidth
-          open={settingDialogOpen}
-          onClose={handleSettingsDialogClose}
-          TransitionComponent={Fade}
-        >
-          <CustomDialogTitle title={'어시스턴트 설정'} />
-          <DialogContent sx={{ px: 11, pb: 6, textAlign: 'left' }}>
-            <Grid container spacing={4} sx={{ display: 'flex', flexDirection: 'column' }}>
-              {/* 지점명 */}
-              <Grid size={{ xs: 12 }}>
-                <Controller
-                  name='brandName'
-                  control={control}
-                  render={({ field }) => (
-                    <CustomTextField
-                      {...field}
-                      fullWidth
-                      labelText='지점명'
-                      placeholder='지점명을 입력하세요.'
-                      disabled
-                      readOnly
-                      value={field.value || ''}
-                    />
-                  )}
-                />
-              </Grid>
-              {/* 서비스 이용 */}
-              <ChannelRadioBox
-                title='서비스 이용'
-                options={USE_OPTIONS}
-                value={useAssistant}
-                onChange={e => setUseAssistant(e.target.value)}
-              />
-              {/* 어시스턴트 */}
-              <Typography variant='h6' color={'text.primary'}>
-                어시스턴트
-              </Typography>
-              <RadioGroup
-                name='counsel-registration-group'
-                value={selectedAssistantId}
-                onChange={e => setSelectedAssistantId(e.target.value)}
-                sx={{ display: 'block' }}
-              >
-                <Grid container columnSpacing={'24px'} direction='column' rowSpacing={2}>
-                  {/* <RadioBox value='used' label='사용' control={<Radio />} />
-                  <RadioBox value='unused' label='미사용' control={<Radio />} /> */}
-                  {aiFaqAssistantData.map(option => (
-                    <Grid key={option.id}>
-                      <RadioBox value={option.id} label={option.name} control={<Radio />} />
-                    </Grid>
-                  ))}
-                </Grid>
-              </RadioGroup>
-            </Grid>
-          </DialogContent>
-          <DialogActions sx={{ justifyContent: 'center', px: 11, pb: 6, textAlign: 'center' }}>
-            <Button variant='tonal' color='secondary' onClick={cancleSettingsAssistant}>
-              취소
-            </Button>
-            <Button variant='contained' color='primary' onClick={saveSettingsAssistant}>
-              저장
-            </Button>
-          </DialogActions>
-        </Dialog>
-      </>
+      <AssistantUsageDialog
+        open={settingDialogOpen}
+        onClose={handleSettingsDialogClose}
+        brandName={useBrandName(brandId)}
+        aiFaqAssistantData={aiFaqAssistantData}
+        useAssistant={useAssistant}
+        selectedAssistantId={selectedAssistantId}
+        onUseAssistantChange={setUseAssistant}
+        onSelectedAssistantIdChange={setSelectedAssistantId}
+        onSave={saveSettingsAssistant}
+      />
     </Grid>
   )
 }

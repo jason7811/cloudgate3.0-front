@@ -4,7 +4,8 @@ import IconButton from '@mui/material/IconButton'
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
 import Chip from '@mui/material/Chip'
-import { useRef, useState } from 'react'
+import Tooltip from '@mui/material/Tooltip'
+import { useRef, useState, useEffect } from 'react'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import { getChannelIcon } from '../../shared/util'
@@ -53,6 +54,8 @@ const ChatNavbarButton = ({ icon, onClick }) => {
 const ChatNavbar = ({ containerWidth, roomDetail = null, hasChatRoom = false }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const dropdownAnchorRef = useRef(null)
+  const nameTextRef = useRef(null)
+  const [isNameOverflowed, setIsNameOverflowed] = useState(false)
   const isWide = containerWidth >= 590
   const [assignAgentDialogOpen, setAssignAgentDialogOpen] = useState(false)
 
@@ -65,6 +68,23 @@ const ChatNavbar = ({ containerWidth, roomDetail = null, hasChatRoom = false }) 
   const statusLabel = roomDetail?.status != null ? (STATUS_LABEL_MAP[roomDetail.status] ?? roomDetail.status) : ''
   const statusColor = (roomDetail?.status != null && STATUS_COLOR_MAP[roomDetail.status]) || 'text.secondary'
   const consultTime = formatConsultTime(roomDetail?.createDate ?? roomDetail?.requestTime ?? '')
+  const displayName = customerName || userKey || '-'
+
+  useEffect(() => {
+    if (!hasChatRoom) {
+      setIsNameOverflowed(false)
+      return
+    }
+    const el = nameTextRef.current
+    if (!el) return
+    const checkOverflow = () => {
+      setIsNameOverflowed(el.scrollWidth > el.clientWidth)
+    }
+    checkOverflow()
+    const ro = new ResizeObserver(() => checkOverflow())
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [hasChatRoom, displayName])
 
   const assignAgentHandler = () => {
     setAssignAgentDialogOpen(true)
@@ -117,18 +137,21 @@ const ChatNavbar = ({ containerWidth, roomDetail = null, hasChatRoom = false }) 
           >
             {hasChatRoom ? (
               <>
-                <Typography
-                  variant='body1Medium'
-                  color='text.main'
-                  sx={{
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                    minWidth: 0
-                  }}
-                >
-                  {customerName || userKey || '-'}
-                </Typography>
+                <Tooltip title={isNameOverflowed ? displayName : ''} arrow disableHoverListener={!isNameOverflowed}>
+                  <Typography
+                    ref={nameTextRef}
+                    variant='body1Medium'
+                    color='text.main'
+                    sx={{
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      minWidth: 0
+                    }}
+                  >
+                    {displayName}
+                  </Typography>
+                </Tooltip>
                 {customerPhone && (
                   <Chip
                     label={customerPhone}

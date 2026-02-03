@@ -516,19 +516,19 @@ function AiServiceEditPageContent() {
                       inputProps={{ readOnly: isActive }}
                       error={Boolean(errors.name)}
                       {...(errors.name && { helperText: errors.name.message })}
+                      action={
+                        <Button
+                          variant='contained'
+                          color='primary'
+                          onClick={handleSubmit(onSubmit)}
+                          disabled={!isDirty || !name || isActive}
+                        >
+                          수정
+                        </Button>
+                      }
                     />
                   )}
                 />
-              </Grid>
-              <Grid size='auto' sx={{ display: 'flex', alignItems: 'flex-end' }}>
-                <Button
-                  variant='contained'
-                  color='primary'
-                  onClick={handleSubmit(onSubmit)}
-                  disabled={!isDirty || !name || isActive}
-                >
-                  수정
-                </Button>
               </Grid>
             </Grid>
           </BaseCardContent>

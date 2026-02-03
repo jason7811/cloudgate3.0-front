@@ -13,11 +13,9 @@ const navigationCustomStyles = (verticalNavOptions, theme) => {
     [`& .${verticalNavClasses.header}`]: {
       paddingBlock: theme.spacing(5),
       paddingInline: theme.spacing(5.5, 4),
+      // 상태값(collapsedNotHovered)일 때만: 로고(24px) 가운데 보이도록 패딩 조정
       ...(collapsedNotHovered && {
-        paddingInline: theme.spacing((collapsedWidth - 35) / 8),
-        '& a': {
-          transform: `translateX(-${22 - (collapsedWidth - 29) / 2}px)`
-        }
+        paddingInline: theme.spacing((collapsedWidth - 24) / 8)
       }),
       '& a': {
         transition: `transform ${transitionDuration}ms ease`

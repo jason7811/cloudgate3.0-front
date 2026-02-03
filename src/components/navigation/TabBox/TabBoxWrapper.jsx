@@ -56,6 +56,10 @@ const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
       const parentTab = tabData.find(tab => tab.route === lastSegment)
 
       if (parentTab) {
+        // children이 있으면 첫 번째 자식 value 반환 → 기본 페이지에서도 드롭다운에 "기본 설정" 선택 UI 표시
+        if (parentTab.children?.length > 0) {
+          return parentTab.children[0].value
+        }
         return parentTab.value
       }
     }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { useSelector } from 'react-redux'
 
 import { Box, Typography } from '@mui/material'
 import Grid from '@mui/material/Grid2'
@@ -94,6 +95,22 @@ const LeftMenu = ({ optimisticChatStartRoomId, onOptimisticChatStartApplied, onS
     () => (Array.isArray(brandSelectValue) ? brandSelectValue.map(String) : []),
     [brandSelectValue]
   )
+
+  const brandInfosFromStore = useSelector(state => state.workplaceSlice?.authority?.brandInfos ?? null)
+
+  // 스토어 브랜드 정보 준비 시, 아직 선택이 비어 있으면 전체 브랜드로 초기화 → 채팅 리스트 API 호출 보장
+  useEffect(() => {
+    if (
+      !brandInfosFromStore ||
+      !Array.isArray(brandInfosFromStore) ||
+      brandInfosFromStore.length === 0 ||
+      brandSelectValue.length > 0
+    ) {
+      return
+    }
+    const allBrandIds = brandInfosFromStore.map(brand => String(brand.id))
+    setBrandSelectValue(allBrandIds)
+  }, [brandInfosFromStore, brandSelectValue.length])
 
   // — Effects: 브랜드 변경 시 목록 재조회 —
   useEffect(() => {

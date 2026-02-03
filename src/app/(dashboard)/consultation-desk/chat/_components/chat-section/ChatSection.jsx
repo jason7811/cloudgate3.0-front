@@ -81,16 +81,24 @@ function ChatSection({ chatRoomId, optimisticChatStartRoomId, onOptimisticChatSt
       .then(res => {
         if (controller.signal.aborted) return
         const data = res.data?.data ?? res.data
-        setRoomDetail(data ?? null)
-        if (optimisticChatStartRoomId != null && String(chatRoomId) === String(optimisticChatStartRoomId)) {
+        const detail = data ?? null
+        const isOptimisticRoom =
+          optimisticChatStartRoomId != null && String(chatRoomId) === String(optimisticChatStartRoomId)
+        // 대기큐에서 상담 시작 직후: 서버가 아직 WAITING을 줄 수 있으므로 roomDetail에 ACTIVE 반영 후 플래그 해제
+        if (isOptimisticRoom) {
+          setRoomDetail(detail ? { ...detail, status: 'ACTIVE' } : null)
           onOptimisticChatStartApplied?.()
+        } else {
+          setRoomDetail(detail)
         }
       })
       .catch(() => {
         if (!controller.signal.aborted) setRoomDetail(null)
       })
     return () => controller.abort()
-  }, [chatRoomId, optimisticChatStartRoomId, onOptimisticChatStartApplied])
+    // optimisticChatStartRoomId/onOptimisticChatStartApplied 제외: 플래그 해제 시 effect 재실행되면 서버 WAITING으로 roomDetail이 다시 덮어씌워짐
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatRoomId])
 
   useEffect(() => {
     const updateWidth = () => {

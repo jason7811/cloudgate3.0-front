@@ -256,32 +256,21 @@ function ChannelPageContent() {
         />
       )}
 
-      {/* 문자 메시지 모달 */}
-      {openModal.type === 'sms' && openModal.channel && (
-        <MessageDialog
-          isOpen={openModal.type === 'sms'}
-          onClose={handleCloseModal}
-          status={openModal.channel.status || 'none'}
-          isLinked={openModal.channel.isLinked}
-          channel={openModal.channel}
-        />
-      )}
-
-      {/* 카카오 알림톡 모달 */}
-      {openModal.type === 'kakao_instant_message' && openModal.channel && (
-        <KakaoAlarmDialog
-          isOpen={openModal.type === 'kakao_instant_message'}
-          onClose={handleCloseModal}
-          status={openModal.channel.status || 'none'}
-          isLinked={openModal.channel.isLinked}
-          channel={openModal.channel}
-        />
-      )}
-
-      {/* 카카오 상담톡 모달 */}
+      {/* 카카오톡 상담톡 모달 */}
       {openModal.type === 'kakao_talk' && openModal.channel && (
         <KakaoCounselDialog
           isOpen={openModal.type === 'kakao_talk'}
+          onClose={handleCloseModal}
+          status={openModal.channel.status || 'none'}
+          isLinked={openModal.channel.isLinked}
+          channel={openModal.channel}
+        />
+      )}
+
+      {/* 카카오톡 알림톡 모달 */}
+      {openModal.type === 'kakao_instant_message' && openModal.channel && (
+        <KakaoAlarmDialog
+          isOpen={openModal.type === 'kakao_instant_message'}
           onClose={handleCloseModal}
           status={openModal.channel.status || 'none'}
           isLinked={openModal.channel.isLinked}
@@ -293,6 +282,17 @@ function ChannelPageContent() {
       {openModal.type === 'naver_talk' && openModal.channel && (
         <NaverTalkDialog
           isOpen={openModal.type === 'naver_talk'}
+          onClose={handleCloseModal}
+          status={openModal.channel.status || 'none'}
+          isLinked={openModal.channel.isLinked}
+          channel={openModal.channel}
+        />
+      )}
+
+      {/* 문자 메시지 모달 */}
+      {openModal.type === 'sms' && openModal.channel && (
+        <MessageDialog
+          isOpen={openModal.type === 'sms'}
           onClose={handleCloseModal}
           status={openModal.channel.status || 'none'}
           isLinked={openModal.channel.isLinked}

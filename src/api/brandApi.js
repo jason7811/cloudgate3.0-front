@@ -92,13 +92,13 @@ const api = {
         authRequest.post(`/api/channel/webchat/${data.brandId}/custom-params`, { params: data.sendData }),
 
       // 카카오톡 상담톡 - 카테고리 조회 / 연동 신청 / 연동해제
-      getKakaoCategories: data => authRequest.get(`/api/channel/kakao/${data.brandId}/categories`),
+      getKakaoCategories: data => authRequest.get(`/api/v1/kakao-talk-center/categories`, { params: data.sendData }),
       requestKakaoConnect: data =>
         authRequest.post(`/api/channel/kakao/${data.brandId}/connect`, { params: data.sendData }),
       requestKakaoDisconnect: data =>
         authRequest.post(`/api/channel/kakao/${data.brandId}/disconnect`, { params: data.sendData }),
 
-      // 카카오 알림톡 - 연동 신청 / 연동해제
+      // 카카오톡 알림톡 - 연동 신청 / 연동해제
       requestKakaoAlarmConnect: data =>
         authRequest.post(`/api/channel/kakao/${data.brandId}/alarm/connect`, { params: data.sendData }),
       requestKakaoAlarmDisconnect: data =>

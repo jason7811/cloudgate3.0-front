@@ -138,6 +138,7 @@ const CategorySelect = ({
   // 카테고리 변경 처리
   const handleCategoryChange = useCallback(
     (type, value, newValue) => {
+      console.log('최하위 카테고리 handleCategoryChange', type, value, newValue)
       if (value === newValue) {
         setCategoryType(type)
         setValue(type, '', { shouldValidate: false })

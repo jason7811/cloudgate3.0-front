@@ -23,7 +23,7 @@ import { DIALOG_WIDTH } from '@brand/config/sizeConfig'
 /**
  * 카카오 상담톡 연동 다이얼로그
  */
-const KakaoCounselDialog = ({ isOpen, onClose, isLinked, channel }) => {
+const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => {
   const {
     // 상태
     statusText,
@@ -53,7 +53,7 @@ const KakaoCounselDialog = ({ isOpen, onClose, isLinked, channel }) => {
     onSubmit,
     handleLinkSuccessAlertConfirm,
     handleUnlink
-  } = useKakaoCounselDialog({ isLinked, channel, onClose })
+  } = useKakaoCounselDialog({ isLinked, channel, onClose, brandId, isOpen })
 
   // 연동 완료 상태 렌더링
   if (isLinked && channel) {

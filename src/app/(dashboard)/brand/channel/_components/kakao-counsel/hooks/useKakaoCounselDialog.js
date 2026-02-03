@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useMemo, useCallback } from 'react'
-
+/* React Imports */
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 
@@ -12,13 +12,17 @@ import {
   detailCategoryOptions
 } from '@/app/(dashboard)/brand/ai-service/_components/lib/categoryMockData'
 
+import api from '@/api/brandApi'
+
 /**
  * 카카오 상담톡 다이얼로그 비즈니스 로직 훅
  */
-export const useKakaoCounselDialog = ({ isLinked, channel, onClose }) => {
+export const useKakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => {
   // 상태 관리
   const [isTokenSent, setIsTokenSent] = useState(false)
   const [isLinkSuccessAlertOpen, setIsLinkSuccessAlertOpen] = useState(false)
+
+  const isInitializingRef = useRef(false)
 
   // 폼 관리
   const {
@@ -26,6 +30,7 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose }) => {
     handleSubmit,
     setValue,
     watch,
+    reset,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(VALIDATION_SCHEMAS.kakaoCounsel),
@@ -47,20 +52,131 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose }) => {
   const kakaoCounselChannelPhoneNumber = watch('kakaoCounselChannelPhoneNumber')
 
   // 카테고리 옵션 데이터 (신규 추가 기능 제외, 선택만 가능)
-  const categoryOptionsData = useMemo(() => {
-    const baseSubOptions = category ? subCategoryOptions[category] || [] : []
-    const baseDetailOptions = category && subCategory ? detailCategoryOptions[subCategory] || [] : []
+  // const categoryOptionsData = useMemo(() => {
+  //   const baseSubOptions = category ? subCategoryOptions[category] || [] : []
+  //   const baseDetailOptions = category && subCategory ? detailCategoryOptions[subCategory] || [] : []
 
-    return {
-      category: categoryOptions,
-      subCategory: category ? baseSubOptions : [],
-      detailCategory: category && subCategory ? baseDetailOptions : []
-    }
+  //   return {
+  //     category: categoryOptions,
+  //     subCategory: category ? baseSubOptions : [],
+  //     detailCategory: category && subCategory ? baseDetailOptions : []
+  //   }
+  // }, [category, subCategory])
+  const [categoryOptionsData, setCategoryOptionsData] = useState({
+    category: [],
+    subCategory: [],
+    detailCategory: []
+  })
+
+  useEffect(() => {
+    if (!isOpen) return
+
+    reset()
+    setIsTokenSent(false)
+
+    setCategoryOptionsData({
+      category: [],
+      subCategory: [],
+      detailCategory: []
+    })
+  }, [isOpen, reset])
+
+  // 대분류 조회
+  useEffect(() => {
+    if (!isOpen) return
+
+    api
+      .channelLinkApi()
+      .getKakaoCategories({
+        sendData: {
+          categoryType: 'MAJOR',
+          parentMajorCode: null,
+          parentMiddleCode: null
+        }
+      })
+      .then(res => {
+        const mapped = (res?.data ?? []).map(item => ({
+          id: item.code,
+          name: item.name
+        }))
+
+        setCategoryOptionsData(prev => ({
+          ...prev,
+          category: mapped
+        }))
+      })
+  }, [isOpen])
+
+  // 중분류 조회
+  useEffect(() => {
+    if (!category) return
+
+    api
+      .channelLinkApi()
+      .getKakaoCategories({
+        sendData: {
+          categoryType: 'MIDDLE',
+          parentMajorCode: category,
+          parentMiddleCode: null
+        }
+      })
+      .then(res => {
+        const mapped = (res?.data ?? []).map(item => ({
+          id: item.code,
+          name: item.name
+        }))
+
+        setCategoryOptionsData(prev => ({
+          ...prev,
+          subCategory: mapped,
+          detailCategory: []
+        }))
+      })
+  }, [category])
+
+  // 소분류 조회
+  useEffect(() => {
+    if (!category || !subCategory) return
+
+    api
+      .channelLinkApi()
+      .getKakaoCategories({
+        sendData: {
+          categoryType: 'MINOR',
+          parentMajorCode: category,
+          parentMiddleCode: subCategory
+        }
+      })
+      .then(res => {
+        const mapped = (res?.data ?? []).map(item => ({
+          id: item.code,
+          name: item.name
+        }))
+
+        setCategoryOptionsData(prev => ({
+          ...prev,
+          detailCategory: mapped
+        }))
+      })
   }, [category, subCategory])
+
+  useEffect(() => {
+    console.log('category changed:', category)
+  }, [category])
+
+  // 버튼 활성화 조건
+  const isTokenSendEnabled =
+    !isTokenSent && Boolean(kakaoCounselChannelId?.trim()) && Boolean(kakaoCounselChannelPhoneNumber?.trim())
+
+  const isLinkEnabled = isTokenSent && Boolean(category) && Boolean(subCategory) && Boolean(detailCategory)
+
+  // 연동 상태 텍스트
+  const statusText = isLinked ? '연동 완료' : '연동 전'
 
   // 카테고리 변경 처리 (하위 카테고리 초기화만)
   const handleCategoryChange = useCallback(
     (type, value) => {
+      console.log('category changed:', type, value)
       if (type === 'category' && value) {
         // 대분류 변경 시 중분류, 소분류 초기화
         setValue('subCategory', '', { shouldValidate: false })
@@ -73,28 +189,11 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose }) => {
     [setValue]
   )
 
-  // categoryManagement 객체 (기존 코드와의 호환성을 위해)
-  const categoryManagement = {
-    categoryOptionsData,
-    handleCategoryChange
-  }
-
-  // filteredCategoryOptionsData는 categoryOptionsData와 동일 (신규 추가 옵션이 없으므로)
-  const filteredCategoryOptionsData = categoryOptionsData
-
-  // 버튼 활성화 조건
-  const isTokenSendEnabled =
-    !isTokenSent && Boolean(kakaoCounselChannelId?.trim()) && Boolean(kakaoCounselChannelPhoneNumber?.trim())
-
-  const isLinkEnabled = isTokenSent && Boolean(category) && Boolean(subCategory) && Boolean(detailCategory)
-
-  // 연동 상태 텍스트
-  const statusText = isLinked ? '연동 완료' : '연동 전'
-
   // 핸들러 함수들
   const handleTokenSend = () => {
     // TODO: 인증토큰 발송 API 호출
     console.log('인증토큰 발송:', { kakaoCounselChannelId, kakaoCounselChannelPhoneNumber })
+
     setIsTokenSent(true)
   }
 
@@ -130,8 +229,11 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose }) => {
     subCategory,
 
     // 카테고리
-    categoryManagement,
-    filteredCategoryOptionsData,
+    categoryManagement: {
+      categoryOptionsData,
+      handleCategoryChange
+    },
+    filteredCategoryOptionsData: categoryOptionsData,
 
     // 버튼 활성화
     isTokenSendEnabled,

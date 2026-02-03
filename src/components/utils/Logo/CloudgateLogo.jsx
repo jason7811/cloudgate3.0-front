@@ -2,14 +2,15 @@
 import React from 'react'
 
 import Image from 'next/image'
+import { useColorScheme } from '@mui/material/styles'
 
 /**
  * CloudgateLogo — 심볼+로고 나란히
  * - height 또는 width 중 하나만 넘기면 비율 유지 자동
- * - number → px, string → 그대로 ('24px'/'2rem'/'100%')
  * - width 모드에서는 심볼:로고 = 24:96 로 가로폭 분할
- * - height 지정 시: 심볼 높이 = 지정값, 로고 높이 = 원본 비율 유지 (24:18)
+ * - height 지정 시: 심볼 높이 = 지정값, 로고 높이 = 원본 비율 유지
  * - showWordmark: 상태값(isCollapsed, isHovered)으로 제어, false면 워드마크만 숨김
+ * - 라이트 모드: cloudgate_logo.svg(96x18), 다크 모드: cloudgate_logo_w.svg(86x16)
  */
 export default function CloudgateLogo({
   width,
@@ -22,13 +23,20 @@ export default function CloudgateLogo({
   transitionDuration = 200,
   style
 }) {
+  const { mode: muiMode, systemMode } = useColorScheme()
+  const resolvedMode = muiMode === 'system' ? systemMode : muiMode
+  const isDark = resolvedMode === 'dark'
+
   const hasHeight = height !== undefined && height !== null
   const hasWidth = width !== undefined && width !== null
   const useHeightMode = hasHeight // height 우선
 
-  // 원본 크기: 심볼 24x24, 로고 96x18
+  // 원본 크기: 심볼 24x24, 라이트 로고 96x18, 다크 로고 86x16
   const SYMBOL_ORIGINAL_HEIGHT = 24
-  const LOGO_ORIGINAL_HEIGHT = 18
+  const LOGO_ORIGINAL_HEIGHT = isDark ? 16 : 18
+  const wordmarkSrc = isDark ? '/images/logos/cloudgate_logo_w.svg' : '/images/logos/cloudgate_logo.svg'
+  const wordmarkWidth = isDark ? 86 : 96
+  const wordmarkHeight = isDark ? 16 : 18
 
   const containerStyle = {
     display: 'inline-flex',
@@ -82,7 +90,7 @@ export default function CloudgateLogo({
   return (
     <div className={className} style={containerStyle}>
       <Image
-        src='/images/symbol/cloudgate_symbol.svg'
+        src='/images/symbol/cloㄹudgate_symbol.svg'
         alt='Cloudgate Symbol'
         width={24}
         height={24}
@@ -91,10 +99,10 @@ export default function CloudgateLogo({
       />
       <span style={wordmarkWrapperStyle}>
         <Image
-          src='/images/logos/cloudgate_logo.svg'
+          src={wordmarkSrc}
           alt='Cloudgate Wordmark'
-          width={96}
-          height={18}
+          width={wordmarkWidth}
+          height={wordmarkHeight}
           priority
           style={logoImgStyle}
         />

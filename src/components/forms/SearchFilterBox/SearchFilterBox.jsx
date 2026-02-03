@@ -358,19 +358,18 @@ const SearchFilterBox = ({
 
   /**
    * 반응형 그리드 props 계산
+   * breakpoints가 있으면 우선 적용(full width 등), 없을 때만 flexGrow / auto
    */
   const getGridProps = item => {
+    if (item.breakpoints) {
+      return item.breakpoints
+    }
     if (item.flexGrow) {
       return {
         size: undefined,
         sx: { flexGrow: 1, minWidth: 300 }
       }
     }
-
-    if (item.breakpoints) {
-      return item.breakpoints
-    }
-
     return { size: 'auto' }
   }
 
@@ -597,12 +596,12 @@ const SearchFilterBox = ({
       </BaseCardContent>
 
       {/* 중간: 확장 필터 영역 (노란 배경) */}
-      <BaseCardContent sx={{ px: 0, py: 0 }}>
+      <BaseCardContent sx={{ px: 0, py: 0, marginBottom: isExpanded ? 2 : 0 }}>
         <Box
           sx={{
             backgroundColor: isExpanded ? '#F7F7F7' : 'transparent',
-            pt: isExpanded ? 4 : 0,
-            pb: isExpanded ? 4 : 0,
+            pt: isExpanded ? 5 : 0,
+            pb: isExpanded ? 5 : 0,
             px: 6,
             transition: 'background-color 200ms ease, padding-bottom 200ms ease'
           }}

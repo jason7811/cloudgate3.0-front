@@ -8,12 +8,16 @@ import { MAX_CONTENT_WIDTH, MIN_CONTENT_WIDTH } from '@/@brand/config/sizeConfig
 const InfoBox = ({
   children,
   content,
+  width,
   maxWidth = MAX_CONTENT_WIDTH,
   minWidth = MIN_CONTENT_WIDTH,
   title,
   icon,
   sx = {}
 }) => {
+  const isFullWidth = width === 'full'
+  const resolvedMaxWidth = isFullWidth ? undefined : maxWidth
+  const resolvedMinWidth = isFullWidth ? undefined : minWidth
   // content가 배열인 경우 처리
   const renderContent = () => {
     if (Array.isArray(content)) {
@@ -81,8 +85,8 @@ const InfoBox = ({
         py: 6,
         gap: 2,
         borderRadius: 1,
-        maxWidth,
-        minWidth,
+        maxWidth: resolvedMaxWidth,
+        minWidth: resolvedMinWidth,
         width: '100%',
         ...sx
       }}

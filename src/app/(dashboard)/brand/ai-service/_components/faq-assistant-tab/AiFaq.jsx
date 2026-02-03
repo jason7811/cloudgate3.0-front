@@ -220,6 +220,19 @@ const AiFaq = () => {
         aiFaqAssistantData={aiFaqAssistantData}
       />
 
+      {/* 어시스턴트 설정 다이얼로그 */}
+      <AssistantUsageDialog
+        open={settingDialogOpen}
+        onClose={handleSettingsDialogClose}
+        brandName={useBrandName(brandId)}
+        aiFaqAssistantData={aiFaqAssistantData}
+        useAssistant={useAssistant}
+        selectedAssistantId={selectedAssistantId}
+        onUseAssistantChange={setUseAssistant}
+        onSelectedAssistantIdChange={setSelectedAssistantId}
+        onSave={saveSettingsAssistant}
+      />
+
       {/* 등록 완료 알림 */}
       <AlertTwc
         title=''
@@ -248,19 +261,6 @@ const AiFaq = () => {
         useCancel={false}
         setButton={{ name: '확인', color: 'primary' }}
         callbackAlertEvent={handleDeleteCompleteDialogClose}
-      />
-
-      {/* 어시스턴트 설정 다이얼로그 */}
-      <AssistantUsageDialog
-        open={settingDialogOpen}
-        onClose={handleSettingsDialogClose}
-        brandName={useBrandName(brandId)}
-        aiFaqAssistantData={aiFaqAssistantData}
-        useAssistant={useAssistant}
-        selectedAssistantId={selectedAssistantId}
-        onUseAssistantChange={setUseAssistant}
-        onSelectedAssistantIdChange={setSelectedAssistantId}
-        onSave={saveSettingsAssistant}
       />
     </Grid>
   )

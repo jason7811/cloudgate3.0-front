@@ -40,11 +40,12 @@ const SelectTwc = props => {
   // ** Hooks
   const { handleChange } = useSelectTwc(listData, value, isInit, required, callbackData)
 
-  // 선택된 값에 해당하는 텍스트 찾기
+  // 선택된 값에 해당하는 텍스트 찾기 (value가 문자열/숫자 혼용이어도 라벨 표시되도록 동일 타입으로 비교)
   const getSelectedText = () => {
-    if (!value) return ''
+    if (!value && value !== 0) return ''
     if (useAll && value === 'all') return '전체'
-    const selectedItem = Array.isArray(listData.data) && listData.data.find(item => item.id === value)
+    const selectedItem =
+      Array.isArray(listData.data) && listData.data.find(item => item.id === value || String(item.id) === String(value))
 
     return selectedItem ? selectedItem.name : ''
   }

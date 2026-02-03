@@ -8,6 +8,8 @@ import themeConfig from '@configs/themeConfig'
 import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 
 const StyledFooter = styled.footer`
+  inline-size: 100%;
+
   &.${verticalLayoutClasses.footerContentCompact} {
     &.${verticalLayoutClasses.footerDetached} {
       margin-inline: auto;
@@ -18,6 +20,11 @@ const StyledFooter = styled.footer`
       margin-inline: auto;
       max-inline-size: ${themeConfig.compactContentWidth}px;
     }
+  }
+
+  &.${verticalLayoutClasses.footerContentWide} .${verticalLayoutClasses.footerContentWrapper} {
+    inline-size: 100%;
+    max-inline-size: none;
   }
 
   &.${verticalLayoutClasses.footerFixed} {

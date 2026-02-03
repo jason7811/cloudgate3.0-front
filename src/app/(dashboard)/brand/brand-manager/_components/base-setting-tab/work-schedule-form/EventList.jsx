@@ -222,7 +222,17 @@ const EventList = ({ handleAddEventSidebarToggle, onDeleteRequest }) => {
         }}
       >
         {sortedDates.length === 0 ? (
-          <NoContentCard message={EMPTY_EVENTS_MESSAGE} shadow={false} width='100%' />
+          <Box
+            sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2 }}
+          >
+            <i
+              className='tabler-mood-empty text-[24px] text-extra-main'
+              style={{ color: 'var(--mui-palette-text-secondary)' }}
+            />
+            <Typography variant='body2' color='text.secondary' align='center' sx={{ whiteSpace: 'pre-line' }}>
+              {EMPTY_EVENTS_MESSAGE}
+            </Typography>
+          </Box>
         ) : (
           <List sx={{ p: 0 }}>
             {sortedDates.map((dateKey, index) => (

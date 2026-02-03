@@ -94,7 +94,7 @@ const api = {
       postSaveCustomTemplate: data => authRequest.post(`/api/agent/saveCustomTemplate`, data.sendData),
       postDeleteCustomTemplate: data => authRequest.post(`/api/agent/deleteCustomTemplate`, data.sendData),
       getMessageHistories: data => authRequest.get(`/api/customer/messages`, { params: data.sendData }),
-      getBanWords: data => authRequest.get(`/api/brand/banWord/searchWords`, { params: data.sendData }),
+
       putEditCustomerInfo: data => authRequest.put(`/api/customer/v2/editCustomerInfo`, data.sendData),
       getTicketListByCustomer: data => authRequest.get(`/gateway/ticket/customerByTickets`, { params: data.sendData }),
       getCafe24OrderListByCellPhone: data =>

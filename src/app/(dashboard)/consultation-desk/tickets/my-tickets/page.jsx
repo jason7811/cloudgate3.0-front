@@ -199,7 +199,7 @@ export default function MyTicketsPage() {
   const handleSearch = useCallback(filters => {
     // searchData를 평탄화하여 저장
     const flattenedData = {
-      branchName: filters.branchName || 'all',
+      brandName: filters.brandName || 'all',
       startDate: filters.dateRange?.startDate || null,
       endDate: filters.dateRange?.endDate || null,
       selectedPreset: filters.dateRange?.selectedPreset || '',
@@ -299,7 +299,6 @@ export default function MyTicketsPage() {
                 buttonList={buttonList}
                 onRowClick={handleRowClick}
                 onButtonEvent={handleButtonEvent}
-
                 // onSelectedChange={handleSelectedChange}
                 // onAddClick={handleAddClick}
                 // onDeleteClick={handleDeleteClick}

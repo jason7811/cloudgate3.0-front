@@ -409,7 +409,7 @@ function CounselCategory() {
   findAgentsInCategoryIds.current = collectIdsWithAgents(categories)
 
   return (
-    <Grid container direction='column' spacing={6}>
+    <Grid container direction='column' spacing={6} sx={{ width: '100%', minWidth: 0 }}>
       <AlertTwc
         title={alertMessage.title}
         message={alertMessage.message}

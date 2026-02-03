@@ -22,11 +22,11 @@ import { useForm, Controller } from 'react-hook-form'
 // Component Imports
 import CustomTextField from '@core/components/mui/TextField'
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
-import AppReactDatepicker from '@/components/utils/Calendar/AppReactDatepicker'
 import DoubleSelect from '@/components/forms/CustomSelect/DoubleSelect'
 
 // Formatter Imports
 import { generateTimeOptions } from '@utils/formatters'
+import { format } from 'date-fns'
 
 // 시간 옵션 생성 (00:00 ~ 23:45, 15분 단위)
 const timeOptions = generateTimeOptions({ interval: 15 })
@@ -233,11 +233,11 @@ const AddEventDialog = props => {
           <Box className='flex flex-col gap-6'>
             <Grid container spacing={6} alignItems='center'>
               <Grid size={6}>
-                <AppReactDatepicker
-                  id='event-date'
-                  selected={values.date}
-                  dateFormat='yyyy-MM-dd'
-                  customInput={<PickersComponent label='휴무/근무 일자' registername='date' />}
+                <CustomTextField
+                  fullWidth
+                  label='휴무/근무 일자'
+                  placeholder='휴무/근무 일자'
+                  value={format(values.date, 'yyyy-MM-dd')}
                   disabled={true}
                 />
               </Grid>

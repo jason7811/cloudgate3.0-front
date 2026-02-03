@@ -27,7 +27,7 @@ const verticalMenuData = (brands = []) => {
         {
           label: '채팅',
           href: '/consultation-desk/chat',
-          icon: 'tabler-message-circle-2'
+          icon: 'tabler-message-dots'
         },
         {
           label: '티켓',

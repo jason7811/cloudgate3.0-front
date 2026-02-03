@@ -7,7 +7,7 @@ import { Typography } from '@mui/material'
  */
 export const createTableColumns = () => [
   {
-    id: 'branchName',
+    id: 'brandName',
     label: '지점명',
     align: 'center',
     cellAlign: 'center',

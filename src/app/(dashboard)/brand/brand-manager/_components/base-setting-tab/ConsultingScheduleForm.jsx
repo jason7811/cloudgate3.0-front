@@ -86,9 +86,10 @@ const ConsultingScheduleForm = ({ brandId, workSchedule }) => {
       setSchedules(workSchedule.workingScheduleList ?? defaultSchedule)
       setCounselRegistration(workSchedule.outOfWorkingStatus ? 'true' : 'false')
       setOperationType(workSchedule.useOvertimeMessage ? 'all' : ('schedule' ?? 'all'))
-      setLunchTime(workSchedule.lunch ?? defaultLunchTime)
+      // lunch가 { enabled: false }만 올 수 있어서 defaultLunchTime과 머지해 startTime/endTime 보장
+      setLunchTime({ ...defaultLunchTime, ...workSchedule.lunch })
       setRedirectUrl(workSchedule.overtimeForwardMessageUrl ?? '')
-      setLunchBlockEnabled(workSchedule.lunch.enabled ?? false)
+      setLunchBlockEnabled(workSchedule.lunch?.enabled ?? false)
     }
   }, [workSchedule])
 

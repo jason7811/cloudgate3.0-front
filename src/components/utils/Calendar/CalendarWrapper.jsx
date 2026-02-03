@@ -19,7 +19,10 @@ const calendarsColor = {
   휴무일: 'error'
 }
 
-const AppCalendar = ({ handleAddEventSidebarToggle: externalHandleAddEventSidebarToggle }) => {
+const AppCalendar = ({
+  handleAddEventSidebarToggle: externalHandleAddEventSidebarToggle,
+  alwaysShowSidebar = false
+}) => {
   // States
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(false)
   const [addEventSidebarOpen, setAddEventSidebarOpen] = useState(false)
@@ -27,7 +30,9 @@ const AppCalendar = ({ handleAddEventSidebarToggle: externalHandleAddEventSideba
   // Hooks
   const dispatch = useDispatch()
   const calendarStore = useSelector(state => state.calendarReducer)
-  const mdAbove = useMediaQuery(theme => theme.breakpoints.up('md'))
+  const mdAboveMedia = useMediaQuery(theme => theme.breakpoints.up('md'))
+  // alwaysShowSidebar: 가로폭 줄어들어도 사이드바 항상 표시 (잘리든 말든 표시)
+  const mdAbove = alwaysShowSidebar ? true : mdAboveMedia
 
   // Handlers
   const handleLeftSidebarToggle = () => setLeftSidebarOpen(!leftSidebarOpen)
@@ -41,7 +46,15 @@ const AppCalendar = ({ handleAddEventSidebarToggle: externalHandleAddEventSideba
   }
 
   return (
-    <Box sx={{ width: '300px !important', maxWidth: '300px !important', minWidth: '300px !important', height: '100%' }}>
+    <Box
+      sx={{
+        width: '300px !important',
+        maxWidth: '300px !important',
+        minWidth: '300px !important',
+        height: '100%',
+        overflow: 'visible'
+      }}
+    >
       <SidebarLeft
         mdAbove={mdAbove}
         dispatch={dispatch}

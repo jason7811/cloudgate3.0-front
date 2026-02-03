@@ -20,6 +20,8 @@ import BaseTitleCard from '@/@brand/components/BaseTitleCard'
 import FileUploadWithChip from '@/components/inputs/FileUploadWithChip'
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 import { useBrandName } from '@/components/navigation/TitleHeader/hooks/useBrandName'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
+import { useAlert } from '@/components/dialog/AlertTwc/useAlert'
 
 /* brand API Imports */
 import api from '@/api/brandApi'
@@ -39,6 +41,7 @@ const GeneralSettingForm = ({ baseData }) => {
 
   const fileInputRef = useRef(null)
   const profileImageInputRef = useRef(null)
+  const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert()
 
   const {
     control,
@@ -131,7 +134,7 @@ const GeneralSettingForm = ({ baseData }) => {
     if (file) {
       // 파일 크기 체크 (2MB)
       if (file.size > 2 * 1024 * 1024) {
-        alert('파일 크기는 2MB를 초과할 수 없습니다.')
+        showAlert({ message: '파일 크기는 2MB를 초과할 수 없습니다.' })
 
         return
       }
@@ -140,7 +143,7 @@ const GeneralSettingForm = ({ baseData }) => {
       const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png']
 
       if (!allowedTypes.includes(file.type)) {
-        alert('JPG, PNG, JPEG 파일만 업로드 가능합니다.')
+        showAlert({ message: 'JPG, PNG, JPEG 파일만 업로드 가능합니다.' })
 
         return
       }
@@ -468,6 +471,7 @@ const GeneralSettingForm = ({ baseData }) => {
           </Grid>
         </Grid>
       </BaseTitleCard>
+      <AlertTwc message={alertMessage.message} isOpen={alertOpen} callbackAlertEvent={closeAlert} />
     </Grid>
   )
 }

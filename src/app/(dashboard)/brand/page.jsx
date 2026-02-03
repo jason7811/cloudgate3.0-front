@@ -17,7 +17,7 @@ function BrandPageContent() {
       // 첫 번째 탭으로 리다이렉트
       const firstTabRoute = tabBoxData[0]?.route || 'brand-manager'
 
-      router.replace(`/brand/${firstTabRoute}?brandId=${brandId}`)
+      router.replace(`/brand/${firstTabRoute}?brandId=${brandId}&tab=default+setting`)
     }
   }, [brandId, router])
 

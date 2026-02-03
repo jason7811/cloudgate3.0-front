@@ -17,7 +17,7 @@ import Divider from '@mui/material/Divider'
 import Button from '@mui/material/Button'
 
 import CustomTextField from '@/@core/components/mui/TextField'
-import { SURVEY_MOCK_DATA } from '@/app/(dashboard)/brand/survey/_components/shared/mockData'
+//import { SURVEY_MOCK_DATA } from '@/app/(dashboard)/brand/survey/_components/shared/mockData'
 import { formatDate, getImageSrc } from './_components/utils'
 import { SurveyPreviewCard } from './_components/styles'
 import api from '@/api/brandApi'

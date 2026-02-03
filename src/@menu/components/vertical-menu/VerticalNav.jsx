@@ -40,6 +40,7 @@ const VerticalNav = props => {
     backdropColor,
     scrollWithContent = false,
     disableHover = false,
+    forceBreakpointReached = false,
     className,
     customStyles,
     children,
@@ -69,6 +70,8 @@ const VerticalNav = props => {
 
   // Find the breakpoint from which screen size responsive behavior should enable and if its reached or not
   const breakpointReached = useMediaQuery(customBreakpoint ?? (breakpoint ? mergedBreakpoints[breakpoint] : breakpoint))
+  // 태블릿 등 터치 기기에서는 항상 브레이크포인트 도달로 간주해 햄버거(오버레이) 모드로 동작
+  const effectiveBreakpointReached = Boolean(breakpointReached || forceBreakpointReached)
 
   // UseEffect, update verticalNav state to set initial values and update values on change
   useEffect(() => {
@@ -77,10 +80,10 @@ const VerticalNav = props => {
       collapsedWidth,
       transitionDuration,
       isScrollWithContent: scrollWithContent,
-      isBreakpointReached: breakpointReached
+      isBreakpointReached: effectiveBreakpointReached
     })
 
-    if (!breakpointReached) {
+    if (!effectiveBreakpointReached) {
       updateVerticalNavState({ isToggled: false })
       verticalNavCollapsedRef.current && updateVerticalNavState({ isCollapsed: true })
     } else {
@@ -92,7 +95,7 @@ const VerticalNav = props => {
       isHoveredContext && updateVerticalNavState({ isHovered: false })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [width, collapsedWidth, scrollWithContent, breakpointReached, updateVerticalNavState])
+  }, [width, collapsedWidth, scrollWithContent, effectiveBreakpointReached, updateVerticalNavState])
   useEffect(() => {
     if (defaultCollapsed) {
       updateVerticalNavState({
@@ -110,7 +113,7 @@ const VerticalNav = props => {
       })
     }, transitionDuration)
 
-    if (!isCollapsedContext && !breakpointReached && verticalNavCollapsedRef.current) {
+    if (!isCollapsedContext && !effectiveBreakpointReached && verticalNavCollapsedRef.current) {
       verticalNavCollapsedRef.current = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -180,7 +183,7 @@ const VerticalNav = props => {
         {...(!disableHover &&
           !isPopoutWhenCollapsedContext &&
           isCollapsedContext &&
-          !breakpointReached && {
+          !effectiveBreakpointReached && {
             onMouseEnter: handleVerticalNavHover,
             onMouseLeave: handleVerticalNavHoverOut
           })}
@@ -206,7 +209,7 @@ const VerticalNav = props => {
       </StyledVerticalNavContainer>
 
       {/* When verticalNav is toggled on smaller screen, show/hide verticalNav backdrop */}
-      {isToggledContext && breakpointReached && (
+      {isToggledContext && effectiveBreakpointReached && (
         // eslint-disable-next-line lines-around-comment
         /* VerticalNav Backdrop */
         <StyledBackdrop

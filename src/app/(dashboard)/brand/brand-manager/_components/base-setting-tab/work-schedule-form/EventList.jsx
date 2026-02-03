@@ -222,7 +222,7 @@ const EventList = ({ handleAddEventSidebarToggle, onDeleteRequest }) => {
         }}
       >
         {sortedDates.length === 0 ? (
-          <NoContentCard message={EMPTY_EVENTS_MESSAGE} sx={{ boxShadow: 'none' }} />
+          <NoContentCard message={EMPTY_EVENTS_MESSAGE} shadow={false} width='100%' />
         ) : (
           <List sx={{ p: 0 }}>
             {sortedDates.map((dateKey, index) => (

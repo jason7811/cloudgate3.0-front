@@ -77,23 +77,24 @@ const EmailSection = ({
                   disabled={!isEditable}
                   error={Boolean(errors.email)}
                   {...(errors.email && { helperText: errors.email.message })}
+                  action={
+                    <Button
+                      variant='outlined'
+                      color='secondary'
+                      disabled={isEditable && (Boolean(errors.email) || !emailValue)}
+                      sx={{
+                        whiteSpace: 'nowrap',
+                        px: 6,
+                        alignSelf: 'flex-end'
+                      }}
+                      onClick={onEmailStateChange}
+                    >
+                      {isEditable ? '중복 체크' : '메일 변경'}
+                    </Button>
+                  }
                 />
               )}
             />
-            <Button
-              variant='outlined'
-              color='secondary'
-              disabled={isEditable && (Boolean(errors.email) || !emailValue)}
-              sx={{
-                whiteSpace: 'nowrap',
-                px: 6,
-                mb: errors.email ? '20px' : 0,
-                alignSelf: 'flex-end'
-              }}
-              onClick={onEmailStateChange}
-            >
-              {isEditable ? '중복 체크' : '메일 변경'}
-            </Button>
           </Box>
 
           {/* 이메일 변경 안내 메시지 */}

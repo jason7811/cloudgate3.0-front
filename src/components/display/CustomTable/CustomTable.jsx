@@ -458,7 +458,7 @@ export default function CustomTable({
             <TableBody>
               <TableRow>
                 <TableCell colSpan={headCells.length + 1} sx={{ padding: '0 !important', border: 'none' }}>
-                  <NoContentCard message={emptyMessage} sx={{ boxShadow: 'none' }} />
+                  <NoContentCard message={emptyMessage} sx={{ boxShadow: 'none' }} width='100%' />
                 </TableCell>
               </TableRow>
             </TableBody>

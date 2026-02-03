@@ -251,7 +251,7 @@ const WorkScheduleForm = ({ workSchedule }) => {
             overflow: 'hidden'
           }}
         >
-          <CalendarWrapper handleAddEventSidebarToggle={calendarControlHandeler} />
+          <CalendarWrapper handleAddEventSidebarToggle={calendarControlHandeler} alwaysShowSidebar />
         </Box>
         <Box sx={{ flex: '1', display: 'flex', flexDirection: 'column', height: '100%' }}>
           <EventList

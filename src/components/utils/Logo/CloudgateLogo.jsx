@@ -90,7 +90,7 @@ export default function CloudgateLogo({
   return (
     <div className={className} style={containerStyle}>
       <Image
-        src='/images/symbol/cloㄹudgate_symbol.svg'
+        src='/images/symbol/cloudgate_symbol.svg'
         alt='Cloudgate Symbol'
         width={24}
         height={24}

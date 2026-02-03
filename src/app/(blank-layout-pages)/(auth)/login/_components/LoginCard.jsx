@@ -298,6 +298,26 @@ export default function LoginCard() {
 
           await applyLoginResult(retryResponse.data)
 
+          // menus 호출 후 Redux에 저장 → 대시보드 진입 시 지점 리스트가 바로 표시됨 (일반 로그인과 동일)
+          try {
+            const menusRes = await api.auth().menus()
+            const body = menusRes?.data ?? menusRes
+            const raw = body?.data ?? body
+            if (raw) {
+              const brandInfos = Array.isArray(raw.brandInfos)
+                ? raw.brandInfos
+                : Array.isArray(raw.brands)
+                  ? raw.brands
+                  : []
+              dispatch(
+                setAgentAuthority({
+                  ...raw,
+                  brandInfos
+                })
+              )
+            }
+          } catch (_) {}
+
           const returnUrl = searchParams.get('returnUrl')
           const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : '/dashboard'
 

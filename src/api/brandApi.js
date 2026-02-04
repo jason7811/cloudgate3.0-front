@@ -66,23 +66,19 @@ const api = {
       // 전체 연동 현황 조회 OK
       getAllChannelInfo: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/module-channels`),
 
-      // 웹쳇/챗봇 = 사용여부 설정 조회
-      getWebchatSettings: data => authRequest.get(`/api/v3/module-channels/${data.channelId}`),
-      // 웹챗/챗봇 - 사용여부 설정 저장
-      saveWebchatSettings: data => authRequest.patch(`/api/v3/brands/${data.brandId}/web-chat`, data.sendData),
+      // 채널 연동 생성
+      createChannelLink: data =>
+        authRequest.post(`/api/v3/brands/${this.brandIdentifier}/module-channels`, data.sendData),
 
-      // 웹쳇/챗봇 - 자동종료 설정 조회
+      // 웹쳇/챗봇 - 설정 조회/ 저장/ 자동종료 조회/ 저장/ 푸시설정 조회/ 생성/ 수정
+      getWebchatSettings: data => authRequest.get(`/api/v3/module-channels/${data.channelId}`),
+      saveWebchatSettings: data => authRequest.patch(`/api/v3/brands/${data.brandId}/web-chat`, data.sendData),
       getWebchatAutoClose: data => authRequest.get(`/api/brand/webChatAutoClose/fetch/${data.brandId}`),
-      // 웹쳇/챗봇 - 자동종료 설정 저장
       setWebchatAutoClose: data =>
         authRequest.patch(`/api/v3/brands/${data.brandId}/webchat-auto-close`, data.sendData),
-
-      // 웹챗/챗봇 - 푸시 설정 조회
       getWebchatPushSettings: data => authRequest.get(`/api/v3/brands/${data.brandId}/push-setting`),
-      // 웹챗/챗봇 - 푸시 설정 생성 (multipart/form-data)
       saveWebchatPushSettings: data =>
         authMultiPartRequest.post(`/api/v3/brands/${data.brandId}/push-setting`, data.sendData),
-      // 웹챗/챗봇 - 푸시 설정 수정 (multipart/form-data)
       updateWebchatPushSettings: data =>
         authMultiPartRequest.patch(`/api/v3/brands/${data.brandId}/push-setting`, data.sendData),
 
@@ -119,11 +115,12 @@ const api = {
       connectEmail: data => authRequest.post('/api/channel/email/connect', { params: data.sendData }),
       disconnectEmail: data => authRequest.post('/api/channel/email/disconnect', { params: data.sendData }),
 
-      // SMS - 연동 신청 / 연동해제
+      // SMS - 연동 신청 / 연동해제/ 파일업로드
       requestSmsConnect: data =>
         authRequest.post(`/api/channel/sms/${data.brandId}/connect`, { params: data.sendData }),
       requestSmsDisconnect: data =>
         authRequest.post(`/api/channel/sms/${data.brandId}/disconnect`, { params: data.sendData }),
+      uploadSmsFile: data => authMultiPartRequest.post(`/api/external/fileUpload/sms-channel`, data.sendData),
 
       // 콜 설정 - 연동 신청 / KT 콜 내선번호 조회
       requestCallConnect: data =>
@@ -226,32 +223,16 @@ const api = {
   // 설문조사관리 - 설문조사등록, 설문조사설정, 설문조사 진행상태
   surveyManageApi() {
     return {
-      // 설문조사 설정 불러오기
+      // 설문조사 설정 불러오기 / 설정 저장/ 진행상태 리스트 조회/ 설문진행 상태 조회/ 상태 업데이트/ 상세 조회/  등록/ 수정/ 파일업로드
       getSurveySettings: data =>
         authRequest.get(`/api/v1/service/brands/${data.brandId}/survey-settings`, { params: data.sendData }),
-
-      // 설문조사 설정 저장하기
       saveSurveySettings: data => authRequest.post(`/api/brand/customOption/survey/update`, data.sendData),
-
-      // 설문조사 진행상태 리스트 불러오기
       getSurveyProgressList: data => authRequest.get(`/api/survey/fetchSurveyListPaging`, { params: data.sendData }),
-
-      // 설문조사 설문진행 상태인지 체크
       getCheckReserved: data => authRequest.get(`/api/survey/checkReserved`, { params: data.sendData }),
-
-      // 상태 업데이트
       postUpdateSurveyState: data => authRequest.post(`/api/survey/updateSurveyState`, data.sendData),
-
-      // 설문조사 상세 조회
       getFetchSurvey: data => authRequest.get(`/api/survey/fetch`, { params: data.sendData }),
-
-      // 설문조사 등록
       postCreateSurvey: data => authRequest.post(`/api/survey/create/${data.brandId}`, data.sendData),
-
-      // 설문조사 수정
       postUpdateSurvey: data => authRequest.post(`/api/survey/update/${data.brandId}`, data.sendData),
-
-      // 설문조사 등록 시 파일 업로드
       fileUpload: data => authMultiPartRequest.post(`/api/external/fileUpload`, data.sendData),
 
       // 브랜드의 설문조사 관련 옵션 조회 (설문조사 설정 불러오기 아닌 다른 거 사용하는 이유: vue 프로젝트 코드 동일하게 하고자)
@@ -263,25 +244,19 @@ const api = {
   // AI FAQ 어시스턴트
   faqAssistantApi() {
     return {
-      // AI 어시스턴트 - 설정값 조회
+      // AI 어시스턴트 - 설정값 조회 / FQA 상세 조회/ 신규등록/ 삭제/ 셈플 엑셀 다운로드/ 설정 저장
       getAIFaqSettings: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/assistance-settings`),
-      // AI 어시스턴트 - FAQ 상세 항목 조회
       getAIFaqDetails: data =>
         authRequest.get(`/api/v1/assistance/${data.assistantId}/assistance-faqs`, { params: data.sendData }),
-      // AI 어시스턴트 신규 등록
       createAIFaqAssistant: (brandId, formData) =>
         authMultiPartRequest.post(`/api/v3/brands/${brandId}/assistance/bulk`, formData),
-      // AI 어시스턴트 삭제
       deleteAIFaqAssistants: data => authRequest.delete(`/api/v1/assistance/${data.assistantId}`),
-      // AI 어시스턴트 - 셈플엑셀 파일 다운로드
       sampleFaqDownload: () => authMultiPartRequest.get('api/v1/assistance/assistance-faq/excel-sample'),
-      // AI 어시스턴트 - 어시스턴트 설정 저장
       saveAIAssistantSettings: (customOptionId, data) =>
         authRequest.patch(`/api/v1/brand-custom-options/${customOptionId}`, data),
 
-      // AI FAQ 어시스턴트 - 어시스턴트명 저장
+      // AI FAQ 어시스턴트 - 어시스턴트명 저장 / 질문 카데고리 조회/ FAQ 삭제/ FAQ 수정/ FAQ 생성/ 카테고리 중복 체크
       saveAIAssistantName: data => authRequest.patch(`/api/v1/assistance/${data.assistantId}`, data.sendData),
-      // AI FAQ 어시스턴트 - 질문유형조회
       getAIFaqCategories: ({ brandId, majorId, middleId }) =>
         authRequest.get(`/api/v3/brands/${brandId}/faq-categories`, {
           params: {
@@ -289,25 +264,18 @@ const api = {
             ...(middleId !== undefined && { middleId: Number(middleId) })
           }
         }),
-      // AI FAQ 어시스턴트 - FAQ 삭제
       deleteAIFaq: data => authRequest.delete(`/api/v1/assistance-faq`, { params: data.sendData }),
-      // AI FAQ 어시스턴트 - FAQ 수정
       editAIFaq: data => authRequest.post(`/api/v1/assistance-faq/${data.categoryId}`, data.sendData),
-      // AI FAQ 어시스턴트 - FAQ 생성
       createAIFaq: (assistantId, data) => authRequest.post(`/api/v1/assistance/${assistantId}/assistance-faq`, data),
-      // AI FAQ 어시스턴트 - 카테고리 중복 체크
       checkAIFaqDuplicate: data =>
         authRequest.get(`/v3/brands/${data.brandId}/faq-categories/duplication`, { params: data.sendData }),
 
       // AI FAQ 어시스턴트 - 셈플엑셀 파일 다운로드
-      sampleFaqCategoryDownload: assistantId => authRequest.get(`/v3/brands/6550/faq-categories/duplication`),
+      sampleFaqCategoryDownload: () => authRequest.get(`/v3/brands/6550/faq-categories/duplication`),
 
       // AI FAQ 어시스턴트 - 카테고리 중복 조회 체크
       checkAIFaqCategoryDuplicate: data =>
         authRequest.get(`/api/v3/brands/${data.brandId}/faq-categories/duplication`, { params: data.sendData }),
-
-      createAIFaqCategory: data => authRequest.post(`/api/ai/faq/categories'`, { params: data.sendData }),
-      deleteAIFaqCategories: data => authRequest.delete(`/api/ai/faq/categories`, { params: data.sendData }),
 
       // AI 챗봇 설정 조회/저장
       getAIChatbotSettings: data => authRequest.get(`/api/ai/chatbot/${data.brandId}/settings`),

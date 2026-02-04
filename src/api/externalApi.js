@@ -1,17 +1,19 @@
 /**
  * 외부 API 호출 함수
  *
- * 개발/프로덕션 모두 동일한 외부 API 주소(http://tess.himart.co.kr:80/aichatapi/) 사용
- * - 개발 환경: /aichatapi/* -> Next.js rewrites로 프록시
- * - 프로덕션: http://tess.himart.co.kr:80/aichatapi/* 직접 호출
+ * - 개발: /aichatapi/* -> Next.js rewrites로 tess.himart.co.kr 프록시
+ * - 프로덕션: 상대 경로 /aichatapi 사용 → 실제 서버(Nginx 등)에서 tess.himart.co.kr로 프록시 필요.
+ *   (직접 cross-origin 호출 시 CORS·Mixed Content로 브라우저가 차단함)
  */
 
 import axios from 'axios'
 
-// 환경별 API 베이스 URL
-// 개발: 상대 경로로 rewrites 프록시 사용
-// 프로덕션: 절대 경로로 직접 호출
-const BASE_URL = process.env.NODE_ENV === 'development' ? '/aichatapi' : 'http://tess.himart.co.kr:80/aichatapi'
+// next.config basePath와 맞추려면 빌드 시 NEXT_PUBLIC_BASEPATH 설정 (없으면 '')
+const basePath =
+  typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_BASEPATH ? process.env.NEXT_PUBLIC_BASEPATH : ''
+
+// 상대 경로로 호출 → 개발 시 Next rewrites, 프로덕션 시 실제 서버 프록시가 tess.himart.co.kr로 전달
+const BASE_URL = `${basePath}/aichatapi`
 
 const AUTH_TOKEN = 'a0b1c0d5e3f9g5h7i6j7k8l'
 

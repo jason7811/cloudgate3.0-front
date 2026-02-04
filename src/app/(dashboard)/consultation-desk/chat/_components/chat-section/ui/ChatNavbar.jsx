@@ -8,28 +8,10 @@ import Tooltip from '@mui/material/Tooltip'
 import { useRef, useState, useEffect } from 'react'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
-import { getChannelIcon } from '../../shared/util'
+import { getChannelIcon, useCounselEnd, CounselExitSurveyDialog, mapStatusToLabel, STATUS_COLOR_MAP } from '../../shared'
 import AssignAgentDialog from './AssignAgentDialog'
 import api from '@/api/deskApi'
-import { useCounselEnd } from '../../shared/hooks/useCounselEnd'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
-import CounselExitSurveyDialog from '../../shared/ui/CounselExitSurveyDialog'
-
-const STATUS_LABEL_MAP = {
-  ASSIGN: '할당',
-  ACTIVE: '상담중',
-  HOLD: '보류중',
-  SUMMARY_WAITING: '후처리',
-  COMPLETED: '완료',
-  TAKE_OVER_ROOM: '이관',
-  WAITING: '대기중'
-}
-
-const STATUS_COLOR_MAP = {
-  ACTIVE: 'success.main',
-  HOLD: 'info.main',
-  SUMMARY_WAITING: 'warning.main'
-}
 
 const formatConsultTime = dateStr => {
   if (!dateStr) return ''
@@ -82,7 +64,7 @@ const ChatNavbar = ({
   const customerPhone = formatPhoneNumber(customer.phoneNumber ?? '')
   const channelName = roomDetail?.moduleChannel?.channelName?.code ?? roomDetail?.moduleChannel?.channelName ?? ''
   const channelIcon = hasChatRoom ? getChannelIcon(channelName) || null : null
-  const statusLabel = roomDetail?.status != null ? (STATUS_LABEL_MAP[roomDetail.status] ?? roomDetail.status) : ''
+  const statusLabel = roomDetail?.status != null ? (mapStatusToLabel(roomDetail.status) ?? roomDetail.status) : ''
   const statusColor = (roomDetail?.status != null && STATUS_COLOR_MAP[roomDetail.status]) || 'text.secondary'
   const consultTime = formatConsultTime(roomDetail?.createDate ?? roomDetail?.requestTime ?? '')
   const displayName = customerName || userKey || '-'

@@ -2,9 +2,9 @@ import React, { useRef, useEffect, useState } from 'react'
 import Card from '@mui/material/Card'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
-import ChatNavbar from './_components/ChatNavbar'
-import ChatInputField from './_components/ChatInputField'
-import ChatMessageList from './_components/ChatMessageList'
+import ChatNavbar from './ui/ChatNavbar'
+import ChatInputField from './ui/ChatInputField'
+import ChatMessageList from './ui/ChatMessageList'
 import api from '@/api/deskApi'
 
 const MESSAGE_LIST_PARAMS = { page: 1, size: 100, ascending: false }

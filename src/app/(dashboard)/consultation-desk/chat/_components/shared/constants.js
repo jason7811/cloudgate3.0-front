@@ -81,3 +81,21 @@ export const STATUS_TAB_ITEMS = [
   { value: 'COMPLETED', label: '완료' },
   { value: 'TAKE_OVER_ROOM', label: '이관' }
 ]
+
+/** 상태별 Chip/텍스트 색상 (ChatNavbar 등 공통) */
+export const STATUS_COLOR_MAP = {
+  ACTIVE: 'success.main',
+  HOLD: 'info.main',
+  SUMMARY_WAITING: 'warning.main'
+}
+
+/** 필터 메뉴 id → API status 값 (filterByStatusFilter 단일 출처) */
+export const FILTER_ID_TO_STATUS = {
+  waiting: 'WAITING',
+  assign: 'ASSIGN',
+  active: 'ACTIVE',
+  hold: 'HOLD',
+  summary_waiting: 'SUMMARY_WAITING',
+  completed: 'COMPLETED',
+  take_over_room: 'TAKE_OVER_ROOM'
+}

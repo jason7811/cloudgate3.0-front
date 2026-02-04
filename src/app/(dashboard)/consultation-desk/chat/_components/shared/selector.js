@@ -5,7 +5,8 @@ import 'dayjs/locale/ko'
 dayjs.extend(relativeTime)
 dayjs.locale('ko')
 
-function mapStatusToLabel(status) {
+/** 상태 코드 → UI 라벨 (단일 출처) */
+export function mapStatusToLabel(status) {
   const statusMap = {
     ASSIGN: '할당',
     ACTIVE: '상담중',

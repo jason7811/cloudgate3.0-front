@@ -16,15 +16,16 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import AppReactDatepicker from '@/components/inputs/DatePicker/AppReactDatepicker'
 
 import api from '@/api/deskApi'
-import { mapChatToListItem } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
 import {
-  formatDate,
+  mapChatToListItem,
+  formatDateToYYYYMMDD,
   getDefaultDateRange,
   performSearch,
   filterByDateRange,
   filterByStatusFilter,
   SEARCH_FILTER_OPTIONS,
   FILTER_MENU_OPTIONS,
+  FILTER_ID_TO_STATUS,
   MAIN_API_STATUS,
   PAGE_SIZE,
   SUMMARY_API_STATUS_MAP,
@@ -37,7 +38,7 @@ import {
   INITIAL_HAS_MORE_BY_STATUS,
   INITIAL_LOADING_MORE_BY_STATUS,
   STATUS_TAB_ITEMS
-} from './shared'
+} from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
 import { StatusTabBox, LeftMenuHeader, FilterMenuCustom, ChatCard } from './ui'
 
 /** API 응답에서 목록 배열 추출 (메인/전체: data, Summary: data 또는 content) */
@@ -204,8 +205,8 @@ const LeftMenu = ({
             statuses: ALL_TAB_STATUSES,
             searchType,
             keyword: searchValue ?? '',
-            startDate: formatDate(startDateRange),
-            endDate: formatDate(endDateRange),
+            startDate: formatDateToYYYYMMDD(startDateRange),
+            endDate: formatDateToYYYYMMDD(endDateRange),
             page: 1,
             size: ALL_TAB_PAGE_SIZE,
             isAll: true,
@@ -396,7 +397,7 @@ const LeftMenu = ({
       }
       // 아무 것도 선택하지 않으면 빈 배열을 반환해야 하므로(=전체 해제),
       // 길이 체크 없이 항상 filterByStatusFilter를 적용한다.
-      result = filterByStatusFilter(result, filterSelectValue, FILTER_MENU_OPTIONS)
+      result = filterByStatusFilter(result, filterSelectValue, FILTER_MENU_OPTIONS, FILTER_ID_TO_STATUS)
       if (includeSearch && searchValue?.trim()) {
         result = performSearch(result, searchFilterSelectValue, searchValue)
       }
@@ -513,8 +514,8 @@ const LeftMenu = ({
               statuses: ALL_TAB_STATUSES,
               searchType,
               keyword: searchValue ?? '',
-              startDate: formatDate(startDateRange) || formatDate(getDefaultDateRange().start),
-              endDate: formatDate(endDateRange) || formatDate(getDefaultDateRange().end),
+              startDate: formatDateToYYYYMMDD(startDateRange) || formatDateToYYYYMMDD(getDefaultDateRange().start),
+              endDate: formatDateToYYYYMMDD(endDateRange) || formatDateToYYYYMMDD(getDefaultDateRange().end),
               page: nextPage,
               size: ALL_TAB_PAGE_SIZE,
               isAll: true,
@@ -713,7 +714,7 @@ const LeftMenu = ({
                                   placeholder='검색 기간'
                                   value={
                                     startDateRange && endDateRange
-                                      ? `${formatDate(startDateRange)} ~ ${formatDate(endDateRange)}`
+                                      ? `${formatDateToYYYYMMDD(startDateRange)} ~ ${formatDateToYYYYMMDD(endDateRange)}`
                                       : ''
                                   }
                                 />
@@ -817,8 +818,7 @@ const LeftMenu = ({
                                   key={chatListItem.id}
                                   data={updatedChatListItem}
                                   isSelected={
-                                    selectedChatRoomId != null &&
-                                    String(selectedChatRoomId) === String(chatListItem.id)
+                                    selectedChatRoomId != null && String(selectedChatRoomId) === String(chatListItem.id)
                                   }
                                   onClick={() => {
                                     handleChatCardClick(chatListItem.id)

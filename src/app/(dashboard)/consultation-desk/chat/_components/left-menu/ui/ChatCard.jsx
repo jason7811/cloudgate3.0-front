@@ -8,23 +8,8 @@ import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import Tooltip from '@mui/material/Tooltip'
 import dateFormatters from '@/utils/formatters/dateFormatter'
-import { useCounselEnd } from '../../shared/hooks/useCounselEnd'
+import { useCounselEnd, getChannelIcon, toDisplayMessage, getRatingAlert } from '../../shared'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
-
-/** API가 JSON 문자열(예: '{"text":"..."}')로 올 수 있음 → 표시용 문자열로 변환 */
-function toDisplayMessage(raw) {
-  if (typeof raw === 'string') {
-    try {
-      const parsed = JSON.parse(raw)
-      if (typeof parsed === 'object' && parsed !== null && 'text' in parsed) return String(parsed.text)
-    } catch {
-      // ignore
-    }
-    return raw
-  }
-  if (typeof raw === 'object' && raw !== null && 'text' in raw) return String(raw.text)
-  return String(raw ?? '')
-}
 
 const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed }) => {
   const theme = useTheme()
@@ -50,38 +35,9 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed }) => {
   const timestamp = cardData.lastMessageTime || cardData.requestTime || cardData.timestamp || ''
   const status = cardData.statusLabel || cardData.status || '대기중'
   const hasNotification = cardData.hasNewMessage || cardData.hasNotification || false
-  // ratingAverage 처리: 숫자로 변환하고 유효성 검사
-  const ratingAverageNum =
-    cardData.ratingAverage !== undefined && cardData.ratingAverage !== null ? Number(cardData.ratingAverage) : null
-  const isValidRating = ratingAverageNum !== null && !isNaN(ratingAverageNum)
-
-  // 조건: 3점 이상일 경우 안보여줌, 1-2점일 경우 노란색, 0점일 경우 빨간색
-  let hasAlert = false
-  let alertColor = undefined
-
-  if (isValidRating) {
-    if (ratingAverageNum === 0) {
-      hasAlert = true
-      alertColor = 'error'
-    } else if (ratingAverageNum === 1 || ratingAverageNum === 2) {
-      hasAlert = true
-      alertColor = 'warning'
-    }
-    // 3점 이상은 hasAlert = false, alertColor = undefined (표시 안 함)
-  }
+  const { hasAlert, alertColor } = getRatingAlert(cardData.ratingAverage)
   const avatarUrl = cardData.avatarUrl
   const avatarText = brandName?.charAt(0)
-
-  // channelName에 따른 아이콘 매핑
-  const getChannelIcon = channelName => {
-    const iconMap = {
-      MAIL: '/images/icon/email_icon.svg',
-      KAKAO_TALK: '/images/icon/kakao_counsel_icon.svg',
-      NAVER_TALK: '/images/icon/naver_talk_icon.svg',
-      WEB_CHAT: '/images/icon/webchat_icon.svg'
-    }
-    return iconMap[channelName] || null
-  }
   const channelIcon = getChannelIcon(cardData.channelName)
 
   // 상태값에 따른 Chip 스타일 설정

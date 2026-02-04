@@ -120,6 +120,7 @@ export default function ChatConsultationDeskPage() {
         <Grid container flexDirection='row' size={12} sx={{ flex: 1, minHeight: 0, flexWrap: 'nowrap', gap: '15px' }}>
           <Grid sx={{ flexShrink: 0 }}>
             <LeftMenu
+              selectedChatRoomId={selectedChatRoomId}
               optimisticChatStartRoomId={optimisticChatStartRoomId}
               onOptimisticChatStartApplied={handleOptimisticChatStartApplied}
               onSelectChatRoom={setSelectedChatRoomId}

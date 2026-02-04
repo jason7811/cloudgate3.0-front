@@ -9,7 +9,7 @@ import IconButton from '@mui/material/IconButton'
  * - 가운데: "금칙어 글자색은 배경색과 동일합니다. 마우스 드래그로 확인해주세요."
  * - 오른쪽: 닫기(X) 버튼
  */
-// TODO: 실제 소켓을 통해 banWord 수신 시에 뜨도록 설정 필요 (현재는 화면에 보여지지 않음)
+// TODO: 실제 소켓을 통해 banWord 수신 시에 뜨도록 설정 필요 (현재는 화면에 표시하는 부분이 없음)
 const BanWordNotice = ({ onClose, open = true }) => {
   if (!open) return null
 

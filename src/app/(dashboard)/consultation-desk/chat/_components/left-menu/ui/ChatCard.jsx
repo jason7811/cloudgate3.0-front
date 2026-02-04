@@ -26,7 +26,7 @@ function toDisplayMessage(raw) {
   return String(raw ?? '')
 }
 
-const ChatCard = ({ data, onClick, onChatRoomClosed }) => {
+const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed }) => {
   const theme = useTheme()
   const [anchorEl, setAnchorEl] = useState(null)
   const open = Boolean(anchorEl)
@@ -153,10 +153,10 @@ const ChatCard = ({ data, onClick, onChatRoomClosed }) => {
           px: '12px',
           py: '10px',
           borderRadius: '6px',
-          backgroundColor: 'background.paper',
+          backgroundColor: isSelected ? 'primary.lightOpacity' : 'background.paper',
           cursor: 'pointer',
           '&:hover': {
-            backgroundColor: 'action.hover'
+            backgroundColor: isSelected ? 'primary.lightOpacity' : 'action.hover'
           },
           transition: 'background-color 0.2s',
           '&:active': {

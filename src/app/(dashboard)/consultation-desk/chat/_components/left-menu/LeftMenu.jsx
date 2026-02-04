@@ -67,6 +67,7 @@ const CustomIconButton = ({ color = 'secondary', variant = 'outlined', size = 's
 )
 
 const LeftMenu = ({
+  selectedChatRoomId,
   optimisticChatStartRoomId,
   onOptimisticChatStartApplied,
   onSelectChatRoom,
@@ -815,6 +816,10 @@ const LeftMenu = ({
                                 <ChatCard
                                   key={chatListItem.id}
                                   data={updatedChatListItem}
+                                  isSelected={
+                                    selectedChatRoomId != null &&
+                                    String(selectedChatRoomId) === String(chatListItem.id)
+                                  }
                                   onClick={() => {
                                     handleChatCardClick(chatListItem.id)
                                     onSelectChatRoom?.(chatListItem.id)

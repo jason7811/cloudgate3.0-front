@@ -13,7 +13,6 @@ import RadioGroup from '@mui/material/RadioGroup'
 import Radio from '@mui/material/Radio'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Chip from '@mui/material/Chip'
-import Badge from '@mui/material/Badge'
 import NoContentCard from '@/components/cards/NoContentCard/NoContentCard'
 
 const MEMO_MAX_LENGTH = 1000

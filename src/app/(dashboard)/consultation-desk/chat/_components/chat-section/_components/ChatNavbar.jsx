@@ -75,6 +75,7 @@ const ChatNavbar = ({
     onChatRoomClosed
   })
   const [surveyDialogOpen, setSurveyDialogOpen] = useState(false)
+
   const customer = roomDetail?.customer ?? {}
   const customerName = customer.name ?? ''
   const userKey = customer.userKey ?? ''
@@ -86,6 +87,7 @@ const ChatNavbar = ({
   const consultTime = formatConsultTime(roomDetail?.createDate ?? roomDetail?.requestTime ?? '')
   const displayName = customerName || userKey || '-'
 
+  // 고객 이름 오버플로우 체크
   useEffect(() => {
     if (!hasChatRoom) {
       setIsNameOverflowed(false)
@@ -232,59 +234,8 @@ const ChatNavbar = ({
         </Box>
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px', p: '14px' }}>
-        {/* 3. wide + 챗룸 미선택: 버튼 4개만, 쩜쩜쩜 없음 */}
-        {isWide && !hasChatRoom && (
-          <>
-            <ChatNavbarButton icon='tabler-user' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-file-search' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-bookmark' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-star' onClick={() => {}} />
-          </>
-        )}
-        {/* 4. wide + 챗룸 선택: 버튼 7개 + Divider + 쩜쩜쩜, 메뉴는 담당자 배정/상담 종료 */}
-        {isWide && hasChatRoom && (
-          <>
-            <ChatNavbarButton icon='tabler-user' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-shopping-cart' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-file-search' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-file-ai' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-bookmark' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-star' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-history' onClick={() => {}} />
-            <Divider orientation='vertical' variant='middle' flexItem />
-            <IconButton
-              ref={dropdownAnchorRef}
-              sx={{
-                padding: '7px !important',
-                backgroundColor: dropdownOpen ? 'primary.lighterOpacity' : 'transparent',
-                '&:hover': {
-                  backgroundColor: dropdownOpen ? 'primary.lighterOpacity' : 'action.hover'
-                }
-              }}
-              onClick={() => setDropdownOpen(prev => !prev)}
-            >
-              <i
-                className='tabler-dots-vertical'
-                style={{
-                  fontSize: '20px',
-                  color: dropdownOpen ? 'var(--mui-palette-primary-main)' : 'var(--mui-palette-secondary-main)'
-                }}
-              />
-            </IconButton>
-            <Menu
-              anchorEl={dropdownAnchorRef.current}
-              open={dropdownOpen}
-              onClose={() => setDropdownOpen(false)}
-              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-              transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-            >
-              <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
-              <MenuItem onClick={counselEndHandler}>상담 종료</MenuItem>
-            </Menu>
-          </>
-        )}
-        {/* 1. narrow + 챗룸 미선택: 쩜쩜쩜만, 메뉴는 고객정보/상품검색/상담템플릿/개인템플릿 */}
-        {/* 2. narrow + 챗룸 선택: 쩜쩜쩜만, 메뉴는 전부 */}
+        {/* 1. narrow + 챗룸 미선택: dot 아이콘, 메뉴는 고객정보/상품검색/상담템플릿/개인템플릿 */}
+        {/* 2. narrow + 챗룸 선택: dot 아이콘, 메뉴는 전부 */}
         {!isWide && (
           <>
             <IconButton
@@ -334,6 +285,57 @@ const ChatNavbar = ({
                   <MenuItem onClick={() => {}}>개인 템플릿</MenuItem>
                 </div>
               )}
+            </Menu>
+          </>
+        )}
+        {/* 3. wide + 챗룸 미선택: 버튼 4개만, dot 아이콘 없음 */}
+        {isWide && !hasChatRoom && (
+          <>
+            <ChatNavbarButton icon='tabler-user' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-file-search' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-bookmark' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-star' onClick={() => {}} />
+          </>
+        )}
+        {/* 4. wide + 챗룸 선택: 버튼 7개 + Divider + dot 아이콘, 메뉴는 담당자 배정/상담 종료 */}
+        {isWide && hasChatRoom && (
+          <>
+            <ChatNavbarButton icon='tabler-user' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-shopping-cart' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-file-search' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-file-ai' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-bookmark' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-star' onClick={() => {}} />
+            <ChatNavbarButton icon='tabler-history' onClick={() => {}} />
+            <Divider orientation='vertical' variant='middle' flexItem />
+            <IconButton
+              ref={dropdownAnchorRef}
+              sx={{
+                padding: '7px !important',
+                backgroundColor: dropdownOpen ? 'primary.lighterOpacity' : 'transparent',
+                '&:hover': {
+                  backgroundColor: dropdownOpen ? 'primary.lighterOpacity' : 'action.hover'
+                }
+              }}
+              onClick={() => setDropdownOpen(prev => !prev)}
+            >
+              <i
+                className='tabler-dots-vertical'
+                style={{
+                  fontSize: '20px',
+                  color: dropdownOpen ? 'var(--mui-palette-primary-main)' : 'var(--mui-palette-secondary-main)'
+                }}
+              />
+            </IconButton>
+            <Menu
+              anchorEl={dropdownAnchorRef.current}
+              open={dropdownOpen}
+              onClose={() => setDropdownOpen(false)}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+              transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+              <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
+              <MenuItem onClick={counselEndHandler}>상담 종료</MenuItem>
             </Menu>
           </>
         )}

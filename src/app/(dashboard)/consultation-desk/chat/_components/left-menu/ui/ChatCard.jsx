@@ -8,10 +8,10 @@ import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import Tooltip from '@mui/material/Tooltip'
 import dateFormatters from '@/utils/formatters/dateFormatter'
-import { useCounselEnd, getChannelIcon, toDisplayMessage, getRatingAlert } from '../../shared'
+import { useCounselEnd, useCounselHoldToggle, getChannelIcon, toDisplayMessage, getRatingAlert } from '../../shared'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
 
-const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed }) => {
+const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }) => {
   const theme = useTheme()
   const [anchorEl, setAnchorEl] = useState(null)
   const open = Boolean(anchorEl)
@@ -19,6 +19,16 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed }) => {
   const { openCounselEndAlert, handleCounselEndConfirm, alertOpen, alertMessage, closeAlert } = useCounselEnd({
     chatRoomId,
     onChatRoomClosed
+  })
+  const {
+    openPauseAlert,
+    handleConfirm: handleHoldConfirm,
+    alertOpen: holdAlertOpen,
+    alertMessage: holdAlertMessage,
+    closeAlert: closeHoldAlert
+  } = useCounselHoldToggle({
+    chatRoomId,
+    onSuccess: () => onHoldToggled?.(chatRoomId)
   })
 
   // selector를 통해 변환된 데이터 사용
@@ -93,6 +103,11 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed }) => {
   const handleStatusChange = newStatus => {
     if (newStatus === '상담종료') {
       openCounselEndAlert({ beforeOpen: handleMenuClose })
+      return
+    }
+    if (newStatus === '상담보류') {
+      handleMenuClose()
+      openPauseAlert()
       return
     }
     // TODO: 실제 상태 변경 로직 구현
@@ -326,7 +341,7 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed }) => {
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                 {consultant && (
                   <Typography variant='mini' color='text.subtitle'>
-                    (상담원)
+                    (상담사)
                     <Typography component='span' variant='mini' color='text.primary' sx={{ ml: '4px' }}>
                       {consultant}
                     </Typography>
@@ -361,6 +376,15 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed }) => {
         setButton={alertMessage?.setButton}
         onClose={closeAlert}
         callbackAlertEvent={handleCounselEndConfirm}
+      />
+      <AlertTwc
+        title={holdAlertMessage?.title}
+        message={holdAlertMessage?.message}
+        isOpen={holdAlertOpen}
+        useCancel={holdAlertMessage?.useCancel}
+        setButton={holdAlertMessage?.setButton}
+        onClose={closeHoldAlert}
+        callbackAlertEvent={handleHoldConfirm}
       />
     </>
   )

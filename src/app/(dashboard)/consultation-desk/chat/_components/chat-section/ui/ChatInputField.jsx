@@ -6,17 +6,30 @@ import IconButton from '@mui/material/IconButton'
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
 import Popover from '@mui/material/Popover'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
+import { useCounselHoldToggle } from '../../shared'
 
 const SPRITE_IMAGE_URL = '/images/illustrations/img_sprite01.png'
 
 /** 카카오톡 상담톡 채널일 때만 이모지 버튼 활성화 */
 const KAKAO_TALK_CHANNELS = ['KAKAO_TALK', 'KAKAO_COUNSEL', 'KAKAO']
 
-const ChatInputField = ({ channelName = '' }) => {
+/** 보류중 상태일 때는 재개(play), 아니면 보류(pause) 아이콘/동작 */
+const ChatInputField = ({ chatRoomId, channelName = '', status = '', onHoldSuccess }) => {
   const [message, setMessage] = useState('')
-  const [emojiPopoverOpen, setEmojiPopoverOpen] = useState(false)
-  const emojiButtonRef = useRef(null)
-  const isKakaoTalkChat = KAKAO_TALK_CHANNELS.includes(String(channelName))
+  const isHold = status === 'HOLD'
+  const { openPauseAlert, openResumeAlert, handleConfirm, alertOpen, alertMessage, closeAlert } = useCounselHoldToggle({
+    chatRoomId,
+    onSuccess: () => onHoldSuccess?.(chatRoomId)
+  })
+
+  const handleCounselPauseClick = () => {
+    openPauseAlert()
+  }
+
+  const handleResumeCounselClick = () => {
+    openResumeAlert()
+  }
 
   return (
     <Card
@@ -142,8 +155,10 @@ const ChatInputField = ({ channelName = '' }) => {
                 backgroundColor: 'action.hover'
               }
             }}
+            onClick={isHold ? handleResumeCounselClick : handleCounselPauseClick}
+            title={isHold ? '상담 재개' : '상담 보류'}
           >
-            <i className='tabler-player-pause' style={{ fontSize: '20px' }} />
+            <i className={isHold ? 'tabler-player-play' : 'tabler-player-pause'} style={{ fontSize: '20px' }} />
           </IconButton>
           <IconButton
             size='small'
@@ -176,6 +191,15 @@ const ChatInputField = ({ channelName = '' }) => {
           </Button>
         </Box>
       </Box>
+      <AlertTwc
+        title={alertMessage?.title}
+        message={alertMessage?.message}
+        isOpen={alertOpen}
+        useCancel={alertMessage?.useCancel}
+        setButton={alertMessage?.setButton}
+        onClose={closeAlert}
+        callbackAlertEvent={handleConfirm}
+      />
     </Card>
   )
 }

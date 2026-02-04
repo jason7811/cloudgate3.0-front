@@ -7,7 +7,7 @@
 
 import axios from 'axios'
 
-const BASE_URL = 'http://tess.himart.co.kr:80/aichatapi'
+const BASE_URL = 'https://tess.himart.co.kr/aichatapi'
 const AUTH_TOKEN = 'a0b1c0d5e3f9g5h7i6j7k8l'
 
 const externalApiDirectClient = axios.create({

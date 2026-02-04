@@ -26,7 +26,7 @@ const nextConfig = {
       return [
         {
           source: '/aichatapi/:path*',
-          destination: 'http://tess.himart.co.kr:80/aichatapi/:path*'
+          destination: 'https://tess.himart.co.kr/aichatapi/:path*'
         }
       ]
     }

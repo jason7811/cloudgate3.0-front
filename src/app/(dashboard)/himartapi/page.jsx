@@ -291,7 +291,7 @@ export default function HimartapiPage() {
         하이마트 외부 API 테스트
       </Typography>
       <Typography variant='body2' color='text.secondary' sx={{ mb: 3 }}>
-        외부 API 주소: http://tess.himart.co.kr:80/aichatapi/
+        외부 API 주소: https://tess.himart.co.kr/aichatapi/
         <br />
         개발 환경: Next.js rewrites로 프록시 | 프로덕션: 직접 호출
       </Typography>

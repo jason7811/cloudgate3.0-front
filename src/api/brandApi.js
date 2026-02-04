@@ -79,12 +79,12 @@ const api = {
 
       // 웹챗/챗봇 - 푸시 설정 조회
       getWebchatPushSettings: data => authRequest.get(`/api/v3/brands/${data.brandId}/push-setting`),
-      // 웹챗/챗봇 - 푸시 설정 생성
+      // 웹챗/챗봇 - 푸시 설정 생성 (multipart/form-data)
       saveWebchatPushSettings: data =>
-        authRequest.post(`/api/v3/brands/${data.brandId}/push-setting`, { params: data.sendData }),
-      // 웹챗/챗봇 - 푸시 설정 수정
+        authMultiPartRequest.post(`/api/v3/brands/${data.brandId}/push-setting`, data.sendData),
+      // 웹챗/챗봇 - 푸시 설정 수정 (multipart/form-data)
       updateWebchatPushSettings: data =>
-        authRequest.patch(`/api/v3/brands/${data.brandId}/push-setting`, { params: data.sendData }),
+        authMultiPartRequest.patch(`/api/v3/brands/${data.brandId}/push-setting`, data.sendData),
 
       // 카카오톡 상담톡 - 카테고리 조회 / 연동 신청 / 연동해제
       getKakaoCategories: data => authRequest.get(`/api/v1/kakao-talk-center/categories`, { params: data.sendData }),

@@ -7,9 +7,9 @@ import IconButton from '@mui/material/IconButton'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import Tooltip from '@mui/material/Tooltip'
-import { formatDistanceToNow } from 'date-fns'
-import { ko } from 'date-fns/locale'
 import dateFormatters from '@/utils/formatters/dateFormatter'
+import { useCounselEnd } from '../../shared/hooks/useCounselEnd'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
 
 /** API가 JSON 문자열(예: '{"text":"..."}')로 올 수 있음 → 표시용 문자열로 변환 */
 function toDisplayMessage(raw) {
@@ -26,10 +26,15 @@ function toDisplayMessage(raw) {
   return String(raw ?? '')
 }
 
-const ChatCard = ({ data, onClick }) => {
+const ChatCard = ({ data, onClick, onChatRoomClosed }) => {
   const theme = useTheme()
   const [anchorEl, setAnchorEl] = useState(null)
   const open = Boolean(anchorEl)
+  const chatRoomId = data?.id ?? data?.chatRoomId ?? null
+  const { openCounselEndAlert, handleCounselEndConfirm, alertOpen, alertMessage, closeAlert } = useCounselEnd({
+    chatRoomId,
+    onChatRoomClosed
+  })
 
   // selector를 통해 변환된 데이터 사용
   const cardData = data
@@ -130,263 +135,278 @@ const ChatCard = ({ data, onClick }) => {
 
   // 상태 변경 핸들러
   const handleStatusChange = newStatus => {
+    if (newStatus === '상담종료') {
+      openCounselEndAlert({ beforeOpen: handleMenuClose })
+      return
+    }
     // TODO: 실제 상태 변경 로직 구현
     console.log('상태 변경:', newStatus)
     handleMenuClose()
   }
 
   return (
-    <Box
-      onClick={onClick}
-      sx={{
-        width: '100%',
-        px: '12px',
-        py: '10px',
-        borderRadius: '6px',
-        backgroundColor: 'background.paper',
-        cursor: 'pointer',
-        '&:hover': {
-          backgroundColor: 'action.hover'
-        },
-        transition: 'background-color 0.2s',
-        '&:active': {
-          backgroundColor: 'primary.lightOpacity'
-        }
-      }}
-    >
-      <Box sx={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-        {/* 왼쪽 섹션 - 아바타 및 상태 */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
-          {/* 아바타 */}
-          <Box sx={{ position: 'relative' }}>
-            <Avatar
-              src={avatarUrl || undefined}
-              sx={{
-                width: '38px',
-                height: '38px',
-                backgroundColor: avatarUrl ? 'transparent' : 'grey.200',
-                color: 'text.primary',
-                fontSize: '20px',
-                fontWeight: 600
-              }}
-            >
-              {avatarUrl ? (
-                <Image src={avatarUrl} alt='avatar' width={38} height={38} />
-              ) : (
-                <Typography variant='body2'>{avatarText}</Typography>
+    <>
+      <Box
+        onClick={onClick}
+        sx={{
+          width: '100%',
+          px: '12px',
+          py: '10px',
+          borderRadius: '6px',
+          backgroundColor: 'background.paper',
+          cursor: 'pointer',
+          '&:hover': {
+            backgroundColor: 'action.hover'
+          },
+          transition: 'background-color 0.2s',
+          '&:active': {
+            backgroundColor: 'primary.lightOpacity'
+          }
+        }}
+      >
+        <Box sx={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          {/* 왼쪽 섹션 - 아바타 및 상태 */}
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+            {/* 아바타 */}
+            <Box sx={{ position: 'relative' }}>
+              <Avatar
+                src={avatarUrl || undefined}
+                sx={{
+                  width: '38px',
+                  height: '38px',
+                  backgroundColor: avatarUrl ? 'transparent' : 'grey.200',
+                  color: 'text.primary',
+                  fontSize: '20px',
+                  fontWeight: 600
+                }}
+              >
+                {avatarUrl ? (
+                  <Image src={avatarUrl} alt='avatar' width={38} height={38} />
+                ) : (
+                  <Typography variant='body2'>{avatarText}</Typography>
+                )}
+              </Avatar>
+              {/* 채널 아이콘 */}
+              {channelIcon && (
+                <Box
+                  component='img'
+                  src={channelIcon}
+                  alt={cardData.channelName}
+                  sx={{
+                    position: 'absolute',
+                    bottom: '0px',
+                    right: '0px',
+                    width: '14px',
+                    height: '14px',
+                    borderRadius: '50%',
+                    objectFit: 'cover'
+                  }}
+                />
               )}
-            </Avatar>
-            {/* 채널 아이콘 */}
-            {channelIcon && (
-              <Box
-                component='img'
-                src={channelIcon}
-                alt={cardData.channelName}
-                sx={{
-                  position: 'absolute',
-                  bottom: '0px',
-                  right: '0px',
-                  width: '14px',
-                  height: '14px',
-                  borderRadius: '50%',
-                  objectFit: 'cover'
-                }}
-              />
-            )}
-            {/* 빨간색 알림 점 */}
-            {hasNotification && (
-              <Box
-                sx={{
-                  position: 'absolute',
-                  top: '0px',
-                  right: '0px',
-                  width: '10px',
-                  height: '10px',
-                  borderRadius: '50%',
-                  backgroundColor: 'error.main'
-                }}
-              />
-            )}
-          </Box>
-          {/* 상태 태그 */}
-          <Chip
-            label={displayStatus}
-            size='small'
-            sx={{
-              width: '40px',
-              height: '16px',
-              fontSize: '10px',
-              backgroundColor: displayStatusChipStyle.backgroundColor,
-              color: displayStatusChipStyle.color,
-              '& .MuiChip-label': {
-                px: '0px',
-                fontWeight: 600
-              }
-            }}
-          />
-        </Box>
-
-        {/* 오른쪽 섹션 - 채팅 정보 */}
-        <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          {/* 첫 번째 줄: 지점명, 시간, 메뉴 */}
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-            <Typography
-              variant='mini'
-              color='error.main'
-              sx={{
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap'
-              }}
-            >
-              {brandName}
-            </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
-              <Typography variant='mini' color='text.disabled'>
-                {timeAgo}
-              </Typography>
-              {status === '상담중' && (
-                <>
-                  <IconButton
-                    size='small'
-                    onClick={e => {
-                      e.stopPropagation()
-                      handleMenuClick(e)
-                    }}
-                    sx={{
-                      width: '20px',
-                      height: '20px',
-                      color: 'text.secondary',
-                      p: 0
-                    }}
-                  >
-                    <i className='tabler-menu-2' style={{ fontSize: '12px', color: 'secondary.main' }} />
-                  </IconButton>
-                  <Menu
-                    anchorEl={anchorEl}
-                    open={open}
-                    onClose={handleMenuClose}
-                    anchorOrigin={{
-                      vertical: 'bottom',
-                      horizontal: 'right'
-                    }}
-                    transformOrigin={{
-                      vertical: 'top',
-                      horizontal: 'right'
-                    }}
-                  >
-                    <MenuItem onClick={() => handleStatusChange('상담이관')}>상담 이관</MenuItem>
-                    <MenuItem onClick={() => handleStatusChange('상담보류')}>상담 보류</MenuItem>
-                    <MenuItem onClick={() => handleStatusChange('상담종료')}>상담 종료</MenuItem>
-                  </Menu>
-                </>
+              {/* 빨간색 알림 점 */}
+              {hasNotification && (
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    top: '0px',
+                    right: '0px',
+                    width: '10px',
+                    height: '10px',
+                    borderRadius: '50%',
+                    backgroundColor: 'error.main'
+                  }}
+                />
               )}
             </Box>
+            {/* 상태 태그 */}
+            <Chip
+              label={displayStatus}
+              size='small'
+              sx={{
+                width: '40px',
+                height: '16px',
+                fontSize: '10px',
+                backgroundColor: displayStatusChipStyle.backgroundColor,
+                color: displayStatusChipStyle.color,
+                '& .MuiChip-label': {
+                  px: '0px',
+                  fontWeight: 600
+                }
+              }}
+            />
           </Box>
 
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-            {/* 두 번째 줄: 경고 아이콘, 이름 및 카테고리 */}
-            <Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                {hasAlert && alertColor && (
-                  <Box
-                    sx={{
-                      width: '14px',
-                      height: '14px',
-                      borderRadius: '50%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0
-                    }}
-                  >
-                    <i
-                      className='tabler-alert-circle'
-                      style={{ fontSize: '14px', letterSpacing: '1.5px', color: theme.palette[alertColor].main }}
-                    />
-                  </Box>
-                )}
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px', minWidth: 0 }}>
-                  <Tooltip title={userName} arrow>
-                    <Typography
-                      variant='body2Medium'
-                      color='text.primary'
-                      sx={{
-                        mt: '0.5px',
-                        maxWidth: '75px',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap'
-                      }}
-                    >
-                      {userName}
-                    </Typography>
-                  </Tooltip>
-                  {category && (
-                    <Tooltip title={category} arrow>
-                      <Typography
-                        component='span'
-                        color='text.subtitle'
-                        variant='body2Medium'
-                        sx={{
-                          maxWidth: '100px',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap'
-                        }}
-                      >
-                        [{category}]
-                      </Typography>
-                    </Tooltip>
-                  )}
-                </Box>
-              </Box>
-
-              {/* 세 번째 줄: 메시지 미리보기 */}
+          {/* 오른쪽 섹션 - 채팅 정보 */}
+          <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' }}>
+            {/* 첫 번째 줄: 지점명, 시간, 메뉴 */}
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
               <Typography
-                variant='body2'
-                color='text.primary'
+                variant='mini'
+                color='error.main'
                 sx={{
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap'
                 }}
               >
-                {message}
+                {brandName}
               </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+                <Typography variant='mini' color='text.disabled'>
+                  {timeAgo}
+                </Typography>
+                {status === '상담중' && (
+                  <>
+                    <IconButton
+                      size='small'
+                      onClick={e => {
+                        e.stopPropagation()
+                        handleMenuClick(e)
+                      }}
+                      sx={{
+                        width: '20px',
+                        height: '20px',
+                        color: 'text.secondary',
+                        p: 0
+                      }}
+                    >
+                      <i className='tabler-menu-2' style={{ fontSize: '12px', color: 'secondary.main' }} />
+                    </IconButton>
+                    <Menu
+                      anchorEl={anchorEl}
+                      open={open}
+                      onClose={handleMenuClose}
+                      anchorOrigin={{
+                        vertical: 'bottom',
+                        horizontal: 'right'
+                      }}
+                      transformOrigin={{
+                        vertical: 'top',
+                        horizontal: 'right'
+                      }}
+                    >
+                      <MenuItem onClick={() => handleStatusChange('상담이관')}>상담 이관</MenuItem>
+                      <MenuItem onClick={() => handleStatusChange('상담보류')}>상담 보류</MenuItem>
+                      <MenuItem onClick={() => handleStatusChange('상담종료')}>상담 종료</MenuItem>
+                    </Menu>
+                  </>
+                )}
+              </Box>
             </Box>
 
-            {/* 네 번째 줄: 상담원 및 타임스탬프 */}
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-              {consultant && (
-                <Typography variant='mini' color='text.subtitle'>
-                  (상담원)
-                  <Typography component='span' variant='mini' color='text.primary' sx={{ ml: '4px' }}>
-                    {consultant}
-                  </Typography>
-                </Typography>
-              )}
-              {timestamp &&
-                (() => {
-                  const { date, time } = dateFormatters.dateTimeToObject(timestamp)
-                  const formattedTimestamp = date && time ? `${date} ${time}` : timestamp
-                  return (
-                    <Typography
-                      variant='mini'
-                      color='text.disabled'
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+              {/* 두 번째 줄: 경고 아이콘, 이름 및 카테고리 */}
+              <Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  {hasAlert && alertColor && (
+                    <Box
                       sx={{
+                        width: '14px',
+                        height: '14px',
+                        borderRadius: '50%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                         flexShrink: 0
                       }}
                     >
-                      {formattedTimestamp}
+                      <i
+                        className='tabler-alert-circle'
+                        style={{ fontSize: '14px', letterSpacing: '1.5px', color: theme.palette[alertColor].main }}
+                      />
+                    </Box>
+                  )}
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px', minWidth: 0 }}>
+                    <Tooltip title={userName} arrow>
+                      <Typography
+                        variant='body2Medium'
+                        color='text.primary'
+                        sx={{
+                          mt: '0.5px',
+                          maxWidth: '75px',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap'
+                        }}
+                      >
+                        {userName}
+                      </Typography>
+                    </Tooltip>
+                    {category && (
+                      <Tooltip title={category} arrow>
+                        <Typography
+                          component='span'
+                          color='text.subtitle'
+                          variant='body2Medium'
+                          sx={{
+                            maxWidth: '100px',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap'
+                          }}
+                        >
+                          [{category}]
+                        </Typography>
+                      </Tooltip>
+                    )}
+                  </Box>
+                </Box>
+
+                {/* 세 번째 줄: 메시지 미리보기 */}
+                <Typography
+                  variant='body2'
+                  color='text.primary'
+                  sx={{
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  {message}
+                </Typography>
+              </Box>
+
+              {/* 네 번째 줄: 상담원 및 타임스탬프 */}
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                {consultant && (
+                  <Typography variant='mini' color='text.subtitle'>
+                    (상담원)
+                    <Typography component='span' variant='mini' color='text.primary' sx={{ ml: '4px' }}>
+                      {consultant}
                     </Typography>
-                  )
-                })()}
+                  </Typography>
+                )}
+                {timestamp &&
+                  (() => {
+                    const { date, time } = dateFormatters.dateTimeToObject(timestamp)
+                    const formattedTimestamp = date && time ? `${date} ${time}` : timestamp
+                    return (
+                      <Typography
+                        variant='mini'
+                        color='text.disabled'
+                        sx={{
+                          flexShrink: 0
+                        }}
+                      >
+                        {formattedTimestamp}
+                      </Typography>
+                    )
+                  })()}
+              </Box>
             </Box>
           </Box>
         </Box>
       </Box>
-    </Box>
+      <AlertTwc
+        title={alertMessage?.title}
+        message={alertMessage?.message}
+        isOpen={alertOpen}
+        useCancel={alertMessage?.useCancel}
+        setButton={alertMessage?.setButton}
+        onClose={closeAlert}
+        callbackAlertEvent={handleCounselEndConfirm}
+      />
+    </>
   )
 }
 

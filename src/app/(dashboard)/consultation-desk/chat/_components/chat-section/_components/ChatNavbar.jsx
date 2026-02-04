@@ -10,6 +10,10 @@ import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import { getChannelIcon } from '../../shared/util'
 import AssignAgentDialog from './AssignAgentDialog'
+import api from '@/api/deskApi'
+import { useCounselEnd } from '../../shared/hooks/useCounselEnd'
+import { AlertTwc } from '@/components/dialog/AlertTwc'
+import CounselExitSurveyDialog from '../../shared/ui/CounselExitSurveyDialog'
 
 const STATUS_LABEL_MAP = {
   ASSIGN: '할당',
@@ -51,14 +55,26 @@ const ChatNavbarButton = ({ icon, onClick }) => {
   )
 }
 
-const ChatNavbar = ({ containerWidth, roomDetail = null, hasChatRoom = false }) => {
+const ChatNavbar = ({
+  containerWidth,
+  roomDetail = null,
+  hasChatRoom = false,
+  chatRoomId = null,
+  onChatRoomClosed
+}) => {
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const dropdownAnchorRef = useRef(null)
   const nameTextRef = useRef(null)
   const [isNameOverflowed, setIsNameOverflowed] = useState(false)
   const isWide = containerWidth >= 590
   const [assignAgentDialogOpen, setAssignAgentDialogOpen] = useState(false)
-
+  const [assignAgentList, setAssignAgentList] = useState([])
+  const [assignAgentLoading, setAssignAgentLoading] = useState(false)
+  const { openCounselEndAlert, handleCounselEndConfirm, alertOpen, alertMessage, closeAlert } = useCounselEnd({
+    chatRoomId,
+    onChatRoomClosed
+  })
+  const [surveyDialogOpen, setSurveyDialogOpen] = useState(false)
   const customer = roomDetail?.customer ?? {}
   const customerName = customer.name ?? ''
   const userKey = customer.userKey ?? ''
@@ -86,8 +102,31 @@ const ChatNavbar = ({ containerWidth, roomDetail = null, hasChatRoom = false }) 
     return () => ro.disconnect()
   }, [hasChatRoom, displayName])
 
+  //* 상담사 배정 버튼 - 클릭 시 담당자 리스트 조회 API 호출
   const assignAgentHandler = () => {
+    const brandId = roomDetail?.brand?.id
+    if (brandId == null) {
+      setAssignAgentList([])
+      setAssignAgentDialogOpen(true)
+      return
+    }
+    setAssignAgentLoading(true)
     setAssignAgentDialogOpen(true)
+    api
+      .chatRoomTab()
+      .getCanAssignAgentList({ brandId, sendData: {} })
+      .then(res => {
+        const raw = res?.data
+        const list = raw?.data ?? raw?.content ?? (Array.isArray(raw) ? raw : [])
+        setAssignAgentList(Array.isArray(list) ? list : [])
+      })
+      .catch(() => setAssignAgentList([]))
+      .finally(() => setAssignAgentLoading(false))
+  }
+
+  // 상담 종료 버튼 (공통 훅 사용, 메뉴 닫은 뒤 알림 오픈)
+  const counselEndHandler = () => {
+    openCounselEndAlert({ beforeOpen: () => setDropdownOpen(false) })
   }
 
   return (
@@ -240,7 +279,7 @@ const ChatNavbar = ({ containerWidth, roomDetail = null, hasChatRoom = false }) 
               transformOrigin={{ vertical: 'top', horizontal: 'right' }}
             >
               <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
-              <MenuItem onClick={() => {}}>상담 종료</MenuItem>
+              <MenuItem onClick={counselEndHandler}>상담 종료</MenuItem>
             </Menu>
           </>
         )}
@@ -285,7 +324,7 @@ const ChatNavbar = ({ containerWidth, roomDetail = null, hasChatRoom = false }) 
                   <MenuItem onClick={() => {}}>상담 내역</MenuItem>
                   <Divider variant='middle' flexItem sx={{ alignSelf: 'center', height: 'auto', mx: 4 }} />
                   <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
-                  <MenuItem onClick={() => {}}>상담 종료</MenuItem>
+                  <MenuItem onClick={counselEndHandler}>상담 종료</MenuItem>
                 </div>
               ) : (
                 <div>
@@ -299,7 +338,21 @@ const ChatNavbar = ({ containerWidth, roomDetail = null, hasChatRoom = false }) 
           </>
         )}
       </Box>
-      <AssignAgentDialog open={assignAgentDialogOpen} onClose={() => setAssignAgentDialogOpen(false)} />
+      <AssignAgentDialog
+        open={assignAgentDialogOpen}
+        onClose={() => setAssignAgentDialogOpen(false)}
+        agentList={assignAgentList}
+        loading={assignAgentLoading}
+      />
+      <AlertTwc
+        title={alertMessage?.title}
+        message={alertMessage?.message}
+        isOpen={alertOpen}
+        useCancel={alertMessage?.useCancel}
+        setButton={alertMessage?.setButton}
+        onClose={closeAlert}
+        callbackAlertEvent={handleCounselEndConfirm}
+      />
     </Box>
   )
 }

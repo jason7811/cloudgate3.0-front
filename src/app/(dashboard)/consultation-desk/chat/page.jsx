@@ -18,6 +18,7 @@ export default function ChatConsultationDeskPage() {
   const [waitingChats, setWaitingChats] = useState([])
   const [optimisticChatStartRoomId, setOptimisticChatStartRoomId] = useState(null)
   const [selectedChatRoomId, setSelectedChatRoomId] = useState(null)
+  const [closedChatRoomId, setClosedChatRoomId] = useState(null)
 
   // Navbar용 대기중 채팅 리스트: getWaitingStatus API로 별도 조회 (LeftMenu 전체 탭과 분리)
   useEffect(() => {
@@ -122,6 +123,9 @@ export default function ChatConsultationDeskPage() {
               optimisticChatStartRoomId={optimisticChatStartRoomId}
               onOptimisticChatStartApplied={handleOptimisticChatStartApplied}
               onSelectChatRoom={setSelectedChatRoomId}
+              closedChatRoomId={closedChatRoomId}
+              onClosedChatRoomHandled={() => setClosedChatRoomId(null)}
+              onChatRoomClosedFromCard={id => setClosedChatRoomId(id)}
             />
           </Grid>
 
@@ -131,6 +135,7 @@ export default function ChatConsultationDeskPage() {
                 chatRoomId={selectedChatRoomId}
                 optimisticChatStartRoomId={optimisticChatStartRoomId}
                 onOptimisticChatStartApplied={handleOptimisticChatStartApplied}
+                onChatRoomClosedFromParent={() => setClosedChatRoomId(selectedChatRoomId)}
               />
             </Grid>
 

@@ -66,7 +66,14 @@ const CustomIconButton = ({ color = 'secondary', variant = 'outlined', size = 's
   </Button>
 )
 
-const LeftMenu = ({ optimisticChatStartRoomId, onOptimisticChatStartApplied, onSelectChatRoom }) => {
+const LeftMenu = ({
+  optimisticChatStartRoomId,
+  onOptimisticChatStartApplied,
+  onSelectChatRoom,
+  closedChatRoomId,
+  onClosedChatRoomHandled,
+  onChatRoomClosedFromCard
+}) => {
   // — State: 목록·로딩·페이지네이션 —
   const [brandSelectValue, setBrandSelectValue] = useState([])
   const [chatListByStatus, setChatListByStatus] = useState(INITIAL_CHAT_LIST_BY_STATUS)
@@ -283,6 +290,45 @@ const LeftMenu = ({ optimisticChatStartRoomId, onOptimisticChatStartApplied, onS
     })
     // optimisticChatStartRoomId 클리어는 ChatSection에서 roomDetail 로드 후 수행 (ChatNavbar에 상담중 표시 유지)
   }, [optimisticChatStartRoomId])
+
+  // 상담 종료 시 낙관적 업데이트: ACTIVE → SUMMARY_WAITING (StatusTabBox 카운트 반영)
+  useEffect(() => {
+    if (!closedChatRoomId) return
+    const chatRoomId = closedChatRoomId
+    setChatListByStatus(prev => {
+      const activeList = prev.ACTIVE ?? []
+      const chatToMove = activeList.find(
+        chat => chat.chatRoomId != null && String(chat.chatRoomId) === String(chatRoomId)
+      )
+      if (!chatToMove) return prev
+      const updatedChat = { ...chatToMove, status: 'SUMMARY_WAITING' }
+      const newActive = activeList.filter(
+        chat => chat.chatRoomId == null || String(chat.chatRoomId) !== String(chatRoomId)
+      )
+      const newSummaryWaiting = [...(prev.SUMMARY_WAITING ?? []), updatedChat]
+      const newAll = [
+        ...(prev.ASSIGN ?? []),
+        ...newActive,
+        ...(prev.HOLD ?? []),
+        ...newSummaryWaiting,
+        ...(prev.COMPLETED ?? []),
+        ...(prev.TAKE_OVER_ROOM ?? []),
+        ...(prev.WAITING ?? [])
+      ]
+      return {
+        ...prev,
+        ACTIVE: newActive,
+        SUMMARY_WAITING: newSummaryWaiting,
+        all: newAll
+      }
+    })
+    setTotalElementsByStatus(prev => ({
+      ...prev,
+      ACTIVE: Math.max(0, (prev.ACTIVE ?? 0) - 1),
+      SUMMARY_WAITING: (prev.SUMMARY_WAITING ?? 0) + 1
+    }))
+    onClosedChatRoomHandled?.()
+  }, [closedChatRoomId, onClosedChatRoomHandled])
 
   // 새 메시지 상태 초기화: chatListByStatus 변경 시
   useEffect(() => {
@@ -773,6 +819,7 @@ const LeftMenu = ({ optimisticChatStartRoomId, onOptimisticChatStartApplied, onS
                                     handleChatCardClick(chatListItem.id)
                                     onSelectChatRoom?.(chatListItem.id)
                                   }}
+                                  onChatRoomClosed={onChatRoomClosedFromCard}
                                 />
                               )
                             })}

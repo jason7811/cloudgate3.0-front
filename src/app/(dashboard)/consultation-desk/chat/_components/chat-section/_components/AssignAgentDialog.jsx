@@ -12,7 +12,6 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import RadioGroup from '@mui/material/RadioGroup'
 import Radio from '@mui/material/Radio'
 import CustomTextField from '@/@core/components/mui/TextField'
-import AgentMockData from '../../shared/AgentMockData'
 import Chip from '@mui/material/Chip'
 import Badge from '@mui/material/Badge'
 import NoContentCard from '@/components/cards/NoContentCard/NoContentCard'
@@ -28,6 +27,7 @@ const WORKING_STATUS_COLOR_MAP = {
   휴식중: 'warning'
 }
 
+//* 담당자 배정 Dialog
 const AgentCard = ({ agent }) => {
   return (
     <Box
@@ -109,10 +109,26 @@ const defaultValues = {
   memo: ''
 }
 
-const AssignAgentDialog = ({ open, onClose }) => {
+/** API 응답이 snake_case일 수 있어 camelCase로 통일 */
+const normalizeAgent = agent => {
+  if (!agent || typeof agent !== 'object') return agent
+  return {
+    agentId: agent.agentId ?? agent.agent_id,
+    agentName: agent.agentName ?? agent.agent_name,
+    workingStatus: agent.workingStatus ?? agent.working_status ?? '-',
+    assignChatRoomCt: agent.assignChatRoomCt ?? agent.assign_chat_room_ct ?? 0,
+    activeChatRoomCt: agent.activeChatRoomCt ?? agent.active_chat_room_ct ?? 0,
+    summaryWaitingChatRoomCt: agent.summaryWaitingChatRoomCt ?? agent.summary_waiting_chat_room_ct ?? 0,
+    completeChatRoomCt: agent.completeChatRoomCt ?? agent.complete_chat_room_ct ?? 0,
+    takeOverRoomCt: agent.takeOverRoomCt ?? agent.take_over_room_ct ?? 0
+  }
+}
+
+const AssignAgentDialog = ({ open, onClose, agentList = [], loading = false }) => {
   const { control, handleSubmit, reset } = useForm({
     defaultValues
   })
+  const list = Array.isArray(agentList) ? agentList.map(normalizeAgent) : []
 
   const onSubmit = data => {
     // TODO: 상담사 배정 API 연동
@@ -154,7 +170,14 @@ const AssignAgentDialog = ({ open, onClose }) => {
                 overflowX: 'hidden'
               }}
             >
-              {AgentMockData.length > 0 && (
+              {loading && (
+                <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', py: 4 }}>
+                  <Typography variant='body2' color='text.secondary'>
+                    담당자 목록을 불러오는 중…
+                  </Typography>
+                </Box>
+              )}
+              {!loading && list.length > 0 && (
                 <Controller
                   name='agentId'
                   control={control}
@@ -167,7 +190,7 @@ const AssignAgentDialog = ({ open, onClose }) => {
                         onBlur={field.onBlur}
                         sx={{ width: '100%' }}
                       >
-                        {AgentMockData.map((agent, index) => (
+                        {list.map(agent => (
                           <FormControlLabel
                             value={String(agent.agentId)}
                             control={<Radio />}
@@ -189,7 +212,7 @@ const AssignAgentDialog = ({ open, onClose }) => {
                   )}
                 />
               )}
-              {AgentMockData.length === 0 && (
+              {!loading && list.length === 0 && (
                 <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
                   <NoContentCard
                     icon='tabler-mood-empty'

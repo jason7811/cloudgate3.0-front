@@ -9,7 +9,12 @@ import api from '@/api/deskApi'
 
 const MESSAGE_LIST_PARAMS = { page: 1, size: 100, ascending: false }
 
-function ChatSection({ chatRoomId, optimisticChatStartRoomId, onOptimisticChatStartApplied }) {
+function ChatSection({
+  chatRoomId,
+  optimisticChatStartRoomId,
+  onOptimisticChatStartApplied,
+  onChatRoomClosedFromParent
+}) {
   const containerRef = useRef(null)
   const [width, setWidth] = useState(0)
   const [messages, setMessages] = useState([])
@@ -140,6 +145,11 @@ function ChatSection({ chatRoomId, optimisticChatStartRoomId, onOptimisticChatSt
               : roomDetail
           }
           hasChatRoom={Boolean(chatRoomId)}
+          chatRoomId={chatRoomId}
+          onChatRoomClosed={() => {
+            setRoomDetail(prev => (prev ? { ...prev, status: 'SUMMARY_WAITING' } : null))
+            onChatRoomClosedFromParent?.()
+          }}
         />
       </Box>
       <Box

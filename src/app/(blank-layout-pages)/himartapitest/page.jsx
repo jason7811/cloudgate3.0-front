@@ -28,7 +28,7 @@ import {
   getSttinfoselectDirect
 } from '@/api/externalApiDirect'
 
-import formatAiContent from '../himartapi/utils/formatAiContent'
+import formatAiContent from '@/app/(dashboard)/himartapi/utils/formatAiContent'
 
 // API 설정 구성 - externalApiDirect 사용 (직접 호출)
 const API_CONFIGS = [
@@ -84,10 +84,11 @@ const API_CONFIGS = [
   }
 ]
 
-export default function HimartapiDirectPage() {
+export default function HimartApiTestPage() {
   const [externalApiLoading, setExternalApiLoading] = useState({})
   const [results, setResults] = useState([])
   const [error, setError] = useState(null)
+  const [errorDetailsOpen, setErrorDetailsOpen] = useState(false)
   const [paramValues, setParamValues] = useState(() => {
     const initialParams = {}
     API_CONFIGS.forEach(config => {
@@ -116,6 +117,7 @@ export default function HimartapiDirectPage() {
     const { id, name, apiFunction } = apiConfig
     setExternalApiLoading(prev => ({ ...prev, [id]: true }))
     setError(null)
+    setErrorDetailsOpen(false)
 
     try {
       const params = apiConfig.params.map(param => paramValues[id][param.key])
@@ -141,13 +143,17 @@ export default function HimartapiDirectPage() {
         setResults([newResult])
       }
     } catch (err) {
-      setError({ apiName: name, message: err.message })
+      const userMessage = err?.userMessage || err?.message || '요청 처리 중 오류가 발생했습니다.'
+      const debug = err?.__debug || null
+
+      setError({ apiName: name, message: userMessage, debug })
 
       const newError = {
         id: Date.now(),
         apiName: name,
         apiId: id,
-        error: err.message,
+        error: userMessage,
+        debug,
         params: { ...paramValues[id] },
         timestamp: new Date().toLocaleString('ko-KR'),
         success: false
@@ -248,20 +254,54 @@ export default function HimartapiDirectPage() {
   }, {})
 
   return (
-    <Box>
-      <Typography variant='h4' sx={{ mb: 2 }}>
-        API 직접호출 테스트
-      </Typography>
-      <Alert severity='info' sx={{ mb: 3 }}>
-        tess.himart.co.kr 로 cross-origin 직접 호출 (프록시 없음). CORS 미허용 시 브라우저에서 차단됩니다.
-      </Alert>
-
-      {error && (
-        <Alert severity='error' sx={{ mb: 3 }} onClose={() => setError(null)}>
-          <strong>{error.apiName} 실패:</strong> {error.message}
+    <Box sx={{ width: '100%', maxWidth: 1200, justifySelf: 'center', alignSelf: 'start' }}>
+      <Box sx={{ textAlign: 'center', mb: 3 }}>
+        <Typography variant='h4' sx={{ mb: 2 }}>
+          Himart Api Test
+        </Typography>
+        <Alert severity='info' sx={{ mb: 0 }}>
+          tess.himart.co.kr 로 cross-origin 직접 호출 (프록시 없음).
         </Alert>
-      )}
+      </Box>
+      {error ? (
+        <Box sx={{ mb: 3 }}>
+          <Alert severity='error' onClose={() => setError(null)}>
+            <strong>{error.apiName} 실패:</strong> {error.message}
+          </Alert>
 
+          {error?.debug && (
+            <Accordion
+              expanded={errorDetailsOpen}
+              onChange={(e, expanded) => setErrorDetailsOpen(expanded)}
+              sx={{ mt: 1 }}
+            >
+              <AccordionSummary>
+                <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                  오류 상세
+                </Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 1 }}>
+                  아래 정보는 브라우저/환경에 따라 일부 값이 비어 있을 수 있습니다.
+                </Typography>
+                <Box
+                  component='pre'
+                  sx={{
+                    p: 2,
+                    bgcolor: 'action.hover',
+                    borderRadius: 1,
+                    overflow: 'auto',
+                    maxHeight: 260,
+                    fontSize: '0.75rem'
+                  }}
+                >
+                  {JSON.stringify(error.debug, null, 2)}
+                </Box>
+              </AccordionDetails>
+            </Accordion>
+          )}
+        </Box>
+      ) : null}
       <Grid container spacing={3}>
         <Grid item xs={12} md={5}>
           <Card>
@@ -327,7 +367,6 @@ export default function HimartapiDirectPage() {
             </CardContent>
           </Card>
         </Grid>
-
         <Grid item xs={12} md={7}>
           <Card>
             <CardContent>

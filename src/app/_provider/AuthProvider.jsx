@@ -31,7 +31,7 @@ export default function AuthProvider({ children }) {
     const token = secureLocalStorage.getItem('token')
 
     // 공개 라우트: 로그인/회원가입/찾기 등은 리다이렉트 대상이 아님
-    const publicRoutes = ['/login', '/change-password', '/find-account', '/signup', '/otp']
+    const publicRoutes = ['/login', '/change-password', '/find-account', '/signup', '/otp', '/himartapitest']
     const isPublic = publicRoutes.some(route => pathname === route || pathname?.startsWith(route + '/'))
 
     const runAuthCheck = async () => {
@@ -66,32 +66,32 @@ export default function AuthProvider({ children }) {
           dispatch(setLoading(false))
         }
       } else {
-      // 토큰 없음: 로그아웃과 동일하게 로컬 스토리지·Redux 비우기
-      secureLocalStorage.removeItem('token')
-      secureLocalStorage.removeItem('refreshToken')
-      try {
-        secureLocalStorage.removeItem('agent-authority')
-      } catch (e) {
+        // 토큰 없음: 로그아웃과 동일하게 로컬 스토리지·Redux 비우기
+        secureLocalStorage.removeItem('token')
+        secureLocalStorage.removeItem('refreshToken')
         try {
-          localStorage.removeItem('agent-authority')
-        } catch (_) {}
-      }
-      dispatch(userInfo(null))
-      dispatch(
-        setAgentAuthority({
-          accountId: null,
-          brandInfos: [],
-          menus: {},
-          workplace: {}
-        })
-      )
-      dispatch(authState(null))
-      dispatch(setLoading(false))
+          secureLocalStorage.removeItem('agent-authority')
+        } catch (e) {
+          try {
+            localStorage.removeItem('agent-authority')
+          } catch (_) {}
+        }
+        dispatch(userInfo(null))
+        dispatch(
+          setAgentAuthority({
+            accountId: null,
+            brandInfos: [],
+            menus: {},
+            workplace: {}
+          })
+        )
+        dispatch(authState(null))
+        dispatch(setLoading(false))
 
-      if (!isPublic) {
-        router.replace('/login')
+        if (!isPublic) {
+          router.replace('/login')
+        }
       }
-    }
     }
 
     runAuthCheck()

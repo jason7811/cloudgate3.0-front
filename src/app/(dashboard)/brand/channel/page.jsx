@@ -90,7 +90,7 @@ function ChannelPageContent() {
     pushSettings: null // getWebchatPushSettings (brand 단위)
   })
 
-  // SMS 관련 상태: 로딩 + settings (getSmsLinkedStatus 결과 또는 fallback channel)
+  // SMS 관련 상태: 로딩 + settings (getLinkedChannelStatus 결과 또는 fallback channel)
   const [smsConfig, setSmsConfig] = useState({
     loading: false,
     settings: null
@@ -145,37 +145,29 @@ function ChannelPageContent() {
     }
   }
 
-  // channel 객체를 받아 SMS 연동정보를 필요시 조회하고 smsConfig 업데이트
-  // 중요: "연동 전" 상태일 땐 API 호출하지 않음(요청하신 조건)
-  const fetchSmsSettings = async channel => {
-    if (!channel) return
+  // 채널 상세(공통) 조회: 연동 전(new) 상태면 API 호출하지 않고 채널 자체를 사용,
+  // 그 외(연동 요청중 / 반려 / 승인 등)는 API로 상세정보 조회
+  const fetchLinkedChannelSettings = async channel => {
+    if (!channel) return channel
 
-    // 연동 전 상태 판단: 부모가 전달한 isLinked 대신 채널 객체의 isLinked/상태 사용
-    const channelIsLinked =
-      typeof channel.isLinked === 'boolean'
-        ? channel.isLinked
-        : (channel.channelStatusType?.code || channel.channelStatus || '').toString().toLowerCase() === 'linked'
+    // deriveChannelLinkState를 사용해 상태 정규화
+    const linkState = deriveChannelLinkState(channel)
 
-    // 연동 전이면 API 호출하지 않고 채널 자체를 사용(빠르게 오픈)
-    if (!channelIsLinked) {
-      setSmsConfig({ loading: false, settings: channel })
-      return
+    // 연동 전(신규)일 때는 API 호출하지 않음
+    if (!linkState.isLinked && linkState.status === 'none') {
+      return channel
     }
 
-    if (!brandId) {
-      setSmsConfig({ loading: false, settings: channel })
-      return
-    }
+    // brandId 필수: 없으면 채널을 그대로 반환
+    if (!brandId) return channel
 
-    setSmsConfig(prev => ({ ...prev, loading: true }))
     try {
       const channelApi = api.channelLinkApi()
-      // safeApiCall 사용하면 함수 미존재 시 null 반환 -> 안전
-      const settingsData = await safeApiCall(channelApi.getSmsLinkedStatus, { channelId: channel.id })
-      setSmsConfig({ loading: false, settings: settingsData ?? channel })
+      const settingsData = await safeApiCall(channelApi.getLinkedChannelStatus, { channelId: channel.id })
+      return settingsData ?? channel
     } catch (err) {
-      console.log('fetchSmsSettings error:', err)
-      setSmsConfig({ loading: false, settings: channel })
+      console.log('fetchLinkedChannelSettings error:', err)
+      return channel
     }
   }
 
@@ -202,6 +194,7 @@ function ChannelPageContent() {
   const handleDetailClick = async channel => {
     console.log('상세버튼 클릭', channel)
 
+    // 처리 가능한 채널 타입 목록
     if (
       channel.channelType === 'web_chat' ||
       channel.channelType === 'sms' ||
@@ -210,14 +203,21 @@ function ChannelPageContent() {
       channel.channelType === 'naver_talk'
     ) {
       if (channel.channelType === 'web_chat') {
+        // 웹챗은 기존 병렬 조회 로직 사용
         await fetchWebChatSettings(channel)
+        // webChat 설정은 webChatConfig로 전달하므로 openModal에는 원래 채널 전달
         setOpenModal({ type: channel.channelType, channel })
       } else if (channel.channelType === 'sms') {
-        // 상세 진입: 연동 상태이면 API로 상세정보를 조회해서 smsConfig에 넣음
-        await fetchSmsSettings(channel)
-        setOpenModal({ type: channel.channelType, channel })
+        // SMS: 연동전이면 fetchLinkedChannelSettings에서 원본 채널을 반환,
+        // 그 외이면 상세 응답을 반환 -> smsConfig에 저장하고 모달로 전달
+        const settings = await fetchLinkedChannelSettings(channel)
+        setSmsConfig({ loading: false, settings: settings ?? channel })
+        setOpenModal({ type: channel.channelType, channel: settings ?? channel })
       } else {
-        setOpenModal({ type: channel.channelType, channel })
+        // 네이버톡톡 및 기타: 공통 규칙 적용
+        const settings = await fetchLinkedChannelSettings(channel)
+        // settings가 null이면 원본 채널 사용
+        setOpenModal({ type: channel.channelType, channel: settings ?? channel })
       }
     }
   }
@@ -415,21 +415,28 @@ function ChannelPageContent() {
       )}
 
       {/* 네이버 톡톡 모달 */}
-      {openModal.type === 'naver_talk' && openModal.channel && (
-        <NaverTalkDialog
-          isOpen={openModal.type === 'naver_talk'}
-          onClose={handleCloseModal}
-          status={openModal.channel.status || 'none'}
-          isLinked={openModal.channel.isLinked}
-          channel={openModal.channel}
-        />
-      )}
+      {openModal.type === 'naver_talk' &&
+        openModal.channel &&
+        (() => {
+          // 전달된 openModal.channel은 리스트 항목이거나(연동전)
+          // 또는 fetchLinkedChannelSettings에서 반환한 상세 객체일 수 있음
+          const modalLinkState = deriveChannelLinkState(openModal.channel)
+
+          return (
+            <NaverTalkDialog
+              isOpen={openModal.type === 'naver_talk'}
+              onClose={handleCloseModal}
+              status={modalLinkState.status}
+              isLinked={modalLinkState.isLinked}
+              channel={openModal.channel}
+            />
+          )
+        })()}
 
       {/* 문자 메시지 모달 */}
       {openModal.type === 'sms' &&
         openModal.channel &&
         (() => {
-          // 모달에 들어갈 정규화 상태 계산
           const modalLinkState = deriveChannelLinkState(openModal.channel)
 
           return (
@@ -439,13 +446,13 @@ function ChannelPageContent() {
               status={modalLinkState.status}
               isLinked={modalLinkState.isLinked}
               channel={openModal.channel}
-              brandId={brandId} // ← 추가: MessageDialog가 서버 호출/업로드 시 brandId를 사용함
+              brandId={brandId}
               smsConfig={smsConfig}
             />
           )
         })()}
 
-      {/* 카카오 상담톡 자동 종료 설정 모달 */}
+      {/* 카카오 상담톡, 네이버 톡톡, SMS 자동 종료 설정 모달 */}
       {isAutoTimeoutDialogOpen && autoTimeoutChannel && (
         <AutoTimeoutSettingDialog
           channel={autoTimeoutChannel}

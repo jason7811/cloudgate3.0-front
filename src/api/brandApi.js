@@ -70,6 +70,9 @@ const api = {
       createChannelLink: data =>
         authRequest.post(`/api/v3/brands/${this.brandIdentifier}/module-channels`, data.sendData),
 
+      // 채널 연동 상세 조회
+      getLinkedChannelStatus: data => authRequest.get(`/api/v3/module-channels/${data.channelId}`),
+
       // 웹쳇/챗봇 - 설정 조회/ 저장/ 자동종료 조회/ 저장/ 푸시설정 조회/ 생성/ 수정
       getWebchatSettings: data => authRequest.get(`/api/v3/module-channels/${data.channelId}`),
       saveWebchatSettings: data => authRequest.patch(`/api/v3/brands/${data.brandId}/web-chat`, data.sendData),
@@ -121,7 +124,6 @@ const api = {
       requestSmsDisconnect: data =>
         authRequest.post(`/api/channel/sms/${data.brandId}/disconnect`, { params: data.sendData }),
       uploadSmsFile: data => authMultiPartRequest.post(`/api/external/fileUpload/sms-channel`, data.sendData),
-      getSmsLinkedStatus: data => authRequest.get(`/api/v3/module-channels/${data.channelId}`),
 
       // 콜 설정 - 연동 신청 / KT 콜 내선번호 조회
       requestCallConnect: data =>

@@ -48,9 +48,40 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
 
   // 초기값 가져오기 함수 통합
   const getInitialValue = fieldName => {
+    // 자식 다이얼로그에 상세 데이터가 채워지는 경우:
+    // - 연동 완료(isLinked) 또는 반려(status === 'rejected') 상태일 때 상세 데이터 사용
     const shouldUseChannelValue = isLinked || status === 'rejected'
+    if (!shouldUseChannelValue || !channel) return ''
 
-    return shouldUseChannelValue && channel?.[fieldName] ? channel[fieldName] : ''
+    // 서버 응답 구조: dataJson 객체(권장) 또는 data(문자열) 에 실제 값이 들어있음
+    let dataJson = null
+
+    if (channel.dataJson && typeof channel.dataJson === 'object') {
+      dataJson = channel.dataJson
+    } else if (channel.data) {
+      // data가 문자열일 수 있으므로 파싱 시도
+      if (typeof channel.data === 'string') {
+        try {
+          dataJson = JSON.parse(channel.data)
+        } catch (e) {
+          dataJson = null
+        }
+      } else if (typeof channel.data === 'object') {
+        dataJson = channel.data
+      }
+    }
+
+    // 필드명 ↔ dataJson 키 매핑
+    switch (fieldName) {
+      case 'naverTalkAccountId':
+        return dataJson?.naverTalkId ?? channel?.naverTalkAccountId ?? ''
+      case 'naverTalkApiKey':
+        return dataJson?.sendApiKey ?? channel?.naverTalkApiKey ?? ''
+      case 'naverTalkWebhookUrl':
+        return dataJson?.webHookUrl ?? channel?.webHookUrl ?? ''
+      default:
+        return channel?.[fieldName] ?? ''
+    }
   }
 
   // react-hook-form 설정
@@ -73,6 +104,7 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   // channel이 변경되면 초기값 업데이트
   useEffect(() => {
     if (isOpen) {
+      console.log('NaverTalkDialog channel or status changed:', channel, status, isLinked)
       reset({
         naverTalkAccountId: getInitialValue('naverTalkAccountId'),
         naverTalkApiKey: getInitialValue('naverTalkApiKey'),

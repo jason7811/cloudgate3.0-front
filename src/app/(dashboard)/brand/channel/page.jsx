@@ -1,7 +1,7 @@
 'use client'
 
 /* React Imports */
-import { Suspense, useState, useEffect, useMemo } from 'react'
+import { Suspense, useState, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 
 /* MUI Imports */
@@ -70,14 +70,12 @@ function ChannelPageContent() {
   }, [brandId])
 
   // 연동 완료된 채널
-  // const linkedChannels = channelData.filter(channel => channel.isLinked === true)
   const linkedChannels = enableChannelList
 
   // 연동 전 채널
-  // const unlinkedChannels = channelData.filter(channel => channel.isLinked === false)
   const unlinkedChannels = disableChannelList
 
-  // 이메일 체널은 별도 분리
+  // 이메일 체널은 별도 분리 - 미사용
 
   // 모달 상태 관리
   const [openModal, setOpenModal] = useState({ type: null, channel: null })
@@ -90,6 +88,12 @@ function ChannelPageContent() {
     settings: null, // getWebchatSettings (channel 단위)
     autoClose: null, // getWebchatAutoClose (brand 단위)
     pushSettings: null // getWebchatPushSettings (brand 단위)
+  })
+
+  // SMS 관련 상태: 로딩 + settings (getSmsLinkedStatus 결과 또는 fallback channel)
+  const [smsConfig, setSmsConfig] = useState({
+    loading: false,
+    settings: null
   })
 
   // 안전한 API 호출 헬퍼
@@ -141,22 +145,57 @@ function ChannelPageContent() {
     }
   }
 
+  // channel 객체를 받아 SMS 연동정보를 필요시 조회하고 smsConfig 업데이트
+  // 중요: "연동 전" 상태일 땐 API 호출하지 않음(요청하신 조건)
+  const fetchSmsSettings = async channel => {
+    if (!channel) return
+
+    // 연동 전 상태 판단: 부모가 전달한 isLinked 대신 채널 객체의 isLinked/상태 사용
+    const channelIsLinked =
+      typeof channel.isLinked === 'boolean'
+        ? channel.isLinked
+        : (channel.channelStatusType?.code || channel.channelStatus || '').toString().toLowerCase() === 'linked'
+
+    // 연동 전이면 API 호출하지 않고 채널 자체를 사용(빠르게 오픈)
+    if (!channelIsLinked) {
+      setSmsConfig({ loading: false, settings: channel })
+      return
+    }
+
+    if (!brandId) {
+      setSmsConfig({ loading: false, settings: channel })
+      return
+    }
+
+    setSmsConfig(prev => ({ ...prev, loading: true }))
+    try {
+      const channelApi = api.channelLinkApi()
+      // safeApiCall 사용하면 함수 미존재 시 null 반환 -> 안전
+      const settingsData = await safeApiCall(channelApi.getSmsLinkedStatus, { channelId: channel.id })
+      setSmsConfig({ loading: false, settings: settingsData ?? channel })
+    } catch (err) {
+      console.log('fetchSmsSettings error:', err)
+      setSmsConfig({ loading: false, settings: channel })
+    }
+  }
+
   // 핸들러 함수들
   const handleLinkClick = channel => {
     console.log('연동 클릭', channel)
+
     // 웹챗/챗봇은 상세 버튼으로 처리
-    // 메시지는 연동 요청 중 상태일 때도 모달 열기
     if (channel.channelType === 'web_chat') {
       return
     }
 
-    // 메시지 채널도 모달 열기
+    // SMS 연동 시작(연동 전)일 때는 조회하지 않고 바로 모달 오픈
     if (channel.channelType === 'sms') {
+      // smsConfig는 연동 전이면 fetchSmsSettings를 호출하지 않음(모달에서 채널값을 기반으로 초기화)
+      setSmsConfig({ loading: false, settings: null })
       setOpenModal({ type: channel.channelType, channel })
       return
     }
 
-    // 나머지 채널 처리
     setOpenModal({ type: channel.channelType, channel })
   }
 
@@ -171,8 +210,11 @@ function ChannelPageContent() {
       channel.channelType === 'naver_talk'
     ) {
       if (channel.channelType === 'web_chat') {
-        // 웹챗: 상세 열기 전에 설정을 불러옴 (fetch 완료 후 모달 오픈)
         await fetchWebChatSettings(channel)
+        setOpenModal({ type: channel.channelType, channel })
+      } else if (channel.channelType === 'sms') {
+        // 상세 진입: 연동 상태이면 API로 상세정보를 조회해서 smsConfig에 넣음
+        await fetchSmsSettings(channel)
         setOpenModal({ type: channel.channelType, channel })
       } else {
         setOpenModal({ type: channel.channelType, channel })
@@ -240,6 +282,32 @@ function ChannelPageContent() {
   const handleCloseAutoTimeoutDialog = () => {
     setIsAutoTimeoutDialogOpen(false)
     setAutoTimeoutChannel(null)
+  }
+
+  // 채널 상태를 정규화하여 부모(모달)에서 사용할 isLinked/status를 반환
+  const deriveChannelLinkState = channel => {
+    if (!channel) return { isLinked: false, status: 'none' }
+
+    // 서버 우선값: channelStatusType.code (권장), fallback: channelStatus.code
+    const rawCode = channel?.channelStatusType?.code ?? channel?.channelStatus?.code ?? null
+    if (!rawCode) {
+      return { isLinked: Boolean(channel?.isLinked), status: 'none' }
+    }
+
+    const code = String(rawCode).toUpperCase()
+    switch (code) {
+      case 'APPROVAL': // 승인/연동완료
+      case 'ENABLE': // 샘플: ENABLE 도 승인완료로 쓰일 수 있음
+        return { isLinked: true, status: 'none' }
+      case 'WAITING_APPROVAL': // 연동 요청 중
+        return { isLinked: false, status: 'pending' }
+      case 'REJECT': // 반려
+        return { isLinked: false, status: 'rejected' }
+      case 'CANCEL': // 취소
+        return { isLinked: false, status: 'none' }
+      default:
+        return { isLinked: Boolean(channel?.isLinked), status: 'none' }
+    }
   }
 
   return (
@@ -358,22 +426,31 @@ function ChannelPageContent() {
       )}
 
       {/* 문자 메시지 모달 */}
-      {openModal.type === 'sms' && openModal.channel && (
-        <MessageDialog
-          isOpen={openModal.type === 'sms'}
-          onClose={handleCloseModal}
-          status={openModal.channel.status || 'none'}
-          isLinked={openModal.channel.isLinked}
-          channel={openModal.channel}
-        />
-      )}
+      {openModal.type === 'sms' &&
+        openModal.channel &&
+        (() => {
+          // 모달에 들어갈 정규화 상태 계산
+          const modalLinkState = deriveChannelLinkState(openModal.channel)
+
+          return (
+            <MessageDialog
+              isOpen
+              onClose={handleCloseModal}
+              status={modalLinkState.status}
+              isLinked={modalLinkState.isLinked}
+              channel={openModal.channel}
+              brandId={brandId} // ← 추가: MessageDialog가 서버 호출/업로드 시 brandId를 사용함
+              smsConfig={smsConfig}
+            />
+          )
+        })()}
 
       {/* 카카오 상담톡 자동 종료 설정 모달 */}
       {isAutoTimeoutDialogOpen && autoTimeoutChannel && (
         <AutoTimeoutSettingDialog
-          isOpen={isAutoTimeoutDialogOpen}
-          onClose={handleCloseAutoTimeoutDialog}
           channel={autoTimeoutChannel}
+          onClose={handleCloseAutoTimeoutDialog}
+          isOpen={isAutoTimeoutDialogOpen}
         />
       )}
     </>

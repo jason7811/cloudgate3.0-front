@@ -115,12 +115,13 @@ const api = {
       connectEmail: data => authRequest.post('/api/channel/email/connect', { params: data.sendData }),
       disconnectEmail: data => authRequest.post('/api/channel/email/disconnect', { params: data.sendData }),
 
-      // SMS - 연동 신청 / 연동해제/ 파일업로드
+      // SMS - 연동 신청 / 연동해제/ 파일업로드/ 연동상태 조회
       requestSmsConnect: data =>
         authRequest.post(`/api/channel/sms/${data.brandId}/connect`, { params: data.sendData }),
       requestSmsDisconnect: data =>
         authRequest.post(`/api/channel/sms/${data.brandId}/disconnect`, { params: data.sendData }),
       uploadSmsFile: data => authMultiPartRequest.post(`/api/external/fileUpload/sms-channel`, data.sendData),
+      getSmsLinkedStatus: data => authRequest.get(`/api/v3/module-channels/${data.channelId}`),
 
       // 콜 설정 - 연동 신청 / KT 콜 내선번호 조회
       requestCallConnect: data =>

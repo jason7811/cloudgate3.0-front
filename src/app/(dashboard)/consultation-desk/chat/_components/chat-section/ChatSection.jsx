@@ -181,7 +181,9 @@ function ChatSection({
       </Box>
       {chatRoomId && (
         <Box sx={{ flexShrink: 0, p: 4, pt: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <ChatInputField />
+          <ChatInputField
+            channelName={roomDetail?.moduleChannel?.channelName?.code ?? roomDetail?.moduleChannel?.channelName ?? ''}
+          />
         </Box>
       )}
     </Card>

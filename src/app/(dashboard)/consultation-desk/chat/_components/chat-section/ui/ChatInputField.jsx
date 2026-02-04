@@ -1,13 +1,22 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import Card from '@mui/material/Card'
 import Box from '@mui/material/Box'
 import TextField from '@mui/material/TextField'
 import IconButton from '@mui/material/IconButton'
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
+import Popover from '@mui/material/Popover'
 
-const ChatInputField = () => {
+const SPRITE_IMAGE_URL = '/images/illustrations/img_sprite01.png'
+
+/** 카카오톡 상담톡 채널일 때만 이모지 버튼 활성화 */
+const KAKAO_TALK_CHANNELS = ['KAKAO_TALK', 'KAKAO_COUNSEL', 'KAKAO']
+
+const ChatInputField = ({ channelName = '' }) => {
   const [message, setMessage] = useState('')
+  const [emojiPopoverOpen, setEmojiPopoverOpen] = useState(false)
+  const emojiButtonRef = useRef(null)
+  const isKakaoTalkChat = KAKAO_TALK_CHANNELS.includes(String(channelName))
 
   return (
     <Card
@@ -73,18 +82,44 @@ const ChatInputField = () => {
           >
             <i className='tabler-photo' style={{ fontSize: '20px' }} />
           </IconButton>
-          <IconButton
+          {/* <IconButton
+            ref={emojiButtonRef}
             size='small'
+            disabled={!isKakaoTalkChat}
+            onClick={() => isKakaoTalkChat && setEmojiPopoverOpen(true)}
             sx={{
-              color: 'text.secondary',
+              color: isKakaoTalkChat ? 'text.secondary' : 'text.disabled',
               padding: '1px',
-              '&:hover': {
-                backgroundColor: 'action.hover'
-              }
+              '&:hover': isKakaoTalkChat ? { backgroundColor: 'action.hover' } : {},
+              '&.Mui-disabled': { color: 'text.disabled' }
             }}
           >
             <i className='tabler-mood-smile' style={{ fontSize: '20px' }} />
           </IconButton>
+          <Popover
+            open={emojiPopoverOpen}
+            anchorEl={emojiButtonRef.current}
+            onClose={() => setEmojiPopoverOpen(false)}
+            anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+            transformOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+            slotProps={{
+              paper: {
+                sx: {
+                  borderRadius: '8px',
+                  overflow: 'hidden',
+                  p: 0,
+                  transform: 'translateY(-8px)'
+                }
+              }
+            }}
+          >
+            <Box
+              component='img'
+              src={SPRITE_IMAGE_URL}
+              alt='이모지 스프라이트'
+              sx={{ display: 'block', maxWidth: '100%', height: 'auto' }}
+            />
+          </Popover> */}
           <IconButton
             size='small'
             sx={{

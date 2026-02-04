@@ -73,10 +73,12 @@ export const getChannelIcon = channelName => {
     case 'WEB_CHAT':
       return '/images/icon/webchat_icon.svg'
     case 'KAKAO_COUNSEL':
+    case 'KAKAO_TALK':
       return '/images/icon/kakao_counsel_icon.svg'
     case 'KAKAO_ALARM':
       return '/images/icon/kakao_alarm_icon.svg'
     case 'NAVER_TALK':
+    case 'NAVER':
       return '/images/icon/naver_talk_icon.svg'
     case 'EMAIL':
       return '/images/icon/email_icon.svg'

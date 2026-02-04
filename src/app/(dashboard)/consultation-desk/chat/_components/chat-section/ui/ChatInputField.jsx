@@ -8,6 +8,8 @@ import Divider from '@mui/material/Divider'
 import Popover from '@mui/material/Popover'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
 import { useCounselHoldToggle } from '../../shared'
+import Tooltip from '@mui/material/Tooltip'
+import { FileSendDialog } from './FileSendDialog'
 
 const SPRITE_IMAGE_URL = '/images/illustrations/img_sprite01.png'
 
@@ -22,13 +24,17 @@ const ChatInputField = ({ chatRoomId, channelName = '', status = '', onHoldSucce
     chatRoomId,
     onSuccess: () => onHoldSuccess?.(chatRoomId)
   })
-
+  const [isFileSendDialogOpen, setIsFileSendDialogOpen] = useState(false)
   const handleCounselPauseClick = () => {
     openPauseAlert()
   }
 
   const handleResumeCounselClick = () => {
     openResumeAlert()
+  }
+
+  const handleImageSendClick = () => {
+    setIsFileSendDialogOpen(true)
   }
 
   return (
@@ -83,18 +89,21 @@ const ChatInputField = ({ chatRoomId, channelName = '', status = '', onHoldSucce
       >
         {/* 왼쪽 아이콘 그룹 */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <IconButton
-            size='small'
-            sx={{
-              color: 'text.secondary',
-              padding: '1px',
-              '&:hover': {
-                backgroundColor: 'action.hover'
-              }
-            }}
-          >
-            <i className='tabler-photo' style={{ fontSize: '20px' }} />
-          </IconButton>
+          <Tooltip title='이미지 전송' arrow>
+            <IconButton
+              size='small'
+              sx={{
+                color: 'text.secondary',
+                padding: '1px',
+                '&:hover': {
+                  backgroundColor: 'action.hover'
+                }
+              }}
+              onClick={handleImageSendClick}
+            >
+              <i className='tabler-photo' style={{ fontSize: '20px' }} />
+            </IconButton>
+          </Tooltip>
           {/* <IconButton
             ref={emojiButtonRef}
             size='small'
@@ -200,6 +209,8 @@ const ChatInputField = ({ chatRoomId, channelName = '', status = '', onHoldSucce
         onClose={closeAlert}
         callbackAlertEvent={handleConfirm}
       />
+
+      <FileSendDialog isOpen={isFileSendDialogOpen} onClose={() => setIsFileSendDialogOpen(false)} />
     </Card>
   )
 }

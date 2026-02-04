@@ -158,11 +158,6 @@ const verticalMenuData = (brands = []) => {
           label: 'HIMART API',
           href: '/himartapi',
           icon: 'tabler-api'
-        },
-        {
-          label: 'API 직접호출 테스트',
-          href: '/himartapiDirect',
-          icon: 'tabler-api-app'
         }
       ]
     },

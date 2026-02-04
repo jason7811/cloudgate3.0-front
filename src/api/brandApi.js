@@ -75,7 +75,7 @@ const api = {
       getWebchatAutoClose: data => authRequest.get(`/api/brand/webChatAutoClose/fetch/${data.brandId}`),
       // 웹쳇/챗봇 - 자동종료 설정 저장
       setWebchatAutoClose: data =>
-        authRequest.post(`/api/v3/brands/${data.brandId}/webchat-auto-close`, { params: data.sendData }),
+        authRequest.patch(`/api/v3/brands/${data.brandId}/webchat-auto-close`, data.sendData),
 
       // 웹챗/챗봇 - 푸시 설정 조회
       getWebchatPushSettings: data => authRequest.get(`/api/v3/brands/${data.brandId}/push-setting`),

@@ -204,7 +204,6 @@ function ChannelPageContent() {
 
         const apiList = res?.data || []
         const adapted = adaptChannelList(apiList)
-        // console.log('채널정보 불러오기 adapted', adapted)
 
         const enableFormatted = formatChannelList(adapted.enableList)
 

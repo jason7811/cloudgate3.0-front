@@ -32,6 +32,9 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
   const [use, setUse] = useState('false')
   const [isSDKPushAlarmValid, setIsSDKPushAlarmValid] = useState(true)
 
+  // AutoEnd 변경 초안 (AutoEndSettingView에서 onChange로 전달받음)
+  const [autoEndDraft, setAutoEndDraft] = useState(null)
+
   // settings에서 사용값을 안정적으로 추출/정규화
   const normalizeSettingUse = s => {
     if (!s) return 'unused'
@@ -96,7 +99,7 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
     setUse(str === 'used' ? 'used' : 'unused')
   }
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (currentStep === 0) {
       // 초기값과 비교 (normalizeSettingUse 반환도 'used'|'unused'으로 설계되어 있음)
       const initialUse = normalizeSettingUse(settings)
@@ -109,13 +112,39 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
               use: use === 'used' // API는 boolean을 기대하므로 변환
             }
           }
-          api.channelLinkApi().saveWebchatSettings(Data)
+          await api.channelLinkApi().saveWebchatSettings(Data)
         } catch (error) {
           console.log('채널 리스트 조회 실패', error)
         }
 
         setCurrentStep(prev => prev + 1)
         return
+      }
+    } else if (currentStep === 1) {
+      // AutoEndSettingView에서 변경이 있으면 저장
+      try {
+        if (!brandId) {
+          // 브랜드 아이디가 없으면 저장하지 않음
+        } else if (hasAutoEndChanged(autoClose, autoEndDraft)) {
+          const apiPayload = mapDraftToApi(autoEndDraft)
+          const Data = {
+            brandId,
+            sendData: {
+              useWebchatAutoClose: apiPayload.useWebchatAutoClose,
+              autoCloseDuration: apiPayload.autoCloseDuration,
+              includingNonWorkingHours: apiPayload.includingNonWorkingHours
+            }
+          }
+
+          // 호출 (brandApi.setWebchatAutoClose uses { params: data.sendData })
+          await api.channelLinkApi().setWebchatAutoClose(Data)
+          // 저장 성공 시 draft 초기화
+          setAutoEndDraft(null)
+          // 선택적으로 부모 webChatConfig 갱신을 원하면 onClose 또는 부모에 통신 필요
+        }
+      } catch (error) {
+        console.log('자동종료 설정 저장 실패', error)
+        // 실패 시 사용자 알림(토스트) 추가 가능
       }
     }
 
@@ -149,8 +178,9 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
           <AutoEndSettingView
             initialConfig={autoClose?.data ?? autoClose ?? null}
             onChange={payload => {
-              // payload = { use, applyCriteria, timeoutSec }
-              // 부모에서 저장/로직이 필요하면 처리
+              // payload = { use: 'used'|'unused', applyCriteria, timeoutSec }
+              // draft로 보관 (handleNext에서 저장 여부 판단)
+              setAutoEndDraft(payload)
               console.log('AutoEndSettingView changed ->', payload)
             }}
             parentIsUsed={parentIsUsed}
@@ -172,6 +202,51 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
   const isUsed = use === 'used'
   const isFirstStep = currentStep === 0
   const isLastStep = currentStep === WEBCHAT_DIALOG_PROGRESS_ITEMS.length - 1
+
+  // AutoEnd draft -> API payload 변환
+  const mapDraftToApi = draft => {
+    if (!draft) return null
+    // draft: { use: 'used'|'unused', applyCriteria, timeoutSec }
+    const useWebchatAutoClose = draft.use === 'used'
+    const autoCloseDuration = Math.round((draft.timeoutSec ?? 0) / 60) // seconds -> minutes
+    const includingNonWorkingHours =
+      draft.applyCriteria === 'outsideWorkTime' || draft.applyCriteria === 'includingNonWorkingHours'
+    return { useWebchatAutoClose, autoCloseDuration, includingNonWorkingHours }
+  }
+
+  // normalize initial autoClose (autoClose may be wrapper or plain)
+  const normalizeInitialAutoClose = ac => {
+    if (!ac) return { useWebchatAutoClose: false, autoCloseDuration: 0, includingNonWorkingHours: false }
+    const p = ac?.data ?? ac
+    const useWebchatAutoClose =
+      typeof p?.useWebchatAutoClose === 'boolean'
+        ? p.useWebchatAutoClose
+        : typeof p?.useWebChatAutoClose === 'boolean'
+          ? p.useWebChatAutoClose
+          : typeof p?.use === 'boolean'
+            ? p.use
+            : false
+    const autoCloseDuration = Number(
+      p?.autoCloseDuration ?? p?.auto_close_duration ?? p?.timeoutMinutes ?? p?.timeout ?? 0
+    )
+    const includingNonWorkingHours =
+      typeof p?.includingNonWorkingHours === 'boolean' ? p.includingNonWorkingHours : false
+    return { useWebchatAutoClose, autoCloseDuration, includingNonWorkingHours }
+  }
+
+  // 변경 여부 판단 (초 단위/분 단위 정규화 주의)
+  const hasAutoEndChanged = (initialAutoClose, draft) => {
+    if (!draft) return false
+    const init = normalizeInitialAutoClose(initialAutoClose)
+    const mapped = mapDraftToApi(draft)
+    if (!mapped) return false
+
+    if ((init.useWebchatAutoClose ?? false) !== (mapped.useWebchatAutoClose ?? false)) return true
+    // compare minutes
+    if (Number(init.autoCloseDuration ?? 0) !== Number(mapped.autoCloseDuration ?? 0)) return true
+    if ((init.includingNonWorkingHours ?? false) !== (mapped.includingNonWorkingHours ?? false)) return true
+    return false
+  }
 
   if (loading) return <div>로딩 중...</div>
 

@@ -15,44 +15,104 @@ import Grid from '@mui/material/Grid2'
 // Custom Components Imports
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import ProgressBox from '@/components/display/ProgressBox/ProgressBox'
+import ChannelRadioBox from '@/app/(dashboard)/brand/channel/_components/ChannelRadioBox'
+
+// /* brand API Imports */
+import api from '@/api/brandApi'
 
 // Local Imports
 import { UseSettingView, AutoEndSettingView, SDKPushAlarmView } from './view'
 import { WEBCHAT_DIALOG_PROGRESS_ITEMS } from '../const'
 
-const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
+const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
+  const { loading = false, settings = null, autoClose = null, pushSettings = null } = webChatConfig || {}
+
   const [currentStep, setCurrentStep] = useState(0)
+  // 기존은 문자열 'true'|'false' 방식 유지
   const [use, setUse] = useState('false')
   const [isSDKPushAlarmValid, setIsSDKPushAlarmValid] = useState(true)
 
+  // settings에서 사용값을 안정적으로 추출/정규화
+  const normalizeSettingUse = s => {
+    if (!s) return 'unused'
+    // payload could be wrapper { dataJson: {...}, data: "...", ... } or plain object
+    const payload = s?.dataJson ?? s?.data ?? s
+
+    // 1) If dataJson exists and has use (boolean)
+    if (s?.dataJson && typeof s.dataJson.use === 'boolean') {
+      return s.dataJson.use ? 'used' : 'unused'
+    }
+
+    // 2) If data is a JSON string, try to parse it and check parsed.use
+    if (typeof s?.data === 'string') {
+      try {
+        const parsed = JSON.parse(s.data)
+        if (typeof parsed?.use === 'boolean') return parsed.use ? 'used' : 'unused'
+      } catch (err) {
+        // parse 실패 시 무시
+      }
+    }
+
+    // 3) If payload has direct use boolean or string
+    if (typeof payload?.use === 'boolean') return payload.use ? 'used' : 'unused'
+    if (typeof payload?.use === 'string') {
+      const lower = payload.use.toLowerCase()
+      if (lower === 'used' || lower === 'true' || lower === '1') return 'used'
+      return 'unused'
+    }
+
+    // 4) fallback: try other keys commonly used
+    const raw = payload?.useWebChat ?? payload?.useWebChatAutoClose ?? payload?.enabled
+    if (raw === true || raw === 'used' || raw === 'true' || raw === '1') return 'used'
+
+    return 'unused'
+  }
+
   useEffect(() => {
     if (!isOpen) return
-    setUse(isEnabled ? 'true' : 'false')
-  }, [isEnabled, isOpen])
 
-  // const handleUseChange = event => {
-  //   setUse(event.target.value === true || event.target.value === 'true')
-  // }
+    const normalized = normalizeSettingUse(settings)
+    setUse(normalized)
+  }, [settings, isOpen])
 
   const handleDialogClose = action => {
     onClose({
       step: currentStep,
-      action, // 'cancel' | 'save' | 'next'
-      use
+      action,
+      use: use === 'used' // 부모/저장용은 boolean으로 전달
     })
   }
 
+  // RadioGroup onChange로 들어오는 event.target.value는 'used' 또는 'unused' 입니다.
+  // event가 직접 value로 넘어올 수도 있으므로 두 경우 모두 처리합니다.
   const handleUseChange = event => {
-    console.log('handleUseChange', event.target.value)
-    setUse(event.target.value)
+    // RadioGroup onChange passes event; event.target.value is typically 'used' or 'unused'
+    const val = event?.target?.value ?? event
+    if (typeof val === 'boolean') {
+      setUse(val ? 'used' : 'unused')
+      return
+    }
+    const str = String(val)
+    setUse(str === 'used' ? 'used' : 'unused')
   }
 
   const handleNext = () => {
     if (currentStep === 0) {
-      if (use !== isEnabled) {
-        console.log('API 호출 후 다음 이동')
-
-        // await updateUseAPI(use)
+      // 초기값과 비교 (normalizeSettingUse 반환도 'used'|'unused'으로 설계되어 있음)
+      const initialUse = normalizeSettingUse(settings)
+      if (use !== initialUse) {
+        try {
+          if (!brandId) return
+          const Data = {
+            brandId: brandId,
+            sendData: {
+              use: use === 'used' // API는 boolean을 기대하므로 변환
+            }
+          }
+          api.channelLinkApi().saveWebchatSettings(Data)
+        } catch (error) {
+          console.log('채널 리스트 조회 실패', error)
+        }
 
         setCurrentStep(prev => prev + 1)
         return
@@ -70,30 +130,50 @@ const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
     }
   }
 
-  // 단계에 따른 내용 결정
+  // 단계에 따른 내용 결정 — 여기서 각 child에 initialConfig와 parentIsUsed를 전달
   const getContent = () => {
-    if (!isLinked) {
-      return <Typography variant='body1'>연동 전 상태입니다.</Typography>
-    }
-
     console.log('getContent  use =>', use)
     console.log('getContent  currentStep =>', currentStep)
+
+    // parentIsUsed: 부모(웹챗 전체 사용) 기준. AutoEndSettingView는 이 값을 보고
+    // 사용안함이면 적용 기준을 비활성화 해야 함.
+    const parentIsUsed = use === 'used'
+
     switch (currentStep) {
       case 0:
-        return <UseSettingView value={use} onChange={handleUseChange} />
+        // UseSettingView에도 settings값(원본) 전달하면 뷰가 현재값을 렌더링/편집하기 편합니다.
+        return <UseSettingView value={use} onChange={handleUseChange} initialConfig={settings?.data ?? settings} />
       case 1:
-        return <AutoEndSettingView />
+        // AutoEndSettingView: initialConfig은 autoClose.data 또는 autoClose 자체
+        return (
+          <AutoEndSettingView
+            initialConfig={autoClose?.data ?? autoClose ?? null}
+            onChange={payload => {
+              // payload = { use, applyCriteria, timeoutSec }
+              // 부모에서 저장/로직이 필요하면 처리
+              console.log('AutoEndSettingView changed ->', payload)
+            }}
+            parentIsUsed={parentIsUsed}
+          />
+        )
       case 2:
-        return <SDKPushAlarmView onValidationChange={setIsSDKPushAlarmValid} />
+        return (
+          <SDKPushAlarmView
+            initialConfig={pushSettings?.data ?? pushSettings ?? null}
+            onValidationChange={setIsSDKPushAlarmValid}
+          />
+        )
       default:
-        return <UseSettingView value={use} onChange={handleUseChange} />
+        return <UseSettingView value={use} onChange={handleUseChange} initialConfig={settings?.data ?? settings} />
     }
   }
 
   const content = getContent()
-  const isUsed = use === 'true'
+  const isUsed = use === 'used'
   const isFirstStep = currentStep === 0
   const isLastStep = currentStep === WEBCHAT_DIALOG_PROGRESS_ITEMS.length - 1
+
+  if (loading) return <div>로딩 중...</div>
 
   return (
     <Dialog
@@ -123,10 +203,8 @@ const WebChatDialog = ({ isOpen, onClose, status, isLinked, isEnabled }) => {
                 variant='contained'
                 color='primary'
                 disabled={isLastStep && !isSDKPushAlarmValid}
-                // onClick={isLastStep || (!isUsed && isFirstStep) ? onClose : handleNext}
                 onClick={isLastStep || (!isUsed && isFirstStep) ? () => handleDialogClose('save') : handleNext}
               >
-                {/* 웹챗 사용 안 함 / 마지막 step일 경우 저장, 이외에는 다음 버튼 */}
                 {isLastStep ? (
                   '저장'
                 ) : isUsed ? (

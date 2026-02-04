@@ -84,6 +84,63 @@ function ChannelPageContent() {
   const [isAutoTimeoutDialogOpen, setIsAutoTimeoutDialogOpen] = useState(false)
   const [autoTimeoutChannel, setAutoTimeoutChannel] = useState(null)
 
+  // 웹챗 관련 통합 상태: loading + 설정들
+  const [webChatConfig, setWebChatConfig] = useState({
+    loading: false,
+    settings: null, // getWebchatSettings (channel 단위)
+    autoClose: null, // getWebchatAutoClose (brand 단위)
+    pushSettings: null // getWebchatPushSettings (brand 단위)
+  })
+
+  // 안전한 API 호출 헬퍼
+  const safeApiCall = async (fn, payload) => {
+    try {
+      if (typeof fn !== 'function') return null
+      const res = await fn(payload)
+      return res?.data ?? null
+    } catch (err) {
+      console.log('safeApiCall error:', err)
+      return null
+    }
+  }
+
+  // channel 객체를 받아 웹챗 관련 3개 설정을 병렬 조회하고 webChatConfig를 업데이트
+  const fetchWebChatSettings = async channel => {
+    if (!channel || !brandId) return
+
+    // 시작: loading true
+    setWebChatConfig(prev => ({ ...prev, loading: true }))
+
+    try {
+      const channelApi = api.channelLinkApi()
+
+      // 챗봇 사용유무, 상담 자동종료시간, SDK 푸시알림 설정 병렬 조회
+      const calls = [
+        safeApiCall(channelApi.getWebchatSettings, { channelId: channel.id }),
+        safeApiCall(channelApi.getWebchatAutoClose, { brandId }),
+        safeApiCall(channelApi.getWebchatPushSettings, { brandId })
+      ]
+
+      const [settingsData, autoCloseData, pushData] = await Promise.all(calls)
+
+      setWebChatConfig({
+        loading: false,
+        settings: settingsData,
+        autoClose: autoCloseData,
+        pushSettings: pushData
+      })
+    } catch (err) {
+      // 최후 보루: loading false 및 null 값들로 초기화
+      console.log('fetchWebChatSettings error:', err)
+      setWebChatConfig({
+        loading: false,
+        settings: null,
+        autoClose: null,
+        pushSettings: null
+      })
+    }
+  }
+
   // 핸들러 함수들
   const handleLinkClick = channel => {
     console.log('연동 클릭', channel)
@@ -103,9 +160,9 @@ function ChannelPageContent() {
     setOpenModal({ type: channel.channelType, channel })
   }
 
-  const handleDetailClick = channel => {
-    // 웹챗/챗봇, 메시지, 카카오 상담톡, 카카오 알림톡은 상세 버튼으로 모달 열기
+  const handleDetailClick = async channel => {
     console.log('상세버튼 클릭', channel)
+
     if (
       channel.channelType === 'web_chat' ||
       channel.channelType === 'sms' ||
@@ -113,7 +170,13 @@ function ChannelPageContent() {
       channel.channelType === 'kakao_instant_message' ||
       channel.channelType === 'naver_talk'
     ) {
-      setOpenModal({ type: channel.channelType, channel })
+      if (channel.channelType === 'web_chat') {
+        // 웹챗: 상세 열기 전에 설정을 불러옴 (fetch 완료 후 모달 오픈)
+        await fetchWebChatSettings(channel)
+        setOpenModal({ type: channel.channelType, channel })
+      } else {
+        setOpenModal({ type: channel.channelType, channel })
+      }
     }
   }
 
@@ -157,6 +220,9 @@ function ChannelPageContent() {
         setDisableChannelList([])
         setEmailChannelList([])
       }
+    } else if (payload.action === 'save' && payload.step === 2) {
+      // 상담자동종료 설정 저장 후 처리
+      console.log('상담자동종료 설정 저장 후 처리')
     }
 
     setOpenModal({ type: null, channel: null })
@@ -253,6 +319,9 @@ function ChannelPageContent() {
           status={openModal.channel.status || 'none'}
           isLinked={openModal.channel.isLinked}
           isEnabled={openModal.channel.isEnabled}
+          brandId={brandId}
+          // 단일 prop으로 통합 전달
+          webChatConfig={webChatConfig}
         />
       )}
 

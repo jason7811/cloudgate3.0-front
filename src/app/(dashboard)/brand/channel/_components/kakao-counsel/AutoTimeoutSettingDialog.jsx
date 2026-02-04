@@ -36,10 +36,12 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel }) => {
   const isUsed = autoEndUse === 'used'
 
   const handleAutoEndUseChange = event => {
+    console.log('handleAutoEndUseChange', event.target.value)
     setAutoEndUse(event.target.value)
   }
 
   const handleApplyCriteriaChange = event => {
+    console.log('handleApplyCriteriaChange', event.target.value)
     setApplyCriteria(event.target.value)
   }
 

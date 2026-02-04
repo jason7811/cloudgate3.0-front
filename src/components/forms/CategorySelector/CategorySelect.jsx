@@ -238,6 +238,9 @@ const CategorySelect = ({
     if (!newCategoryInput.trim()) return
     // TODO: 실제 중복 체크 API
     console.log('중복 체크', newCategoryInput, categoryType)
+
+    // checkAIFaqDuplicate
+
     setIsDuplicateChecked(true)
   }, [newCategoryInput, categoryType])
 

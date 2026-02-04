@@ -66,30 +66,25 @@ const api = {
       // 전체 연동 현황 조회 OK
       getAllChannelInfo: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/module-channels`),
 
+      // 웹쳇/챗봇 = 사용여부 설정 조회
+      getWebchatSettings: data => authRequest.get(`/api/v3/module-channels/${data.channelId}`),
       // 웹챗/챗봇 - 사용여부 설정 저장
       saveWebchatSettings: data => authRequest.patch(`/api/v3/brands/${data.brandId}/web-chat`, data.sendData),
 
-      // 웹챗/챗봇 - 디자인 설정 조회/저장
-      getWebchatDesign: data => authRequest.get(`/api/channel/webchat/${data.brandId}/design`),
-      saveWebchatDesign: data =>
-        authRequest.post(`/api/channel/webchat/${data.brandId}/design`, { params: data.sendData }),
+      // 웹쳇/챗봇 - 자동종료 설정 조회
+      getWebchatAutoClose: data => authRequest.get(`/api/brand/webChatAutoClose/fetch/${data.brandId}`),
+      // 웹쳇/챗봇 - 자동종료 설정 저장
+      setWebchatAutoClose: data =>
+        authRequest.post(`/api/v3/brands/${data.brandId}/webchat-auto-close`, { params: data.sendData }),
 
-      // 웹챗/챗봇 - 상담 자동종료 설정 조회/저장
-      getWebchatAutoClose: data => authRequest.get(`/api/channel/webchat/${data.brandId}/auto-close`),
-      saveWebchatAutoClose: data =>
-        authRequest.post(`/api/channel/webchat/${data.brandId}/auto-close`, { params: data.sendData }),
-
-      // 웹챗/챗봇 - 푸시 알람 설정 조회/저장/수정
-      getWebchatPushSettings: data => authRequest.get(`/api/channel/webchat/${data.brandId}/push`),
+      // 웹챗/챗봇 - 푸시 설정 조회
+      getWebchatPushSettings: data => authRequest.get(`/api/v3/brands/${data.brandId}/push-setting`),
+      // 웹챗/챗봇 - 푸시 설정 생성
       saveWebchatPushSettings: data =>
-        authRequest.post(`/api/channel/webchat/${data.brandId}/push`, { params: data.sendData }),
+        authRequest.post(`/api/v3/brands/${data.brandId}/push-setting`, { params: data.sendData }),
+      // 웹챗/챗봇 - 푸시 설정 수정
       updateWebchatPushSettings: data =>
-        authRequest.patch(`/api/channel/webchat/${data.brandId}/push`, { params: data.sendData }),
-
-      // 웹챗/챗봇 - 커스텀 파라미터 조회/저장
-      getWebchatCustomParams: data => authRequest.get(`/api/channel/webchat/${data.brandId}/custom-params`),
-      saveWebchatCustomParams: data =>
-        authRequest.post(`/api/channel/webchat/${data.brandId}/custom-params`, { params: data.sendData }),
+        authRequest.patch(`/api/v3/brands/${data.brandId}/push-setting`, { params: data.sendData }),
 
       // 카카오톡 상담톡 - 카테고리 조회 / 연동 신청 / 연동해제
       getKakaoCategories: data => authRequest.get(`/api/v1/kakao-talk-center/categories`, { params: data.sendData }),
@@ -299,11 +294,13 @@ const api = {
       // AI FAQ 어시스턴트 - FAQ 수정
       editAIFaq: data => authRequest.post(`/api/v1/assistance-faq/${data.categoryId}`, data.sendData),
       // AI FAQ 어시스턴트 - FAQ 생성
-      createAIFaq: (assistantId, data) =>
-        authRequest.post(`/api/v1/assistance/${assistantId}/assistance-faq`, { params: data }),
+      createAIFaq: (assistantId, data) => authRequest.post(`/api/v1/assistance/${assistantId}/assistance-faq`, data),
+      // AI FAQ 어시스턴트 - 카테고리 중복 체크
+      checkAIFaqDuplicate: data =>
+        authRequest.get(`/v3/brands/${data.brandId}/faq-categories/duplication`, { params: data.sendData }),
+
       // AI FAQ 어시스턴트 - 셈플엑셀 파일 다운로드
-      sampleFaqCategoryDownload: assistantId =>
-        authRequest.get(`/api/v1/assistance/${assistantId}/assistance-faqs/excel`),
+      sampleFaqCategoryDownload: assistantId => authRequest.get(`/v3/brands/6550/faq-categories/duplication`),
 
       // AI FAQ 어시스턴트 - 카테고리 중복 조회 체크
       checkAIFaqCategoryDuplicate: data =>

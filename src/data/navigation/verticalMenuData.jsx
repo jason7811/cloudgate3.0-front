@@ -158,10 +158,14 @@ const verticalMenuData = (brands = []) => {
           label: 'HIMART API',
           href: '/himartapi',
           icon: 'tabler-api'
+        },
+        {
+          label: 'API 직접호출 테스트',
+          href: '/himartapiDirect',
+          icon: 'tabler-api-app'
         }
       ]
     },
-    
 
     // 브랜드가 있을 때만 브랜드 섹션 표시
     ...(brandMenuItems.length > 0

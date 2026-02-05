@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useSelector } from 'react-redux'
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
@@ -19,112 +19,13 @@ import CustomTabList from '@core/components/mui/TabList'
 import CustomTextField from '@/@core/components/mui/TextField'
 import NoContentCard from '@/components/cards/NoContentCard'
 import api from '@/api/deskApi'
+import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'
 
-const defaultValues = {
-  imageDescription: ''
-}
-
-const getTemplateListFromRes = res => {
-  const raw = res?.data
-  const list = raw?.data ?? raw?.content ?? raw ?? []
-  return Array.isArray(list) ? list : []
-}
-
-const TemplateItemBox = ({ template, selected, onClick }) => {
-  return (
-    <Box
-      onClick={onClick}
-      role='button'
-      tabIndex={0}
-      onKeyDown={e => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onClick?.()
-        }
-      }}
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        cursor: 'pointer',
-        gap: 2,
-        '&:hover > :last-of-type': {
-          color: 'primary.main'
-        },
-        ...(selected && {
-          '& .template-border-overlay': {
-            opacity: 1
-          },
-          '& .template-selected-overlay': {
-            opacity: 0.2
-          },
-          '& > :last-of-type': {
-            color: 'primary.main'
-          }
-        })
-      }}
-    >
-      <Box
-        className='template-img-wrap'
-        sx={{
-          position: 'relative',
-          width: '148px',
-          height: '148px',
-          borderRadius: '6px',
-          overflow: 'hidden',
-          flexShrink: 0,
-          '& .template-border-overlay': {
-            opacity: 0
-          },
-          '&:hover .template-border-overlay': {
-            opacity: 1
-          }
-        }}
-      >
-        <Box
-          component='img'
-          src={template.image}
-          alt={template.name}
-          sx={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            display: 'block',
-            backgroundColor: 'secondary.lightOpacity'
-          }}
-        />
-        <Box
-          className='template-selected-overlay'
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            borderRadius: '6px',
-            backgroundColor: 'primary.main',
-            opacity: 0,
-            pointerEvents: 'none',
-            zIndex: 1
-          }}
-        />
-        <Box
-          className='template-border-overlay'
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            borderRadius: '6px',
-            border: '2px solid',
-            borderColor: 'primary.main',
-            pointerEvents: 'none',
-            zIndex: 2
-          }}
-        />
-      </Box>
-      <Typography variant='body2' color='text.primary' textAlign='center' sx={{ width: '100%' }} noWrap>
-        {template.name}
-      </Typography>
-    </Box>
-  )
-}
-
+// ---------------------------------------------------------------------------
+// 상수
+// ---------------------------------------------------------------------------
+const DEFAULT_VALUES = { imageDescription: '' }
+const MAX_IMMEDIATE_IMAGES = 10
 const IMAGE_TEMPLATE_PARAMS = {
   types: 'IMAGE',
   searchData: '',
@@ -134,41 +35,192 @@ const IMAGE_TEMPLATE_PARAMS = {
   size: 8
 }
 
+const CONTENT_BOX_SX = {
+  border: 1,
+  borderColor: 'customColors.inputBorder',
+  borderRadius: '6px',
+  width: '100%',
+  minWidth: 0,
+  height: '500px',
+  overflow: 'hidden'
+}
+
+const CENTER_FLEX_SX = {
+  flex: 1,
+  minHeight: 0,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center'
+}
+
+const getTemplateListFromRes = res => {
+  const raw = res?.data
+  const list = raw?.data ?? raw?.content ?? raw ?? []
+  return Array.isArray(list) ? list : []
+}
+
+// 미리보기 이미지 제거
+const revokePreviews = list => list.forEach(({ preview }) => URL.revokeObjectURL(preview))
+
+// 템플릿 목록 정규화
+const normalizeTemplates = rawList =>
+  rawList.map(item => ({
+    id: item.id,
+    name: item.question ?? '',
+    image: item.answer ?? ''
+  }))
+
+//* 템플릿 아이템 박스
+const TemplateItemBox = ({ template, selected, onClick }) => (
+  <Box
+    onClick={onClick}
+    role='button'
+    tabIndex={0}
+    onKeyDown={e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        onClick?.()
+      }
+    }}
+    sx={{
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      cursor: 'pointer',
+      gap: 2,
+      '&:hover > :last-of-type': { color: 'primary.main' },
+      ...(selected && {
+        '& .template-border-overlay': { opacity: 1 },
+        '& .template-selected-overlay': { opacity: 0.2 },
+        '& > :last-of-type': { color: 'primary.main' }
+      })
+    }}
+  >
+    <Box
+      className='template-img-wrap'
+      sx={{
+        position: 'relative',
+        width: 148,
+        height: 148,
+        borderRadius: '6px',
+        overflow: 'hidden',
+        flexShrink: 0,
+        '& .template-border-overlay': { opacity: 0 },
+        '&:hover .template-border-overlay': { opacity: 1 }
+      }}
+    >
+      <Box
+        component='img'
+        src={template.image}
+        alt={template.name}
+        sx={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          display: 'block',
+          backgroundColor: 'secondary.lightOpacity'
+        }}
+      />
+      <Box
+        className='template-border-overlay'
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          borderRadius: '6px',
+          border: '2px solid',
+          borderColor: 'primary.main',
+          pointerEvents: 'none',
+          zIndex: 2
+        }}
+      />
+    </Box>
+    <Typography variant='body2' color='text.primary' textAlign='center' sx={{ width: '100%' }} noWrap>
+      {template.name}
+    </Typography>
+  </Box>
+)
+
+//* 즉시 보내기 썸네일
+const ImmediateUploadedThumbnail = ({ file, preview, onRemove }) => (
+  <Box
+    sx={{
+      position: 'relative',
+      width: 115,
+      height: 115,
+      borderRadius: '6px',
+      overflow: 'hidden',
+      flexShrink: 0,
+      backgroundColor: 'secondary.lightOpacity'
+    }}
+  >
+    <Box
+      component='img'
+      src={preview}
+      alt={file.name}
+      sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+    />
+    <IconButton
+      size='small'
+      onClick={onRemove}
+      sx={{
+        position: 'absolute',
+        top: 4,
+        right: 4,
+        backgroundColor: 'customColors.inputBorder',
+        color: 'white',
+        '&:hover': { backgroundColor: 'customColors.inputBorderHover' }
+      }}
+    >
+      <i className='tabler-x' style={{ fontSize: 16 }} />
+    </IconButton>
+  </Box>
+)
+
+// ---------------------------------------------------------------------------
+// 메인 컴포넌트
+// ---------------------------------------------------------------------------
 export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
   const agentId = useSelector(state => state.userInfo?.info?.agentId)
+  const loginId = useSelector(state => state.userInfo?.info?.loginId ?? state.userInfo?.info?.id ?? '')
   const [tabValue, setTabValue] = useState('immediate')
   const [imageDescription, setImageDescription] = useState('')
   const [templateList, setTemplateList] = useState([])
   const [templatesLoading, setTemplatesLoading] = useState(false)
   const [selectedTemplate, setSelectedTemplate] = useState(null)
+  const [uploadedFiles, setUploadedFiles] = useState([])
   const [sending, setSending] = useState(false)
-  const { handleSubmit, reset } = useForm({
-    defaultValues
-  })
+  const fileInputRef = useRef(null)
+  const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert()
+  const { handleSubmit, reset } = useForm({ defaultValues: DEFAULT_VALUES })
 
+  const resetDialogState = () => {
+    reset(DEFAULT_VALUES)
+    setSelectedTemplate(null)
+    setUploadedFiles(prev => {
+      revokePreviews(prev)
+      return []
+    })
+  }
+
+  // 템플릿 목록 조회
   useEffect(() => {
     if (!isOpen || !brandId) {
       setTemplateList([])
       setSelectedTemplate(null)
+      setUploadedFiles(prev => {
+        revokePreviews(prev)
+        return []
+      })
       return
     }
     const controller = new AbortController()
     setTemplatesLoading(true)
     api
       .chatRoomTab()
-      .getImageTemplates({
-        sendData: { brandId, ...IMAGE_TEMPLATE_PARAMS }
-      })
+      .getImageTemplates({ sendData: { brandId, ...IMAGE_TEMPLATE_PARAMS } })
       .then(res => {
         if (controller.signal.aborted) return
-        const rawList = getTemplateListFromRes(res)
-        setTemplateList(
-          rawList.map(item => ({
-            id: item.id,
-            name: item.question ?? '',
-            image: item.answer ?? ''
-          }))
-        )
+        setTemplateList(normalizeTemplates(getTemplateListFromRes(res)))
       })
       .catch(() => {
         if (!controller.signal.aborted) setTemplateList([])
@@ -179,7 +231,46 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
     return () => controller.abort()
   }, [isOpen, brandId])
 
-  const onSubmit = async data => {
+  const handleClose = () => {
+    resetDialogState()
+    onClose()
+  }
+
+  //* 즉시 보내기 파일 변경 핸들러
+  const handleImmediateFileChange = e => {
+    const files = e.target.files
+    if (!files?.length) return
+    const currentCount = uploadedFiles.length
+    if (currentCount >= MAX_IMMEDIATE_IMAGES) {
+      showAlert({
+        title: '이미지 업로드 제한',
+        message: `이미지는 최대 ${MAX_IMMEDIATE_IMAGES}개까지 업로드할 수 있습니다.`
+      })
+      e.target.value = ''
+      return
+    }
+    const imageFiles = Array.from(files).filter(f => f.type.startsWith('image/'))
+    const remaining = MAX_IMMEDIATE_IMAGES - currentCount
+    const toAdd = imageFiles.slice(0, remaining)
+    if (imageFiles.length > remaining) {
+      showAlert({ message: '최대 개수 10개를 초과하였습니다.' })
+    }
+    setUploadedFiles(prev => [...prev, ...toAdd.map(file => ({ file, preview: URL.createObjectURL(file) }))])
+    e.target.value = ''
+  }
+
+  //* 업로드 썸네일 제거 핸들러
+  const removeUploadedFile = index => {
+    setUploadedFiles(prev => {
+      const next = [...prev]
+      URL.revokeObjectURL(next[index].preview)
+      next.splice(index, 1)
+      return next
+    })
+  }
+
+  //* 전송 핸들러
+  const onSubmit = async () => {
     if (tabValue === 'template' && selectedTemplate && chatRoomId != null && agentId != null) {
       setSending(true)
       try {
@@ -192,8 +283,7 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
             url: selectedTemplate.image
           }
         })
-        reset(defaultValues)
-        setSelectedTemplate(null)
+        resetDialogState()
         onClose()
       } catch (err) {
         console.error(err)
@@ -202,59 +292,139 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
       }
       return
     }
-    reset(defaultValues)
-    setSelectedTemplate(null)
+
+    if (
+      tabValue === 'immediate' &&
+      uploadedFiles.length > 0 &&
+      chatRoomId != null &&
+      agentId != null &&
+      brandId != null
+    ) {
+      setSending(true)
+      try {
+        const formData = new FormData()
+        uploadedFiles.forEach(({ file }) => formData.append('files', file))
+        formData.append('brandId', String(brandId))
+        formData.append('agentId', String(agentId))
+        formData.append('chatRoomId', String(chatRoomId))
+        formData.append('loginId', String(loginId))
+        await api.chatRoomTab().postSendMultiFile({ sendData: formData })
+        resetDialogState()
+        onClose()
+      } catch (err) {
+        console.error(err)
+        showAlert({
+          title: '전송 실패',
+          message: err?.response?.data?.message ?? err?.message ?? '파일 전송에 실패했습니다.'
+        })
+      } finally {
+        setSending(false)
+      }
+      return
+    }
+
+    resetDialogState()
     onClose()
   }
 
-  const handleClose = () => {
-    reset(defaultValues)
-    setSelectedTemplate(null)
-    onClose()
-  }
-
-  const handleChange = (event, newValue) => {
-    setTabValue(newValue)
-  }
-
+  //* 이미지 템플릿 검색 쿼리
   const searchQuery = (imageDescription ?? '').trim().toLowerCase()
   const filteredTemplateList = searchQuery
     ? templateList.filter(t => (t.name ?? '').toLowerCase().includes(searchQuery))
     : templateList
 
+  //* 전송 가능 여부
+  const canSubmit = tabValue === 'template' ? !!selectedTemplate : uploadedFiles.length > 0
+
   return (
-    <Dialog open={isOpen} onClose={onClose} fullWidth PaperProps={{ sx: { width: '720px', maxWidth: '720px' } }}>
+    <Dialog open={isOpen} onClose={onClose} fullWidth PaperProps={{ sx: { width: 720, maxWidth: 720 } }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 6, paddingBottom: 0 }}>
         <Typography variant='h5'>파일 전송</Typography>
         <IconButton size='small' onClick={onClose}>
-          <i className='tabler-x' style={{ fontSize: '24px', color: 'secondary.main' }} />
+          <i className='tabler-x' style={{ fontSize: 24, color: 'var(--mui-palette-secondary-main)' }} />
         </IconButton>
       </Box>
+
       <TabContext value={tabValue}>
         <form onSubmit={handleSubmit(onSubmit)}>
           <DialogContent>
             <Grid container spacing={2}>
-              <CustomTabList pill='true' value={tabValue} onChange={handleChange} aria-label='파일 전송 탭'>
+              <CustomTabList pill='true' value={tabValue} onChange={(e, v) => setTabValue(v)} aria-label='파일 전송 탭'>
                 <Tab value='immediate' label='즉시 보내기' />
                 <Tab value='template' label='이미지 템플릿' />
               </CustomTabList>
-              <Box
-                sx={{
-                  border: 1,
-                  borderColor: 'customColors.inputBorder',
-                  borderRadius: '6px',
-                  width: '100%',
-                  minWidth: 0,
-                  height: '500px',
-                  overflowY: 'auto',
-                  overflowX: 'hidden'
-                }}
-              >
-                <TabPanel value='immediate' sx={{ height: '100%', overflow: 'auto', p: 0 }}>
-                  <Box sx={{ width: '100%', minWidth: 0, height: '100%', overflow: 'hidden', p: 2 }}>
-                    이미지 탭 컨텐츠 (드래그 앤 드롭 또는 선택 영역)
+
+              <Box sx={CONTENT_BOX_SX}>
+                {/* 즉시 보내기 */}
+                <TabPanel value='immediate' sx={{ height: '100%', overflow: 'hidden', p: '15px' }}>
+                  <Box
+                    sx={{
+                      width: '100%',
+                      minWidth: 0,
+                      height: '100%',
+                      overflow: 'hidden',
+                      display: 'flex',
+                      flexDirection: 'column'
+                    }}
+                  >
+                    <input
+                      ref={fileInputRef}
+                      type='file'
+                      accept='image/*'
+                      multiple
+                      style={{ display: 'none' }}
+                      onChange={handleImmediateFileChange}
+                    />
+                    {uploadedFiles.length === 0 ? (
+                      <Box sx={{ ...CENTER_FLEX_SX, flexDirection: 'column', gap: 4 }}>
+                        <Button
+                          variant='outlined'
+                          color='primary'
+                          size='small'
+                          onClick={() => fileInputRef.current?.click()}
+                          startIcon={<i className='tabler-photo' style={{ fontSize: 14 }} />}
+                        >
+                          이미지 등록
+                        </Button>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                          <Typography variant='body2' color='text.secondary' textAlign='center'>
+                            1회 업로드 가능 이미지 10개 (개별 파일 용량 : 5MB)
+                          </Typography>
+                          <Typography variant='body2' color='text.secondary' textAlign='center'>
+                            업로드 가능 확장자명 : JPG, PNG, GIF
+                          </Typography>
+                        </Box>
+                      </Box>
+                    ) : (
+                      <Grid container spacing={6} sx={{ display: 'flex', flexDirection: 'column' }}>
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '15px', alignItems: 'flex-start' }}>
+                          {uploadedFiles.map((item, index) => (
+                            <ImmediateUploadedThumbnail
+                              key={item.preview}
+                              file={item.file}
+                              preview={item.preview}
+                              onRemove={() => removeUploadedFile(index)}
+                            />
+                          ))}
+                        </Box>
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <Button
+                            variant='outlined'
+                            color='primary'
+                            size='small'
+                            onClick={() => fileInputRef.current?.click()}
+                            startIcon={<i className='tabler-plus' style={{ fontSize: 14 }} />}
+                            disabled={uploadedFiles.length >= MAX_IMMEDIATE_IMAGES}
+                          >
+                            이미지 추가
+                          </Button>
+                        </Box>
+                      </Grid>
+                    )}
                   </Box>
                 </TabPanel>
+
+                {/* 이미지 템플릿 */}
                 <TabPanel
                   value='template'
                   sx={{ height: '100%', overflow: 'hidden', p: 0, display: 'flex', flexDirection: 'column' }}
@@ -290,7 +460,7 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
                       px: 4,
                       display: 'grid',
                       gridTemplateColumns: 'repeat(4, 1fr)',
-                      gap: '16px'
+                      gap: 2
                     }}
                   >
                     {filteredTemplateList.map(template => (
@@ -304,26 +474,14 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
                     ))}
                   </Grid>
                   {templatesLoading && (
-                    <Grid
-                      size={12}
-                      sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', py: 6 }}
-                    >
+                    <Grid size={12} sx={{ ...CENTER_FLEX_SX, py: 6 }}>
                       <Typography variant='body2' color='text.secondary'>
                         이미지 템플릿을 불러오는 중...
                       </Typography>
                     </Grid>
                   )}
                   {!templatesLoading && templateList.length === 0 && (
-                    <Grid
-                      size={12}
-                      sx={{
-                        flex: 1,
-                        minHeight: 0,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                    >
+                    <Grid size={12} sx={CENTER_FLEX_SX}>
                       <NoContentCard
                         message='이미지 템플릿이 없습니다.'
                         icon='tabler-mood-empty'
@@ -333,32 +491,24 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
                     </Grid>
                   )}
                   {!templatesLoading && templateList.length > 0 && filteredTemplateList.length === 0 && (
-                    <Grid
-                      size={12}
-                      sx={{
-                        flex: 1,
-                        minHeight: 0,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                    >
+                    <Grid size={12} sx={CENTER_FLEX_SX}>
                       <NoContentCard message='검색 결과가 없습니다.' fullWidth shadow={false} />
                     </Grid>
                   )}
                 </TabPanel>
               </Box>
             </Grid>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4, mt: 6 }}>
-              <Button type='button' variant='tonal' color='secondary' onClick={handleClose} sx={{ width: '100%' }}>
+
+            <Box sx={{ display: 'flex', gap: 2, mt: 6 }}>
+              <Button type='button' variant='tonal' color='secondary' onClick={handleClose} sx={{ flex: 1 }}>
                 취소
               </Button>
               <Button
                 type='submit'
                 variant='contained'
                 color='primary'
-                sx={{ width: '100%' }}
-                disabled={sending || !selectedTemplate}
+                sx={{ flex: 1 }}
+                disabled={sending || !canSubmit}
               >
                 {sending ? '전송 중...' : '보내기'}
               </Button>
@@ -366,6 +516,12 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
           </DialogContent>
         </form>
       </TabContext>
+      <AlertTwc
+        title={alertMessage.title}
+        message={alertMessage.message}
+        isOpen={alertOpen}
+        callbackAlertEvent={closeAlert}
+      />
     </Dialog>
   )
 }

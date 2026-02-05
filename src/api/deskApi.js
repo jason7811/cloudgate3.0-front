@@ -55,7 +55,10 @@ const api = {
       getCanPickChatRoom: data =>
         authRequest.get(`/api/v1/service/chat-rooms/${data.chatRoomId}/pick-availability`, { params: data.sendData }),
       getBanWords: data => authRequest.get(`/api/chat/${data.chatRoomId}/banWords`, { params: data.sendData }),
-      postSendMultiFile: data => authRequest.post(`/api/v2/chat-rooms/send-multifile`, data.sendData),
+      postSendMultiFile: data =>
+        authMultiPartRequest.post(`/api/v2/chat-rooms/send-multifile`, data.sendData, {
+          timeout: 50000
+        }),
       getSurveyOptionByBrand: data =>
         authRequest.get(`/api/external/survey/fetchBrandSurveyOption`, { params: data.sendData }),
       getSurveyList: data => authRequest.get(`/api/external/survey/fetchSurveyList`, { params: data.sendData }),

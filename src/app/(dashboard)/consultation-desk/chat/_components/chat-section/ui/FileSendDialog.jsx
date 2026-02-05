@@ -217,6 +217,11 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
     setTabValue(newValue)
   }
 
+  const searchQuery = (imageDescription ?? '').trim().toLowerCase()
+  const filteredTemplateList = searchQuery
+    ? templateList.filter(t => (t.name ?? '').toLowerCase().includes(searchQuery))
+    : templateList
+
   return (
     <Dialog open={isOpen} onClose={onClose} fullWidth PaperProps={{ sx: { width: '720px', maxWidth: '720px' } }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 6, paddingBottom: 0 }}>
@@ -258,6 +263,12 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
                     <CustomTextField
                       value={imageDescription}
                       onChange={e => setImageDescription(e.target.value)}
+                      onKeyDown={e => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          e.stopPropagation()
+                        }
+                      }}
                       placeholder='이미지 템플릿 이름을 검색해 주세요.'
                       fullWidth
                       InputProps={{
@@ -282,7 +293,7 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
                       gap: '16px'
                     }}
                   >
-                    {templateList.map(template => (
+                    {filteredTemplateList.map(template => (
                       <Grid size={12} key={template.id}>
                         <TemplateItemBox
                           template={template}
@@ -303,13 +314,36 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
                     </Grid>
                   )}
                   {!templatesLoading && templateList.length === 0 && (
-                    <Grid size={12} sx={{ height: '100%' }}>
+                    <Grid
+                      size={12}
+                      sx={{
+                        flex: 1,
+                        minHeight: 0,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
                       <NoContentCard
                         message='이미지 템플릿이 없습니다.'
                         icon='tabler-mood-empty'
                         fullWidth
                         shadow={false}
                       />
+                    </Grid>
+                  )}
+                  {!templatesLoading && templateList.length > 0 && filteredTemplateList.length === 0 && (
+                    <Grid
+                      size={12}
+                      sx={{
+                        flex: 1,
+                        minHeight: 0,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      <NoContentCard message='검색 결과가 없습니다.' fullWidth shadow={false} />
                     </Grid>
                   )}
                 </TabPanel>
@@ -319,7 +353,13 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
               <Button type='button' variant='tonal' color='secondary' onClick={handleClose} sx={{ width: '100%' }}>
                 취소
               </Button>
-              <Button type='submit' variant='contained' color='primary' sx={{ width: '100%' }} disabled={sending}>
+              <Button
+                type='submit'
+                variant='contained'
+                color='primary'
+                sx={{ width: '100%' }}
+                disabled={sending || !selectedTemplate}
+              >
                 {sending ? '전송 중...' : '보내기'}
               </Button>
             </Box>

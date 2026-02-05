@@ -330,7 +330,7 @@ const LeftMenu = ({
                                   }
                                   onClick={() => {
                                     handleChatCardClick(chatListItem.id)
-                                    onSelectChatRoom?.(chatListItem.id)
+                                    onSelectChatRoom?.(chatListItem.id, tab.value)
                                   }}
                                   onChatRoomClosed={onChatRoomClosedFromCard}
                                   onHoldToggled={onChatRoomHoldToggledFromCard}

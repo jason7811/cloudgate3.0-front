@@ -91,6 +91,17 @@ function adjustTotalsForMove(prev, fromStatus, toStatus) {
   }
 }
 
+/** 전체 탭 API용 statuses: filterSelectValue(필터 id 배열) → API statuses 문자열 */
+function getAllTabStatusesFromFilter(filterSelectValue) {
+  if (!Array.isArray(filterSelectValue) || filterSelectValue.length === 0) return ALL_TAB_STATUSES
+  const allIds = FILTER_MENU_OPTIONS.map(opt => String(opt.id))
+  const selected = filterSelectValue.map(String)
+  const isAllSelected = allIds.every(id => selected.includes(id))
+  if (isAllSelected) return ALL_TAB_STATUSES
+  const statuses = selected.map(id => FILTER_ID_TO_STATUS[id]).filter(Boolean)
+  return statuses.length > 0 ? statuses.join(',') : ALL_TAB_STATUSES
+}
+
 // -----------------------------------------------------------------------------
 // 훅
 // -----------------------------------------------------------------------------
@@ -152,7 +163,7 @@ export function useLeftMenuController({
     const abortController = new AbortController()
 
     const runFetches = async () => {
-      const newLoading = { all: true }
+      const newLoading = {}
       MAIN_API_STATUS.forEach(s => {
         newLoading[s] = true
       })
@@ -198,51 +209,77 @@ export function useLeftMenuController({
         }
       }
 
-      try {
-        const searchType = SEARCH_TYPE_MAP[searchFilterSelectValue] ?? 'NAME'
-        const allRes = await api.chatRoomList().getChatRoomListByStatus({
-          sendData: {
-            brandIds: brandIdsStr,
-            statuses: ALL_TAB_STATUSES,
-            searchType,
-            keyword: searchValue ?? '',
-            startDate: formatDateToYYYYMMDD(startDateRange),
-            endDate: formatDateToYYYYMMDD(endDateRange),
-            page: 1,
-            size: ALL_TAB_PAGE_SIZE,
-            isAll: true,
-            isPage: true
-          }
-        })
-        results.all = getListFromRes(allRes)
-        totalElements.all = getTotalFromRes(allRes, results.all.length)
-      } catch (err) {
-        if (err.name !== 'AbortError') setErrorByStatus(prev => ({ ...prev, all: err }))
-        results.all = []
-        totalElements.all = 0
-      }
-
+      // 전체(all) 탭은 별도 effect에서 조회하므로, 기존 all 데이터 덮어쓰지 않음
       if (!abortController.signal.aborted) {
-        setChatListByStatus(results)
-        setTotalElementsByStatus(totalElements)
-        setPageByStatus({ ...INITIAL_PAGE_BY_STATUS })
-        setHasMoreByStatus(
-          Object.fromEntries(
+        setChatListByStatus(prev => ({ ...results, all: prev.all }))
+        setTotalElementsByStatus(prev => ({ ...totalElements, all: prev.all }))
+        setPageByStatus(prev => ({ ...INITIAL_PAGE_BY_STATUS, all: prev.all }))
+        setHasMoreByStatus(prev => {
+          const next = Object.fromEntries(
             Object.keys(INITIAL_HAS_MORE_BY_STATUS).map(key => [
               key,
               (results[key] ?? []).length < (totalElements[key] ?? 0)
             ])
           )
-        )
+          return { ...next, all: prev.all }
+        })
       }
     }
 
-    runFetches().finally(() => {
-      if (!abortController.signal.aborted) setLoadingByStatus(prev => ({ ...prev, all: false }))
-    })
+    runFetches()
     return () => abortController.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brandIds.join(',')])
+
+  // — Effect: 전체 탭용 for-operation API (날짜·필터·검색 변경 시 재호출) —
+  useEffect(() => {
+    if (brandIds.length === 0) return
+    const brandIdsStr = brandIds.join(',')
+    const abortController = new AbortController()
+    setLoadingByStatus(prev => ({ ...prev, all: true }))
+    const statuses = getAllTabStatusesFromFilter(filterSelectValue)
+    const searchType = SEARCH_TYPE_MAP[searchFilterSelectValue] ?? 'NAME'
+    api
+      .chatRoomList()
+      .getChatRoomListByStatus({
+        sendData: {
+          brandIds: brandIdsStr,
+          statuses,
+          searchType,
+          keyword: searchValue ?? '',
+          startDate: formatDateToYYYYMMDD(startDateRange),
+          endDate: formatDateToYYYYMMDD(endDateRange),
+          page: 1,
+          size: ALL_TAB_PAGE_SIZE,
+          isAll: true,
+          isPage: true
+        }
+      })
+      .then(res => {
+        if (abortController.signal.aborted) return
+        const list = getListFromRes(res)
+        const total = getTotalFromRes(res, list.length)
+        setChatListByStatus(prev => ({ ...prev, all: list }))
+        setTotalElementsByStatus(prev => ({ ...prev, all: total }))
+        setPageByStatus(prev => ({ ...prev, all: 1 }))
+        setHasMoreByStatus(prev => ({ ...prev, all: list.length < total }))
+      })
+      .catch(err => {
+        if (!abortController.signal.aborted) setErrorByStatus(prev => ({ ...prev, all: err }))
+      })
+      .finally(() => {
+        if (!abortController.signal.aborted) setLoadingByStatus(prev => ({ ...prev, all: false }))
+      })
+    return () => abortController.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    brandIds.join(','),
+    formatDateToYYYYMMDD(startDateRange),
+    formatDateToYYYYMMDD(endDateRange),
+    Array.isArray(filterSelectValue) ? filterSelectValue.join(',') : '',
+    searchFilterSelectValue,
+    searchValue ?? ''
+  ])
 
   // — Effect: Navbar 상담 시작 → WAITING → ACTIVE 낙관적 업데이트 —
   useEffect(() => {

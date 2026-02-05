@@ -20,6 +20,8 @@ export default function ChatConsultationDeskPage() {
   const [takeOverChatRoomId, setTakeOverChatRoomId] = useState(null)
   const [leftMenuRefreshTrigger, setLeftMenuRefreshTrigger] = useState(0)
   const [roomDetailRefreshTrigger, setRoomDetailRefreshTrigger] = useState(0)
+  /** LeftMenu에서 채팅 선택 시 해당 탭 값 (전체 탭이면 ChatInputField 미노출) */
+  const [selectedFromTabValue, setSelectedFromTabValue] = useState(null)
   const {
     optimisticChatStartRoomId,
     selectedChatRoomId,
@@ -52,6 +54,13 @@ export default function ChatConsultationDeskPage() {
   //* Navbar 대기열 클릭: 채팅만 선택하고 ChatSection에 보여줌 (pick은 하지 않음)
   const handleWaitingChatSelect = useCallback(chatRoomId => {
     setSelectedChatRoomId(chatRoomId)
+    setSelectedFromTabValue('WAITING')
+  }, [])
+
+  //* LeftMenu에서 채팅 카드 클릭 시 선택 + 탭 값 저장
+  const handleSelectChatRoom = useCallback((chatRoomId, tabValue) => {
+    setSelectedChatRoomId(chatRoomId)
+    setSelectedFromTabValue(tabValue ?? null)
   }, [])
 
   //* 상담 시작하기 버튼 클릭: pickChatRoom 호출 후 상담중으로 전환
@@ -70,6 +79,7 @@ export default function ChatConsultationDeskPage() {
               prev.filter(c => c.chatRoomId != null && String(c.chatRoomId) !== String(chatRoomId))
             )
             selectRoom()
+            setSelectedFromTabValue('ACTIVE')
             setLeftMenuRefreshTrigger(t => t + 1)
             setRoomDetailRefreshTrigger(t => t + 1)
           })
@@ -145,7 +155,7 @@ export default function ChatConsultationDeskPage() {
               selectedChatRoomId={selectedChatRoomId}
               optimisticChatStartRoomId={optimisticChatStartRoomId}
               onOptimisticChatStartApplied={handleOptimisticChatStartApplied}
-              onSelectChatRoom={setSelectedChatRoomId}
+              onSelectChatRoom={handleSelectChatRoom}
               closedChatRoomId={closedChatRoomId}
               onClosedChatRoomHandled={() => setClosedChatRoomId(null)}
               onChatRoomClosedFromCard={id => setClosedChatRoomId(id)}
@@ -172,6 +182,7 @@ export default function ChatConsultationDeskPage() {
                 isWaitingRoom={waitingChats.some(
                   c => c.chatRoomId != null && String(c.chatRoomId) === String(selectedChatRoomId)
                 )}
+                selectedFromTabValue={selectedFromTabValue}
                 onStartConsult={handleConfirmStartConsult}
                 roomDetailRefreshTrigger={roomDetailRefreshTrigger}
               />

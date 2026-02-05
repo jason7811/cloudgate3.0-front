@@ -72,9 +72,17 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
   const avatarText = brandName?.charAt(0)
   const channelIcon = getChannelIcon(cardData.channelName)
 
-  // 상태값에 따른 Chip 스타일 설정
+  // 상태값에 따른 Chip 스타일 설정 (할당 / 대기중 분리)
   const getStatusChipStyle = statusLabel => {
     const statusMap = {
+      할당: {
+        backgroundColor: 'secondary.main',
+        color: 'common.white'
+      },
+      대기중: {
+        backgroundColor: 'text.lighterOpacity',
+        color: 'text.secondary'
+      },
       상담중: {
         backgroundColor: 'primary.main',
         color: 'common.white'
@@ -94,10 +102,6 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
       이관: {
         backgroundColor: 'primary.lightOpacity',
         color: 'primary.main'
-      },
-      대기중: {
-        backgroundColor: 'text.lighterOpacity',
-        color: 'text.secondary'
       }
     }
     return (
@@ -108,8 +112,7 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
     )
   }
 
-  // 상태에 따라 표시 (할당은 대기중으로 표시, 상담중, 보류중, 후처리, 완료, 이관, 대기중)
-  const displayStatus = status === '할당' ? '대기중' : status
+  const displayStatus = status
   const displayStatusChipStyle = getStatusChipStyle(displayStatus)
 
   // 메뉴 열기/닫기 핸들러

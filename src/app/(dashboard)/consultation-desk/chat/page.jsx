@@ -15,7 +15,7 @@ import { useChatEvents } from '@/app/(dashboard)/consultation-desk/chat/_compone
 export default function ChatConsultationDeskPage() {
   const [rightMenuWidth, setRightMenuWidth] = useState(425)
   const isResizing = useRef(false)
-  const agentId = useSelector(state => state.userInfo?.info?.id)
+  const agentId = useSelector(state => state.userInfo?.info?.agentId)
   const [waitingChats, setWaitingChats] = useState([])
   const {
     optimisticChatStartRoomId,
@@ -49,7 +49,10 @@ export default function ChatConsultationDeskPage() {
   //* 대기열에서 대기 중인 채팅 클릭 핸들러
   const handleChatStart = useCallback(
     chatRoomId => {
-      // pickChatRoom API 호출
+      const selectRoom = () => {
+        setOptimisticChatStartRoomId(chatRoomId)
+        setSelectedChatRoomId(chatRoomId)
+      }
       if (agentId != null && chatRoomId != null) {
         api
           .board()
@@ -58,11 +61,13 @@ export default function ChatConsultationDeskPage() {
             setWaitingChats(prev =>
               prev.filter(chat => chat.chatRoomId != null && String(chat.chatRoomId) !== String(chatRoomId))
             )
+            // pick 완료 후 채팅방 선택 → getChatRoomDetail 호출 시 서버에 이미 agent 배정 반영됨 (첫 요청에 data.agent 채워짐)
+            selectRoom()
           })
           .catch(() => {})
+      } else {
+        selectRoom()
       }
-      setOptimisticChatStartRoomId(chatRoomId) // LeftMenu의 훅이 이 상태값을 받아서 탭 카운트 처리 (WAITING -> ACTIVE) 낙관적 업데이트
-      setSelectedChatRoomId(chatRoomId) // ChatSection의 훅이 이 상태값을 받아서 채팅방 상세 조회 요청
     },
     [agentId]
   )

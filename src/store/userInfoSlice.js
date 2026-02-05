@@ -4,6 +4,7 @@ import { createSlice } from '@reduxjs/toolkit'
 // 빈 사용자 정보 템플릿
 const emptyUser = {
   id: null,
+  agentId: null,
   user_name: '',
   display_name: '',
   email: '',

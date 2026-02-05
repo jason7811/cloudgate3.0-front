@@ -17,7 +17,7 @@ const SPRITE_IMAGE_URL = '/images/illustrations/img_sprite01.png'
 const KAKAO_TALK_CHANNELS = ['KAKAO_TALK', 'KAKAO_COUNSEL', 'KAKAO']
 
 /** 보류중 상태일 때는 재개(play), 아니면 보류(pause) 아이콘/동작 */
-const ChatInputField = ({ chatRoomId, channelName = '', status = '', onHoldSuccess }) => {
+const ChatInputField = ({ chatRoomId, brandId, channelName = '', status = '', onHoldSuccess }) => {
   const [message, setMessage] = useState('')
   const isHold = status === 'HOLD'
   const { openPauseAlert, openResumeAlert, handleConfirm, alertOpen, alertMessage, closeAlert } = useCounselHoldToggle({
@@ -210,7 +210,12 @@ const ChatInputField = ({ chatRoomId, channelName = '', status = '', onHoldSucce
         callbackAlertEvent={handleConfirm}
       />
 
-      <FileSendDialog isOpen={isFileSendDialogOpen} onClose={() => setIsFileSendDialogOpen(false)} />
+      <FileSendDialog
+        isOpen={isFileSendDialogOpen}
+        onClose={() => setIsFileSendDialogOpen(false)}
+        brandId={brandId}
+        chatRoomId={chatRoomId}
+      />
     </Card>
   )
 }

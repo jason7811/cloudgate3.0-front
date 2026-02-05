@@ -90,6 +90,7 @@ function ChatSection({
         <Box sx={{ flexShrink: 0, p: 4, pt: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <ChatInputField
             chatRoomId={chatRoomId}
+            brandId={roomDetail?.brand?.id}
             channelName={effectiveChannelName}
             status={effectiveStatus}
             onHoldSuccess={() => {

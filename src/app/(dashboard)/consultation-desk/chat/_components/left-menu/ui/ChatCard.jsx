@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useSelector } from 'react-redux'
 import { Box, useTheme } from '@mui/material'
 import Typography from '@mui/material/Typography'
 import Avatar from '@core/components/mui/Avatar'
@@ -20,6 +21,7 @@ import { AlertTwc } from '@/components/dialog/AlertTwc'
 
 const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }) => {
   const theme = useTheme()
+  const currentAgentId = useSelector(state => state.userInfo?.info?.agentId)
   const [anchorEl, setAnchorEl] = useState(null)
   const open = Boolean(anchorEl)
   const chatRoomId = data?.id ?? data?.chatRoomId ?? null
@@ -49,9 +51,21 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
   const rawMessage = cardData.previewText || cardData.message || '메시지가 없습니다.'
   const previewMedia = getPreviewMediaType(rawMessage, cardData.lastMessageType)
   const messageSegments = getDisplayMessageSegments(rawMessage)
-  const consultant = cardData.agentName || cardData.consultant || ''
   const timestamp = cardData.lastMessageTime || cardData.requestTime || cardData.timestamp || ''
   const status = cardData.statusLabel || cardData.status || '대기중'
+
+  const currentId = currentAgentId != null ? String(currentAgentId) : null
+  const isTakeOverReceived = status === '이관' && currentId && String(cardData.takeOverToAgentId) === currentId
+  const isTakeOverSent = status === '이관' && currentId && String(cardData.takeOverFromAgentId) === currentId
+
+  const consultantLabel = isTakeOverReceived ? '(From)' : isTakeOverSent ? '(To)' : '(상담사)'
+  const consultant =
+    (isTakeOverReceived && cardData.takeOverFromName) ||
+    (isTakeOverSent && cardData.takeOverToName) ||
+    cardData.agentName ||
+    cardData.consultant ||
+    ''
+
   const hasNotification = cardData.hasNewMessage || cardData.hasNotification || false
   const { hasAlert, alertColor } = getRatingAlert(cardData.ratingAverage)
   const avatarUrl = cardData.avatarUrl
@@ -375,11 +389,11 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
                 </Typography>
               </Box>
 
-              {/* 네 번째 줄: 상담원 및 타임스탬프 */}
+              {/* 네 번째 줄: 상담원 및 타임스탬프 (이관: 받은 건 fromName, 보낸 건 toName) */}
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                 {consultant && (
                   <Typography variant='mini' color='text.subtitle'>
-                    (상담사)
+                    {consultantLabel}
                     <Typography component='span' variant='mini' color='text.primary' sx={{ ml: '4px' }}>
                       {consultant}
                     </Typography>

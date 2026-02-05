@@ -63,6 +63,12 @@ export function mapChatToListItem(chat) {
 
     agentName: afterAgent?.name || agent?.name || undefined,
 
+    // 이관 탭: 이관한 사람(from) / 이관 받은 사람(to) → 받은 상담건엔 fromName, 보낸 상담건엔 toName 표시용
+    takeOverFromName: agent?.name,
+    takeOverToName: afterAgent?.name,
+    takeOverFromAgentId: agent?.id,
+    takeOverToAgentId: afterAgent?.id,
+
     hasNewMessage: Boolean(newMessage),
 
     ratingAverage: customer?.ratingAverage,

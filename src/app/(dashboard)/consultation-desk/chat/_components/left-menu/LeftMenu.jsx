@@ -44,7 +44,9 @@ const LeftMenu = ({
   onChatRoomClosedFromCard,
   onChatRoomHoldToggledFromCard,
   holdToggleEvent,
-  onHoldToggleHandled
+  onHoldToggleHandled,
+  takeOverChatRoomId,
+  onTakeOverHandled
 }) => {
   const {
     mapChatToListItem,
@@ -84,7 +86,9 @@ const LeftMenu = ({
     closedChatRoomId,
     holdToggleEvent,
     onClosedChatRoomHandled,
-    onHoldToggleHandled
+    onHoldToggleHandled,
+    takeOverChatRoomId,
+    onTakeOverHandled
   })
 
   // optimisticChatStartRoomId 클리어는 ChatSection에서 처리하지만, LeftMenu는 prop을 받아 유지(동작 동일)

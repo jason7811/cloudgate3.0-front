@@ -137,13 +137,37 @@ const mapAlertBarMessageToStatus = message => {
         customerName: senderName !== '시스템' ? senderName : undefined,
         date: dateOnly
       }
-    case 'TAKE_OVER':
+    case 'TAKE_OVER': {
+      const stripBold = s => (typeof s === 'string' ? s.replace(/<\/?b>/gi, '').trim() : '')
+      let fromName
+      let toName
+      if (message.content) {
+        try {
+          const parsed = typeof message.content === 'string' ? JSON.parse(message.content) : message.content
+          if (parsed && typeof parsed === 'object') {
+            fromName = stripBold(parsed.fromName ?? parsed.from_name ?? '')
+            toName = stripBold(parsed.toName ?? parsed.to_name ?? '')
+          }
+        } catch {
+          // ignore
+        }
+        // content에 fromName/toName 없으면 텍스트에서 추출 시도 (<b> 태그 제거 후)
+        if ((!fromName || !toName) && text) {
+          const textWithoutB = text.replace(/<\/?b>/gi, '')
+          const match = textWithoutB.match(/(.+?)님이\s*(.+?)에게\s*이관했습니다/)
+          if (match) {
+            fromName = fromName || match[1].trim()
+            toName = toName || match[2].trim()
+          }
+        }
+      }
       return {
         type: STATUS_MESSAGE_TYPES.CONSULT_TRANSFER,
-        fromName: undefined,
-        toName: undefined,
+        fromName: fromName || undefined,
+        toName: toName || undefined,
         date: dateOnly
       }
+    }
     case 'AUTO_CLOSE':
       return text.includes('3분')
         ? { type: STATUS_MESSAGE_TYPES.AUTO_END_3MIN }
@@ -250,8 +274,8 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
     )
   }
 
-  //* 말풍선 컨테이너 컴포넌트: sender에 따른 좌측/우측 정렬, 시간 렌더링
-  const Container = ({ children }) => (
+  //* 말풍선 컨테이너 컴포넌트: sender에 따른 좌측/우측 정렬, 시간 렌더링. contentWidth 지정 시 말풍선 가로를 해당 값으로 고정(이미지/동영상용)
+  const Container = ({ children, contentWidth }) => (
     <Box
       sx={{
         display: 'flex',
@@ -266,9 +290,9 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
           backgroundColor: bubbleBg,
           borderRadius: '6px',
           ...(isLeft ? { borderTopLeftRadius: 0 } : { borderTopRightRadius: 0 }),
-          px: '16px',
           py: '10px',
-          maxWidth: '70%'
+          maxWidth: contentWidth != null ? contentWidth : '70%',
+          ...(contentWidth != null ? { width: contentWidth, minWidth: 0, px: 0 } : { px: '16px' })
         }}
       >
         {children}
@@ -347,6 +371,7 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
           // ignore
         }
       }
+      const photoBubbleWidth = 220
       return (
         <Container>
           {url ? (
@@ -357,7 +382,18 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
                 alt='photo'
                 sx={{ width: 220, maxWidth: '100%', borderRadius: '10px', display: 'block' }}
               />
-              <Typography variant='body2' sx={{ color: bubbleTextColor, wordBreak: 'break-word', mt: '10px' }}>
+              <Typography
+                variant='body2'
+                sx={{
+                  color: bubbleTextColor,
+                  wordBreak: 'break-word',
+                  overflowWrap: 'break-word',
+                  mt: '10px',
+                  width: '100%',
+                  maxWidth: photoBubbleWidth,
+                  boxSizing: 'border-box'
+                }}
+              >
                 {url}
               </Typography>
             </>
@@ -379,7 +415,20 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
       )
     }
     case 'VIDEO': {
-      const url = content?.url || content?.fileUrl || content?.path
+      // content: PHOTO와 동일하게 JSON 문자열 또는 객체에서 url 추출
+      let url = content?.url || content?.fileUrl || content?.path
+      if (!url && message.content) {
+        try {
+          const parsed = JSON.parse(message.content)
+          const first = Array.isArray(parsed) ? parsed[0] : parsed
+          if (first && typeof first === 'object') {
+            url = first.url || first.shortUrl || first.fileUrl || first.path
+          }
+        } catch {
+          // ignore
+        }
+      }
+      const videoBubbleWidth = 300
       return (
         <Container>
           {url ? (
@@ -401,17 +450,27 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
                   style={{
                     width: '100%',
                     display: 'block',
-                    verticalAlign: 'middle'
+                    verticalAlign: 'middle',
+                    maxHeight: 400
                   }}
                 >
                   해당 브라우저에서 동영상을 재생할 수 없습니다.
                 </video>
               </Box>
-              <Box sx={{ width: 300, maxWidth: '100%', mt: '10px' }}>
-                <Typography variant='body2' sx={{ color: bubbleTextColor, wordBreak: 'break-word' }}>
-                  {url}
-                </Typography>
-              </Box>
+              <Typography
+                variant='body2'
+                sx={{
+                  color: bubbleTextColor,
+                  wordBreak: 'break-word',
+                  overflowWrap: 'break-word',
+                  mt: '10px',
+                  width: '100%',
+                  maxWidth: videoBubbleWidth,
+                  boxSizing: 'border-box'
+                }}
+              >
+                {url}
+              </Typography>
             </>
           ) : (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

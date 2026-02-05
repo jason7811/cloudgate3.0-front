@@ -9,7 +9,8 @@ import Popover from '@mui/material/Popover'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
 import { useCounselHoldToggle } from '../../shared'
 import Tooltip from '@mui/material/Tooltip'
-import { FileSendDialog } from './FileSendDialog'
+import { FileSendDialog } from '../components/FileSendDialog'
+import TransferCounselDialog from '../components/TransferCounselDialog'
 
 const SPRITE_IMAGE_URL = '/images/illustrations/img_sprite01.png'
 
@@ -17,7 +18,15 @@ const SPRITE_IMAGE_URL = '/images/illustrations/img_sprite01.png'
 const KAKAO_TALK_CHANNELS = ['KAKAO_TALK', 'KAKAO_COUNSEL', 'KAKAO']
 
 /** 보류중 상태일 때는 재개(play), 아니면 보류(pause) 아이콘/동작 */
-const ChatInputField = ({ chatRoomId, brandId, channelName = '', status = '', onHoldSuccess }) => {
+const ChatInputField = ({
+  chatRoomId,
+  brandId,
+  channelName = '',
+  status = '',
+  agentId,
+  onTransferSuccess,
+  onHoldSuccess
+}) => {
   const [message, setMessage] = useState('')
   const isHold = status === 'HOLD'
   const { openPauseAlert, openResumeAlert, handleConfirm, alertOpen, alertMessage, closeAlert } = useCounselHoldToggle({
@@ -25,6 +34,8 @@ const ChatInputField = ({ chatRoomId, brandId, channelName = '', status = '', on
     onSuccess: () => onHoldSuccess?.(chatRoomId)
   })
   const [isFileSendDialogOpen, setIsFileSendDialogOpen] = useState(false)
+  const [isTransferCounselDialogOpen, setIsTransferCounselDialogOpen] = useState(false)
+
   const handleCounselPauseClick = () => {
     openPauseAlert()
   }
@@ -35,6 +46,10 @@ const ChatInputField = ({ chatRoomId, brandId, channelName = '', status = '', on
 
   const handleImageSendClick = () => {
     setIsFileSendDialogOpen(true)
+  }
+
+  const handleTransferCounselClick = () => {
+    setIsTransferCounselDialogOpen(true)
   }
 
   return (
@@ -180,6 +195,7 @@ const ChatInputField = ({ chatRoomId, brandId, channelName = '', status = '', on
                   backgroundColor: 'action.hover'
                 }
               }}
+              onClick={handleTransferCounselClick}
             >
               <i className='tabler-arrow-autofit-right' style={{ fontSize: '20px' }} />
             </IconButton>
@@ -219,6 +235,14 @@ const ChatInputField = ({ chatRoomId, brandId, channelName = '', status = '', on
         brandId={brandId}
         chatRoomId={chatRoomId}
         channelName={channelName}
+      />
+      <TransferCounselDialog
+        isOpen={isTransferCounselDialogOpen}
+        onClose={() => setIsTransferCounselDialogOpen(false)}
+        brandId={brandId}
+        chatRoomId={chatRoomId}
+        agentId={agentId}
+        onTransferSuccess={onTransferSuccess}
       />
     </Card>
   )

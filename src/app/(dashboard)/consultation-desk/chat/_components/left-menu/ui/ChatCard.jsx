@@ -8,7 +8,14 @@ import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import Tooltip from '@mui/material/Tooltip'
 import dateFormatters from '@/utils/formatters/dateFormatter'
-import { useCounselEnd, useCounselHoldToggle, getChannelIcon, toDisplayMessage, getRatingAlert } from '../../shared'
+import {
+  useCounselEnd,
+  useCounselHoldToggle,
+  getChannelIcon,
+  getDisplayMessageSegments,
+  getPreviewMediaType,
+  getRatingAlert
+} from '../../shared'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
 
 const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }) => {
@@ -40,7 +47,8 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
   const userName = cardData.customerName || cardData.userName || '고객'
   const category = cardData.categoryName || cardData.category || ''
   const rawMessage = cardData.previewText || cardData.message || '메시지가 없습니다.'
-  const message = toDisplayMessage(rawMessage)
+  const previewMedia = getPreviewMediaType(rawMessage, cardData.lastMessageType)
+  const messageSegments = getDisplayMessageSegments(rawMessage)
   const consultant = cardData.agentName || cardData.consultant || ''
   const timestamp = cardData.lastMessageTime || cardData.requestTime || cardData.timestamp || ''
   const status = cardData.statusLabel || cardData.status || '대기중'
@@ -323,17 +331,47 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
                   </Box>
                 </Box>
 
-                {/* 세 번째 줄: 메시지 미리보기 */}
+                {/* 세 번째 줄: 메시지 미리보기 (이미지/동영상이면 아이콘+라벨) */}
                 <Typography
                   variant='body2'
                   color='text.primary'
                   sx={{
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap'
+                    whiteSpace: 'nowrap',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.5
                   }}
                 >
-                  {message}
+                  {previewMedia?.type === 'image' && (
+                    <>
+                      <i className='tabler-photo' style={{ fontSize: 14, flexShrink: 0 }} />
+                      <span>이미지</span>
+                    </>
+                  )}
+                  {previewMedia?.type === 'video' && (
+                    <>
+                      <i className='tabler-video' style={{ fontSize: 14, flexShrink: 0 }} />
+                      <span>동영상</span>
+                    </>
+                  )}
+                  {!previewMedia &&
+                    messageSegments.map((seg, i) =>
+                      seg.bold ? (
+                        <Typography
+                          component='span'
+                          key={i}
+                          variant='body2'
+                          color='text.primary'
+                          sx={{ fontWeight: 700 }}
+                        >
+                          {seg.text}
+                        </Typography>
+                      ) : (
+                        seg.text
+                      )
+                    )}
                 </Typography>
               </Box>
 

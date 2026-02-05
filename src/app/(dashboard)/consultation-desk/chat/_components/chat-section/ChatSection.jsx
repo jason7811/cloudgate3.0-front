@@ -13,7 +13,9 @@ function ChatSection({
   onOptimisticChatStartApplied,
   onChatRoomClosedFromParent,
   onChatRoomHoldToggledFromParent,
-  holdToggleEvent
+  holdToggleEvent,
+  agentId,
+  onTransferSuccess
 }) {
   const {
     containerRef,
@@ -93,6 +95,8 @@ function ChatSection({
             brandId={roomDetail?.brand?.id}
             channelName={effectiveChannelName}
             status={effectiveStatus}
+            agentId={agentId}
+            onTransferSuccess={onTransferSuccess}
             onHoldSuccess={() => {
               handleHoldSuccess()
               onChatRoomHoldToggledFromParent?.(chatRoomId)

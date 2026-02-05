@@ -49,6 +49,7 @@ export function mapChatToListItem(chat) {
     categoryName: category?.displayName || '분류 없음',
 
     previewText: lastMessageInfo?.content || category?.categoryDescription || '메시지가 없습니다.',
+    lastMessageType: lastMessageInfo?.messageType,
 
     requestTime,
 

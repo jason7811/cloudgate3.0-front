@@ -48,7 +48,9 @@ export function useLeftMenuController({
   closedChatRoomId,
   holdToggleEvent,
   onClosedChatRoomHandled,
-  onHoldToggleHandled
+  onHoldToggleHandled,
+  takeOverChatRoomId,
+  onTakeOverHandled
 }) {
   // — State: 목록·로딩·페이지네이션 —
   const [brandSelectValue, setBrandSelectValue] = useState([])
@@ -291,6 +293,58 @@ export function useLeftMenuController({
     }))
     onClosedChatRoomHandled?.()
   }, [closedChatRoomId, onClosedChatRoomHandled])
+
+  // 상담 이관 성공 시: 해당 상담건을 후처리(SUMMARY_WAITING)로 이동 후 summary WAIT API 재호출
+  useEffect(() => {
+    if (!takeOverChatRoomId || brandIds.length === 0) return
+    const chatRoomId = takeOverChatRoomId
+    setChatListByStatus(prev => {
+      const activeList = prev.ACTIVE ?? []
+      const chatToMove = activeList.find(
+        chat => chat.chatRoomId != null && String(chat.chatRoomId) === String(chatRoomId)
+      )
+      if (!chatToMove) return prev
+      const updatedChat = { ...chatToMove, status: 'SUMMARY_WAITING' }
+      const newActive = activeList.filter(
+        chat => chat.chatRoomId == null || String(chat.chatRoomId) !== String(chatRoomId)
+      )
+      const newSummaryWaiting = [...(prev.SUMMARY_WAITING ?? []), updatedChat]
+      return {
+        ...prev,
+        ACTIVE: newActive,
+        SUMMARY_WAITING: newSummaryWaiting,
+        all: [
+          ...(prev.ASSIGN ?? []),
+          ...newActive,
+          ...(prev.HOLD ?? []),
+          ...newSummaryWaiting,
+          ...(prev.COMPLETED ?? []),
+          ...(prev.TAKE_OVER_ROOM ?? []),
+          ...(prev.WAITING ?? [])
+        ]
+      }
+    })
+    setTotalElementsByStatus(prev => ({
+      ...prev,
+      ACTIVE: Math.max(0, (prev.ACTIVE ?? 0) - 1),
+      SUMMARY_WAITING: (prev.SUMMARY_WAITING ?? 0) + 1
+    }))
+    const brandIdsStr = brandIds.join(',')
+    api
+      .chatRoomList()
+      .getSummaryChatRoomListByStatus({
+        sendData: { brandIds: brandIdsStr, page: 1, size: PAGE_SIZE, status: 'WAIT' }
+      })
+      .then(res => {
+        const list = getListFromRes(res, true)
+        setChatListByStatus(prev => ({ ...prev, SUMMARY_WAITING: list }))
+        setTotalElementsByStatus(prev => ({ ...prev, SUMMARY_WAITING: getTotalFromRes(res, list.length) }))
+      })
+      .catch(() => {})
+      .finally(() => {
+        onTakeOverHandled?.()
+      })
+  }, [takeOverChatRoomId, brandIds.join(','), onTakeOverHandled])
 
   // 상담 보류/재개 토글 시 낙관적 업데이트: ACTIVE ↔ HOLD (StatusTabBox 카운트 반영)
   useEffect(() => {

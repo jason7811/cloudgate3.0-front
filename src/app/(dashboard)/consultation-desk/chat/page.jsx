@@ -17,6 +17,7 @@ export default function ChatConsultationDeskPage() {
   const isResizing = useRef(false)
   const agentId = useSelector(state => state.userInfo?.info?.agentId)
   const [waitingChats, setWaitingChats] = useState([])
+  const [takeOverChatRoomId, setTakeOverChatRoomId] = useState(null)
   const {
     optimisticChatStartRoomId,
     selectedChatRoomId,
@@ -143,6 +144,8 @@ export default function ChatConsultationDeskPage() {
               onChatRoomHoldToggledFromCard={handleHoldToggled}
               holdToggleEvent={holdToggleEvent}
               onHoldToggleHandled={handleHoldToggleHandled}
+              takeOverChatRoomId={takeOverChatRoomId}
+              onTakeOverHandled={() => setTakeOverChatRoomId(null)}
             />
           </Grid>
 
@@ -155,6 +158,8 @@ export default function ChatConsultationDeskPage() {
                 onChatRoomClosedFromParent={() => setClosedChatRoomId(selectedChatRoomId)}
                 onChatRoomHoldToggledFromParent={handleHoldToggled}
                 holdToggleEvent={holdToggleEvent}
+                agentId={agentId}
+                onTransferSuccess={setTakeOverChatRoomId}
               />
             </Grid>
 

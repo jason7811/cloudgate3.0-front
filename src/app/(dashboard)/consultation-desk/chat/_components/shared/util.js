@@ -1,9 +1,9 @@
 /**
- * API 메시지 content(JSON 문자열 또는 객체) → 표시용 텍스트
+ * raw에서 표시용 텍스트 추출 (toDisplayMessage와 동일한 추출 로직)
  * @param {string|object} raw - '{"text":"..."}' 또는 { text: "..." }
  * @returns {string}
  */
-export const toDisplayMessage = raw => {
+const getDisplayText = raw => {
   if (typeof raw === 'string') {
     try {
       const parsed = JSON.parse(raw)
@@ -15,6 +15,75 @@ export const toDisplayMessage = raw => {
   }
   if (typeof raw === 'object' && raw !== null && 'text' in raw) return String(raw.text)
   return String(raw ?? '')
+}
+
+/**
+ * API 메시지 content(JSON 문자열 또는 객체) → 표시용 텍스트. <b> 태그는 제거하고 볼드 처리할 수 있도록 세그먼트로 반환.
+ * @param {string|object} raw - '{"text":"..."}' 또는 { text: "..." }
+ * @returns {string} - <b> 제거된 평문 (하위 호환용). 볼드가 필요하면 getDisplayMessageSegments 사용.
+ */
+export const toDisplayMessage = raw => {
+  const text = getDisplayText(raw)
+  return text.replace(/<\/?b>/gi, '').trim()
+}
+
+/**
+ * 표시용 텍스트를 <b> 구간별로 쪼갠 세그먼트 배열. 볼드 렌더링용.
+ * @param {string|object} raw - '{"text":"..."}' 또는 { text: "..." }
+ * @returns {{ text: string, bold: boolean }[]}
+ */
+export const getDisplayMessageSegments = raw => {
+  const text = getDisplayText(raw)
+  if (!text) return []
+  const segments = []
+  const re = /<b>(.*?)<\/b>/gi
+  let lastIndex = 0
+  let m
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > lastIndex) {
+      const plain = text.slice(lastIndex, m.index).replace(/<\/?b>/gi, '')
+      if (plain) segments.push({ text: plain, bold: false })
+    }
+    if (m[1]) segments.push({ text: m[1], bold: true })
+    lastIndex = m.index + m[0].length
+  }
+  const tail = text.slice(lastIndex).replace(/<\/?b>/gi, '')
+  if (tail) segments.push({ text: tail, bold: false })
+  if (segments.length === 0 && text) segments.push({ text: text.replace(/<\/?b>/gi, ''), bold: false })
+  return segments
+}
+
+const IMAGE_EXT = /\.(jpe?g|png|gif)(\?|$)/i
+const VIDEO_EXT = /\.(mp4|mov)(\?|$)/i
+
+/**
+ * 마지막 메시지가 이미지/동영상 URL JSON인 경우 미리보기 표시용 타입 반환.
+ * @param {string|object} raw - lastMessageInfo.content (JSON 문자열 또는 객체)
+ * @param {string} [messageType] - lastMessageInfo.messageType ('PHOTO' | 'VIDEO' 등)
+ * @returns {{ type: 'image' } | { type: 'video' } | null} - null이면 일반 텍스트로 표시
+ */
+export const getPreviewMediaType = (raw, messageType) => {
+  if (messageType === 'PHOTO') return { type: 'image' }
+  if (messageType === 'VIDEO') return { type: 'video' }
+  let parsed
+  if (typeof raw === 'string') {
+    try {
+      parsed = JSON.parse(raw)
+    } catch {
+      return null
+    }
+  } else if (raw && typeof raw === 'object') {
+    parsed = raw
+  } else {
+    return null
+  }
+  if (!parsed || typeof parsed !== 'object') return null
+  const url = parsed.url || parsed.shortUrl || ''
+  const urlStr = String(url)
+  if (!urlStr || !urlStr.startsWith('http')) return null
+  if (VIDEO_EXT.test(urlStr)) return { type: 'video' }
+  if (IMAGE_EXT.test(urlStr)) return { type: 'image' }
+  return null
 }
 
 /**

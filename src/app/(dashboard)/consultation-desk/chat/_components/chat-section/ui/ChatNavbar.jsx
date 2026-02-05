@@ -8,8 +8,14 @@ import Tooltip from '@mui/material/Tooltip'
 import { useRef, useState, useEffect } from 'react'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
-import { getChannelIcon, useCounselEnd, CounselExitSurveyDialog, mapStatusToLabel, STATUS_COLOR_MAP } from '../../shared'
-import AssignAgentDialog from './AssignAgentDialog'
+import {
+  getChannelIcon,
+  useCounselEnd,
+  CounselExitSurveyDialog,
+  mapStatusToLabel,
+  STATUS_COLOR_MAP
+} from '../../shared'
+import AssignAgentDialog from '../components/AssignAgentDialog'
 import api from '@/api/deskApi'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
 

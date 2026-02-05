@@ -25,7 +25,31 @@ import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'
 // 상수
 // ---------------------------------------------------------------------------
 const DEFAULT_VALUES = { imageDescription: '' }
-const MAX_IMMEDIATE_IMAGES = 10
+const MAX_FILES = 10
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024 // 5MB
+const MAX_VIDEO_SIZE = 20 * 1024 * 1024 // 20MB
+const MAX_TOTAL_SIZE = 200 * 1024 * 1024 // 200MB
+const ALLOWED_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif']
+const ALLOWED_VIDEO_EXTENSIONS = ['mp4', 'mov']
+/** 네이버톡톡, 카카오톡 상담톡은 동영상 업로드 불가 */
+const CHANNELS_NO_VIDEO = ['NAVER_TALK', 'KAKAO_TALK', 'KAKAO_COUNSEL', 'NAVER']
+
+const getFileExtension = file => {
+  const name = file.name ?? ''
+  const i = name.lastIndexOf('.')
+  return i < 0 ? '' : name.slice(i + 1).toLowerCase()
+}
+
+const isAllowedImage = file => {
+  const ext = getFileExtension(file)
+  return file.type.startsWith('image/') && ALLOWED_IMAGE_EXTENSIONS.includes(ext)
+}
+
+const isAllowedVideo = file => {
+  const ext = getFileExtension(file)
+  return file.type.startsWith('video/') && ALLOWED_VIDEO_EXTENSIONS.includes(ext)
+}
+
 const IMAGE_TEMPLATE_PARAMS = {
   types: 'IMAGE',
   searchData: '',
@@ -59,8 +83,8 @@ const getTemplateListFromRes = res => {
   return Array.isArray(list) ? list : []
 }
 
-// 미리보기 이미지 제거
-const revokePreviews = list => list.forEach(({ preview }) => URL.revokeObjectURL(preview))
+// 미리보기 URL 해제 (동영상은 preview 없음)
+const revokePreviews = list => list.forEach(({ preview }) => preview && URL.revokeObjectURL(preview))
 
 // 템플릿 목록 정규화
 const normalizeTemplates = rawList =>
@@ -140,8 +164,8 @@ const TemplateItemBox = ({ template, selected, onClick }) => (
   </Box>
 )
 
-//* 즉시 보내기 썸네일
-const ImmediateUploadedThumbnail = ({ file, preview, onRemove }) => (
+//* 즉시 보내기 썸네일 (이미지/동영상)
+const ImmediateUploadedThumbnail = ({ file, preview, isVideo, onRemove }) => (
   <Box
     sx={{
       position: 'relative',
@@ -153,12 +177,31 @@ const ImmediateUploadedThumbnail = ({ file, preview, onRemove }) => (
       backgroundColor: 'secondary.lightOpacity'
     }}
   >
-    <Box
-      component='img'
-      src={preview}
-      alt={file.name}
-      sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-    />
+    {isVideo ? (
+      <Box
+        sx={{
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: 'text.secondary'
+        }}
+      >
+        <i className='tabler-video' style={{ fontSize: 32 }} />
+        <Typography variant='caption' sx={{ mt: 0.5, px: 1 }} noWrap>
+          {file.name}
+        </Typography>
+      </Box>
+    ) : (
+      <Box
+        component='img'
+        src={preview}
+        alt={file.name}
+        sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+      />
+    )}
     <IconButton
       size='small'
       onClick={onRemove}
@@ -179,7 +222,7 @@ const ImmediateUploadedThumbnail = ({ file, preview, onRemove }) => (
 // ---------------------------------------------------------------------------
 // 메인 컴포넌트
 // ---------------------------------------------------------------------------
-export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
+export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId, channelName = '' }) => {
   const agentId = useSelector(state => state.userInfo?.info?.agentId)
   const loginId = useSelector(state => state.userInfo?.info?.loginId ?? state.userInfo?.info?.id ?? '')
   const [tabValue, setTabValue] = useState('immediate')
@@ -192,6 +235,9 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
   const fileInputRef = useRef(null)
   const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert()
   const { handleSubmit, reset } = useForm({ defaultValues: DEFAULT_VALUES })
+
+  const allowVideo = !CHANNELS_NO_VIDEO.includes(channelName)
+  console.log('channelName', channelName)
 
   const resetDialogState = () => {
     reset(DEFAULT_VALUES)
@@ -236,26 +282,81 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
     onClose()
   }
 
-  //* 즉시 보내기 파일 변경 핸들러
+  //* 즉시 보내기 파일 변경 핸들러 (알림 우선순위: 1. 최대 개수 2. 확장자 3. 용량)
   const handleImmediateFileChange = e => {
     const files = e.target.files
     if (!files?.length) return
+
+    const fileList = Array.from(files)
     const currentCount = uploadedFiles.length
-    if (currentCount >= MAX_IMMEDIATE_IMAGES) {
+    const currentTotalSize = uploadedFiles.reduce((sum, { file }) => sum + (file?.size ?? 0), 0)
+
+    // 1. 최대 개수
+    if (currentCount >= MAX_FILES) {
       showAlert({
-        title: '이미지 업로드 제한',
-        message: `이미지는 최대 ${MAX_IMMEDIATE_IMAGES}개까지 업로드할 수 있습니다.`
+        title: '업로드 제한',
+        message: `사진과 동영상은 합쳐서 최대 ${MAX_FILES}개까지 업로드할 수 있습니다.`
       })
       e.target.value = ''
       return
     }
-    const imageFiles = Array.from(files).filter(f => f.type.startsWith('image/'))
-    const remaining = MAX_IMMEDIATE_IMAGES - currentCount
-    const toAdd = imageFiles.slice(0, remaining)
-    if (imageFiles.length > remaining) {
-      showAlert({ message: '최대 개수 10개를 초과하였습니다.' })
+    const remaining = MAX_FILES - currentCount
+    if (fileList.length > remaining) {
+      showAlert({
+        message: `최대 개수 ${MAX_FILES}개를 초과하였습니다.`
+      })
+      e.target.value = ''
+      return
     }
-    setUploadedFiles(prev => [...prev, ...toAdd.map(file => ({ file, preview: URL.createObjectURL(file) }))])
+
+    const allowedImage = f => isAllowedImage(f)
+    const allowedVideo = f => allowVideo && isAllowedVideo(f)
+    const allowedFile = f => allowedImage(f) || allowedVideo(f)
+    const toProcess = fileList.filter(allowedFile)
+    const rejected = fileList.filter(f => !allowedFile(f))
+
+    // 2. 확장자 (지원하지 않는 파일 또는 채널에서 동영상 불가)
+    if (rejected.length > 0) {
+      const fileName = rejected[0]?.name ?? '선택한 파일'
+      showAlert({
+        message: `파일 형식 또는 파일 확장자명이 잘못되어\n'${fileName}'\n파일을 열 수 없습니다.`
+      })
+
+      e.target.value = ''
+      return
+    }
+
+    // 3. 용량 (개별 파일 + 전체 200MB)
+    const added = []
+    let addedSize = 0
+    for (let i = 0; i < toProcess.length; i++) {
+      const file = toProcess[i]
+      const isVideo = isAllowedVideo(file)
+      const maxSize = isVideo ? MAX_VIDEO_SIZE : MAX_IMAGE_SIZE
+      if (file.size > maxSize) {
+        showAlert({
+          message: isVideo
+            ? `'${file.name}'
+            비디오 파일 최대 옹량 20MB를 초과하였습니다.`
+            : `'${file.name}'
+            이미지 파일 최대 용량 5MB를 초과하였습니다.`
+        })
+        e.target.value = ''
+        return
+      }
+      const wouldBeTotal = currentTotalSize + addedSize + file.size
+      if (wouldBeTotal > MAX_TOTAL_SIZE) {
+        showAlert({
+          message: `이미지 및 동영상 업로드 시 총용량은 최대 200MB까지 가능합니다.\n파일 크기를 확인 후 업로드해 주세요.`
+        })
+        e.target.value = ''
+        return
+      }
+      added.push({ file, preview: isVideo ? '' : URL.createObjectURL(file), isVideo })
+      addedSize += file.size
+    }
+
+    setUploadedFiles(prev => [...prev, ...added])
     e.target.value = ''
   }
 
@@ -263,7 +364,7 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
   const removeUploadedFile = index => {
     setUploadedFiles(prev => {
       const next = [...prev]
-      URL.revokeObjectURL(next[index].preview)
+      if (next[index].preview) URL.revokeObjectURL(next[index].preview)
       next.splice(index, 1)
       return next
     })
@@ -334,7 +435,12 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
     : templateList
 
   //* 전송 가능 여부
-  const canSubmit = tabValue === 'template' ? !!selectedTemplate : uploadedFiles.length > 0
+  const canSubmit =
+    tabValue === 'template'
+      ? !!selectedTemplate
+      : uploadedFiles.length > 0 && tabValue === 'immediate'
+        ? uploadedFiles.length > 0
+        : false
 
   return (
     <Dialog open={isOpen} onClose={onClose} fullWidth PaperProps={{ sx: { width: 720, maxWidth: 720 } }}>
@@ -370,7 +476,11 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
                     <input
                       ref={fileInputRef}
                       type='file'
-                      accept='image/*'
+                      accept={
+                        allowVideo
+                          ? 'image/jpeg,image/jpg,image/png,image/gif,video/mp4,video/quicktime'
+                          : 'image/jpeg,image/jpg,image/png,image/gif'
+                      }
                       multiple
                       style={{ display: 'none' }}
                       onChange={handleImmediateFileChange}
@@ -384,14 +494,15 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
                           onClick={() => fileInputRef.current?.click()}
                           startIcon={<i className='tabler-photo' style={{ fontSize: 14 }} />}
                         >
-                          이미지 등록
+                          {allowVideo ? '이미지/동영상 등록' : '이미지 등록'}
                         </Button>
                         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                           <Typography variant='body2' color='text.secondary' textAlign='center'>
-                            1회 업로드 가능 이미지 10개 (개별 파일 용량 : 5MB)
+                            1회 업로드 가능 이미지+동영상 {MAX_FILES}개 (개별 파일 용량: 이미지 5MB / 동영상 20MB)
                           </Typography>
                           <Typography variant='body2' color='text.secondary' textAlign='center'>
-                            업로드 가능 확장자명 : JPG, PNG, GIF
+                            업로드 가능 확장자명: JPG, PNG, GIF
+                            {allowVideo ? ', MP4, MOV' : ''}
                           </Typography>
                         </Box>
                       </Box>
@@ -400,9 +511,10 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
                         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '15px', alignItems: 'flex-start' }}>
                           {uploadedFiles.map((item, index) => (
                             <ImmediateUploadedThumbnail
-                              key={item.preview}
+                              key={`${item.file.name}-${index}`}
                               file={item.file}
                               preview={item.preview}
+                              isVideo={item.isVideo}
                               onRemove={() => removeUploadedFile(index)}
                             />
                           ))}
@@ -414,9 +526,9 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId }) => {
                             size='small'
                             onClick={() => fileInputRef.current?.click()}
                             startIcon={<i className='tabler-plus' style={{ fontSize: 14 }} />}
-                            disabled={uploadedFiles.length >= MAX_IMMEDIATE_IMAGES}
+                            disabled={uploadedFiles.length >= MAX_FILES}
                           >
-                            이미지 추가
+                            {allowVideo ? '사진·동영상 추가' : '이미지 추가'}
                           </Button>
                         </Box>
                       </Grid>

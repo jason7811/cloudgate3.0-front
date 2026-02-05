@@ -155,32 +155,35 @@ const ChatInputField = ({ chatRoomId, brandId, channelName = '', status = '', on
             <i className='tabler-file-ai' style={{ fontSize: '20px' }} />
           </IconButton>{' '}
           <Divider orientation='vertical' flexItem sx={{ height: '24px', mx: '4px' }} />
-          <IconButton
-            size='small'
-            sx={{
-              color: 'text.secondary',
-              padding: '1px',
-              '&:hover': {
-                backgroundColor: 'action.hover'
-              }
-            }}
-            onClick={isHold ? handleResumeCounselClick : handleCounselPauseClick}
-            title={isHold ? '상담 재개' : '상담 보류'}
-          >
-            <i className={isHold ? 'tabler-player-play' : 'tabler-player-pause'} style={{ fontSize: '20px' }} />
-          </IconButton>
-          <IconButton
-            size='small'
-            sx={{
-              color: 'text.secondary',
-              padding: '1px',
-              '&:hover': {
-                backgroundColor: 'action.hover'
-              }
-            }}
-          >
-            <i className='tabler-arrow-autofit-right' style={{ fontSize: '20px' }} />
-          </IconButton>
+          <Tooltip title={isHold ? '상담 재개' : '상담 보류'} arrow>
+            <IconButton
+              size='small'
+              sx={{
+                color: 'text.secondary',
+                padding: '1px',
+                '&:hover': {
+                  backgroundColor: 'action.hover'
+                }
+              }}
+              onClick={isHold ? handleResumeCounselClick : handleCounselPauseClick}
+            >
+              <i className={isHold ? 'tabler-player-play' : 'tabler-player-pause'} style={{ fontSize: '20px' }} />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title='상담 이관' arrow>
+            <IconButton
+              size='small'
+              sx={{
+                color: 'text.secondary',
+                padding: '1px',
+                '&:hover': {
+                  backgroundColor: 'action.hover'
+                }
+              }}
+            >
+              <i className='tabler-arrow-autofit-right' style={{ fontSize: '20px' }} />
+            </IconButton>
+          </Tooltip>
         </Box>
 
         {/* 오른쪽 아이콘 그룹 */}
@@ -215,6 +218,7 @@ const ChatInputField = ({ chatRoomId, brandId, channelName = '', status = '', on
         onClose={() => setIsFileSendDialogOpen(false)}
         brandId={brandId}
         chatRoomId={chatRoomId}
+        channelName={channelName}
       />
     </Card>
   )

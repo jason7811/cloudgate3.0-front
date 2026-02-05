@@ -25,6 +25,9 @@ import InfoBox from '@/@brand/components/InfoBox'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
 import { toastGuide } from '@/utils/toast'
 
+// API
+import api from '@/api/brandApi'
+
 // Constants Imports
 import {
   NAVER_TALK_DIALOG_TITLE,
@@ -37,7 +40,7 @@ import {
 // Validation Imports
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 
-const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
+const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }) => {
   // 연동 해지 다이얼로그 상태
   const [confirmUnlinkDialogOpen, setConfirmUnlinkDialogOpen] = useState(false)
   const [successUnlinkDialogOpen, setSuccessUnlinkDialogOpen] = useState(false)
@@ -45,6 +48,12 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   // 연동 요청 다이얼로그 상태
   const [confirmLinkDialogOpen, setConfirmLinkDialogOpen] = useState(false)
   const [successLinkDialogOpen, setSuccessLinkDialogOpen] = useState(false)
+
+  // 중복 체크 상태/메시지
+  const [checkingDuplicate, setCheckingDuplicate] = useState(false)
+  const [duplicateAlertOpen, setDuplicateAlertOpen] = useState(false)
+  const [duplicateAlertMessage, setDuplicateAlertMessage] = useState('')
+  const [duplicateAlertIsError, setDuplicateAlertIsError] = useState(false)
 
   // 초기값 가져오기 함수 통합
   const getInitialValue = fieldName => {
@@ -84,11 +93,12 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
     }
   }
 
-  // react-hook-form 설정
+  // react-hook-form 설정 (setValue 추가)
   const {
     control,
     handleSubmit,
     reset,
+    setValue,
     watch,
     formState: { errors, isValid }
   } = useForm({
@@ -124,16 +134,75 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   // 연동 상태 텍스트
   const getStatusText = () => {
     if (isLinked) return '연동 완료'
-
+    if (status === 'pending') return '연동 요청 중'
+    if (status === 'rejected') return '반려'
     return '연동 전'
   }
 
   // URL 복사 함수
   const handleCopyUrl = () => {
     const webhookUrl = watch('naverTalkWebhookUrl')
-
     if (webhookUrl) {
       navigator.clipboard.writeText(webhookUrl)
+    }
+  }
+
+  // 중복 체크 핸들러
+  const handleCheckDuplicate = async () => {
+    const id = naverTalkAccountId?.trim()
+    if (!id) return
+
+    if (!brandId) {
+      // 부모에서 brandId가 전달되지 않은 경우
+      setDuplicateAlertMessage('브랜드 정보가 없습니다.')
+      setDuplicateAlertIsError(true)
+      setDuplicateAlertOpen(true)
+      return
+    }
+
+    setCheckingDuplicate(true)
+    try {
+      // API 호출: GET /api/v1/service/brands/{brandId}/naver-talk-id/duplication?naverTalkId={id}
+      const res = await api.channelLinkApi().checkNaverDuplicate({
+        brandId,
+        sendData: { naverTalkId: id }
+      })
+
+      // API wrapper returns axios response, normalize
+      const json = res?.data ?? res
+
+      // 정상 응답: 예시 { brandKey: '1234', webHookUrl: 'https://...'}
+      if (json?.webHookUrl || json?.brandKey) {
+        const webhook = json?.webHookUrl ?? ''
+        if (webhook) setValue('naverTalkWebhookUrl', webhook, { shouldValidate: true })
+        setDuplicateAlertMessage('사용 가능한 아이디입니다.')
+        setDuplicateAlertIsError(false)
+        setDuplicateAlertOpen(true)
+        return
+      }
+
+      // 그 외: 성공 응답이나 포맷이 예상과 다를 때
+      setDuplicateAlertMessage('중복 확인 결과를 가져올 수 없습니다.')
+      setDuplicateAlertIsError(true)
+      setDuplicateAlertOpen(true)
+    } catch (err) {
+      console.log('checkNaverDuplicate failed', err)
+      // 서버가 4xx/5xx로 중복 응답을 보낼 때는 err.response.data에 정보가 있음
+      const serverErrorCode = err?.response?.data?.error?.code
+      const serverErrorMessage = err?.response?.data?.error?.message
+
+      if (serverErrorCode === 'DUPLICATED_NAVER_TALK_ID') {
+        setDuplicateAlertMessage('이미 존재하는 아이디입니다.')
+        setDuplicateAlertIsError(true)
+        setDuplicateAlertOpen(true)
+      } else {
+        const message = serverErrorMessage || '중복 확인 중 오류가 발생했습니다.'
+        setDuplicateAlertMessage(message)
+        setDuplicateAlertIsError(true)
+        setDuplicateAlertOpen(true)
+      }
+    } finally {
+      setCheckingDuplicate(false)
     }
   }
 
@@ -141,7 +210,6 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   const handleDialogClose = (dialogType, buttonName) => {
     if (dialogType === 'confirmUnlink') {
       setConfirmUnlinkDialogOpen(false)
-
       if (buttonName === 'ok') {
         console.log('연동 해지')
         setSuccessUnlinkDialogOpen(true)
@@ -155,7 +223,6 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
       })
     } else if (dialogType === 'confirmLink') {
       setConfirmLinkDialogOpen(false)
-
       if (buttonName === 'ok') {
         console.log('연동 요청')
         setSuccessLinkDialogOpen(true)
@@ -174,18 +241,10 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   // 제출 핸들러
   const onSubmit = data => {
     if (isLinked) {
-      // 연동 완료 상태에서는 바로 닫기
       onClose()
-
       return
     }
-
-    // 연동 전 상태에서는 연동 요청 확인 다이얼로그 표시
     setConfirmLinkDialogOpen(true)
-  }
-
-  const handleCheckDuplicate = () => {
-    console.log('중복 체크')
   }
 
   return (
@@ -215,9 +274,9 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
                           variant='outlined'
                           color='secondary'
                           onClick={handleCheckDuplicate}
-                          disabled={!field.value || field.value.trim() === ''}
+                          disabled={!field.value || field.value.trim() === '' || checkingDuplicate}
                         >
-                          중복 체크
+                          {checkingDuplicate ? '확인 중...' : '중복 체크'}
                         </Button>
                       ) : undefined
                     }
@@ -431,7 +490,16 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
         </DialogActions>
       </Dialog>
 
-      {/* 연동 해지 확인 다이얼로그 */}
+      {/* 중복 체크 결과 알림 */}
+      <AlertTwc
+        message={duplicateAlertMessage}
+        isOpen={duplicateAlertOpen}
+        useCancel={false}
+        setButton={{ name: '확인', color: 'primary' }}
+        callbackAlertEvent={() => setDuplicateAlertOpen(false)}
+      />
+
+      {/* 연동 해지/성공/취소 다이얼로그들 (기존) */}
       <AlertTwc
         title='네이버톡톡 연동을 해지하시겠습니까?'
         message={`톡톡 파트너 센터에서 챗봇 API\n이용 약관 철회를 하셔야 합니다.`}
@@ -440,7 +508,6 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
         callbackAlertEvent={buttonName => handleDialogClose('confirmUnlink', buttonName)}
       />
 
-      {/* 연동 해지 성공 다이얼로그 */}
       <AlertTwc
         message='네이버톡톡 연동이 해지되었습니다.'
         isOpen={successUnlinkDialogOpen}
@@ -448,7 +515,6 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
         callbackAlertEvent={() => handleDialogClose('successUnlink')}
       />
 
-      {/* 연동 요청 확인 다이얼로그 */}
       <AlertTwc
         title='네이버톡톡을 연동합니다.'
         message={`Webhook URL을 네이버톡톡 \n파트너 센터에꼭 등록해 주세요.`}
@@ -458,7 +524,6 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
         callbackAlertEvent={buttonName => handleDialogClose('confirmLink', buttonName)}
       />
 
-      {/* 연동 요청 성공 다이얼로그 */}
       <AlertTwc
         message='네이버톡톡이 연동되었습니다.'
         isOpen={successLinkDialogOpen}

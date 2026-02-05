@@ -429,6 +429,7 @@ function ChannelPageContent() {
               status={modalLinkState.status}
               isLinked={modalLinkState.isLinked}
               channel={openModal.channel}
+              brandId={brandId} // ← 추가
             />
           )
         })()}

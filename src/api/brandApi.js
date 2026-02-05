@@ -100,7 +100,9 @@ const api = {
 
       // 네이버톡톡 - 중복체크 / 연동 신청 / 연동해제
       checkNaverDuplicate: data =>
-        authRequest.get(`/api/channel/naver/${data.brandId}/duplicate-check`, { params: data.sendData }),
+        authRequest.get(`/api/v1/service/brands/${data.brandId}/naver-talk-id/duplication`, {
+          params: data.sendData
+        }),
       requestNaverConnect: data =>
         authRequest.post(`/api/channel/naver/${data.brandId}/connect`, { params: data.sendData }),
       requestNaverDisconnect: data =>

@@ -6,6 +6,7 @@ import ChatNavbar from './ui/ChatNavbar'
 import ChatInputField from './ui/ChatInputField'
 import ChatMessageList from './ui/ChatMessageList'
 import { useChatSectionController } from '../shared'
+import Button from '@mui/material/Button'
 
 function ChatSection({
   chatRoomId,
@@ -15,7 +16,10 @@ function ChatSection({
   onChatRoomHoldToggledFromParent,
   holdToggleEvent,
   agentId,
-  onTransferSuccess
+  onTransferSuccess,
+  isWaitingRoom,
+  onStartConsult,
+  roomDetailRefreshTrigger
 }) {
   const {
     containerRef,
@@ -33,7 +37,8 @@ function ChatSection({
     chatRoomId,
     optimisticChatStartRoomId,
     holdToggleEvent,
-    onOptimisticChatStartApplied
+    onOptimisticChatStartApplied,
+    roomDetailRefreshTrigger
   })
 
   return (
@@ -90,18 +95,37 @@ function ChatSection({
       </Box>
       {chatRoomId && (
         <Box sx={{ flexShrink: 0, p: 4, pt: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <ChatInputField
-            chatRoomId={chatRoomId}
-            brandId={roomDetail?.brand?.id}
-            channelName={effectiveChannelName}
-            status={effectiveStatus}
-            agentId={agentId}
-            onTransferSuccess={onTransferSuccess}
-            onHoldSuccess={() => {
-              handleHoldSuccess()
-              onChatRoomHoldToggledFromParent?.(chatRoomId)
-            }}
-          />
+          {isWaitingRoom ? (
+            <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+              <Button
+                variant='contained'
+                color='success'
+                onClick={() => onStartConsult?.(chatRoomId)}
+                sx={{ width: '100%' }}
+              >
+                상담 시작하기
+              </Button>
+            </Box>
+          ) : effectiveStatus === 'SUMMARY_WAITING' ? (
+            <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+              <Button variant='contained' color='primary' onClick={() => {}} sx={{ width: '100%' }}>
+                상담 기록 입력
+              </Button>
+            </Box>
+          ) : (
+            <ChatInputField
+              chatRoomId={chatRoomId}
+              brandId={roomDetail?.brand?.id}
+              channelName={effectiveChannelName}
+              status={effectiveStatus}
+              agentId={agentId}
+              onTransferSuccess={onTransferSuccess}
+              onHoldSuccess={() => {
+                handleHoldSuccess()
+                onChatRoomHoldToggledFromParent?.(chatRoomId)
+              }}
+            />
+          )}
         </Box>
       )}
     </Card>

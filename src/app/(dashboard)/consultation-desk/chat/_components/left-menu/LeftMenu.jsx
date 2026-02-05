@@ -46,7 +46,8 @@ const LeftMenu = ({
   holdToggleEvent,
   onHoldToggleHandled,
   takeOverChatRoomId,
-  onTakeOverHandled
+  onTakeOverHandled,
+  refreshTrigger
 }) => {
   const {
     mapChatToListItem,
@@ -88,7 +89,8 @@ const LeftMenu = ({
     onClosedChatRoomHandled,
     onHoldToggleHandled,
     takeOverChatRoomId,
-    onTakeOverHandled
+    onTakeOverHandled,
+    refreshTrigger
   })
 
   // optimisticChatStartRoomId 클리어는 ChatSection에서 처리하지만, LeftMenu는 prop을 받아 유지(동작 동일)
@@ -313,7 +315,7 @@ const LeftMenu = ({
                           </Box>
                         ) : (
                           <>
-                            {listForTab.map(chat => {
+                            {listForTab.map((chat, index) => {
                               const chatListItem = mapChatToListItem(chat)
                               const updatedChatListItem = {
                                 ...chatListItem,
@@ -321,7 +323,7 @@ const LeftMenu = ({
                               }
                               return (
                                 <ChatCard
-                                  key={chatListItem.id}
+                                  key={`${tab.value}-${chatListItem.id}-${index}`}
                                   data={updatedChatListItem}
                                   isSelected={
                                     selectedChatRoomId != null && String(selectedChatRoomId) === String(chatListItem.id)

@@ -68,7 +68,7 @@ function Navbar({ waitingChats = [], onChatStart }) {
         }}
       >
         {waitingChats.map((chat, index) => (
-          <Grid key={chat.chatRoomId || index} size='auto' sx={{ flexShrink: 0 }}>
+          <Grid key={`waiting-${chat.chatRoomId ?? index}`} size='auto' sx={{ flexShrink: 0 }}>
             <InputChatCard chatData={chat} onClick={() => onChatStart?.(chat.chatRoomId)} />
           </Grid>
         ))}

@@ -18,6 +18,8 @@ export default function ChatConsultationDeskPage() {
   const agentId = useSelector(state => state.userInfo?.info?.agentId)
   const [waitingChats, setWaitingChats] = useState([])
   const [takeOverChatRoomId, setTakeOverChatRoomId] = useState(null)
+  const [leftMenuRefreshTrigger, setLeftMenuRefreshTrigger] = useState(0)
+  const [roomDetailRefreshTrigger, setRoomDetailRefreshTrigger] = useState(0)
   const {
     optimisticChatStartRoomId,
     selectedChatRoomId,
@@ -47,8 +49,13 @@ export default function ChatConsultationDeskPage() {
       .catch(() => setWaitingChats([]))
   }, [])
 
-  //* 대기열에서 대기 중인 채팅 클릭 핸들러
-  const handleChatStart = useCallback(
+  //* Navbar 대기열 클릭: 채팅만 선택하고 ChatSection에 보여줌 (pick은 하지 않음)
+  const handleWaitingChatSelect = useCallback(chatRoomId => {
+    setSelectedChatRoomId(chatRoomId)
+  }, [])
+
+  //* 상담 시작하기 버튼 클릭: pickChatRoom 호출 후 상담중으로 전환
+  const handleConfirmStartConsult = useCallback(
     chatRoomId => {
       const selectRoom = () => {
         setOptimisticChatStartRoomId(chatRoomId)
@@ -60,10 +67,11 @@ export default function ChatConsultationDeskPage() {
           .pickChatRoom({ sendData: { agentId: Number(agentId), chatRoomId: Number(chatRoomId) } })
           .then(() => {
             setWaitingChats(prev =>
-              prev.filter(chat => chat.chatRoomId != null && String(chat.chatRoomId) !== String(chatRoomId))
+              prev.filter(c => c.chatRoomId != null && String(c.chatRoomId) !== String(chatRoomId))
             )
-            // pick 완료 후 채팅방 선택 → getChatRoomDetail 호출 시 서버에 이미 agent 배정 반영됨 (첫 요청에 data.agent 채워짐)
             selectRoom()
+            setLeftMenuRefreshTrigger(t => t + 1)
+            setRoomDetailRefreshTrigger(t => t + 1)
           })
           .catch(() => {})
       } else {
@@ -128,7 +136,7 @@ export default function ChatConsultationDeskPage() {
         onMouseLeave={handleMouseUp}
       >
         <Grid size={12} sx={{ flexShrink: 0 }}>
-          <Navbar waitingChats={waitingChats} onChatStart={handleChatStart} />
+          <Navbar waitingChats={waitingChats} onChatStart={handleWaitingChatSelect} />
         </Grid>
 
         <Grid container flexDirection='row' size={12} sx={{ flex: 1, minHeight: 0, flexWrap: 'nowrap', gap: '15px' }}>
@@ -146,6 +154,7 @@ export default function ChatConsultationDeskPage() {
               onHoldToggleHandled={handleHoldToggleHandled}
               takeOverChatRoomId={takeOverChatRoomId}
               onTakeOverHandled={() => setTakeOverChatRoomId(null)}
+              refreshTrigger={leftMenuRefreshTrigger}
             />
           </Grid>
 
@@ -160,6 +169,11 @@ export default function ChatConsultationDeskPage() {
                 holdToggleEvent={holdToggleEvent}
                 agentId={agentId}
                 onTransferSuccess={setTakeOverChatRoomId}
+                isWaitingRoom={waitingChats.some(
+                  c => c.chatRoomId != null && String(c.chatRoomId) === String(selectedChatRoomId)
+                )}
+                onStartConsult={handleConfirmStartConsult}
+                roomDetailRefreshTrigger={roomDetailRefreshTrigger}
               />
             </Grid>
 

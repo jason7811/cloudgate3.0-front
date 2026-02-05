@@ -15,6 +15,8 @@ import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
  *                                      ReactNode인 경우 그대로 렌더링
  * @param {string} icon - 아이콘 클래스명 (기본값: 'tabler-mood-empty')
  * @param {string} height - 카드 높이 (기본값: '260px')
+ * @param {string} width - 카드 가로 길이 (기본값: CONTENT_WIDTH). '100%' 전달 시 풀사이즈(컨테이너 전체)
+ * @param {boolean} fullWidth - true이면 min/max 제한 없이 가로 100% (width='100%'와 동일)
  * @param {object} sx - 추가 스타일
  */
 export const NoContentCard = ({
@@ -22,10 +24,13 @@ export const NoContentCard = ({
   icon = 'tabler-mood-empty',
   height = '260px',
   width = CONTENT_WIDTH,
+  fullWidth: fullWidthProp = false,
   children,
   shadow = true,
   sx
 }) => {
+  // width='100%' 또는 fullWidth 전달 시 BaseCard에 fullWidth로 전달 (풀사이즈 적용)
+  const fullWidth = fullWidthProp || width === '100%'
   const defaultMessage = '등록된 데이터가 없습니다.'
 
   // 메시지 렌더링 함수
@@ -44,7 +49,10 @@ export const NoContentCard = ({
   }
 
   return (
-    <BaseCard width={width} sx={{ height: height, boxShadow: shadow ? 'var(--mui-customShadows-md)' : 'none', ...sx }}>
+    <BaseCard
+      fullWidth={fullWidth}
+      sx={{ height: height, boxShadow: shadow ? 'var(--mui-customShadows-md)' : 'none', ...sx }}
+    >
       <BaseCardContent
         sx={{
           height: '100%',

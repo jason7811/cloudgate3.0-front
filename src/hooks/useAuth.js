@@ -9,7 +9,6 @@ import secureLocalStorage from 'react-secure-storage'
 import { jwtDecode } from 'jwt-decode'
 
 import api from '@/api'
-import workplaceApi from '@/api/workplaceApi'
 import { userInfo } from '@/store/userInfoSlice'
 import { authState, setLoading } from '@/store/authStateSlice'
 import { setAgentAuthority } from '@/store/workplaceSlice'
@@ -59,12 +58,15 @@ export const useAuth = () => {
         return
       }
 
-      // 토큰 구조: { sub, details: "{ \"accountId\", \"agentId\", ... }", iss, iat, exp } → details 파싱 후 accountId 사용
+      // 토큰 구조: { sub, details: "{ \"accountId\", \"agentId\", ... }", iss, iat, exp } → details 파싱 후 accountId, agentId 사용
       let accountId = null
+      let agentIdFromToken = null
       try {
         const decoded = jwtDecode(token)
-        const details = typeof decoded.details === 'string' ? JSON.parse(decoded.details || '{}') : decoded.details || {}
+        const details =
+          typeof decoded.details === 'string' ? JSON.parse(decoded.details || '{}') : decoded.details || {}
         accountId = details.accountId
+        agentIdFromToken = details.agentId != null ? details.agentId : undefined
       } catch (e) {
         console.warn('applyLoginResult: token decode/parse 실패 ->', e?.message ?? e)
       }
@@ -76,12 +78,17 @@ export const useAuth = () => {
       }
 
       try {
-        const res = await workplaceApi.accountManagement().getAccount({ accountId })
+        const res = await api.auth().getAccount({ accountId })
         const maybeBody = res?.data ?? res
         const accountData = maybeBody?.data ?? maybeBody
 
         if (accountData) {
-          dispatch(userInfo(accountData))
+          dispatch(
+            userInfo({
+              ...accountData,
+              agentId: agentIdFromToken ?? accountData.agentId ?? null
+            })
+          )
         }
       } catch (e) {
         console.warn('applyLoginResult: getAccount 실패 ->', e?.message ?? e)

@@ -10,14 +10,25 @@ import Navbar from './_components/navbar/Navbar'
 import RightMenu from './_components/right-menu/RightMenu'
 import { commonLayoutClasses } from '@layouts/utils/layoutClasses'
 import api from '@/api/deskApi'
+import { useChatEvents } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
 
 export default function ChatConsultationDeskPage() {
   const [rightMenuWidth, setRightMenuWidth] = useState(425)
   const isResizing = useRef(false)
-  const agentId = useSelector(state => state.userInfo?.info?.id)
+  const agentId = useSelector(state => state.userInfo?.info?.agentId)
   const [waitingChats, setWaitingChats] = useState([])
-  const [optimisticChatStartRoomId, setOptimisticChatStartRoomId] = useState(null)
-  const [selectedChatRoomId, setSelectedChatRoomId] = useState(null)
+  const {
+    optimisticChatStartRoomId,
+    selectedChatRoomId,
+    closedChatRoomId,
+    holdToggleEvent,
+    setOptimisticChatStartRoomId,
+    setSelectedChatRoomId,
+    setClosedChatRoomId,
+    handleHoldToggled,
+    handleHoldToggleHandled,
+    handleOptimisticChatStartApplied
+  } = useChatEvents()
 
   // Navbar용 대기중 채팅 리스트: getWaitingStatus API로 별도 조회 (LeftMenu 전체 탭과 분리)
   useEffect(() => {
@@ -35,10 +46,13 @@ export default function ChatConsultationDeskPage() {
       .catch(() => setWaitingChats([]))
   }, [])
 
+  //* 대기열에서 대기 중인 채팅 클릭 핸들러
   const handleChatStart = useCallback(
     chatRoomId => {
-      setOptimisticChatStartRoomId(chatRoomId)
-      setSelectedChatRoomId(chatRoomId)
+      const selectRoom = () => {
+        setOptimisticChatStartRoomId(chatRoomId)
+        setSelectedChatRoomId(chatRoomId)
+      }
       if (agentId != null && chatRoomId != null) {
         api
           .board()
@@ -47,16 +61,16 @@ export default function ChatConsultationDeskPage() {
             setWaitingChats(prev =>
               prev.filter(chat => chat.chatRoomId != null && String(chat.chatRoomId) !== String(chatRoomId))
             )
+            // pick 완료 후 채팅방 선택 → getChatRoomDetail 호출 시 서버에 이미 agent 배정 반영됨 (첫 요청에 data.agent 채워짐)
+            selectRoom()
           })
           .catch(() => {})
+      } else {
+        selectRoom()
       }
     },
     [agentId]
   )
-
-  const handleOptimisticChatStartApplied = useCallback(() => {
-    setOptimisticChatStartRoomId(null)
-  }, [])
 
   const LEFTMENU_WIDTH = 360 // LeftMenu 너비
   const LEFTMENU_GAP = 15 // LeftMenu와 ChatSection 사이 gap
@@ -119,9 +133,16 @@ export default function ChatConsultationDeskPage() {
         <Grid container flexDirection='row' size={12} sx={{ flex: 1, minHeight: 0, flexWrap: 'nowrap', gap: '15px' }}>
           <Grid sx={{ flexShrink: 0 }}>
             <LeftMenu
+              selectedChatRoomId={selectedChatRoomId}
               optimisticChatStartRoomId={optimisticChatStartRoomId}
               onOptimisticChatStartApplied={handleOptimisticChatStartApplied}
               onSelectChatRoom={setSelectedChatRoomId}
+              closedChatRoomId={closedChatRoomId}
+              onClosedChatRoomHandled={() => setClosedChatRoomId(null)}
+              onChatRoomClosedFromCard={id => setClosedChatRoomId(id)}
+              onChatRoomHoldToggledFromCard={handleHoldToggled}
+              holdToggleEvent={holdToggleEvent}
+              onHoldToggleHandled={handleHoldToggleHandled}
             />
           </Grid>
 
@@ -131,6 +152,9 @@ export default function ChatConsultationDeskPage() {
                 chatRoomId={selectedChatRoomId}
                 optimisticChatStartRoomId={optimisticChatStartRoomId}
                 onOptimisticChatStartApplied={handleOptimisticChatStartApplied}
+                onChatRoomClosedFromParent={() => setClosedChatRoomId(selectedChatRoomId)}
+                onChatRoomHoldToggledFromParent={handleHoldToggled}
+                holdToggleEvent={holdToggleEvent}
               />
             </Grid>
 

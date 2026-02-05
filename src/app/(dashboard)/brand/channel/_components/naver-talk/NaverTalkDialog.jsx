@@ -51,6 +51,7 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }
 
   // 중복 체크 상태/메시지
   const [checkingDuplicate, setCheckingDuplicate] = useState(false)
+  const [duplicateCheckedSuccess, setDuplicateCheckedSuccess] = useState(false)
   const [duplicateAlertOpen, setDuplicateAlertOpen] = useState(false)
   const [duplicateAlertMessage, setDuplicateAlertMessage] = useState('')
   const [duplicateAlertIsError, setDuplicateAlertIsError] = useState(false)
@@ -120,6 +121,9 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }
         naverTalkApiKey: getInitialValue('naverTalkApiKey'),
         naverTalkWebhookUrl: getInitialValue('naverTalkWebhookUrl')
       })
+      // 리셋 시 이전에 success 체크된 상태도 리셋
+      setDuplicateCheckedSuccess(false)
+      setDuplicateAlertOpen(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, channel, isLinked, status, reset])
@@ -178,6 +182,7 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }
         setDuplicateAlertMessage('사용 가능한 아이디입니다.')
         setDuplicateAlertIsError(false)
         setDuplicateAlertOpen(true)
+        setDuplicateCheckedSuccess(true) // 성공 상태: 입력 비활성화
         return
       }
 
@@ -204,6 +209,14 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }
     } finally {
       setCheckingDuplicate(false)
     }
+  }
+
+  // '다시 입력' 동작: 계정 입력 다시 활성화, 값 초기화
+  const handleResetAccountInput = () => {
+    setDuplicateCheckedSuccess(false)
+    setValue('naverTalkAccountId', '', { shouldValidate: true })
+    setValue('naverTalkWebhookUrl', '', { shouldValidate: true })
+    setDuplicateAlertOpen(false)
   }
 
   // 다이얼로그 핸들러 통합
@@ -273,15 +286,20 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }
                         <Button
                           variant='outlined'
                           color='secondary'
-                          onClick={handleCheckDuplicate}
-                          disabled={!field.value || field.value.trim() === '' || checkingDuplicate}
+                          onClick={duplicateCheckedSuccess ? handleResetAccountInput : handleCheckDuplicate}
+                          disabled={
+                            isLinked ||
+                            (duplicateCheckedSuccess
+                              ? false
+                              : !field.value || field.value.trim() === '' || checkingDuplicate)
+                          }
                         >
-                          {checkingDuplicate ? '확인 중...' : '중복 체크'}
+                          {duplicateCheckedSuccess ? '다시 입력' : '중복 체크'}
                         </Button>
                       ) : undefined
                     }
                     InputProps={{
-                      readOnly: isLinked,
+                      readOnly: isLinked || duplicateCheckedSuccess,
                       startAdornment: (
                         <InputAdornment position='start'>
                           <Tooltip

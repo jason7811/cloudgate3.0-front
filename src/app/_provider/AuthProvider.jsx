@@ -10,7 +10,6 @@ import baseApi from '@/api/baseApi'
 import { userInfo } from '@/store/userInfoSlice'
 import { authState, setLoading } from '@/store/authStateSlice'
 import { setAgentAuthority } from '@/store/workplaceSlice'
-import api from '@/api/api'
 
 /**
  * AuthProvider
@@ -45,30 +44,21 @@ export default function AuthProvider({ children }) {
 
           if (!hasUserInfo) {
             let accountData = null
-            let agentIdFromToken = null
             try {
               const decoded = jwtDecode(token)
               const details =
                 typeof decoded?.details === 'string' ? JSON.parse(decoded.details || '{}') : decoded?.details || {}
               const accountId = details.accountId
-              agentIdFromToken = details.agentId != null ? details.agentId : undefined
 
               if (accountId) {
-                const res = await api.auth().getAccount({ accountId })
+                const res = await baseApi.authRequest.get(`/api/v1/accounts/${accountId}`)
                 const maybeBody = res?.data ?? res
                 accountData = maybeBody?.data ?? maybeBody
               }
             } catch (e) {
               console.warn('AuthProvider: getAccount 실패 ->', e?.message ?? e)
             }
-            if (accountData) {
-              dispatch(
-                userInfo({
-                  ...accountData,
-                  agentId: agentIdFromToken ?? accountData.agentId ?? null
-                })
-              )
-            }
+            if (accountData) dispatch(userInfo(accountData))
           }
         } catch (e) {
           console.error('AuthProvider initialization error:', e)

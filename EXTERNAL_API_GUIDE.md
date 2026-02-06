@@ -101,7 +101,7 @@ const result = await postExternalApi('/newendpoint', {
 ├── .env.production              # 프로덕션 환경 변수
 └── src/
     └── api/
-        └── externalApi.js       # 외부 API 호출 함수
+        └── externalApi.js       # 외부 API (localhost=프록시, 그외=직접호출, 자동 전환)
 ```
 
 ---

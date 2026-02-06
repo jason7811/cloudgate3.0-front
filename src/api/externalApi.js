@@ -1,25 +1,30 @@
 /**
- * 외부 API 호출 함수
+ * 외부 API 호출 (환경에 따라 자동 전환)
  *
- * - 개발: /aichatapi/* -> Next.js rewrites로 tess.himart.co.kr 프록시
- * - 프로덕션: 상대 경로 /aichatapi 사용 → 실제 서버(Nginx 등)에서 tess.himart.co.kr로 프록시 필요.
- *   (직접 cross-origin 호출 시 CORS·Mixed Content로 브라우저가 차단함)
+ * - localhost (pnpm run dev) → 프록시 사용: /aichatapi/* → Next.js rewrites → tess.himart.co.kr (CORS 없음)
+ * - 그 외 (스테이징/실서비스) → 직접 호출: https://tess.himart.co.kr/aichatapi (API 서버 CORS 허용 필요)
  */
 
 import axios from 'axios'
 
-// next.config basePath와 맞추려면 빌드 시 NEXT_PUBLIC_BASEPATH 설정 (없으면 '')
 const basePath =
   typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_BASEPATH ? process.env.NEXT_PUBLIC_BASEPATH : ''
 
-// 상대 경로로 호출 → 개발 시 Next rewrites, 프로덕션 시 실제 서버 프록시가 tess.himart.co.kr로 전달
-const BASE_URL = `${basePath}/aichatapi`
+/**
+ * 실행 환경에 따른 BASE_URL 결정 (런타임 hostname 기준)
+ * - localhost → 상대 경로 (Next.js rewrites 프록시)
+ * - 그 외 → 절대 URL (직접 호출)
+ */
+function getBaseURL() {
+  if (typeof window === 'undefined') return `${basePath}/aichatapi`
+  return window.location.hostname === 'localhost'
+    ? `${basePath}/aichatapi`
+    : 'https://tess.himart.co.kr/aichatapi'
+}
 
+const BASE_URL = getBaseURL()
 const AUTH_TOKEN = 'a0b1c0d5e3f9g5h7i6j7k8l'
 
-/**
- * axios 인스턴스 생성
- */
 const externalApiClient = axios.create({
   baseURL: BASE_URL,
   headers: {
@@ -30,60 +35,66 @@ const externalApiClient = axios.create({
   timeout: 30000
 })
 
-/**
- * 요청 인터셉터 - 로깅
- */
 externalApiClient.interceptors.request.use(
   config => {
-    console.log(`[External API Request] ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`)
+    console.log(`[External API] ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`)
     return config
   },
-  error => {
-    return Promise.reject(error)
-  }
+  error => Promise.reject(error)
 )
 
-/**
- * 응답 인터셉터
- */
 externalApiClient.interceptors.response.use(
   response => {
-    console.log(`[External API Response] ${response.status} ${response.config.url}`)
+    console.log(`[External API] Response ${response.status} ${response.config.url}`)
     return response
   },
   error => {
-    console.error('[External API Error]', error)
+    console.error('[External API] Error', error)
+    const cfg = error?.config || {}
 
-    if (error.code === 'ECONNABORTED') {
-      throw new Error('요청 시간이 초과되었습니다.')
+    // UI에서 개발자도구 없이 확인할 수 있도록 디버그 정보 첨부
+    error.__debug = {
+      time: new Date().toISOString(),
+      code: error?.code ?? null,
+      message: error?.message ?? null,
+      isAxiosError: Boolean(error?.isAxiosError),
+      request: {
+        method: cfg?.method ?? null,
+        baseURL: cfg?.baseURL ?? null,
+        url: cfg?.url ?? null,
+        timeout: cfg?.timeout ?? null
+      },
+      response: error?.response
+        ? {
+            status: error.response.status ?? null,
+            statusText: error.response.statusText ?? null,
+            headers: error.response.headers ?? null,
+            data: error.response.data ?? null
+          }
+        : null
     }
 
-    if (!error.response) {
-      throw new Error('네트워크 연결을 확인해주세요.')
+    if (error?.code === 'ECONNABORTED') {
+      error.userMessage = '요청 처리 시간이 초과되었습니다. 잠시 후 다시 시도해주세요.'
+      throw error
     }
 
+    if (!error?.response) {
+      error.userMessage = '요청을 처리할 수 없습니다. 잠시 후 다시 시도해주세요.'
+      throw error
+    }
+
+    error.userMessage =
+      '외부 시스템 응답 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.'
     throw error
   }
 )
 
-/**
- * 고객 조회
- * @param {string} custId - 고객 ID
- * @returns {Promise} 고객 정보
- */
 export const getCustomerInfo = async custId => {
-  const response = await externalApiClient.post('/custinfoselect', {
-    CUST_ID: custId
-  })
+  const response = await externalApiClient.post('/custinfoselect', { CUST_ID: custId })
   return response.data
 }
 
-/**
- * 오프라인 상품 혜택 정보 조회
- * @param {string} brchId - 지점 ID
- * @param {string} prdId - 상품 ID
- * @returns {Promise} 상품 정보
- */
 export const getProductInfo = async (brchId, prdId) => {
   const response = await externalApiClient.post('/prdinfoselect', {
     BRCH_ID: brchId,
@@ -92,56 +103,24 @@ export const getProductInfo = async (brchId, prdId) => {
   return response.data
 }
 
-/**
- * 상담 이력 조회
- * @param {string} custId - 고객 ID
- * @returns {Promise} 상담 이력
- */
 export const getConsultHistory = async custId => {
-  const response = await externalApiClient.post('/coninfoselect', {
-    CUST_ID: custId
-  })
+  const response = await externalApiClient.post('/coninfoselect', { CUST_ID: custId })
   return response.data
 }
 
-/**
- * 세일즈툴 상품 정보 조회
- * @param {string} prdId - 상품 ID
- * @returns {Promise} 세일즈 상품 정보
- */
 export const getSalesProductInfo = async prdId => {
-  const response = await externalApiClient.post('/saleprdselect', {
-    PRD_ID: prdId
-  })
+  const response = await externalApiClient.post('/saleprdselect', { PRD_ID: prdId })
   return response.data
 }
 
-/**
- * STT 상담 상세 조회
- * @param {string} callId - STT 상담 ID
- * @returns {Promise} STT 상담 상세 정보
- */
 export const getSttinfoselect = async callId => {
-  const response = await externalApiClient.post('/sttinfoselect', {
-    CALL_ID: callId
-  })
+  const response = await externalApiClient.post('/sttinfoselect', { CALL_ID: callId })
   return response.data
 }
 
-/**
- * 일반적인 POST 요청 (향후 추가될 API용)
- * @param {string} endpoint - API 엔드포인트 (예: '/newendpoint')
- * @param {Object} data - 요청 데이터
- * @returns {Promise} 응답 데이터
- *
- * @example
- * // 새로운 API 추가 시 사용
- * const result = await postExternalApi('/newendpoint', { PARAM1: 'value1' });
- */
 export const postExternalApi = async (endpoint, data) => {
   const response = await externalApiClient.post(endpoint, data)
   return response.data
 }
 
-// axios 인스턴스도 export (직접 사용이 필요한 경우)
 export default externalApiClient

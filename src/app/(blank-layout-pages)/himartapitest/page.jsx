@@ -21,22 +21,22 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import DOMPurify from 'dompurify'
 
 import {
-  getCustomerInfoDirect,
-  getProductInfoDirect,
-  getConsultHistoryDirect,
-  getSalesProductInfoDirect,
-  getSttinfoselectDirect
-} from '@/api/externalApiDirect'
+  getCustomerInfo,
+  getProductInfo,
+  getConsultHistory,
+  getSalesProductInfo,
+  getSttinfoselect
+} from '@/api/externalApi'
 
 import formatAiContent from '@/app/(dashboard)/himartapi/utils/formatAiContent'
 
-// API 설정 구성 - externalApiDirect 사용 (직접 호출)
+// API 설정 구성 - externalApi (localhost=프록시, 그외=직접호출)
 const API_CONFIGS = [
   {
     id: 'customerInfo',
     name: '고객조회',
     description: '고객 정보를 조회합니다',
-    apiFunction: getCustomerInfoDirect,
+    apiFunction: getCustomerInfo,
     params: [{ key: 'CUST_ID', label: 'CUST_ID', defaultValue: '110190126', placeholder: '예: 110190126' }],
     category: 'LIST'
   },
@@ -44,7 +44,7 @@ const API_CONFIGS = [
     id: 'productInfo',
     name: '오프라인 상품 혜택 정보',
     description: '오프라인 상품 혜택 정보를 조회합니다',
-    apiFunction: getProductInfoDirect,
+    apiFunction: getProductInfo,
     params: [
       { key: 'BRCH_ID', label: 'BRCH_ID', defaultValue: 'A6123E', placeholder: '예: A6123E' },
       { key: 'PRD_ID', label: 'PRD_ID', defaultValue: '0000138610', placeholder: '예: 0000138610' }
@@ -55,7 +55,7 @@ const API_CONFIGS = [
     id: 'consultHistory',
     name: '상담이력조회',
     description: '고객의 상담 이력을 조회합니다',
-    apiFunction: getConsultHistoryDirect,
+    apiFunction: getConsultHistory,
     params: [{ key: 'CUST_ID', label: 'CUST_ID', defaultValue: '110047167', placeholder: '예: 110047167' }],
     category: 'LIST'
   },
@@ -63,7 +63,7 @@ const API_CONFIGS = [
     id: 'salesProduct',
     name: '세일즈툴 상품정보',
     description: '세일즈툴 상품 정보를 조회합니다',
-    apiFunction: getSalesProductInfoDirect,
+    apiFunction: getSalesProductInfo,
     params: [{ key: 'PRD_ID', label: 'PRD_ID', defaultValue: '0005421511', placeholder: '예: 0005421511' }],
     category: 'LIST'
   },
@@ -71,7 +71,7 @@ const API_CONFIGS = [
     id: 'sttInfo',
     name: 'STT상담상세조회',
     description: 'STT 상담 상세 정보를 조회합니다',
-    apiFunction: getSttinfoselectDirect,
+    apiFunction: getSttinfoselect,
     params: [
       {
         key: 'CALL_ID',

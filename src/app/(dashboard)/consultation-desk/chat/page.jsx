@@ -11,6 +11,7 @@ import RightMenu from './_components/right-menu/RightMenu'
 import { commonLayoutClasses } from '@layouts/utils/layoutClasses'
 import api from '@/api/deskApi'
 import { useChatEvents } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
+import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'
 
 export default function ChatConsultationDeskPage() {
   const [rightMenuWidth, setRightMenuWidth] = useState(425)
@@ -34,6 +35,7 @@ export default function ChatConsultationDeskPage() {
     handleHoldToggleHandled,
     handleOptimisticChatStartApplied
   } = useChatEvents()
+  const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert()
 
   // Navbar용 대기중 채팅 리스트: getWaitingStatus API로 별도 조회 (LeftMenu 전체 탭과 분리)
   useEffect(() => {
@@ -74,7 +76,13 @@ export default function ChatConsultationDeskPage() {
         api
           .board()
           .pickChatRoom({ sendData: { agentId: Number(agentId), chatRoomId: Number(chatRoomId) } })
-          .then(() => {
+          .then(res => {
+            const body = res?.data
+            // code -1040: 자동배분 설정 등으로 pick 불가 시 메시지만 표시하고 상태 업데이트 하지 않음
+            if (body?.code === -1040) {
+              showAlert({ message: body?.message ?? '' })
+              return
+            }
             setWaitingChats(prev =>
               prev.filter(c => c.chatRoomId != null && String(c.chatRoomId) !== String(chatRoomId))
             )
@@ -88,7 +96,7 @@ export default function ChatConsultationDeskPage() {
         selectRoom()
       }
     },
-    [agentId]
+    [agentId, showAlert]
   )
 
   const LEFTMENU_WIDTH = 360 // LeftMenu 너비
@@ -204,6 +212,7 @@ export default function ChatConsultationDeskPage() {
           </Grid>
         </Grid>
       </Grid>
+      <AlertTwc message={alertMessage.message} isOpen={alertOpen} callbackAlertEvent={closeAlert} />
     </Box>
   )
 }

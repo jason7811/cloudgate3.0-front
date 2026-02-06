@@ -22,89 +22,15 @@ import {
   INITIAL_PAGE_BY_STATUS,
   INITIAL_HAS_MORE_BY_STATUS,
   INITIAL_LOADING_MORE_BY_STATUS,
-  STATUS_TAB_ITEMS
+  STATUS_TAB_ITEMS,
+  getListFromRes,
+  getTotalFromRes,
+  buildAllFromStatus,
+  createPlaceholderAgent,
+  moveChatBetweenStatuses,
+  adjustTotalsForMove,
+  getAllTabStatusesFromFilter
 } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
-
-// -----------------------------------------------------------------------------
-// API 응답 유틸
-// -----------------------------------------------------------------------------
-
-const getListFromRes = (res, useContent = false) => {
-  const data = res?.data
-  const list = data?.data ?? (useContent ? data?.content : undefined) ?? data ?? []
-  return Array.isArray(list) ? list : []
-}
-
-const getTotalFromRes = (res, fallback = 0) => {
-  const t = res?.data?.totalElements ?? fallback
-  return typeof t === 'number' ? t : 0
-}
-
-// -----------------------------------------------------------------------------
-// 낙관적 업데이트 유틸 (상태 이동 + 카운트 조정)
-// -----------------------------------------------------------------------------
-
-/** all 배열 생성 순서 (단일 출처) */
-const LIST_ORDER = ['ASSIGN', 'ACTIVE', 'HOLD', 'SUMMARY_WAITING', 'COMPLETED', 'TAKE_OVER_ROOM', 'WAITING']
-
-const buildAllFromStatus = byStatus => LIST_ORDER.flatMap(k => byStatus[k] ?? [])
-
-/** 상담 수락 시 넣는 placeholder agent */
-const createPlaceholderAgent = () => ({
-  callWorkingStatus: 'WORKING',
-  createBy: 'user1',
-  createDate: Date.now(),
-  email: 'agent@thewc.co.kr',
-  id: 1,
-  loginId: 'agent123',
-  modifyBy: 'user1',
-  modifyDate: Date.now(),
-  name: '상담사',
-  ticketAgentId: 1000,
-  workingStatus: 'WORKING'
-})
-
-/**
- * 채팅 한 건을 fromStatus → toStatus로 옮긴 새 chatListByStatus 반환.
- * transform(chat)으로 이동할 채팅 객체 변환 가능.
- * @returns {{ chatListByStatus, fromStatus, toStatus } | null}
- */
-function moveChatBetweenStatuses(prev, { fromStatus, toStatus, chatRoomId, transform = c => c }) {
-  const fromList = prev[fromStatus] ?? []
-  const chat = fromList.find(c => c.chatRoomId != null && String(c.chatRoomId) === String(chatRoomId))
-  if (!chat) return null
-
-  const newFrom = fromList.filter(c => c.chatRoomId == null || String(c.chatRoomId) !== String(chatRoomId))
-  const toList = prev[toStatus] ?? []
-  const newTo = [...toList, transform(chat)]
-  const next = { ...prev, [fromStatus]: newFrom, [toStatus]: newTo }
-  next.all = buildAllFromStatus(next)
-  return { chatListByStatus: next, fromStatus, toStatus }
-}
-
-/** totalElementsByStatus에서 from -1, to +1 */
-function adjustTotalsForMove(prev, fromStatus, toStatus) {
-  return {
-    ...prev,
-    [fromStatus]: Math.max(0, (prev[fromStatus] ?? 0) - 1),
-    [toStatus]: (prev[toStatus] ?? 0) + 1
-  }
-}
-
-/** 전체 탭 API용 statuses: filterSelectValue(필터 id 배열) → API statuses 문자열 */
-function getAllTabStatusesFromFilter(filterSelectValue) {
-  if (!Array.isArray(filterSelectValue) || filterSelectValue.length === 0) return ALL_TAB_STATUSES
-  const allIds = FILTER_MENU_OPTIONS.map(opt => String(opt.id))
-  const selected = filterSelectValue.map(String)
-  const isAllSelected = allIds.every(id => selected.includes(id))
-  if (isAllSelected) return ALL_TAB_STATUSES
-  const statuses = selected.map(id => FILTER_ID_TO_STATUS[id]).filter(Boolean)
-  return statuses.length > 0 ? statuses.join(',') : ALL_TAB_STATUSES
-}
-
-// -----------------------------------------------------------------------------
-// 훅
-// -----------------------------------------------------------------------------
 
 /**
  * LeftMenu 상태 처리(목록 fetch/abort, 페이지네이션, 낙관적 업데이트, 카운트/필터)를 공유.
@@ -116,7 +42,8 @@ export function useLeftMenuController({
   onClosedChatRoomHandled,
   onHoldToggleHandled,
   takeOverChatRoomId,
-  onTakeOverHandled
+  onTakeOverHandled,
+  waitingChats = []
 }) {
   // — State: 목록·로딩·페이지네이션 —
   const [brandSelectValue, setBrandSelectValue] = useState([])
@@ -146,6 +73,16 @@ export function useLeftMenuController({
     () => (Array.isArray(brandSelectValue) ? brandSelectValue.map(String) : []),
     [brandSelectValue]
   )
+
+  // WAITING 탭: API 목록 + 소켓(INCOMING_CHAT_ROOM)으로 추가된 대기열 실시간 반영
+  const chatListByStatusMerged = useMemo(() => {
+    const apiWaiting = chatListByStatus.WAITING ?? []
+    const apiIds = new Set(apiWaiting.map(c => String(c.chatRoomId ?? c.id)))
+    const fromSocket = (Array.isArray(waitingChats) ? waitingChats : []).filter(
+      w => !apiIds.has(String(w?.chatRoomId ?? w?.id))
+    )
+    return { ...chatListByStatus, WAITING: [...apiWaiting, ...fromSocket] }
+  }, [chatListByStatus, waitingChats])
 
   // — Effect: 브랜드 변경 시 채팅 목록 전체 재조회 —
   useEffect(() => {
@@ -281,7 +218,7 @@ export function useLeftMenuController({
     searchValue ?? ''
   ])
 
-  // — Effect: Navbar 상담 시작 → WAITING → ACTIVE 낙관적 업데이트 —
+  // — Effect: Navbar/상담 시작 → WAITING → ACTIVE 낙관적 업데이트 (API 목록 또는 소켓 대기열) —
   useEffect(() => {
     if (!optimisticChatStartRoomId) return
     const chatRoomId = optimisticChatStartRoomId
@@ -299,12 +236,38 @@ export function useLeftMenuController({
         })
       })
       if (result) moveResult = result
-      return result ? result.chatListByStatus : prev
+      if (result) return result.chatListByStatus
+      // 소켓으로만 들어온 방(API WAITING에 없음): ACTIVE에 직접 추가
+      const fromSocket = (waitingChats ?? []).find(w => String(w?.chatRoomId ?? w?.id) === String(chatRoomId))
+      if (fromSocket) {
+        const activeList = prev.ACTIVE ?? []
+        const transformed = {
+          ...fromSocket,
+          status: 'ACTIVE',
+          agent: createPlaceholderAgent(),
+          startTime: new Date().toISOString()
+        }
+        return {
+          ...prev,
+          ACTIVE: [...activeList, transformed],
+          all: buildAllFromStatus({ ...prev, ACTIVE: [...activeList, transformed] })
+        }
+      }
+      return prev
     })
     if (moveResult) {
       setTotalElementsByStatus(prev => adjustTotalsForMove(prev, moveResult.fromStatus, moveResult.toStatus))
+    } else {
+      const fromSocket = (waitingChats ?? []).some(w => String(w?.chatRoomId ?? w?.id) === String(chatRoomId))
+      if (fromSocket) {
+        setTotalElementsByStatus(prev => ({
+          ...prev,
+          WAITING: Math.max(0, (prev.WAITING ?? 0) - 1),
+          ACTIVE: (prev.ACTIVE ?? 0) + 1
+        }))
+      }
     }
-  }, [optimisticChatStartRoomId])
+  }, [optimisticChatStartRoomId, waitingChats])
 
   // — Effect: 상담 종료 → ACTIVE → SUMMARY_WAITING 낙관적 업데이트 —
   useEffect(() => {
@@ -411,16 +374,18 @@ export function useLeftMenuController({
     setSearchFilterSelectValue('name')
   }, [statusTabValue])
 
-  // — Derived: 탭 카운트·필터링·탭 리스트 —
+  // — Derived: 탭 카운트·필터링·탭 리스트 (WAITING은 소켓 병합 목록 사용) —
   const statusCounts = useMemo(
     () =>
       Object.fromEntries(
         Object.keys(INITIAL_HAS_MORE_BY_STATUS).map(key => [
           key,
-          totalElementsByStatus[key] ?? (chatListByStatus[key] ?? []).length
+          key === 'WAITING'
+            ? (chatListByStatusMerged.WAITING ?? []).length
+            : (totalElementsByStatus[key] ?? (chatListByStatus[key] ?? []).length)
         ])
       ),
-    [totalElementsByStatus, chatListByStatus]
+    [totalElementsByStatus, chatListByStatus, chatListByStatusMerged]
   )
 
   const newMessageCounts = useMemo(() => {
@@ -430,13 +395,13 @@ export function useLeftMenuController({
     })
     STATUS_TAB_ITEMS.forEach(({ value }) => {
       if (value === 'all') return
-      const list = chatListByStatus[value] ?? []
+      const list = chatListByStatusMerged[value] ?? []
       list.forEach(chat => {
         if (newMessageStatus[chat.chatRoomId] === true) counts[value]++
       })
     })
     return counts
-  }, [chatListByStatus, newMessageStatus])
+  }, [chatListByStatusMerged, newMessageStatus])
 
   const statusTabListBase = useMemo(
     () => STATUS_TAB_ITEMS.map(({ value, label }) => ({ value, label, count: statusCounts[value] })),
@@ -460,11 +425,11 @@ export function useLeftMenuController({
   )
 
   const filteredChatList = useMemo(() => {
-    const list = chatListByStatus[statusTabValue] ?? []
+    const list = chatListByStatusMerged[statusTabValue] ?? []
     if (statusTabValue === 'all') return applyAllTabFilters(list, { includeSearch: true })
     if (searchValue?.trim()) return performSearch(list, searchFilterSelectValue, searchValue)
     return list
-  }, [chatListByStatus, statusTabValue, applyAllTabFilters, searchValue, searchFilterSelectValue])
+  }, [chatListByStatusMerged, statusTabValue, applyAllTabFilters, searchValue, searchFilterSelectValue])
 
   const statusTabList = useMemo(
     () =>
@@ -588,13 +553,13 @@ export function useLeftMenuController({
     ]
   )
 
-  // — Return —
+  // — Return (WAITING 실시간 반영을 위해 병합 목록 노출) —
   return {
     mapChatToListItem,
     performSearch,
     formatDateToYYYYMMDD,
     brandSelectValue,
-    chatListByStatus,
+    chatListByStatus: chatListByStatusMerged,
     newMessageStatus,
     statusTabValue,
     searchFilterSelectValue,

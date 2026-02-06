@@ -11,6 +11,7 @@ import { useCounselHoldToggle } from '../../shared'
 import Tooltip from '@mui/material/Tooltip'
 import { FileSendDialog } from '../components/FileSendDialog'
 import TransferCounselDialog from '../components/TransferCounselDialog'
+import api from '@/api/deskApi'
 
 const SPRITE_IMAGE_URL = '/images/illustrations/img_sprite01.png'
 
@@ -25,9 +26,12 @@ const ChatInputField = ({
   status = '',
   agentId,
   onTransferSuccess,
-  onHoldSuccess
+  onHoldSuccess,
+  onSendFailed
 }) => {
   const [message, setMessage] = useState('')
+  const [sending, setSending] = useState(false)
+  const sendingRef = useRef(false)
   const isHold = status === 'HOLD'
   const { openPauseAlert, openResumeAlert, handleConfirm, alertOpen, alertMessage, closeAlert } = useCounselHoldToggle({
     chatRoomId,
@@ -52,6 +56,40 @@ const ChatInputField = ({
     setIsTransferCounselDialogOpen(true)
   }
 
+  const handleSendMessage = async () => {
+    const trimmed = message?.trim()
+    if (!trimmed || chatRoomId == null || agentId == null) return
+    if (sendingRef.current) return
+    sendingRef.current = true
+    setSending(true)
+    try {
+      await api.chatRoomTab().postSendTextChatMessage({
+        sendData: {
+          chatRoomId: Number(chatRoomId),
+          assistanceFaqId: null,
+          agentId: Number(agentId),
+          message: trimmed,
+          url: null
+        }
+      })
+      setMessage('')
+    } catch (err) {
+      console.error('텍스트 메시지 전송 실패:', err)
+      onSendFailed?.(trimmed)
+    } finally {
+      sendingRef.current = false
+      setSending(false)
+    }
+  }
+
+  const handleKeyDown = e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      if (e.repeat) return
+      handleSendMessage()
+    }
+  }
+
   return (
     <Card
       sx={{
@@ -72,6 +110,7 @@ const ChatInputField = ({
         placeholder='메시지를 입력해주세요.'
         value={message}
         onChange={e => setMessage(e.target.value)}
+        onKeyDown={handleKeyDown}
         variant='standard'
         InputProps={{
           disableUnderline: true
@@ -208,6 +247,8 @@ const ChatInputField = ({
           <Button
             variant='contained'
             color='primary'
+            disabled={sending || !message?.trim()}
+            onClick={handleSendMessage}
             sx={{
               '&:hover': {
                 backgroundColor: 'primary.dark',
@@ -215,7 +256,7 @@ const ChatInputField = ({
               }
             }}
           >
-            전송
+            {sending ? '전송 중...' : '전송'}
           </Button>
         </Box>
       </Box>

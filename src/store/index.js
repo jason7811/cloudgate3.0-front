@@ -6,13 +6,15 @@ import userInfo from './userInfoSlice'
 import authState from './authStateSlice'
 import calendarReducer from './calendar'
 import workplaceSlice from './workplaceSlice'
+import chatReducer from './chatSlice'
 
 export const store = configureStore({
   reducer: {
     userInfo,
     authState,
     calendarReducer,
-    workplaceSlice
+    workplaceSlice,
+    chat: chatReducer
   },
   middleware: getDefaultMiddleware =>
     getDefaultMiddleware({

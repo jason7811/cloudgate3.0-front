@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
 import { Box } from '@mui/material'
 import Grid from '@mui/material/Grid2'
 import LeftMenu from './_components/left-menu/LeftMenu'
@@ -12,11 +12,24 @@ import { commonLayoutClasses } from '@layouts/utils/layoutClasses'
 import api from '@/api/deskApi'
 import { useChatEvents } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
 import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'
+import {
+  setDisplayingChatRoomId,
+  setCurrentChatRoomId,
+  setAgentId,
+  setWorkPlaceId,
+  setChatRoomClosed,
+  addNewMessageFromSocket
+} from '@/store/chatSlice'
+import { subscribe, unsubscribe, getStompClient } from '@/socket'
 
 export default function ChatConsultationDeskPage() {
+  const dispatch = useDispatch()
   const [rightMenuWidth, setRightMenuWidth] = useState(425)
   const isResizing = useRef(false)
   const agentId = useSelector(state => state.userInfo?.info?.agentId)
+  const workPlaceId = useSelector(state => state.workplaceSlice?.userDetails?.workPlaceId)
+  const isConnected = useSelector(state => state.chat?.isConnected)
+  const subscriptionKeyRef = useRef(null)
   const [waitingChats, setWaitingChats] = useState([])
   const [takeOverChatRoomId, setTakeOverChatRoomId] = useState(null)
   const [leftMenuRefreshTrigger, setLeftMenuRefreshTrigger] = useState(0)
@@ -36,6 +49,61 @@ export default function ChatConsultationDeskPage() {
     handleOptimisticChatStartApplied
   } = useChatEvents()
   const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert()
+
+  // Redux chat 슬라이스 동기화 (소켓 메시지 필터/표시용)
+  useEffect(() => {
+    dispatch(setDisplayingChatRoomId(selectedChatRoomId))
+    dispatch(setCurrentChatRoomId(selectedChatRoomId))
+  }, [selectedChatRoomId, dispatch])
+  useEffect(() => {
+    dispatch(setAgentId(agentId ?? null))
+  }, [agentId, dispatch])
+  useEffect(() => {
+    dispatch(setWorkPlaceId(workPlaceId || null))
+  }, [workPlaceId, dispatch])
+
+  // 브랜드 구독: /api/subscribe/desk/${workPlaceId}
+  const handleBrandMessage = useCallback(
+    body => {
+      if (body?.changeType === 'NEW_CHAT_MESSAGE') {
+        if (!body.data?.lastMessageInfo || body.data.lastMessageInfo.messageType === 'BROWSER_EXIT') return
+        const msg = body.data.lastMessageInfo
+        const chatRoomId = body.data.chatRoomId
+        const messageData = {
+          chatRoomId,
+          lastMessageInfo: { ...msg, createDate: msg.createDate ?? body.data.createDate ?? new Date().toISOString() }
+        }
+        dispatch(addNewMessageFromSocket({ messageData }))
+      } else if (body?.changeType === 'CHAT_ROOM_STATUS_UPDATE') {
+        if (body.data?.agentId !== agentId || !body.data?.chatRoom) return
+        const newStatus = body.data.status
+        const END_STATUSES = ['SUMMARY_WAITING', 'COMPLETED']
+        if (END_STATUSES.includes(newStatus) && body.data.chatRoom.chatRoomId === selectedChatRoomId) {
+          dispatch(setChatRoomClosed(true))
+        }
+      } else if (body?.changeType === 'INCOMING_CHAT_ROOM') {
+        const room = body.data?.chatRoom ?? body.data
+        const roomId = room?.chatRoomId ?? room?.id
+        if (roomId == null) return
+        setWaitingChats(prev => {
+          if (prev.some(c => String(c?.chatRoomId ?? c?.id) === String(roomId))) return prev
+          return [...prev, room]
+        })
+      }
+    },
+    [agentId, selectedChatRoomId, dispatch]
+  )
+
+  useEffect(() => {
+    if (!workPlaceId) return
+    const subscriptionKey = `operation-brandSubscribeUrl-${workPlaceId}`
+    subscriptionKeyRef.current = subscriptionKey
+    subscribe(`/api/subscribe/desk/${workPlaceId}`, handleBrandMessage, subscriptionKey)
+    return () => {
+      unsubscribe(subscriptionKey)
+      subscriptionKeyRef.current = null
+    }
+  }, [workPlaceId, handleBrandMessage])
 
   // Navbar용 대기중 채팅 리스트: getWaitingStatus API로 별도 조회 (LeftMenu 전체 탭과 분리)
   useEffect(() => {
@@ -173,6 +241,7 @@ export default function ChatConsultationDeskPage() {
               takeOverChatRoomId={takeOverChatRoomId}
               onTakeOverHandled={() => setTakeOverChatRoomId(null)}
               refreshTrigger={leftMenuRefreshTrigger}
+              waitingChats={waitingChats}
             />
           </Grid>
 

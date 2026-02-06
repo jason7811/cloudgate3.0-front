@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useRef, useEffect, useCallback } from 'react'
+import { useDispatch } from 'react-redux'
 import Card from '@mui/material/Card'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -7,6 +8,8 @@ import ChatInputField from './ui/ChatInputField'
 import ChatMessageList from './ui/ChatMessageList'
 import { useChatSectionController } from '../shared'
 import Button from '@mui/material/Button'
+import api from '@/api/deskApi'
+import { addLocalMessage, removeMessage } from '@/store/chatSlice'
 
 function ChatSection({
   chatRoomId,
@@ -22,6 +25,7 @@ function ChatSection({
   onStartConsult,
   roomDetailRefreshTrigger
 }) {
+  const dispatch = useDispatch()
   const {
     containerRef,
     containerWidth,
@@ -41,6 +45,75 @@ function ChatSection({
     onOptimisticChatStartApplied,
     roomDetailRefreshTrigger
   })
+
+  /** 전송 실패 메시지를 리스트에 추가 (failed 상태로 표시) */
+  const handleSendFailed = useCallback(
+    text => {
+      if (!chatRoomId || !text?.trim()) return
+      const message = {
+        id: `temp-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        sendStatus: 'failed',
+        content: JSON.stringify({ text: text.trim() }),
+        messageType: 'TEXT',
+        senderType: 'AGENT',
+        senderName: '상담사',
+        createDate: new Date().toISOString()
+      }
+      dispatch(addLocalMessage({ chatRoomId, message }))
+    },
+    [chatRoomId, dispatch]
+  )
+
+  /** failed 메시지 재전송 */
+  const handleRetryMessage = useCallback(
+    async message => {
+      if (!chatRoomId || !agentId || message?.sendStatus !== 'failed') return
+      let text = ''
+      try {
+        const content = typeof message.content === 'string' ? JSON.parse(message.content) : message.content
+        text = content?.text ?? ''
+      } catch {
+        text = String(message.content ?? '')
+      }
+      if (!text.trim()) return
+      try {
+        await api.chatRoomTab().postSendTextChatMessage({
+          sendData: {
+            chatRoomId: Number(chatRoomId),
+            assistanceFaqId: null,
+            agentId: Number(agentId),
+            message: text.trim(),
+            url: null
+          }
+        })
+        dispatch(removeMessage({ chatRoomId, messageId: message.id }))
+      } catch (err) {
+        console.error('재전송 실패:', err)
+      }
+    },
+    [chatRoomId, agentId, dispatch]
+  )
+
+  /** failed 메시지 삭제 */
+  const handleDeleteMessage = useCallback(
+    message => {
+      if (!chatRoomId || !message?.id) return
+      dispatch(removeMessage({ chatRoomId, messageId: message.id }))
+    },
+    [chatRoomId, dispatch]
+  )
+
+  // 새 메시지 발생 시 최하단으로 자동 스크롤 기능
+  const messageListScrollRef = useRef(null)
+  useEffect(() => {
+    if (!messages?.length) return
+    const el = messageListScrollRef.current
+    if (!el) return
+    const scrollToBottom = () => {
+      el.scrollTop = el.scrollHeight
+    }
+    requestAnimationFrame(scrollToBottom)
+  }, [messages?.length])
 
   return (
     <Card
@@ -68,6 +141,7 @@ function ChatSection({
         />
       </Box>
       <Box
+        ref={messageListScrollRef}
         sx={{
           flex: 1,
           minHeight: 0,
@@ -91,17 +165,44 @@ function ChatSection({
             </Typography>
           </Box>
         ) : (
-          <ChatMessageList messages={messages} banWords={banWords} />
+          <ChatMessageList
+            messages={messages}
+            banWords={banWords}
+            onRetryMessage={handleRetryMessage}
+            onDeleteMessage={handleDeleteMessage}
+          />
         )}
       </Box>
-      {chatRoomId && (() => {
-        // 완료 탭: 하단 미노출
-        if (selectedFromTabValue === 'COMPLETED') return null
-        // 전체 탭: 할당·대기중만 상담 시작하기, 그 외 미노출
-        if (selectedFromTabValue === 'all') {
-          if (effectiveStatus === 'WAITING' || effectiveStatus === 'ASSIGN') {
-            return (
-              <Box sx={{ flexShrink: 0, p: 4, pt: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      {chatRoomId &&
+        (() => {
+          // 완료 탭: 하단 미노출
+          if (selectedFromTabValue === 'COMPLETED') return null
+          // 전체 탭: 할당·대기중만 상담 시작하기, 그 외 미노출
+          if (selectedFromTabValue === 'all') {
+            if (effectiveStatus === 'WAITING' || effectiveStatus === 'ASSIGN') {
+              return (
+                <Box
+                  sx={{ flexShrink: 0, p: 4, pt: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}
+                >
+                  <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                    <Button
+                      variant='contained'
+                      color='success'
+                      onClick={() => onStartConsult?.(chatRoomId)}
+                      sx={{ width: '100%' }}
+                    >
+                      상담 시작하기
+                    </Button>
+                  </Box>
+                </Box>
+              )
+            }
+            return null
+          }
+          // 나머지 탭: 기존 로직
+          return (
+            <Box sx={{ flexShrink: 0, p: 4, pt: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              {isWaitingRoom ? (
                 <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                   <Button
                     variant='contained'
@@ -112,48 +213,30 @@ function ChatSection({
                     상담 시작하기
                   </Button>
                 </Box>
-              </Box>
-            )
-          }
-          return null
-        }
-        // 나머지 탭: 기존 로직
-        return (
-          <Box sx={{ flexShrink: 0, p: 4, pt: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            {isWaitingRoom ? (
-              <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                <Button
-                  variant='contained'
-                  color='success'
-                  onClick={() => onStartConsult?.(chatRoomId)}
-                  sx={{ width: '100%' }}
-                >
-                  상담 시작하기
-                </Button>
-              </Box>
-            ) : effectiveStatus === 'SUMMARY_WAITING' ? (
-              <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                <Button variant='contained' color='primary' onClick={() => {}} sx={{ width: '100%' }}>
-                  상담 기록 입력
-                </Button>
-              </Box>
-            ) : (
-              <ChatInputField
-                chatRoomId={chatRoomId}
-                brandId={roomDetail?.brand?.id}
-                channelName={effectiveChannelName}
-                status={effectiveStatus}
-                agentId={agentId}
-                onTransferSuccess={onTransferSuccess}
-                onHoldSuccess={() => {
-                  handleHoldSuccess()
-                  onChatRoomHoldToggledFromParent?.(chatRoomId)
-                }}
-              />
-            )}
-          </Box>
-        )
-      })()}
+              ) : effectiveStatus === 'SUMMARY_WAITING' ? (
+                <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                  <Button variant='contained' color='primary' onClick={() => {}} sx={{ width: '100%' }}>
+                    상담 기록 입력
+                  </Button>
+                </Box>
+              ) : (
+                <ChatInputField
+                  chatRoomId={chatRoomId}
+                  brandId={roomDetail?.brand?.id}
+                  channelName={effectiveChannelName}
+                  status={effectiveStatus}
+                  agentId={agentId}
+                  onTransferSuccess={onTransferSuccess}
+                  onHoldSuccess={() => {
+                    handleHoldSuccess()
+                    onChatRoomHoldToggledFromParent?.(chatRoomId)
+                  }}
+                  onSendFailed={handleSendFailed}
+                />
+              )}
+            </Box>
+          )
+        })()}
     </Card>
   )
 }

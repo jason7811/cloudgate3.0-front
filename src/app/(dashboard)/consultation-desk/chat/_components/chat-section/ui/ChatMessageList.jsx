@@ -713,7 +713,7 @@ const RegularChatMessage = ({ message, timeStr }) => {
 /**
  * 개별 채팅 메시지 컴포넌트
  */
-const ChatMessageItem = ({ message, banWords = [] }) => {
+const ChatMessageItem = ({ message, banWords = [], onRetryMessage, onDeleteMessage }) => {
   const timeStr = useMemo(() => formatTime(message.createDate), [message.createDate])
   const isAlertBar = ALERTBAR_MESSAGE_TYPES.has(message.messageType)
 
@@ -769,6 +769,22 @@ const ChatMessageItem = ({ message, banWords = [] }) => {
 
   // 2단계(채팅 정렬): USER(좌) / 그 외(AGENT/SYSTEM)(우)
   // 3단계(content 내부 타입): text/photo/video/combination/file 실제 UI 처리
+  // failed 상태일 때만 재전송/삭제 액션 노출
+  if (message.sendStatus === 'failed') {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0.5 }}>
+        <RegularChatMessage message={message} timeStr={timeStr} />
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Button size='small' variant='outlined' onClick={() => onRetryMessage?.(message)}>
+            재전송
+          </Button>
+          <Button size='small' variant='outlined' color='error' onClick={() => onDeleteMessage?.(message)}>
+            삭제
+          </Button>
+        </Box>
+      </Box>
+    )
+  }
   return <RegularChatMessage message={message} timeStr={timeStr} />
 }
 
@@ -777,10 +793,23 @@ const ChatMessageItem = ({ message, banWords = [] }) => {
  * @param {Object} props
  * @param {Array} props.messages - 채팅 메시지 배열
  * @param {string[]} [props.banWords] - 금지어 목록 (USER TEXT 메시지에서 금칙어 포함 시 텍스트 색상 처리용)
+ * @param {Function} [props.onRetryMessage] - sendStatus === 'failed' 메시지 재전송 시 호출
+ * @param {Function} [props.onDeleteMessage] - sendStatus === 'failed' 메시지 삭제 시 호출
  */
-const ChatMessageList = ({ messages = [], banWords = [] }) => {
-  // 시간순으로 재정렬
-  const sortedMessages = useMemo(() => [...messages].sort((a, b) => (a.id ?? 0) - (b.id ?? 0)), [messages])
+const ChatMessageList = ({ messages = [], banWords = [], onRetryMessage, onDeleteMessage }) => {
+  // 시간순으로 재정렬 (숫자 id는 오름차순, temp- 문자열 id는 뒤로)
+  const sortedMessages = useMemo(
+    () =>
+      [...messages].sort((a, b) => {
+        const idA = a.id
+        const idB = b.id
+        if (typeof idA === 'number' && typeof idB === 'number') return idA - idB
+        if (typeof idA === 'number') return -1
+        if (typeof idB === 'number') return 1
+        return (a.createDate || '').localeCompare(b.createDate || '')
+      }),
+    [messages]
+  )
 
   return (
     <Box
@@ -809,7 +838,12 @@ const ChatMessageList = ({ messages = [], banWords = [] }) => {
               </Divider>
             )}
             {/* 개별 채팅 메시지 렌더링 */}
-            <ChatMessageItem message={message} banWords={banWords} />
+            <ChatMessageItem
+              message={message}
+              banWords={banWords}
+              onRetryMessage={onRetryMessage}
+              onDeleteMessage={onDeleteMessage}
+            />
           </Box>
         )
       })}

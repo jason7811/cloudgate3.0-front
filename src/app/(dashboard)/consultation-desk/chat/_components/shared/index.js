@@ -1,6 +1,6 @@
 export * from './selector'
 export * from './constants'
-export * from './util'
+export * from './utils'
 export * from './hooks/useCounselEnd'
 export * from './hooks/useCounselHoldToggle'
 export * from './hooks/useChatEvents'

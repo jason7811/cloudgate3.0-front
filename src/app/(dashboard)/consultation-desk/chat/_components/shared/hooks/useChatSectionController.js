@@ -1,35 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import api from '@/api/deskApi'
-
-// -----------------------------------------------------------------------------
-// 상수·유틸
-// -----------------------------------------------------------------------------
+import { addChatMessages } from '@/store/chatSlice'
+import { getListFromRes, getDetailFromRes, getBanWordsFromRes } from '../utils/apiResponseUtils'
 
 const MESSAGE_LIST_PARAMS = { page: 1, size: 100, ascending: false }
-
-const getListFromRes = res => {
-  const raw = res?.data
-  const list = raw?.data ?? raw?.content ?? raw ?? []
-  return Array.isArray(list) ? list : []
-}
-
-const getDetailFromRes = res => {
-  const raw = res?.data
-  return raw?.data ?? raw ?? null
-}
-
-const getBanWordsFromRes = res => {
-  const raw = res?.data
-  const list = raw?.data ?? raw?.banWords ?? raw?.content ?? (Array.isArray(raw) ? raw : [])
-  const arr = Array.isArray(list) ? list.map(w => (typeof w === 'string' ? w : (w?.word ?? w?.name ?? String(w)))) : []
-  return arr
-}
-
-// -----------------------------------------------------------------------------
-// 훅
-// -----------------------------------------------------------------------------
 
 /**
  * ChatSection의 상태 처리(메시지/상세/금칙어 fetch, abort, 낙관적 ACTIVE, 보류 이벤트 refresh, resize)를 공유.
@@ -41,11 +18,14 @@ export function useChatSectionController({
   onOptimisticChatStartApplied,
   roomDetailRefreshTrigger
 }) {
+  const dispatch = useDispatch()
+  const reduxCurrentChat = useSelector(state => state.chat?.currentChat)
+
   // — State: UI —
   const containerRef = useRef(null)
   const [containerWidth, setContainerWidth] = useState(0)
 
-  // — State: 메시지 —
+  // — State: 메시지 (API 로드용, Redux와 병합해 표시) —
   const [messages, setMessages] = useState([])
   const [messagesLoading, setMessagesLoading] = useState(false)
   const [messagesError, setMessagesError] = useState(null)
@@ -102,7 +82,9 @@ export function useChatSectionController({
       .getMessageList({ chatRoomId, sendData: MESSAGE_LIST_PARAMS })
       .then(res => {
         if (controller.signal.aborted) return
-        setMessages(getListFromRes(res))
+        const list = getListFromRes(res, true)
+        setMessages(list)
+        dispatch(addChatMessages({ chatRoomId, messages: list }))
       })
       .catch(err => {
         if (controller.signal.aborted) return
@@ -113,7 +95,7 @@ export function useChatSectionController({
         if (!controller.signal.aborted) setMessagesLoading(false)
       })
     return () => controller.abort()
-  }, [chatRoomId])
+  }, [chatRoomId, dispatch])
 
   // — Effect: chatRoomId 변경 시 금칙어 —
   useEffect(() => {
@@ -219,11 +201,19 @@ export function useChatSectionController({
     }
   }, [refreshRoomDetail])
 
+  // — 표시용 메시지: 현재 방이 Redux와 일치하면 Redux(소켓 반영), 아니면 로컬
+  const displayMessages = useMemo(() => {
+    if (reduxCurrentChat?.chatRoomId != null && String(reduxCurrentChat.chatRoomId) === String(chatRoomId)) {
+      return reduxCurrentChat.chat ?? []
+    }
+    return messages
+  }, [chatRoomId, reduxCurrentChat?.chatRoomId, reduxCurrentChat?.chat, messages])
+
   // — Return —
   return {
     containerRef,
     containerWidth,
-    messages,
+    messages: displayMessages,
     messagesLoading,
     messagesError,
     roomDetail,

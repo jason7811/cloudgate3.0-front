@@ -1,0 +1,113 @@
+/**
+ * 채팅 소켓/메시지 상태 (STOMP 연동 문서 기준)
+ * - 연결 상태, 현재 채팅방, 메시지 목록, 중복 방지용 messageIdList
+ */
+import { createSlice } from '@reduxjs/toolkit'
+
+const initialState = {
+  isConnected: false,
+  currentChatRoomId: null,
+  displayingChatRoomId: null,
+  currentChat: {
+    chatRoomId: null,
+    chat: []
+  },
+  messageIdList: [],
+  agentId: null,
+  workPlaceId: null,
+  isChatRoomClosed: false,
+  activeChatRooms: [],
+  waitingChatRooms: []
+}
+
+const chatSlice = createSlice({
+  name: 'chat',
+  initialState,
+  reducers: {
+    setConnectionStatus(state, action) {
+      state.isConnected = !!action.payload
+    },
+    setCurrentChatRoomId(state, action) {
+      state.currentChatRoomId = action.payload
+    },
+    setDisplayingChatRoomId(state, action) {
+      state.displayingChatRoomId = action.payload
+    },
+    setChatRoomClosed(state, action) {
+      state.isChatRoomClosed = !!action.payload
+    },
+    setAgentId(state, action) {
+      state.agentId = action.payload
+    },
+    setWorkPlaceId(state, action) {
+      state.workPlaceId = action.payload
+    },
+
+    /** 초기 로드 메시지 설정 (API 조회 후) */
+    addChatMessages(state, action) {
+      const { chatRoomId, messages } = action.payload
+      if (chatRoomId == null || !Array.isArray(messages)) return
+      state.currentChat = { chatRoomId, chat: messages }
+      state.messageIdList = [...new Set([...state.messageIdList, ...messages.map(m => m.id).filter(Boolean)])]
+    },
+    /** 소켓으로 수신한 새 메시지 1건 추가 (중복 제외, 현재 표시 중인 방만) */
+    addNewMessageFromSocket(state, action) {
+      const { messageData } = action.payload
+      const roomId = messageData?.chatRoomId
+      const msg = messageData?.lastMessageInfo
+      if (!msg?.id) return
+      if (state.messageIdList.includes(msg.id)) return
+      const roomStr = String(roomId)
+      if (state.displayingChatRoomId == null || String(state.displayingChatRoomId) !== roomStr) return
+      if (state.currentChat.chatRoomId == null || String(state.currentChat.chatRoomId) !== roomStr) return
+      state.currentChat.chat.push(msg)
+      state.messageIdList.push(msg.id)
+    },
+    setActiveChatRooms(state, action) {
+      state.activeChatRooms = action.payload ?? []
+    },
+    setWaitingChatRooms(state, action) {
+      state.waitingChatRooms = action.payload ?? []
+    },
+    /** 전송 실패 등 로컬 메시지 추가 (sendStatus: 'failed' 등). temp id는 messageIdList에 넣지 않음 */
+    addLocalMessage(state, action) {
+      const { chatRoomId, message } = action.payload
+      if (chatRoomId == null || !message) return
+      const roomStr = String(chatRoomId)
+      if (state.currentChat.chatRoomId == null || String(state.currentChat.chatRoomId) !== roomStr) return
+      state.currentChat.chat.push(message)
+      const id = message.id
+      if (id && typeof id === 'string' && !id.startsWith('temp-')) {
+        state.messageIdList.push(id)
+      }
+    },
+    /** 메시지 1건 제거 (재전송 시 삭제 또는 실패 메시지 삭제용) */
+    removeMessage(state, action) {
+      const { chatRoomId, messageId } = action.payload
+      if (chatRoomId == null || messageId == null) return
+      const roomStr = String(chatRoomId)
+      if (state.currentChat.chatRoomId == null || String(state.currentChat.chatRoomId) !== roomStr) return
+      const idx = state.currentChat.chat.findIndex(m => m.id === messageId)
+      if (idx !== -1) state.currentChat.chat.splice(idx, 1)
+      const listIdx = state.messageIdList.indexOf(messageId)
+      if (listIdx !== -1) state.messageIdList.splice(listIdx, 1)
+    }
+  }
+})
+
+export const {
+  setConnectionStatus,
+  setCurrentChatRoomId,
+  setDisplayingChatRoomId,
+  setChatRoomClosed,
+  setAgentId,
+  setWorkPlaceId,
+  addChatMessages,
+  addNewMessageFromSocket,
+  setActiveChatRooms,
+  setWaitingChatRooms,
+  addLocalMessage,
+  removeMessage
+} = chatSlice.actions
+
+export default chatSlice.reducer

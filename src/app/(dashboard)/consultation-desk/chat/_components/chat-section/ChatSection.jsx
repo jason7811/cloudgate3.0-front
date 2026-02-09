@@ -115,7 +115,7 @@ function ChatSection({
   // 브랜드 아이콘 및 채널 아이콘 프리로드 (link preload로 강제 캐싱)
   useEffect(() => {
     const preloadLinks = []
-    
+
     // 브랜드 아이콘
     if (brandInfo.brandIcon) {
       const link = document.createElement('link')
@@ -125,7 +125,7 @@ function ChatSection({
       document.head.appendChild(link)
       preloadLinks.push(link)
     }
-    
+
     // 채널 아이콘
     if (effectiveChannelName) {
       const channelIcon = getChannelIcon(effectiveChannelName)
@@ -138,7 +138,7 @@ function ChatSection({
         preloadLinks.push(link)
       }
     }
-    
+
     // 시스템 아이콘
     const systemLink = document.createElement('link')
     systemLink.rel = 'preload'
@@ -146,7 +146,7 @@ function ChatSection({
     systemLink.href = '/images/icon/himart_icon.svg'
     document.head.appendChild(systemLink)
     preloadLinks.push(systemLink)
-    
+
     // cleanup: 컴포넌트 언마운트 시 preload link 제거
     return () => {
       preloadLinks.forEach(link => {
@@ -257,7 +257,7 @@ function ChatSection({
           // 나머지 탭: 기존 로직
           return (
             <Box sx={{ flexShrink: 0, p: 4, pt: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              {isWaitingRoom ? (
+              {isWaitingRoom || selectedFromTabValue === 'ASSIGN' ? (
                 <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                   <Button
                     variant='contained'

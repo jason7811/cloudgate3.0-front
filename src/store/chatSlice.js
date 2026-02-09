@@ -17,7 +17,11 @@ const initialState = {
   workPlaceId: null,
   isChatRoomClosed: false,
   activeChatRooms: [],
-  waitingChatRooms: []
+  waitingChatRooms: [],
+  /** KEYBOARD_TYPING_SENSOR 수신 시 { chatRoomId, ... } */
+  typing: null,
+  /** COMPLETE_AI_INFERENCE 수신 시 추론 결과 키 등 */
+  inferredKeys: null
 }
 
 const chatSlice = createSlice({
@@ -91,6 +95,14 @@ const chatSlice = createSlice({
       if (idx !== -1) state.currentChat.chat.splice(idx, 1)
       const listIdx = state.messageIdList.indexOf(messageId)
       if (listIdx !== -1) state.messageIdList.splice(listIdx, 1)
+    },
+    /** KEYBOARD_TYPING_SENSOR: 타이핑 감지 데이터 */
+    changeTyping(state, action) {
+      state.typing = action.payload ?? null
+    },
+    /** COMPLETE_AI_INFERENCE: AI 추론 완료 데이터 */
+    setInferredKeys(state, action) {
+      state.inferredKeys = action.payload ?? null
     }
   }
 })
@@ -107,7 +119,9 @@ export const {
   setActiveChatRooms,
   setWaitingChatRooms,
   addLocalMessage,
-  removeMessage
+  removeMessage,
+  changeTyping,
+  setInferredKeys
 } = chatSlice.actions
 
 export default chatSlice.reducer

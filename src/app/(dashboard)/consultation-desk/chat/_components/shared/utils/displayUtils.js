@@ -103,3 +103,43 @@ export function getRatingAlert(ratingAverage) {
   if (num === 1 || num === 2) return { hasAlert: true, alertColor: 'warning' }
   return { hasAlert: false, alertColor: undefined }
 }
+
+/**
+ * 전화번호 포맷: 11111111 → 010-1111-1111 (8자리면 010- 붙이고 중간에 -)
+ */
+export function formatPhoneNumber(value) {
+  if (value == null || value === '') return ''
+  const digits = String(value).replace(/\D/g, '')
+  if (digits.length === 8) return `010-${digits.slice(0, 4)}-${digits.slice(4)}`
+  if (digits.length === 11 && digits.startsWith('010')) return `010-${digits.slice(3, 7)}-${digits.slice(7)}`
+  return value
+}
+
+/**
+ * 상담 시간 포맷: YYYY-MM-DD HH:mm:ss → YYYY.MM.DD HH:mm
+ */
+export function formatConsultTime(dateStr) {
+  if (!dateStr) return ''
+  const s = String(dateStr).trim()
+  if (!s) return ''
+  return s.replace(/-/g, '.').slice(0, 16)
+}
+
+/**
+ * 상담사 API 응답 정규화 (snake_case → camelCase, 여러 응답 형식 지원)
+ */
+export function normalizeAgent(agent) {
+  if (!agent || typeof agent !== 'object') return null
+  return {
+    id: agent.id ?? agent.agentId ?? agent.agent_id,
+    agentId: agent.agentId ?? agent.agent_id ?? agent.id,
+    name: agent.name ?? agent.agentName ?? agent.agent_name ?? agent.loginId ?? '-',
+    workingStatus:
+      agent.workingStatus?.desc ?? agent.working_status?.desc ?? agent.workingStatus ?? agent.working_status ?? '-',
+    assignChatRoomCt: agent.assignChatRoomCt ?? agent.assign_chat_room_ct ?? 0,
+    activeChatRoomCt: agent.activeChatRoomCt ?? agent.active_chat_room_ct ?? 0,
+    summaryWaitingChatRoomCt: agent.summaryWaitingChatRoomCt ?? agent.summary_waiting_chat_room_ct ?? 0,
+    completeChatRoomCt: agent.completeChatRoomCt ?? agent.complete_chat_room_ct ?? 0,
+    takeOverRoomCt: agent.takeOverRoomCt ?? agent.take_over_room_ct ?? 0
+  }
+}

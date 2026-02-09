@@ -13,27 +13,13 @@ import {
   useCounselEnd,
   CounselExitSurveyDialog,
   mapStatusToLabel,
-  STATUS_COLOR_MAP
+  STATUS_COLOR_MAP,
+  formatPhoneNumber,
+  formatConsultTime
 } from '../../shared'
 import AssignAgentDialog from '../components/AssignAgentDialog'
 import api from '@/api/deskApi'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
-
-const formatConsultTime = dateStr => {
-  if (!dateStr) return ''
-  const s = String(dateStr).trim()
-  if (!s) return ''
-  return s.replace(/-/g, '.').slice(0, 16)
-}
-
-/** 전화번호 포맷: 11111111 → 010-1111-1111 (8자리면 010- 붙이고 중간에 -) */
-const formatPhoneNumber = value => {
-  if (value == null || value === '') return ''
-  const digits = String(value).replace(/\D/g, '')
-  if (digits.length === 8) return `010-${digits.slice(0, 4)}-${digits.slice(4)}`
-  if (digits.length === 11 && digits.startsWith('010')) return `010-${digits.slice(3, 7)}-${digits.slice(7)}`
-  return value
-}
 
 const ChatNavbarButton = ({ icon, onClick }) => {
   return (

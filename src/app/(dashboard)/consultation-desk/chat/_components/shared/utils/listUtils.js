@@ -2,7 +2,15 @@
  * 목록·날짜·검색·필터 유틸 (LeftMenu 등)
  * - 날짜: formatDate, formatDateToYYYYMMDD, getDefaultDateRange
  * - 검색/필터: performSearch, filterByDateRange, filterByStatusFilter, filterByBrand, calculateStatusCounts
+ * - getRoomId: 채팅방 ID 추출 공통 함수
  */
+
+/**
+ * 채팅방 객체에서 ID 추출 (중복 제거용 공통 함수)
+ */
+export function getRoomId(room) {
+  return room?.chatRoomId ?? room?.id ?? room?.chatRoom?.chatRoomId ?? room?.chatRoom?.id
+}
 
 export function formatDate(date) {
   if (!date) return ''
@@ -63,20 +71,11 @@ export function filterByDateRange(chatList, startDate, endDate) {
   return chatList.filter(chat => {
     const chatDateStr = chat.createDate || chat.requestTime
     if (!chatDateStr) return false
-    const chatDate =
-      typeof chatDateStr === 'string' ? new Date(chatDateStr.replace(' ', 'T')) : new Date(chatDateStr)
+    const chatDate = typeof chatDateStr === 'string' ? new Date(chatDateStr.replace(' ', 'T')) : new Date(chatDateStr)
     if (isNaN(chatDate.getTime())) return false
     const chatDateOnly = new Date(chatDate.getFullYear(), chatDate.getMonth(), chatDate.getDate())
-    const startDateOnly = new Date(
-      startDateTime.getFullYear(),
-      startDateTime.getMonth(),
-      startDateTime.getDate()
-    )
-    const endDateOnly = new Date(
-      endDateTime.getFullYear(),
-      endDateTime.getMonth(),
-      endDateTime.getDate()
-    )
+    const startDateOnly = new Date(startDateTime.getFullYear(), startDateTime.getMonth(), startDateTime.getDate())
+    const endDateOnly = new Date(endDateTime.getFullYear(), endDateTime.getMonth(), endDateTime.getDate())
     return chatDateOnly >= startDateOnly && chatDateOnly <= endDateOnly
   })
 }

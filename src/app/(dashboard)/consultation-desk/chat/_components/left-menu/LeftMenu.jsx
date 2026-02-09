@@ -47,7 +47,8 @@ const LeftMenu = ({
   onHoldToggleHandled,
   takeOverChatRoomId,
   onTakeOverHandled,
-  refreshTrigger,
+  leftMenuApplyDeltaRef,
+  allTabRefreshTrigger = 0,
   waitingChats = []
 }) => {
   const {
@@ -91,7 +92,8 @@ const LeftMenu = ({
     onHoldToggleHandled,
     takeOverChatRoomId,
     onTakeOverHandled,
-    refreshTrigger,
+    leftMenuApplyDeltaRef,
+    allTabRefreshTrigger,
     waitingChats
   })
 

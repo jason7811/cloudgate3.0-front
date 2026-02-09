@@ -60,7 +60,7 @@ function ConnectionStatus({ className, status }) {
             }}
           />
           <i
-            className='tabler-message-circle-2'
+            className='tabler-message-dots'
             style={{
               fontSize: '16px',
               width: '16px',

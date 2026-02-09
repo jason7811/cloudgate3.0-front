@@ -29,8 +29,10 @@ import {
   createPlaceholderAgent,
   moveChatBetweenStatuses,
   adjustTotalsForMove,
-  getAllTabStatusesFromFilter
+  getAllTabStatusesFromFilter,
+  getRoomId
 } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
+import { useLeftMenuDelta } from './useLeftMenuDelta'
 
 /**
  * LeftMenu 상태 처리(목록 fetch/abort, 페이지네이션, 낙관적 업데이트, 카운트/필터)를 공유.
@@ -43,12 +45,22 @@ export function useLeftMenuController({
   onHoldToggleHandled,
   takeOverChatRoomId,
   onTakeOverHandled,
+  allTabRefreshTrigger = 0,
+  leftMenuApplyDeltaRef = null,
   waitingChats = []
 }) {
   // — State: 목록·로딩·페이지네이션 —
   const [brandSelectValue, setBrandSelectValue] = useState([])
   const [chatListByStatus, setChatListByStatus] = useState(INITIAL_CHAT_LIST_BY_STATUS)
   const [totalElementsByStatus, setTotalElementsByStatus] = useState(INITIAL_TOTAL_ELEMENTS_BY_STATUS)
+
+  // 델타 업데이트 함수 제공
+  const deltaRef = useLeftMenuDelta({ setChatListByStatus, setTotalElementsByStatus })
+  useEffect(() => {
+    if (leftMenuApplyDeltaRef) {
+      leftMenuApplyDeltaRef.current = deltaRef.current
+    }
+  }, [leftMenuApplyDeltaRef, deltaRef])
   const [loadingByStatus, setLoadingByStatus] = useState({})
   const [errorByStatus, setErrorByStatus] = useState({})
   const [pageByStatus, setPageByStatus] = useState(INITIAL_PAGE_BY_STATUS)
@@ -77,10 +89,8 @@ export function useLeftMenuController({
   // WAITING 탭: API 목록 + 소켓(INCOMING_CHAT_ROOM)으로 추가된 대기열 실시간 반영
   const chatListByStatusMerged = useMemo(() => {
     const apiWaiting = chatListByStatus.WAITING ?? []
-    const apiIds = new Set(apiWaiting.map(c => String(c.chatRoomId ?? c.id)))
-    const fromSocket = (Array.isArray(waitingChats) ? waitingChats : []).filter(
-      w => !apiIds.has(String(w?.chatRoomId ?? w?.id))
-    )
+    const apiIds = new Set(apiWaiting.map(c => String(getRoomId(c))))
+    const fromSocket = (Array.isArray(waitingChats) ? waitingChats : []).filter(w => !apiIds.has(String(getRoomId(w))))
     return { ...chatListByStatus, WAITING: [...apiWaiting, ...fromSocket] }
   }, [chatListByStatus, waitingChats])
 
@@ -218,6 +228,56 @@ export function useLeftMenuController({
     searchValue ?? ''
   ])
 
+  // — Effect: 대기 채팅방 소켓 이벤트 시 전체 탭만 리페치 —
+  useEffect(() => {
+    if (brandIds.length === 0 || allTabRefreshTrigger <= 0) return
+    const brandIdsStr = brandIds.join(',')
+    const abortController = new AbortController()
+    const statuses = getAllTabStatusesFromFilter(filterSelectValue)
+    const searchType = SEARCH_TYPE_MAP[searchFilterSelectValue] ?? 'NAME'
+    setLoadingByStatus(prev => ({ ...prev, all: true }))
+    api
+      .chatRoomList()
+      .getChatRoomListByStatus({
+        sendData: {
+          brandIds: brandIdsStr,
+          statuses,
+          searchType,
+          keyword: searchValue ?? '',
+          startDate: formatDateToYYYYMMDD(startDateRange),
+          endDate: formatDateToYYYYMMDD(endDateRange),
+          page: 1,
+          size: ALL_TAB_PAGE_SIZE,
+          isAll: true,
+          isPage: true
+        }
+      })
+      .then(res => {
+        if (abortController.signal.aborted) return
+        const list = getListFromRes(res)
+        const total = getTotalFromRes(res, list.length)
+        setChatListByStatus(prev => ({ ...prev, all: list }))
+        setTotalElementsByStatus(prev => ({ ...prev, all: total }))
+        setPageByStatus(prev => ({ ...prev, all: 1 }))
+        setHasMoreByStatus(prev => ({ ...prev, all: list.length < total }))
+      })
+      .catch(err => {
+        if (!abortController.signal.aborted) setErrorByStatus(prev => ({ ...prev, all: err }))
+      })
+      .finally(() => {
+        if (!abortController.signal.aborted) setLoadingByStatus(prev => ({ ...prev, all: false }))
+      })
+    return () => abortController.abort()
+  }, [
+    allTabRefreshTrigger,
+    brandIds.join(','),
+    filterSelectValue,
+    searchFilterSelectValue,
+    searchValue,
+    startDateRange,
+    endDateRange
+  ])
+
   // — Effect: Navbar/상담 시작 → WAITING → ACTIVE 낙관적 업데이트 (API 목록 또는 소켓 대기열) —
   useEffect(() => {
     if (!optimisticChatStartRoomId) return
@@ -238,7 +298,7 @@ export function useLeftMenuController({
       if (result) moveResult = result
       if (result) return result.chatListByStatus
       // 소켓으로만 들어온 방(API WAITING에 없음): ACTIVE에 직접 추가
-      const fromSocket = (waitingChats ?? []).find(w => String(w?.chatRoomId ?? w?.id) === String(chatRoomId))
+      const fromSocket = (waitingChats ?? []).find(w => String(getRoomId(w)) === String(chatRoomId))
       if (fromSocket) {
         const activeList = prev.ACTIVE ?? []
         const transformed = {
@@ -258,7 +318,7 @@ export function useLeftMenuController({
     if (moveResult) {
       setTotalElementsByStatus(prev => adjustTotalsForMove(prev, moveResult.fromStatus, moveResult.toStatus))
     } else {
-      const fromSocket = (waitingChats ?? []).some(w => String(w?.chatRoomId ?? w?.id) === String(chatRoomId))
+      const fromSocket = (waitingChats ?? []).some(w => String(getRoomId(w)) === String(chatRoomId))
       if (fromSocket) {
         setTotalElementsByStatus(prev => ({
           ...prev,

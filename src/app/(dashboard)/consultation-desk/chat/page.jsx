@@ -11,31 +11,31 @@ import RightMenu from './_components/right-menu/RightMenu'
 import { commonLayoutClasses } from '@layouts/utils/layoutClasses'
 import api from '@/api/deskApi'
 import { useChatEvents } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
+import { useBrandSocketHandler } from '@/app/(dashboard)/consultation-desk/chat/_components/shared/hooks/useBrandSocketHandler'
 import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'
-import {
-  setDisplayingChatRoomId,
-  setCurrentChatRoomId,
-  setAgentId,
-  setWorkPlaceId,
-  setChatRoomClosed,
-  addNewMessageFromSocket
-} from '@/store/chatSlice'
-import { subscribe, unsubscribe, getStompClient } from '@/socket'
+import { setDisplayingChatRoomId, setCurrentChatRoomId, setAgentId, setWorkPlaceId } from '@/store/chatSlice'
+import { subscribe, unsubscribe } from '@/socket'
 
 export default function ChatConsultationDeskPage() {
   const dispatch = useDispatch()
-  const [rightMenuWidth, setRightMenuWidth] = useState(425)
-  const isResizing = useRef(false)
   const agentId = useSelector(state => state.userInfo?.info?.agentId)
   const workPlaceId = useSelector(state => state.workplaceSlice?.userDetails?.workPlaceId)
-  const isConnected = useSelector(state => state.chat?.isConnected)
-  const subscriptionKeyRef = useRef(null)
+
+  // UI 상태
+  const [rightMenuWidth, setRightMenuWidth] = useState(425)
+  const isResizing = useRef(false)
+
+  // 채팅 관련 상태
   const [waitingChats, setWaitingChats] = useState([])
-  const [takeOverChatRoomId, setTakeOverChatRoomId] = useState(null)
-  const [leftMenuRefreshTrigger, setLeftMenuRefreshTrigger] = useState(0)
+  const [allTabRefreshTrigger, setAllTabRefreshTrigger] = useState(0)
+  const allTabRefreshTimeoutRef = useRef(null)
   const [roomDetailRefreshTrigger, setRoomDetailRefreshTrigger] = useState(0)
-  /** LeftMenu에서 채팅 선택 시 해당 탭 값 (전체 탭이면 ChatInputField 미노출) */
   const [selectedFromTabValue, setSelectedFromTabValue] = useState(null)
+  const [takeOverChatRoomId, setTakeOverChatRoomId] = useState(null)
+  const leftMenuApplyDeltaRef = useRef(null)
+  const subscriptionKeyRef = useRef(null)
+
+  // 이벤트 관리
   const {
     optimisticChatStartRoomId,
     selectedChatRoomId,
@@ -50,7 +50,7 @@ export default function ChatConsultationDeskPage() {
   } = useChatEvents()
   const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert()
 
-  // Redux chat 슬라이스 동기화 (소켓 메시지 필터/표시용)
+  // Redux 동기화
   useEffect(() => {
     dispatch(setDisplayingChatRoomId(selectedChatRoomId))
     dispatch(setCurrentChatRoomId(selectedChatRoomId))
@@ -62,37 +62,15 @@ export default function ChatConsultationDeskPage() {
     dispatch(setWorkPlaceId(workPlaceId || null))
   }, [workPlaceId, dispatch])
 
-  // 브랜드 구독: /api/subscribe/desk/${workPlaceId}
-  const handleBrandMessage = useCallback(
-    body => {
-      if (body?.changeType === 'NEW_CHAT_MESSAGE') {
-        if (!body.data?.lastMessageInfo || body.data.lastMessageInfo.messageType === 'BROWSER_EXIT') return
-        const msg = body.data.lastMessageInfo
-        const chatRoomId = body.data.chatRoomId
-        const messageData = {
-          chatRoomId,
-          lastMessageInfo: { ...msg, createDate: msg.createDate ?? body.data.createDate ?? new Date().toISOString() }
-        }
-        dispatch(addNewMessageFromSocket({ messageData }))
-      } else if (body?.changeType === 'CHAT_ROOM_STATUS_UPDATE') {
-        if (body.data?.agentId !== agentId || !body.data?.chatRoom) return
-        const newStatus = body.data.status
-        const END_STATUSES = ['SUMMARY_WAITING', 'COMPLETED']
-        if (END_STATUSES.includes(newStatus) && body.data.chatRoom.chatRoomId === selectedChatRoomId) {
-          dispatch(setChatRoomClosed(true))
-        }
-      } else if (body?.changeType === 'INCOMING_CHAT_ROOM') {
-        const room = body.data?.chatRoom ?? body.data
-        const roomId = room?.chatRoomId ?? room?.id
-        if (roomId == null) return
-        setWaitingChats(prev => {
-          if (prev.some(c => String(c?.chatRoomId ?? c?.id) === String(roomId))) return prev
-          return [...prev, room]
-        })
-      }
-    },
-    [agentId, selectedChatRoomId, dispatch]
-  )
+  // 브랜드 구독 소켓 핸들러
+  const handleBrandMessage = useBrandSocketHandler({
+    leftMenuDelta: leftMenuApplyDeltaRef.current,
+    waitingChats,
+    setWaitingChats,
+    setAllTabRefreshTrigger,
+    allTabRefreshTimeoutRef,
+    selectedChatRoomId
+  })
 
   useEffect(() => {
     if (!workPlaceId) return
@@ -104,6 +82,12 @@ export default function ChatConsultationDeskPage() {
       subscriptionKeyRef.current = null
     }
   }, [workPlaceId, handleBrandMessage])
+
+  useEffect(() => {
+    return () => {
+      if (allTabRefreshTimeoutRef.current) clearTimeout(allTabRefreshTimeoutRef.current)
+    }
+  }, [])
 
   // Navbar용 대기중 채팅 리스트: getWaitingStatus API로 별도 조회 (LeftMenu 전체 탭과 분리)
   useEffect(() => {
@@ -156,7 +140,6 @@ export default function ChatConsultationDeskPage() {
             )
             selectRoom()
             setSelectedFromTabValue('ACTIVE')
-            setLeftMenuRefreshTrigger(t => t + 1)
             setRoomDetailRefreshTrigger(t => t + 1)
           })
           .catch(() => {})
@@ -240,7 +223,8 @@ export default function ChatConsultationDeskPage() {
               onHoldToggleHandled={handleHoldToggleHandled}
               takeOverChatRoomId={takeOverChatRoomId}
               onTakeOverHandled={() => setTakeOverChatRoomId(null)}
-              refreshTrigger={leftMenuRefreshTrigger}
+              leftMenuApplyDeltaRef={leftMenuApplyDeltaRef}
+              allTabRefreshTrigger={allTabRefreshTrigger}
               waitingChats={waitingChats}
             />
           </Grid>

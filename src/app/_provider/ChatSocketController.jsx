@@ -11,12 +11,7 @@ import {
   removeDisconnectCallback,
   getStompClient
 } from '@/socket'
-import {
-  isStompFrame,
-  isJsonMessage,
-  isBrandSubscribeMessage,
-  pushNewMessageIfValid
-} from '@/socket/chatMessageUtils'
+import { isStompFrame, isJsonMessage, isBrandSubscribeMessage, pushNewMessageIfValid } from '@/socket/chatMessageUtils'
 import { setConnectionStatus } from '@/store/chatSlice'
 import { store } from '@/store'
 
@@ -37,9 +32,6 @@ export default function ChatSocketController() {
 
         const getState = () => store.getState()
 
-        // changeType NEW_CHAT_MESSAGE는 채팅 페이지 브랜드 구독(handleBrandMessage)에서만 처리 → 중복 방지
-        if (data?.changeType === 'NEW_CHAT_MESSAGE') return
-
         if (data?.code === 0 && data?.data) {
           if (data.data.lastMessageInfo) {
             pushNewMessageIfValid(data.data, getState, dispatch)
@@ -48,11 +40,7 @@ export default function ChatSocketController() {
           if (Array.isArray(data.data.chatMessages)) {
             data.data.chatMessages.forEach(msg => {
               if (msg?.id && msg?.chatRoomId) {
-                pushNewMessageIfValid(
-                  { lastMessageInfo: msg, chatRoomId: msg.chatRoomId },
-                  getState,
-                  dispatch
-                )
+                pushNewMessageIfValid({ lastMessageInfo: msg, chatRoomId: msg.chatRoomId }, getState, dispatch)
               }
             })
           }

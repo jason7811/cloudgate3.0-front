@@ -15,18 +15,7 @@ import NoContentCard from '@/components/cards/NoContentCard/NoContentCard'
 import AgentListRow from './AgentListRow'
 import api from '@/api/deskApi'
 import CustomTextField from '@/@core/components/mui/TextField'
-
-/** API 응답 → 목록 아이템 정규화 (workingStatus.desc, name, id) */
-const normalizeAgent = item => {
-  if (!item || typeof item !== 'object') return null
-  const workingStatus = item.workingStatus?.desc ?? item.working_status?.desc ?? '-'
-  return {
-    id: item.id,
-    agentId: item.id,
-    name: item.name ?? item.loginId ?? '-',
-    workingStatus
-  }
-}
+import { normalizeAgent } from '../../shared'
 
 const MEMO_MAX_LENGTH = 1000
 

@@ -12,27 +12,13 @@ import Radio from '@mui/material/Radio'
 import CustomTextField from '@/@core/components/mui/TextField'
 import NoContentCard from '@/components/cards/NoContentCard/NoContentCard'
 import AgentListRow from './AgentListRow'
+import { normalizeAgent } from '../../shared'
 
 const MEMO_MAX_LENGTH = 1000
 
 const defaultValues = {
   agentId: '',
   memo: ''
-}
-
-/** API 응답이 snake_case일 수 있어 camelCase로 통일 */
-const normalizeAgent = agent => {
-  if (!agent || typeof agent !== 'object') return agent
-  return {
-    agentId: agent.agentId ?? agent.agent_id,
-    agentName: agent.agentName ?? agent.agent_name,
-    workingStatus: agent.workingStatus ?? agent.working_status ?? '-',
-    assignChatRoomCt: agent.assignChatRoomCt ?? agent.assign_chat_room_ct ?? 0,
-    activeChatRoomCt: agent.activeChatRoomCt ?? agent.active_chat_room_ct ?? 0,
-    summaryWaitingChatRoomCt: agent.summaryWaitingChatRoomCt ?? agent.summary_waiting_chat_room_ct ?? 0,
-    completeChatRoomCt: agent.completeChatRoomCt ?? agent.complete_chat_room_ct ?? 0,
-    takeOverRoomCt: agent.takeOverRoomCt ?? agent.take_over_room_ct ?? 0
-  }
 }
 
 const AssignAgentDialog = ({ open, onClose, agentList = [], loading = false }) => {

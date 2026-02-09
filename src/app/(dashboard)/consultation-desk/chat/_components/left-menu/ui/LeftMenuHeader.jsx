@@ -1,20 +1,35 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
 import { Box } from '@mui/material'
 import Button from '@mui/material/Button'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import BrandSelectCustom from './BrandSelectCustom'
+import api from '@/api/deskApi'
+import { setUserStatus, normalizeStatus } from '@/store/userInfoSlice'
+
+// 메뉴 항목 → API workingStatus 코드 (기타 드롭다운용)
+const MENU_STATUS_MAP = {
+  회의중: 'IN_MEETING',
+  식사중: 'EAT_OUT',
+  타업무: 'OTHER_BUSINESS',
+  휴식중: 'TAKE_BREAK'
+}
+
+const REST_CODES = ['IN_MEETING', 'EAT_OUT', 'OTHER_BUSINESS', 'TAKE_BREAK']
+const isRestCode = code => code && REST_CODES.includes(code)
 
 const LeftMenuHeader = ({ onBrandSelectChange, onActionButtonClick }) => {
-  // 브랜드 정보 저장
+  const dispatch = useDispatch()
   const brandInfosFromStore = useSelector(state => state.workplaceSlice?.authority?.brandInfos ?? null)
-  const [activeButton, setActiveButton] = useState('talk') // 'talk', 'ready', 'rest'
+  const agentId = useSelector(state => state.userInfo?.info?.agentId)
+  const statusFromRedux = useSelector(state => state.userInfo?.info?.status)
+  // Redux에는 { code, desc } 형식으로 저장. 기존 문자열 저장 호환
+  const statusCode = typeof statusFromRedux === 'string' ? statusFromRedux : statusFromRedux?.code
+  const desc = typeof statusFromRedux === 'object' && statusFromRedux !== null ? statusFromRedux?.desc : undefined
   const [menuAnchorEl, setMenuAnchorEl] = useState(null)
-  const [selectedMenuValue, setSelectedMenuValue] = useState(null) // '회의중', '식사중', '타업무', '휴식중'
-  const [prevActiveButton, setPrevActiveButton] = useState('talk')
   const [brandSelectValue, setBrandSelectValue] = useState([])
   const menuOpen = Boolean(menuAnchorEl)
   const isInitializedRef = useRef(false)
@@ -36,18 +51,19 @@ const LeftMenuHeader = ({ onBrandSelectChange, onActionButtonClick }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brandInfosFromStore])
 
-  // 상담사 상태 탭 이동: 다른 탭으로 이동했다가 기타 탭으로 돌아오면 초기화
-  useEffect(() => {
-    // 이전에 'rest'가 아니었고, 현재 'rest'로 변경되었을 때 초기화
-    if (prevActiveButton !== 'rest' && activeButton === 'rest') {
-      setSelectedMenuValue(null)
+  const handleButtonClick = async code => {
+    if (!agentId || !code) return
+    try {
+      const response = await api.board().patchWorkingStatus({
+        sendData: { workingStatus: code }
+      })
+      const payload = response?.data?.workingStatus
+      const next = normalizeStatus(payload)
+      if (next) dispatch(setUserStatus(next))
+      onActionButtonClick?.()
+    } catch (error) {
+      console.error('workingStatus 업데이트 실패:', error)
     }
-    setPrevActiveButton(activeButton)
-  }, [activeButton, prevActiveButton])
-
-  const handleButtonClick = buttonType => {
-    setActiveButton(buttonType)
-    onActionButtonClick?.()
   }
 
   /**
@@ -63,8 +79,21 @@ const LeftMenuHeader = ({ onBrandSelectChange, onActionButtonClick }) => {
     }
   }
 
-  const handleMenuSelect = value => {
-    setSelectedMenuValue(value)
+  const handleMenuSelect = async value => {
+    if (agentId && MENU_STATUS_MAP[value]) {
+      try {
+        const response = await api.board().patchWorkingStatus({
+          sendData: {
+            workingStatus: MENU_STATUS_MAP[value]
+          }
+        })
+        const payload = response?.data?.workingStatus
+        const next = normalizeStatus(payload)
+        if (next) dispatch(setUserStatus(next))
+      } catch (error) {
+        console.error('workingStatus 업데이트 실패:', error)
+      }
+    }
     handleMenuToggle(null, 'close')
     onActionButtonClick?.()
   }
@@ -107,15 +136,15 @@ const LeftMenuHeader = ({ onBrandSelectChange, onActionButtonClick }) => {
 
       {/* 상담사 상태 탭 */}
       <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: '4px' }}>
-        {/* 첫 번째 버튼: 톡상담 / message-circle 아이콘 */}
+        {/* 첫 번째 버튼: IN_COUNSELING */}
         <Button
-          variant={activeButton === 'talk' ? 'contained' : 'tonal'}
-          color={activeButton === 'talk' ? 'success' : 'secondary'}
+          variant={statusCode === 'IN_COUNSELING' ? 'contained' : 'tonal'}
+          color={statusCode === 'IN_COUNSELING' ? 'success' : 'secondary'}
           size='small'
-          onClick={() => handleButtonClick('talk')}
+          onClick={() => handleButtonClick('IN_COUNSELING')}
           sx={{
-            width: activeButton === 'talk' ? '80px' : '30px',
-            minWidth: activeButton === 'talk' ? '80px' : '30px',
+            width: statusCode === 'IN_COUNSELING' ? '80px' : '30px',
+            minWidth: statusCode === 'IN_COUNSELING' ? '80px' : '30px',
             height: '30px',
             p: 0,
             borderRadius: '6px',
@@ -124,8 +153,8 @@ const LeftMenuHeader = ({ onBrandSelectChange, onActionButtonClick }) => {
             alignItems: 'center'
           }}
         >
-          {activeButton === 'talk' ? (
-            '톡상담'
+          {statusCode === 'IN_COUNSELING' ? (
+            (desc ?? '톡상담')
           ) : (
             <i
               className='tabler-message-circle'
@@ -134,15 +163,15 @@ const LeftMenuHeader = ({ onBrandSelectChange, onActionButtonClick }) => {
           )}
         </Button>
 
-        {/* 두 번째 버튼: 상담 준비 / 시계 아이콘 */}
+        {/* 두 번째 버튼: PRE_COUNSELING */}
         <Button
-          variant={activeButton === 'ready' ? 'contained' : 'tonal'}
-          color={activeButton === 'ready' ? 'secondary' : 'secondary'}
+          variant={statusCode === 'PRE_COUNSELING' ? 'contained' : 'tonal'}
+          color={statusCode === 'PRE_COUNSELING' ? 'secondary' : 'secondary'}
           size='small'
-          onClick={() => handleButtonClick('ready')}
+          onClick={() => handleButtonClick('PRE_COUNSELING')}
           sx={{
-            width: activeButton === 'ready' ? '80px' : '30px',
-            minWidth: activeButton === 'ready' ? '80px' : '30px',
+            width: statusCode === 'PRE_COUNSELING' ? '80px' : '30px',
+            minWidth: statusCode === 'PRE_COUNSELING' ? '80px' : '30px',
             height: '30px',
             p: 0,
             borderRadius: '6px',
@@ -151,63 +180,43 @@ const LeftMenuHeader = ({ onBrandSelectChange, onActionButtonClick }) => {
             alignItems: 'center'
           }}
         >
-          {activeButton === 'ready' ? (
-            '상담 준비'
+          {statusCode === 'PRE_COUNSELING' ? (
+            (desc ?? '상담 준비')
           ) : (
             <i className='tabler-clock' style={{ fontSize: '20px', color: 'var(--mui-palette-secondary-main)' }} />
           )}
         </Button>
 
-        {/* 세 번째 버튼: 기타 / 점3개 아이콘 */}
-        {activeButton === 'rest' ? (
-          <>
-            <Button
-              variant='contained'
-              color='warning'
-              size='small'
-              onClick={e => handleMenuToggle(e, 'open')}
-              sx={{
-                width: '80px',
-                height: '30px',
-                p: 0,
-                borderRadius: '6px',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-            >
-              {selectedMenuValue || '기타'}
-              <i
-                className='tabler-chevron-down'
-                style={{ fontSize: '16px', color: 'var(--mui-palette-warning-contrastText)' }}
-              />
-            </Button>
-            <Menu
-              anchorEl={menuAnchorEl}
-              open={menuOpen}
-              onClose={() => handleMenuToggle(null, 'close')}
-              anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'right'
-              }}
-              transformOrigin={{
-                vertical: 'top',
-                horizontal: 'right'
-              }}
-            >
-              <MenuItem onClick={() => handleMenuSelect('회의중')}>회의중</MenuItem>
-              <MenuItem onClick={() => handleMenuSelect('식사중')}>식사중</MenuItem>
-              <MenuItem onClick={() => handleMenuSelect('타업무')}>타업무</MenuItem>
-              <MenuItem onClick={() => handleMenuSelect('휴식중')}>휴식중</MenuItem>
-            </Menu>
-          </>
+        {/* 세 번째: 기타 (IN_MEETING, EAT_OUT, OTHER_BUSINESS, TAKE_BREAK) - 버튼과 메뉴 둘 다 항상 렌더 */}
+        {isRestCode(statusCode) ? (
+          <Button
+            variant='contained'
+            color='warning'
+            size='small'
+            onClick={e => handleMenuToggle(e, 'open')}
+            sx={{
+              width: '80px',
+              height: '30px',
+              p: 0,
+              borderRadius: '6px',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: '4px'
+            }}
+          >
+            {desc ?? '기타'}
+            <i
+              className='tabler-chevron-down'
+              style={{ fontSize: '16px', color: 'var(--mui-palette-warning-contrastText)' }}
+            />
+          </Button>
         ) : (
           <Button
             variant='tonal'
             color='secondary'
             size='small'
-            onClick={() => handleButtonClick('rest')}
+            onClick={e => handleMenuToggle(e, 'open')}
             sx={{
               width: '30px',
               minWidth: '30px',
@@ -222,6 +231,24 @@ const LeftMenuHeader = ({ onBrandSelectChange, onActionButtonClick }) => {
             <i className='tabler-dots' style={{ fontSize: '20px', color: 'var(--mui-palette-secondary-main)' }} />
           </Button>
         )}
+        <Menu
+          anchorEl={menuAnchorEl}
+          open={menuOpen}
+          onClose={() => handleMenuToggle(null, 'close')}
+          anchorOrigin={{
+            vertical: 'bottom',
+            horizontal: 'right'
+          }}
+          transformOrigin={{
+            vertical: 'top',
+            horizontal: 'right'
+          }}
+        >
+          <MenuItem onClick={() => handleMenuSelect('회의중')}>회의중</MenuItem>
+          <MenuItem onClick={() => handleMenuSelect('식사중')}>식사중</MenuItem>
+          <MenuItem onClick={() => handleMenuSelect('타업무')}>타업무</MenuItem>
+          <MenuItem onClick={() => handleMenuSelect('휴식중')}>휴식중</MenuItem>
+        </Menu>
       </Box>
     </Box>
   )

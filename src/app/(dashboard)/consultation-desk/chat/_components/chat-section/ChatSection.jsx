@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useCallback } from 'react'
+import React, { useRef, useEffect, useCallback, useMemo } from 'react'
 import { useDispatch } from 'react-redux'
 import Card from '@mui/material/Card'
 import Box from '@mui/material/Box'
@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography'
 import ChatNavbar from './ui/ChatNavbar'
 import ChatInputField from './ui/ChatInputField'
 import ChatMessageList from './ui/ChatMessageList'
-import { useChatSectionController } from '../shared'
+import { useChatSectionController, getChannelIcon } from '../shared'
 import Button from '@mui/material/Button'
 import api from '@/api/deskApi'
 import { addLocalMessage, removeMessage } from '@/store/chatSlice'
@@ -103,6 +103,60 @@ function ChatSection({
     [chatRoomId, dispatch]
   )
 
+  // 브랜드 정보를 고정된 객체로 메모이제이션 (참조 안정화)
+  const brandInfo = useMemo(() => {
+    return {
+      id: roomDetail?.brand?.id || null,
+      name: roomDetail?.brand?.name || null,
+      brandIcon: roomDetail?.brand?.brandIcon || null
+    }
+  }, [roomDetail?.brand?.id, roomDetail?.brand?.name, roomDetail?.brand?.brandIcon])
+
+  // 브랜드 아이콘 및 채널 아이콘 프리로드 (link preload로 강제 캐싱)
+  useEffect(() => {
+    const preloadLinks = []
+    
+    // 브랜드 아이콘
+    if (brandInfo.brandIcon) {
+      const link = document.createElement('link')
+      link.rel = 'preload'
+      link.as = 'image'
+      link.href = brandInfo.brandIcon
+      document.head.appendChild(link)
+      preloadLinks.push(link)
+    }
+    
+    // 채널 아이콘
+    if (effectiveChannelName) {
+      const channelIcon = getChannelIcon(effectiveChannelName)
+      if (channelIcon) {
+        const link = document.createElement('link')
+        link.rel = 'preload'
+        link.as = 'image'
+        link.href = channelIcon
+        document.head.appendChild(link)
+        preloadLinks.push(link)
+      }
+    }
+    
+    // 시스템 아이콘
+    const systemLink = document.createElement('link')
+    systemLink.rel = 'preload'
+    systemLink.as = 'image'
+    systemLink.href = '/images/icon/himart_icon.svg'
+    document.head.appendChild(systemLink)
+    preloadLinks.push(systemLink)
+    
+    // cleanup: 컴포넌트 언마운트 시 preload link 제거
+    return () => {
+      preloadLinks.forEach(link => {
+        if (link.parentNode) {
+          link.parentNode.removeChild(link)
+        }
+      })
+    }
+  }, [brandInfo.brandIcon, effectiveChannelName])
+
   // 새 메시지 발생 시 최하단으로 자동 스크롤 기능
   const messageListScrollRef = useRef(null)
   useEffect(() => {
@@ -170,6 +224,7 @@ function ChatSection({
             banWords={banWords}
             onRetryMessage={handleRetryMessage}
             onDeleteMessage={handleDeleteMessage}
+            brandInfo={brandInfo}
           />
         )}
       </Box>

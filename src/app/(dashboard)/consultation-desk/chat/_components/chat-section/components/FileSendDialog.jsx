@@ -237,7 +237,6 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId, channelNa
   const { handleSubmit, reset } = useForm({ defaultValues: DEFAULT_VALUES })
 
   const allowVideo = !CHANNELS_NO_VIDEO.includes(channelName)
-  console.log('channelName', channelName)
 
   const resetDialogState = () => {
     reset(DEFAULT_VALUES)

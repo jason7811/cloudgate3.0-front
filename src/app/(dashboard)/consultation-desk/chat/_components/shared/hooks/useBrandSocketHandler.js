@@ -129,11 +129,21 @@ export function useBrandSocketHandler({
         const roomId = getRoomId(room)
         const newStatus = payload?.status ?? data?.status
         const isMyAgent = payload?.agentId == null || payload?.agentId === agentId
-        if (isMyAgent && room && roomId != null) {
+
+        if (isMyAgent && room && roomId != null && newStatus) {
           const END_STATUSES = ['SUMMARY_WAITING', 'COMPLETED']
           if (END_STATUSES.includes(newStatus) && String(roomId) === String(selectedChatRoomId)) {
             dispatch(setChatRoomClosed(true))
           }
+
+          // 보류/재개(HOLD ↔ ACTIVE)는 낙관적 업데이트로 이미 처리됨 → 소켓 무시
+          const isHoldToggle = newStatus === 'HOLD' || newStatus === 'ACTIVE'
+          if (isHoldToggle) {
+            // 낙관적 업데이트가 이미 처리했으므로 소켓 이벤트는 무시
+            return
+          }
+
+          // 다른 상태 변경: 모든 상태에서 제거 후 새 상태에 추가
           leftMenuDelta?.removeFromStatuses(roomId, [
             'ASSIGN',
             'ACTIVE',
@@ -142,9 +152,7 @@ export function useBrandSocketHandler({
             'SUMMARY_WAITING',
             'WAITING'
           ])
-          if (newStatus) {
-            leftMenuDelta?.addToStatus({ ...room, status: newStatus }, newStatus)
-          }
+          leftMenuDelta?.addToStatus({ ...room, status: newStatus }, newStatus)
         }
         return
       }

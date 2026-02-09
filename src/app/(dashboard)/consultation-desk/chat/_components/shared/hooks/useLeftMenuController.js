@@ -382,37 +382,51 @@ export function useLeftMenuController({
       .finally(() => onTakeOverHandled?.())
   }, [takeOverChatRoomId, brandIds.join(','), onTakeOverHandled])
 
-  // — Effect: 보류/재개 토글 → ACTIVE ↔ HOLD 낙관적 업데이트 —
+  // — Effect: 보류/재개 토글 → ACTIVE ↔ HOLD 낙관적 업데이트 (탭박스 숫자 포함) —
   useEffect(() => {
     const chatRoomId = holdToggleEvent?.id
     if (!chatRoomId) return
 
     let moveResult = null
     setChatListByStatus(prev => {
+      // 현재 상태 확인
+      const inActive = prev.ACTIVE?.some(c => String(getRoomId(c)) === String(chatRoomId))
+      const inHold = prev.HOLD?.some(c => String(getRoomId(c)) === String(chatRoomId))
+
       // ACTIVE -> HOLD
-      const a2h = moveChatBetweenStatuses(prev, {
-        fromStatus: 'ACTIVE',
-        toStatus: 'HOLD',
-        chatRoomId,
-        transform: chat => ({ ...chat, status: 'HOLD' })
-      })
-      if (a2h) {
-        moveResult = a2h
-        return a2h.chatListByStatus
+      if (inActive) {
+        const a2h = moveChatBetweenStatuses(prev, {
+          fromStatus: 'ACTIVE',
+          toStatus: 'HOLD',
+          chatRoomId,
+          transform: chat => ({ ...chat, status: 'HOLD' })
+        })
+        if (a2h) {
+          moveResult = a2h
+          return a2h.chatListByStatus
+        }
       }
       // HOLD -> ACTIVE
-      const h2a = moveChatBetweenStatuses(prev, {
-        fromStatus: 'HOLD',
-        toStatus: 'ACTIVE',
-        chatRoomId,
-        transform: chat => ({ ...chat, status: 'ACTIVE' })
-      })
-      if (h2a) moveResult = h2a
-      return h2a ? h2a.chatListByStatus : prev
+      if (inHold) {
+        const h2a = moveChatBetweenStatuses(prev, {
+          fromStatus: 'HOLD',
+          toStatus: 'ACTIVE',
+          chatRoomId,
+          transform: chat => ({ ...chat, status: 'ACTIVE' })
+        })
+        if (h2a) {
+          moveResult = h2a
+          return h2a.chatListByStatus
+        }
+      }
+      return prev
     })
+
+    // 탭박스 숫자 업데이트
     if (moveResult) {
       setTotalElementsByStatus(prev => adjustTotalsForMove(prev, moveResult.fromStatus, moveResult.toStatus))
     }
+
     onHoldToggleHandled?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [holdToggleEvent?.seq])

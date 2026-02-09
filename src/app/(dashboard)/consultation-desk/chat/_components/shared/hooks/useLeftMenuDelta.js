@@ -51,16 +51,20 @@ export function useLeftMenuDelta({ setChatListByStatus, setTotalElementsByStatus
       const statusesToUpdate = []
       setChatListByStatus(prev => {
         const next = { ...prev }
+        let fromStatus = null
         arr.forEach(s => {
-          const beforeLength = (next[s] ?? []).length
-          next[s] = (next[s] ?? []).filter(c => String(getRoomId(c)) !== String(chatRoomId))
-          const afterLength = next[s].length
-          // 실제로 제거된 경우에만 total 업데이트 대상에 추가
-          if (beforeLength > afterLength) {
-            statusesToUpdate.push(s)
-          }
+          const list = next[s] ?? []
+          const hadRoom = list.some(c => String(getRoomId(c)) === String(chatRoomId))
+          if (hadRoom) fromStatus = s
+          next[s] = list.filter(c => String(getRoomId(c)) !== String(chatRoomId))
         })
         next.all = buildAllFromStatus(next)
+        if (fromStatus != null) {
+          setTotalElementsByStatus(prevTotals => ({
+            ...prevTotals,
+            [fromStatus]: Math.max(0, (prevTotals[fromStatus] ?? 1) - 1)
+          }))
+        }
         return next
       })
 

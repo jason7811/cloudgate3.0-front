@@ -67,7 +67,7 @@ export function useBrandSocketHandler({
         return
       }
 
-      // 할당 / 이관
+      // 할당
       if (changeType === 'ASSIGN_CHAT_ROOM') {
         if (data && (body.agentId == null || body.agentId === agentId)) {
           const room = data?.chatRoom ?? data
@@ -75,11 +75,8 @@ export function useBrandSocketHandler({
         }
         return
       }
+      // 이관: TAKE_OVER_CHAT_ROOM 이벤트는 무시 (이관 탭에 추가하지 않음)
       if (changeType === 'TAKE_OVER_CHAT_ROOM') {
-        if (data && (body.agentId == null || body.agentId === agentId)) {
-          const room = data?.chatRoom ?? data
-          if (room) leftMenuDelta?.addToStatus(room, 'TAKE_OVER_ROOM')
-        }
         return
       }
 
@@ -122,28 +119,24 @@ export function useBrandSocketHandler({
         return
       }
 
-      // 채팅방 상태 변경
+      // 채팅방 상태 변경 (보류/재개 포함, 이관 제외)
       if (changeType === 'CHAT_ROOM_STATUS_UPDATE') {
         const payload = data ?? body
         const room = payload?.chatRoom ?? payload
         const roomId = getRoomId(room)
         const newStatus = payload?.status ?? data?.status
         const isMyAgent = payload?.agentId == null || payload?.agentId === agentId
+        if (isMyAgent && room && roomId != null) {
+          // 이관 탭에는 추가하지 않음
+          if (newStatus === 'TAKE_OVER_ROOM') {
+            return
+          }
 
-        if (isMyAgent && room && roomId != null && newStatus) {
           const END_STATUSES = ['SUMMARY_WAITING', 'COMPLETED']
           if (END_STATUSES.includes(newStatus) && String(roomId) === String(selectedChatRoomId)) {
             dispatch(setChatRoomClosed(true))
           }
-
-          // 보류/재개(HOLD ↔ ACTIVE)는 낙관적 업데이트로 이미 처리됨 → 소켓 무시
-          const isHoldToggle = newStatus === 'HOLD' || newStatus === 'ACTIVE'
-          if (isHoldToggle) {
-            // 낙관적 업데이트가 이미 처리했으므로 소켓 이벤트는 무시
-            return
-          }
-
-          // 다른 상태 변경: 모든 상태에서 제거 후 새 상태에 추가
+          // 기존 상태에서 모두 제거 후 새 상태로 추가 (보류/재개 포함 모든 상태 변경 처리)
           leftMenuDelta?.removeFromStatuses(roomId, [
             'ASSIGN',
             'ACTIVE',
@@ -212,6 +205,10 @@ export function useBrandSocketHandler({
           const room = item?.chatRoom ?? item
           const roomId = getRoomId(room)
           const newStatus = item?.status ?? room?.status
+          // 이관 탭에는 추가하지 않음
+          if (newStatus === 'TAKE_OVER_ROOM') {
+            return
+          }
           if (roomId != null) {
             leftMenuDelta?.removeFromStatuses(roomId, ['ASSIGN', 'ACTIVE', 'HOLD', 'TAKE_OVER_ROOM', 'SUMMARY_WAITING'])
             if (newStatus && room) leftMenuDelta?.addToStatus(room, newStatus)

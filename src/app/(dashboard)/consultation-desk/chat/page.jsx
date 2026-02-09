@@ -239,7 +239,13 @@ export default function ChatConsultationDeskPage() {
                 onChatRoomHoldToggledFromParent={handleHoldToggled}
                 holdToggleEvent={holdToggleEvent}
                 agentId={agentId}
-                onTransferSuccess={setTakeOverChatRoomId}
+                onTransferSuccess={chatRoomId => {
+                  setTakeOverChatRoomId(chatRoomId)
+                  // 이관 후 상세 재조회 (ChatNavbar 상태 업데이트용)
+                  if (String(chatRoomId) === String(selectedChatRoomId)) {
+                    setRoomDetailRefreshTrigger(t => t + 1)
+                  }
+                }}
                 isWaitingRoom={waitingChats.some(
                   c => c.chatRoomId != null && String(c.chatRoomId) === String(selectedChatRoomId)
                 )}

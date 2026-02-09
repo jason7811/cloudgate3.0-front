@@ -2,10 +2,10 @@
 
 ## 개요
 
-정적 배포 환경에서 외부 API(http://tess.himart.co.kr:80/aichatapi/) 호출 시 CORS 문제를 해결하는 방법입니다.
+정적 배포 환경에서 외부 API(https://tess.himart.co.kr/aichatapi/) 호출 시 CORS 문제를 해결하는 방법입니다.
 
 ### 핵심 원칙
-- **개발/프로덕션 모두 동일한 외부 API 주소 사용**: `http://tess.himart.co.kr:80/aichatapi/`
+- **개발/프로덕션 모두 동일한 외부 API 주소 사용**: `https://tess.himart.co.kr/aichatapi/`
 - **코드 변경 없이 환경별 자동 처리**
 
 ---
@@ -16,14 +16,14 @@
 ```
 브라우저 → /aichatapi/custinfoselect
          → [Next.js rewrites 프록시]
-         → http://tess.himart.co.kr:80/aichatapi/custinfoselect
+         → https://tess.himart.co.kr/aichatapi/custinfoselect
 ```
 - Next.js 개발 서버의 `rewrites` 기능으로 자동 프록시
 - CORS 문제 없음
 
 ### 프로덕션 (정적 배포)
 ```
-브라우저 → http://tess.himart.co.kr:80/aichatapi/custinfoselect
+브라우저 → https://tess.himart.co.kr/aichatapi/custinfoselect
          → [직접 호출]
 ```
 - 정적 파일이므로 rewrites 작동하지 않음
@@ -101,7 +101,7 @@ const result = await postExternalApi('/newendpoint', {
 ├── .env.production              # 프로덕션 환경 변수
 └── src/
     └── api/
-        └── externalApi.js       # 외부 API 호출 함수
+        └── externalApi.js       # 외부 API (localhost=프록시, 그외=직접호출, 자동 전환)
 ```
 
 ---
@@ -115,7 +115,7 @@ async rewrites() {
   return [
     {
       source: '/aichatapi/:path*',
-      destination: 'http://tess.himart.co.kr:80/aichatapi/:path*'
+      destination: 'https://tess.himart.co.kr/aichatapi/:path*'
     }
   ]
 }
@@ -129,7 +129,7 @@ async rewrites() {
 ```javascript
 const BASE_URL = process.env.NODE_ENV === 'development' 
   ? '/aichatapi'  // 개발: 상대 경로 (rewrites 프록시)
-  : 'http://tess.himart.co.kr:80/aichatapi';  // 프로덕션: 절대 경로
+  : 'https://tess.himart.co.kr/aichatapi';  // 프로덕션: 절대 경로
 ```
 
 ---
@@ -167,7 +167,7 @@ pnpm run build
 
 ### ⚠️ 프로덕션 환경에서 CORS 필수
 
-정적 배포 환경에서는 외부 API 서버(`http://tess.himart.co.kr:80`)에서 CORS를 허용해야 합니다.
+정적 배포 환경에서는 외부 API 서버(`https://tess.himart.co.kr`)에서 CORS를 허용해야 합니다.
 
 백엔드에서 다음 헤더 추가 필요:
 ```

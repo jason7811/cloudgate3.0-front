@@ -4,9 +4,8 @@ import Typography from '@mui/material/Typography'
 import Avatar from '@mui/material/Avatar'
 import Divider from '@mui/material/Divider'
 import StatusMessage, { STATUS_MESSAGE_TYPES } from './StatusMessage'
-import { formatDate } from '../../shared/util'
+import { formatDate, getChannelIcon, parseMessageContent } from '../../shared'
 import { Button, IconButton } from '@mui/material'
-import { getChannelIcon } from '../../shared/util'
 
 // messageType = {CONNECT, HOLD, END, TAKE_OVER, AUTO_CLOSE} => alertBar (START는 제외)
 const ALERTBAR_MESSAGE_TYPES = new Set(['CONNECT', 'HOLD', 'END', 'TAKE_OVER', 'AUTO_CLOSE'])
@@ -45,16 +44,8 @@ const extractDate = dateStr => {
   return dateStr.split(' ')[0] || ''
 }
 
-/**
- * content JSON 문자열 파싱
- */
-const parseContent = contentStr => {
-  try {
-    return JSON.parse(contentStr)
-  } catch (error) {
-    return { text: contentStr }
-  }
-}
+/** content 파싱은 shared parseMessageContent 사용 */
+const parseContent = parseMessageContent
 
 /**
  * 텍스트를 금지어 기준으로 분할 (금지어 구간은 isBanWord: true)
@@ -343,7 +334,19 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
       return <Container>{renderText(content?.text || '')}</Container>
     }
     case 'PHOTO': {
-      const url = content?.url || content?.fileUrl || content?.path
+      // content: JSON 문자열. 배열 형태 "[{ shortUrl, url }]" 또는 객체 가능
+      let url = content?.url || content?.fileUrl || content?.path
+      if (!url && message.content) {
+        try {
+          const parsed = JSON.parse(message.content)
+          const first = Array.isArray(parsed) ? parsed[0] : parsed
+          if (first && typeof first === 'object') {
+            url = first.url || first.shortUrl || first.fileUrl || first.path
+          }
+        } catch {
+          // ignore
+        }
+      }
       return (
         <Container>
           {url ? (
@@ -354,13 +357,9 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
                 alt='photo'
                 sx={{ width: 220, maxWidth: '100%', borderRadius: '10px', display: 'block' }}
               />
-              {url && (
-                <>
-                  <Typography variant='body2' sx={{ color: bubbleTextColor, wordBreak: 'break-word', mt: '10px' }}>
-                    {url}
-                  </Typography>
-                </>
-              )}
+              <Typography variant='body2' sx={{ color: bubbleTextColor, wordBreak: 'break-word', mt: '10px' }}>
+                {url}
+              </Typography>
             </>
           ) : (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

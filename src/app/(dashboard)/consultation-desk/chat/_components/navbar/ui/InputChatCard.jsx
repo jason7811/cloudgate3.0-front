@@ -6,16 +6,12 @@ import Avatar from '@core/components/mui/Avatar'
 import Image from 'next/image'
 import dayjs from 'dayjs'
 import { useTheme } from '@mui/material/styles'
-import { mapChatToListItem } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
+import {
+  mapChatToListItem,
+  getChannelIcon,
+  getRatingAlert
+} from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
 import { useTimeRange } from '@/utils/date/useNow'
-
-// 상수
-const CHANNEL_ICON_MAP = {
-  MAIL: '/images/icon/email_icon.svg',
-  KAKAO_TALK: '/images/icon/kakao_counsel_icon.svg',
-  NAVER_TALK: '/images/icon/naver_talk_icon.svg',
-  WEB_CHAT: '/images/icon/webchat_icon.svg'
-}
 
 const InputChatCard = ({ chatData, onClick }) => {
   const theme = useTheme()
@@ -32,7 +28,7 @@ const InputChatCard = ({ chatData, onClick }) => {
   const lastMessageTime = data?.lastMessageTime || data?.requestTime
   const avatarUrl = data?.avatarUrl
   const avatarText = brandName?.charAt(0)
-  const channelIcon = CHANNEL_ICON_MAP[data?.channelName] || null
+  const channelIcon = data?.channelName ? getChannelIcon(data.channelName) || null : null
 
   // 5분/10분 경계(300s/600s)에서만 갱신되는 상태
   const timeRange = useTimeRange(lastMessageTime || '')
@@ -54,22 +50,11 @@ const InputChatCard = ({ chatData, onClick }) => {
     [lastMessageTime, timeRange]
   )
 
-  // Rating 기반 Alert 설정
-  const { hasAlert, alertColor } = useMemo(() => {
-    const ratingAverageNum =
-      data?.ratingAverage !== undefined && data?.ratingAverage !== null ? Number(data.ratingAverage) : null
-    const isValidRating = ratingAverageNum !== null && !isNaN(ratingAverageNum)
-
-    if (!isValidRating) return { hasAlert: false, alertColor: undefined }
-
-    if (ratingAverageNum === 0) {
-      return { hasAlert: true, alertColor: 'error' }
-    } else if (ratingAverageNum === 1 || ratingAverageNum === 2) {
-      return { hasAlert: true, alertColor: 'warning' }
-    }
-
-    return { hasAlert: false, alertColor: undefined }
-  }, [data?.ratingAverage])
+  // Rating 기반 Alert 설정 (shared getRatingAlert)
+  const { hasAlert, alertColor } = useMemo(
+    () => getRatingAlert(data?.ratingAverage),
+    [data?.ratingAverage]
+  )
 
   // 날짜/시간 포맷팅
   const { dateStr, timeStr } = useMemo(() => {

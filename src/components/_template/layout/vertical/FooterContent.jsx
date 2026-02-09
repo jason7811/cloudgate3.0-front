@@ -28,28 +28,35 @@ const FooterContent = () => {
       {!isBreakpointReached && (
         <div className='flex items-center gap-4'>
           <Link
-            href='https://themeforest.net/licenses/standard'
-            fontSize='13px'
+            href='https://thewhitecommunication.notion.site'
             target='_blank'
+            rel='noopener noreferrer'
             className='text-secondary text-[13px]'
           >
             이용가이드
           </Link>
           <Link
-            href='https://themeforest.net/user/pixinvent/portfolio'
+            href='https://thewc.co.kr/termsofservice/'
             target='_blank'
+            rel='noopener noreferrer'
             className='text-secondary text-[13px]'
           >
             서비스 이용약관
           </Link>
           <Link
-            href='https://demos.pixinvent.com/vuexy-nextjs-admin-template/documentation'
+            href='https://thewc.co.kr/privacypolicy/'
             target='_blank'
+            rel='noopener noreferrer'
             className='text-secondary text-[13px]'
           >
             개인정보 처리방침
           </Link>
-          <Link href='https://pixinvent.ticksy.com' target='_blank' className='text-secondary text-[13px]'>
+          <Link
+            href='https://thewc.co.kr/privacypolicy-cgterms/'
+            target='_blank'
+            rel='noopener noreferrer'
+            className='text-secondary text-[13px]'
+          >
             개인정보 수집 및 이용
           </Link>
         </div>

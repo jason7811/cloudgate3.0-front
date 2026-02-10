@@ -34,6 +34,7 @@ const ChatNavbar = ({
   roomDetail = null,
   hasChatRoom = false,
   chatRoomId = null,
+  selectedFromTabValue = null,
   onChatRoomClosed
 }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false)
@@ -56,8 +57,15 @@ const ChatNavbar = ({
   const customerPhone = formatPhoneNumber(customer.phoneNumber ?? '')
   const channelName = roomDetail?.moduleChannel?.channelName?.code ?? roomDetail?.moduleChannel?.channelName ?? ''
   const channelIcon = hasChatRoom ? getChannelIcon(channelName) || null : null
-  const statusLabel = roomDetail?.status != null ? (mapStatusToLabel(roomDetail.status) ?? roomDetail.status) : ''
-  const statusColor = (roomDetail?.status != null && STATUS_COLOR_MAP[roomDetail.status]) || 'text.secondary'
+  // 후처리 탭에서 TAKE_OVER_ROOM 건을 볼 때는 헤더에 '후처리'로 표시
+  const rawStatus = roomDetail?.status
+  const isTakeOverInSummaryTab =
+    rawStatus === 'TAKE_OVER_ROOM' && selectedFromTabValue === 'SUMMARY_WAITING'
+  const displayStatus = isTakeOverInSummaryTab ? 'SUMMARY_WAITING' : rawStatus
+  const statusLabel =
+    displayStatus != null ? (mapStatusToLabel(displayStatus) ?? displayStatus) : ''
+  const statusColor =
+    (displayStatus != null && STATUS_COLOR_MAP[displayStatus]) || 'text.secondary'
   const consultTime = formatConsultTime(roomDetail?.createDate ?? roomDetail?.requestTime ?? '')
   const displayName = customerName || userKey || '-'
 

@@ -63,6 +63,7 @@ export function useLeftMenuController({
   waitingChats = []
 }) {
   const dispatch = useDispatch()
+  const agentId = useSelector(state => state.userInfo?.info?.agentId)
   // Redux: 탭별 목록·총개수·페이지·더보기
   const chatListByStatus = useSelector(state => state.leftMenu?.chatListByStatus ?? INITIAL_CHAT_LIST_BY_STATUS)
   const totalElementsByStatus = useSelector(
@@ -105,18 +106,28 @@ export function useLeftMenuController({
   )
 
   // WAITING: API + 소켓 대기열 병합. 이관 탭: TRANSFER(보낸 건) + TAKE_OVER_ROOM(받은 건) 병합
+  // 후처리 탭: SUMMARY_WAITING에서 '내가 이관 받은 건'(TAKE_OVER_ROOM에 있고 agent.id===나) 제외 → 이관 탭에만 표시
   const chatListByStatusMerged = useMemo(() => {
     const apiWaiting = chatListByStatus.WAITING ?? []
     const apiIds = new Set(apiWaiting.map(c => String(getRoomId(c))))
     const fromSocket = (Array.isArray(waitingChats) ? waitingChats : []).filter(w => !apiIds.has(String(getRoomId(w))))
     const transferList = chatListByStatus.TRANSFER ?? []
     const takeOverList = chatListByStatus.TAKE_OVER_ROOM ?? []
+    const takeOverRoomIdsByMe = new Set(
+      (takeOverList || [])
+        .filter(r => agentId != null && String(r?.agent?.id) === String(agentId))
+        .map(r => String(getRoomId(r)))
+    )
+    const summaryWaiting = (chatListByStatus.SUMMARY_WAITING ?? []).filter(
+      room => !takeOverRoomIdsByMe.has(String(getRoomId(room)))
+    )
     return {
       ...chatListByStatus,
       WAITING: [...apiWaiting, ...fromSocket],
+      SUMMARY_WAITING: summaryWaiting,
       TAKE_OVER_ROOM: [...transferList, ...takeOverList]
     }
-  }, [chatListByStatus, waitingChats])
+  }, [chatListByStatus, waitingChats, agentId])
 
   // — Effect: 브랜드 변경 시 채팅 목록 전체 재조회 —
   useEffect(() => {
@@ -402,7 +413,15 @@ export function useLeftMenuController({
       })
       .catch(() => {})
       .finally(() => onTakeOverHandled?.())
-  }, [takeOverPayload?.chatRoomId, takeOverPayload?.afterAgent, takeOverPayload?.takeOverMemo, brandIds.join(','), onTakeOverHandled, chatListByStatus, dispatch])
+  }, [
+    takeOverPayload?.chatRoomId,
+    takeOverPayload?.afterAgent,
+    takeOverPayload?.takeOverMemo,
+    brandIds.join(','),
+    onTakeOverHandled,
+    chatListByStatus,
+    dispatch
+  ])
 
   // — Effect: 보류/재개 토글 → 소켓 이벤트로만 처리 (낙관적 업데이트 제거) —
   // 보류/재개 상태 변경은 소켓 이벤트(CHAT_ROOM_STATUS_UPDATE)로만 처리됩니다.
@@ -425,7 +444,7 @@ export function useLeftMenuController({
     setSearchFilterSelectValue('name')
   }, [statusTabValue])
 
-  // — Derived: 탭 카운트 (WAITING/이관 탭은 병합 목록 길이 사용) —
+  // — Derived: 탭 카운트 (WAITING/후처리/이관 탭은 병합 목록 길이 사용) —
   const statusCounts = useMemo(
     () =>
       Object.fromEntries(

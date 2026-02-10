@@ -196,6 +196,7 @@ function ChatSection({
           roomDetail={roomDetail}
           hasChatRoom={Boolean(chatRoomId)}
           chatRoomId={chatRoomId}
+          selectedFromTabValue={selectedFromTabValue}
           onChatRoomClosed={() => {
             setRoomDetail(prev => (prev ? { ...prev, status: 'SUMMARY_WAITING' } : null))
             onChatRoomClosedFromParent?.()
@@ -262,7 +263,10 @@ function ChatSection({
             }
             return null
           }
-          // 나머지 탭: 기존 로직
+          // 나머지 탭: 기존 로직. 후처리 탭에서 TAKE_OVER_ROOM 건도 메시지 입력 막고 '상담 기록 입력'만 표시
+          const isSummaryWaitingView =
+            effectiveStatus === 'SUMMARY_WAITING' ||
+            (roomDetail?.status === 'TAKE_OVER_ROOM' && selectedFromTabValue === 'SUMMARY_WAITING')
           return (
             <Box sx={{ flexShrink: 0, p: 4, pt: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               {isWaitingRoom || selectedFromTabValue === 'ASSIGN' ? (
@@ -276,7 +280,7 @@ function ChatSection({
                     상담 시작하기
                   </Button>
                 </Box>
-              ) : effectiveStatus === 'SUMMARY_WAITING' ? (
+              ) : isSummaryWaitingView ? (
                 <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                   <Button variant='contained' color='primary' onClick={() => {}} sx={{ width: '100%' }}>
                     상담 기록 입력

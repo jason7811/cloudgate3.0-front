@@ -1,8 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   basePath: process.env.BASEPATH,
-  // true: API 프록시 사용 시 클라이언트가 경로 끝에 / 붙여 요청하면 Next 리다이렉트 없음
-  trailingSlash: true,
+  // false: /onlineapi/* 요청이 .../list, .../summary 로 전달되어 백엔드 404 방지 (true면 Next가 / 붙여 리다이렉트)
+  trailingSlash: false,
   reactStrictMode: false,
   output: 'export',
   images: {

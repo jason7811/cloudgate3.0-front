@@ -20,13 +20,16 @@ const ONLINE_API_DIRECT_URL =
 /**
  * 실행 환경에 따른 BASE_URL 결정 (CORS 회피를 위해 localhost도 프록시 사용)
  * - localhost → 상대 경로 /onlineapi (Next.js rewrites 프록시)
- * - 그 외 → 절대 URL (직접 호출)
+ * - 그 외 → 절대 URL (직접 호출). HTTPS 페이지면 API도 HTTPS로 요청 (mixed-content 차단 방지)
  */
 function getBaseURL() {
   if (typeof window === 'undefined') return `${basePath}/onlineapi`
-  return window.location.hostname === 'localhost'
-    ? `${basePath}/onlineapi`
-    : ONLINE_API_DIRECT_URL
+  if (window.location.hostname === 'localhost') return `${basePath}/onlineapi`
+  let url = ONLINE_API_DIRECT_URL
+  if (window.location.protocol === 'https:' && url.startsWith('http:')) {
+    url = url.replace(/^http:\/\//i, 'https://')
+  }
+  return url
 }
 
 const BASE_URL = getBaseURL()

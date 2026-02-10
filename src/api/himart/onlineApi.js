@@ -210,7 +210,7 @@ export const getOrderList = async (
     ordClmDtlSn: ordClmDtlSnNum,
     reqOrdList: reqOrdListNormalized
   }
-  const response = await onlineApiClient.post('/v1/customers/orders/list/', body)
+  const response = await onlineApiClient.post('/v1/customers/orders/list', body)
   const data = response.data
   // API가 data.ordList를 단일 객체로 내려주는 경우 배열로 통일
   if (data?.data?.ordList != null && !Array.isArray(data.data.ordList)) {
@@ -229,7 +229,7 @@ export const getOrderList = async (
 export const getChatSummary = async (custId, threadId) => {
   const cust_id = custId != null ? String(custId) : ''
   const thread_id = threadId != null ? String(threadId) : ''
-  const response = await onlineApiClient.get('/ai/abstraction/v1/chat/summary/', {
+  const response = await onlineApiClient.get('/ai/abstraction/v1/chat/summary', {
     params: { cust_id, thread_id }
   })
   return response.data

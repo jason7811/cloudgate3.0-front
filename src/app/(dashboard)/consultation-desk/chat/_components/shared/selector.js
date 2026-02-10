@@ -29,6 +29,7 @@ export function mapChatToListItem(chat) {
     status,
     agent,
     afterAgent,
+    beforeAgent,
     requestTime,
     lastMessageInfo,
     newMessage,
@@ -62,13 +63,17 @@ export function mapChatToListItem(chat) {
 
     statusLabel: mapStatusToLabel(status),
 
-    agentName: afterAgent?.name || agent?.name || undefined,
+    agentName: agent?.name || undefined,
 
-    // 이관 탭: 이관한 사람(from) / 이관 받은 사람(to) → 받은 상담건엔 fromName, 보낸 상담건엔 toName 표시용
-    takeOverFromName: agent?.name,
+    // 이관 탭: (from) = beforeAgent.name, (to) = afterAgent.name (ChatCard에서 data.beforeAgent/data.afterAgent 사용)
+    beforeAgent: beforeAgent ?? undefined,
+    afterAgent: afterAgent ?? undefined,
+    takeOverFromName: beforeAgent?.name ?? agent?.name,
     takeOverToName: afterAgent?.name,
-    takeOverFromAgentId: agent?.id,
-    takeOverToAgentId: afterAgent?.id,
+    takeOverFromAgentId: beforeAgent?.id ?? agent?.id,
+    // 이관/후처리 받은 건: API가 afterAgent를 안 주면 agent가 현재 상담사(받은 사람)이므로 agent.id로 보정
+    takeOverToAgentId:
+      afterAgent?.id ?? (status === 'TAKE_OVER_ROOM' || status === 'SUMMARY_WAITING' ? agent?.id : undefined),
 
     hasNewMessage: Boolean(newMessage),
 

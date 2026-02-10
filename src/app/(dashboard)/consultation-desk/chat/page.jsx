@@ -31,7 +31,7 @@ export default function ChatConsultationDeskPage() {
   const allTabRefreshTimeoutRef = useRef(null)
   const [roomDetailRefreshTrigger, setRoomDetailRefreshTrigger] = useState(0)
   const [selectedFromTabValue, setSelectedFromTabValue] = useState(null)
-  const [takeOverChatRoomId, setTakeOverChatRoomId] = useState(null)
+  const [takeOverPayload, setTakeOverPayload] = useState(null)
   const leftMenuApplyDeltaRef = useRef(null)
   const subscriptionKeyRef = useRef(null)
 
@@ -221,8 +221,8 @@ export default function ChatConsultationDeskPage() {
               onChatRoomHoldToggledFromCard={handleHoldToggled}
               holdToggleEvent={holdToggleEvent}
               onHoldToggleHandled={handleHoldToggleHandled}
-              takeOverChatRoomId={takeOverChatRoomId}
-              onTakeOverHandled={() => setTakeOverChatRoomId(null)}
+              takeOverPayload={takeOverPayload}
+              onTakeOverHandled={() => setTakeOverPayload(null)}
               leftMenuApplyDeltaRef={leftMenuApplyDeltaRef}
               allTabRefreshTrigger={allTabRefreshTrigger}
               waitingChats={waitingChats}
@@ -239,8 +239,8 @@ export default function ChatConsultationDeskPage() {
                 onChatRoomHoldToggledFromParent={handleHoldToggled}
                 holdToggleEvent={holdToggleEvent}
                 agentId={agentId}
-                onTransferSuccess={chatRoomId => {
-                  setTakeOverChatRoomId(chatRoomId)
+                onTransferSuccess={(chatRoomId, afterAgent, takeOverMemo) => {
+                  setTakeOverPayload({ chatRoomId, afterAgent: afterAgent ?? null, takeOverMemo: takeOverMemo ?? null })
                   // 이관 후 상세 재조회 (ChatNavbar 상태 업데이트용)
                   if (String(chatRoomId) === String(selectedChatRoomId)) {
                     setRoomDetailRefreshTrigger(t => t + 1)

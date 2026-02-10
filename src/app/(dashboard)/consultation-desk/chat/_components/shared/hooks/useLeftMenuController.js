@@ -42,7 +42,8 @@ import {
   setStatusListAndTotal,
   appendChatListForStatus,
   setHasMoreForStatus,
-  setPageForStatus
+  setPageForStatus,
+  mergeRoomPayload
 } from '@/store/leftMenuSlice'
 import { useLeftMenuDelta } from './useLeftMenuDelta'
 
@@ -55,7 +56,7 @@ export function useLeftMenuController({
   holdToggleEvent,
   onClosedChatRoomHandled,
   onHoldToggleHandled,
-  takeOverChatRoomId,
+  takeOverPayload,
   onTakeOverHandled,
   allTabRefreshTrigger = 0,
   leftMenuApplyDeltaRef = null,
@@ -352,15 +353,18 @@ export function useLeftMenuController({
     onClosedChatRoomHandled?.()
   }, [closedChatRoomId, onClosedChatRoomHandled, chatListByStatus, dispatch])
 
-  // — Effect: 상담 이관 성공 → ACTIVE/HOLD → SUMMARY_WAITING + Summary API 재호출 —
+  // — Effect: 상담 이관 성공 → ACTIVE/HOLD → SUMMARY_WAITING + Summary API 재호출 (afterAgent는 이관 다이얼로그에서만 세팅) —
   useEffect(() => {
-    if (!takeOverChatRoomId || brandIds.length === 0) return
-    const chatRoomId = takeOverChatRoomId
+    const chatRoomId = takeOverPayload?.chatRoomId
+    if (!chatRoomId || brandIds.length === 0) return
+    const afterAgent = takeOverPayload?.afterAgent ?? null
+    const takeOverMemo = takeOverPayload?.takeOverMemo ?? null
+    const extra = { ...(afterAgent && { afterAgent }), ...(takeOverMemo != null && { takeOverMemo }) }
     const activeResult = moveChatBetweenStatuses(chatListByStatus, {
       fromStatus: 'ACTIVE',
       toStatus: 'SUMMARY_WAITING',
       chatRoomId,
-      transform: chat => ({ ...chat, status: 'SUMMARY_WAITING' })
+      transform: chat => ({ ...chat, status: 'SUMMARY_WAITING', ...extra })
     })
     const moveResult =
       activeResult ||
@@ -368,7 +372,7 @@ export function useLeftMenuController({
         fromStatus: 'HOLD',
         toStatus: 'SUMMARY_WAITING',
         chatRoomId,
-        transform: chat => ({ ...chat, status: 'SUMMARY_WAITING' })
+        transform: chat => ({ ...chat, status: 'SUMMARY_WAITING', ...extra })
       })
     if (moveResult) {
       dispatch(replaceChatListByStatus(moveResult.chatListByStatus))
@@ -385,10 +389,20 @@ export function useLeftMenuController({
         const normalizedList = list.map(item => ({ ...item, status: 'SUMMARY_WAITING' }))
         const total = getTotalFromRes(res, normalizedList.length)
         dispatch(setStatusListAndTotal({ status: 'SUMMARY_WAITING', list: normalizedList, total }))
+        // API 응답에는 afterAgent가 없으므로, 이관 다이얼로그에서 세팅한 afterAgent/takeOverMemo를 해당 room에만 병합
+        if (Object.keys(extra).length > 0) {
+          dispatch(
+            mergeRoomPayload({
+              chatRoomId,
+              payload: extra,
+              statuses: ['SUMMARY_WAITING', 'TRANSFER']
+            })
+          )
+        }
       })
       .catch(() => {})
       .finally(() => onTakeOverHandled?.())
-  }, [takeOverChatRoomId, brandIds.join(','), onTakeOverHandled, chatListByStatus, dispatch])
+  }, [takeOverPayload?.chatRoomId, takeOverPayload?.afterAgent, takeOverPayload?.takeOverMemo, brandIds.join(','), onTakeOverHandled, chatListByStatus, dispatch])
 
   // — Effect: 보류/재개 토글 → 소켓 이벤트로만 처리 (낙관적 업데이트 제거) —
   // 보류/재개 상태 변경은 소켓 이벤트(CHAT_ROOM_STATUS_UPDATE)로만 처리됩니다.

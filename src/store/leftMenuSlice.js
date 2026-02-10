@@ -169,6 +169,23 @@ const leftMenuSlice = createSlice({
       if (fromStatus != null) {
         state.totalElementsByStatus[fromStatus] = Math.max(0, (state.totalElementsByStatus[fromStatus] ?? 1) - 1)
       }
+    },
+
+    /** 이관 성공 시 afterAgent/takeOverMemo 등 지정 room만 패치 (후처리·이관 탭 표시용) */
+    mergeRoomPayload(state, action) {
+      const { chatRoomId, payload, statuses } = action.payload
+      if (chatRoomId == null || !payload || typeof payload !== 'object') return
+      const statusList = Array.isArray(statuses) ? statuses : [statuses].filter(Boolean)
+      statusList.forEach(s => {
+        const list = state.chatListByStatus[s] ?? []
+        const idx = list.findIndex(c => String(getRoomId(c)) === String(chatRoomId))
+        if (idx !== -1) {
+          const next = [...list]
+          next[idx] = { ...next[idx], ...payload }
+          state.chatListByStatus[s] = next
+        }
+      })
+      state.chatListByStatus.all = buildAllFromStatus(state.chatListByStatus)
     }
   }
 })
@@ -186,7 +203,8 @@ export const {
   setPageForStatus,
   addRoomToStatus,
   removeRoomFromStatus,
-  removeRoomFromStatuses
+  removeRoomFromStatuses,
+  mergeRoomPayload
 } = leftMenuSlice.actions
 
 export default leftMenuSlice.reducer

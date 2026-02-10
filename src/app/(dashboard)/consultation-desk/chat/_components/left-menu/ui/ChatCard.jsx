@@ -55,13 +55,15 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
   const status = cardData.statusLabel || cardData.status || '대기중'
 
   const currentId = currentAgentId != null ? String(currentAgentId) : null
-  const isTakeOverReceived = status === '이관' && currentId && String(cardData.takeOverToAgentId) === currentId
-  const isTakeOverSent = status === '이관' && currentId && String(cardData.takeOverFromAgentId) === currentId
+  const hasTransferAgents = cardData.beforeAgent || cardData.afterAgent
+  const isTransferType = (status === '이관' || status === '후처리') && hasTransferAgents
+  const isTakeOverReceived = isTransferType && currentId && String(cardData.takeOverToAgentId) === currentId
+  const isTakeOverSent = isTransferType && currentId && String(cardData.takeOverFromAgentId) === currentId
 
   const consultantLabel = isTakeOverReceived ? '(From)' : isTakeOverSent ? '(To)' : '(상담사)'
   const consultant =
-    (isTakeOverReceived && cardData.takeOverFromName) ||
-    (isTakeOverSent && cardData.takeOverToName) ||
+    (isTakeOverReceived && (cardData.beforeAgent?.name ?? cardData.takeOverFromName)) ||
+    (isTakeOverSent && (cardData.afterAgent?.name ?? cardData.takeOverToName)) ||
     cardData.agentName ||
     cardData.consultant ||
     ''

@@ -77,13 +77,15 @@ export function useBrandSocketHandler({
       }
       // 이관 받은 사람만: TAKE_OVER_CHAT_ROOM → 후처리/이관(보낸)에서 제거 후 이관(받은) 탭에 추가
       // (이관 보냈다가 돌려받은 경우: SUMMARY_WAITING·TRANSFER에 있던 건 제거하고 TAKE_OVER_ROOM으로만 표시)
+      // 내가 이관 받은 건이므로 afterAgent는 넣지 않음 (From만 표시)
       if (changeType === 'TAKE_OVER_CHAT_ROOM') {
         if (body.agentId != null && body.agentId !== agentId) return
         const room = data?.chatRoom ?? data
         const roomId = getRoomId(room)
         if (roomId != null) {
           leftMenuDelta?.removeFromStatuses(roomId, ['SUMMARY_WAITING', 'TRANSFER'])
-          leftMenuDelta?.addToStatus(room, 'TAKE_OVER_ROOM')
+          const roomForReceived = { ...room, afterAgent: null }
+          leftMenuDelta?.addToStatus(roomForReceived, 'TAKE_OVER_ROOM')
         }
         return
       }

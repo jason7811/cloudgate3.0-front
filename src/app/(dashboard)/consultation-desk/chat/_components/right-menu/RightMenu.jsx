@@ -1,11 +1,70 @@
 import React from 'react'
 import Card from '@mui/material/Card'
+import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+import { RIGHT_MENU_VIEW, useRightMenuController } from '../shared'
+import {
+  CustomerInfoView,
+  OrderInfoView,
+  ProductSearchView,
+  AiFaqAssistantView,
+  CounselTemplateView,
+  PersonalTemplateView,
+  CounselHistoryView
+} from './view'
 
 function RightMenu() {
+  const { chatRoomId, selectedView } = useRightMenuController()
+
+  const title = (() => {
+    switch (selectedView) {
+      case RIGHT_MENU_VIEW.CUSTOMER_INFO:
+        return '고객 정보'
+      case RIGHT_MENU_VIEW.ORDER_INFO:
+        return '주문 정보'
+      case RIGHT_MENU_VIEW.PRODUCT_SEARCH:
+        return '상품 검색'
+      case RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT:
+        return 'AI FAQ 어시스턴트'
+      case RIGHT_MENU_VIEW.COUNSEL_TEMPLATE:
+        return '상담 템플릿'
+      case RIGHT_MENU_VIEW.PERSONAL_TEMPLATE:
+        return '개인 템플릿'
+      case RIGHT_MENU_VIEW.COUNSEL_HISTORY:
+        return '상담 내역'
+      default:
+        return '고객 정보'
+    }
+  })()
+
+  const content = (() => {
+    switch (selectedView) {
+      case RIGHT_MENU_VIEW.CUSTOMER_INFO:
+        return <CustomerInfoView />
+
+      case RIGHT_MENU_VIEW.ORDER_INFO:
+        return <OrderInfoView />
+      case RIGHT_MENU_VIEW.PRODUCT_SEARCH:
+        return <ProductSearchView />
+      case RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT:
+        return <AiFaqAssistantView />
+      case RIGHT_MENU_VIEW.COUNSEL_TEMPLATE:
+        return <CounselTemplateView />
+      case RIGHT_MENU_VIEW.PERSONAL_TEMPLATE:
+        return <PersonalTemplateView />
+      case RIGHT_MENU_VIEW.COUNSEL_HISTORY:
+        return <CounselHistoryView />
+      default:
+        return <CustomerInfoView />
+    }
+  })()
+
   return (
     <Card sx={{ width: '100%', height: '100%' }}>
-      <Typography variant='h6'>RightMenu</Typography>
+      <Box sx={{ p: 4 }}>
+        <Typography variant='h6'>{title}</Typography>
+        {content}
+      </Box>
     </Card>
   )
 }

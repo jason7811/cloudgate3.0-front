@@ -10,11 +10,37 @@ import Navbar from './_components/navbar/Navbar'
 import RightMenu from './_components/right-menu/RightMenu'
 import { commonLayoutClasses } from '@layouts/utils/layoutClasses'
 import api from '@/api/deskApi'
-import { useChatEvents } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
+import {
+  RightMenuControllerProvider,
+  useChatEvents,
+  useRightMenuController
+} from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
 import { useBrandSocketHandler } from '@/app/(dashboard)/consultation-desk/chat/_components/shared/hooks/useBrandSocketHandler'
 import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'
 import { setDisplayingChatRoomId, setCurrentChatRoomId, setAgentId, setWorkPlaceId } from '@/store/chatSlice'
 import { subscribe, unsubscribe } from '@/socket'
+
+/** Provider 내부에서만 사용. openView 호출로 RightMenu와 Navbar 선택 상태 동기화 */
+function ChatSectionWithRightMenuController({ chatRoomId, ...rest }) {
+  const { openView, selectedView } = useRightMenuController()
+
+  const handleRightMenuItemClick = useCallback(
+    view => {
+      if (!view) return
+      openView?.(view, { chatRoomId })
+    },
+    [openView, chatRoomId]
+  )
+
+  return (
+    <ChatSection
+      {...rest}
+      chatRoomId={chatRoomId}
+      onRightMenuItemClick={handleRightMenuItemClick}
+      selectedRightMenuView={selectedView}
+    />
+  )
+}
 
 export default function ChatConsultationDeskPage() {
   const dispatch = useDispatch()
@@ -24,6 +50,7 @@ export default function ChatConsultationDeskPage() {
   // UI 상태
   const [rightMenuWidth, setRightMenuWidth] = useState(425)
   const isResizing = useRef(false)
+  const contentBoxRef = useRef(null)
 
   // 채팅 관련 상태
   const [waitingChats, setWaitingChats] = useState([])
@@ -150,6 +177,7 @@ export default function ChatConsultationDeskPage() {
     [agentId, showAlert]
   )
 
+  //* RightMenu 메뉴 클릭 시 선택 + 탭 값 저장
   const LEFTMENU_WIDTH = 360 // LeftMenu 너비
   const LEFTMENU_GAP = 15 // LeftMenu와 ChatSection 사이 gap
   const RESIZER_WIDTH = 15 // Resizer 너비
@@ -163,20 +191,46 @@ export default function ChatConsultationDeskPage() {
     document.body.style.userSelect = 'none' // 드래그 중 텍스트 선택 방지
   }
 
+  // RightMenu 허용 최대 너비 (실제 컨테이너 너비 기준, ChatSection 최소 확보)
+  const getRightMenuMaxWidth = useCallback(() => {
+    const containerWidth = contentBoxRef.current?.clientWidth ?? window.innerWidth
+    return containerWidth - LEFTMENU_WIDTH - LEFTMENU_GAP - CHATSECTION_MIN_WIDTH - RESIZER_WIDTH
+  }, [])
+
+  // rightMenuWidth를 현재 허용 범위로 클램프 (뷰포트/컨테이너 초과 방지)
+  const clampRightMenuWidth = useCallback(() => {
+    const maxW = getRightMenuMaxWidth()
+    setRightMenuWidth(prev => Math.min(maxW, Math.max(RIGHTMENU_MIN_WIDTH, prev)))
+  }, [getRightMenuMaxWidth])
+
+  // 마운트 시 + 창/컨테이너 크기 변경 시 클램프
+  useEffect(() => {
+    clampRightMenuWidth()
+  }, [clampRightMenuWidth])
+
+  useEffect(() => {
+    const el = contentBoxRef.current
+    if (!el) return
+    const ro = new ResizeObserver(() => clampRightMenuWidth())
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [clampRightMenuWidth])
+
+  useEffect(() => {
+    window.addEventListener('resize', clampRightMenuWidth)
+    return () => window.removeEventListener('resize', clampRightMenuWidth)
+  }, [clampRightMenuWidth])
+
   // Resizer에서 마우스 이동 시 RightMenu의 너비 조정
   const handleMouseMove = e => {
     if (!isResizing.current) return // 리사이징 중이 아니면 무시
 
     // 마우스 위치에서 화면 오른쪽 끝까지의 거리 = RightMenu의 새로운 너비
     const newWidth = window.innerWidth - e.clientX
+    const maxWidth = getRightMenuMaxWidth()
 
-    // RightMenu 최대 너비 = 전체 너비 - LeftMenu - Gap - ChatSection 최소 - Resizer
-    const maxWidth = window.innerWidth - LEFTMENU_WIDTH - LEFTMENU_GAP - CHATSECTION_MIN_WIDTH - RESIZER_WIDTH
-
-    // RightMenu의 최소값과 최대값 사이에서만 너비 변경 허용
-    if (newWidth >= RIGHTMENU_MIN_WIDTH && newWidth <= maxWidth) {
-      setRightMenuWidth(newWidth)
-    }
+    // 최소·최대 범위로 클램프하여 설정 (뷰포트 초과 방지)
+    setRightMenuWidth(Math.min(maxWidth, Math.max(RIGHTMENU_MIN_WIDTH, newWidth)))
   }
 
   // Resizer에서 마우스 업 시 리사이징 종료
@@ -187,91 +241,116 @@ export default function ChatConsultationDeskPage() {
   }
 
   return (
-    <Box
-      className={commonLayoutClasses.contentHeightFixed}
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        flex: 1,
-        minHeight: 0
-      }}
-    >
-      <Grid
-        container
-        flexDirection='column'
-        sx={{ gap: '24px', flex: 1, minHeight: 0 }}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseUp}
+    <RightMenuControllerProvider chatRoomId={selectedChatRoomId}>
+      <Box
+        ref={contentBoxRef}
+        className={commonLayoutClasses.contentHeightFixed}
+        data-fit-viewport
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          flex: 1,
+          minHeight: 0,
+          minWidth: 0,
+          overflow: 'visible'
+        }}
       >
-        <Grid size={12} sx={{ flexShrink: 0 }}>
-          <Navbar waitingChats={waitingChats} onChatStart={handleWaitingChatSelect} />
-        </Grid>
-
-        <Grid container flexDirection='row' size={12} sx={{ flex: 1, minHeight: 0, flexWrap: 'nowrap', gap: '15px' }}>
-          <Grid sx={{ flexShrink: 0 }}>
-            <LeftMenu
-              selectedChatRoomId={selectedChatRoomId}
-              optimisticChatStartRoomId={optimisticChatStartRoomId}
-              onOptimisticChatStartApplied={handleOptimisticChatStartApplied}
-              onSelectChatRoom={handleSelectChatRoom}
-              closedChatRoomId={closedChatRoomId}
-              onClosedChatRoomHandled={() => setClosedChatRoomId(null)}
-              onChatRoomClosedFromCard={id => setClosedChatRoomId(id)}
-              onChatRoomHoldToggledFromCard={handleHoldToggled}
-              holdToggleEvent={holdToggleEvent}
-              onHoldToggleHandled={handleHoldToggleHandled}
-              takeOverPayload={takeOverPayload}
-              onTakeOverHandled={() => setTakeOverPayload(null)}
-              leftMenuApplyDeltaRef={leftMenuApplyDeltaRef}
-              allTabRefreshTrigger={allTabRefreshTrigger}
-              waitingChats={waitingChats}
-            />
+        <Grid
+          container
+          flexDirection='column'
+          sx={{ gap: '24px', flex: 1, minHeight: 0, minWidth: 0, overflow: 'visible' }}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUp}
+          onMouseLeave={handleMouseUp}
+        >
+          <Grid size={12} sx={{ flexShrink: 0, minWidth: 0 }}>
+            <Navbar waitingChats={waitingChats} onChatStart={handleWaitingChatSelect} />
           </Grid>
 
-          <Grid container flexDirection='row' sx={{ flexGrow: 1, flexWrap: 'nowrap', gap: 0 }}>
-            <Grid sx={{ flexGrow: 1, minWidth: `${CHATSECTION_MIN_WIDTH}px` }}>
-              <ChatSection
-                chatRoomId={selectedChatRoomId}
+          <Grid
+            container
+            flexDirection='row'
+            size={12}
+            sx={{ flex: 1, minHeight: 0, minWidth: 0, flexWrap: 'nowrap', gap: '15px', overflow: 'visible' }}
+          >
+            <Grid sx={{ flexShrink: 0 }}>
+              <LeftMenu
+                selectedChatRoomId={selectedChatRoomId}
                 optimisticChatStartRoomId={optimisticChatStartRoomId}
                 onOptimisticChatStartApplied={handleOptimisticChatStartApplied}
-                onChatRoomClosedFromParent={() => setClosedChatRoomId(selectedChatRoomId)}
-                onChatRoomHoldToggledFromParent={handleHoldToggled}
+                onSelectChatRoom={handleSelectChatRoom}
+                closedChatRoomId={closedChatRoomId}
+                onClosedChatRoomHandled={() => setClosedChatRoomId(null)}
+                onChatRoomClosedFromCard={id => setClosedChatRoomId(id)}
+                onChatRoomHoldToggledFromCard={handleHoldToggled}
                 holdToggleEvent={holdToggleEvent}
-                agentId={agentId}
-                onTransferSuccess={(chatRoomId, afterAgent, takeOverMemo) => {
-                  setTakeOverPayload({ chatRoomId, afterAgent: afterAgent ?? null, takeOverMemo: takeOverMemo ?? null })
-                  // 이관 후 상세 재조회 (ChatNavbar 상태 업데이트용)
-                  if (String(chatRoomId) === String(selectedChatRoomId)) {
-                    setRoomDetailRefreshTrigger(t => t + 1)
-                  }
-                }}
-                isWaitingRoom={waitingChats.some(
-                  c => c.chatRoomId != null && String(c.chatRoomId) === String(selectedChatRoomId)
-                )}
-                selectedFromTabValue={selectedFromTabValue}
-                onStartConsult={handleConfirmStartConsult}
-                roomDetailRefreshTrigger={roomDetailRefreshTrigger}
+                onHoldToggleHandled={handleHoldToggleHandled}
+                takeOverPayload={takeOverPayload}
+                onTakeOverHandled={() => setTakeOverPayload(null)}
+                leftMenuApplyDeltaRef={leftMenuApplyDeltaRef}
+                allTabRefreshTrigger={allTabRefreshTrigger}
+                waitingChats={waitingChats}
               />
             </Grid>
 
-            <Box
-              onMouseDown={handleMouseDown}
+            <Grid
+              container
+              flexDirection='row'
               sx={{
-                width: `${RESIZER_WIDTH}px`,
-                flexShrink: 0,
-                cursor: 'col-resize',
-                backgroundColor: 'transparent'
+                flexGrow: 1,
+                flexWrap: 'nowrap',
+                gap: 0,
+                minWidth: 0,
+                overflow: 'visible'
               }}
-            />
+            >
+              <Grid sx={{ flexGrow: 1, minWidth: `${CHATSECTION_MIN_WIDTH}px`, width: `${CHATSECTION_MIN_WIDTH}px` }}>
+                <ChatSectionWithRightMenuController
+                  chatRoomId={selectedChatRoomId}
+                  optimisticChatStartRoomId={optimisticChatStartRoomId}
+                  onOptimisticChatStartApplied={handleOptimisticChatStartApplied}
+                  onChatRoomClosedFromParent={() => setClosedChatRoomId(selectedChatRoomId)}
+                  onChatRoomHoldToggledFromParent={handleHoldToggled}
+                  holdToggleEvent={holdToggleEvent}
+                  agentId={agentId}
+                  onTransferSuccess={(chatRoomId, afterAgent, takeOverMemo) => {
+                    setTakeOverPayload({
+                      chatRoomId,
+                      afterAgent: afterAgent ?? null,
+                      takeOverMemo: takeOverMemo ?? null
+                    })
+                    // 이관 후 상세 재조회 (ChatNavbar 상태 업데이트용)
+                    if (String(chatRoomId) === String(selectedChatRoomId)) {
+                      setRoomDetailRefreshTrigger(t => t + 1)
+                    }
+                  }}
+                  isWaitingRoom={waitingChats.some(
+                    c => c.chatRoomId != null && String(c.chatRoomId) === String(selectedChatRoomId)
+                  )}
+                  selectedFromTabValue={selectedFromTabValue}
+                  onStartConsult={handleConfirmStartConsult}
+                  roomDetailRefreshTrigger={roomDetailRefreshTrigger}
+                />
+              </Grid>
 
-            <Grid sx={{ flexShrink: 0, width: `${rightMenuWidth}px`, minWidth: `${RIGHTMENU_MIN_WIDTH}px` }}>
-              <RightMenu />
+              <Box
+                onMouseDown={handleMouseDown}
+                sx={{
+                  width: `${RESIZER_WIDTH}px`,
+                  flexShrink: 0,
+                  cursor: 'col-resize',
+                  backgroundColor: 'transparent'
+                }}
+              />
+
+              <Grid sx={{ flexShrink: 0, width: `${rightMenuWidth}px`, minWidth: `${RIGHTMENU_MIN_WIDTH}px` }}>
+                <RightMenu />
+              </Grid>
             </Grid>
           </Grid>
         </Grid>
-      </Grid>
-      <AlertTwc message={alertMessage.message} isOpen={alertOpen} callbackAlertEvent={closeAlert} />
-    </Box>
+        <AlertTwc message={alertMessage.message} isOpen={alertOpen} callbackAlertEvent={closeAlert} />
+      </Box>
+    </RightMenuControllerProvider>
   )
 }

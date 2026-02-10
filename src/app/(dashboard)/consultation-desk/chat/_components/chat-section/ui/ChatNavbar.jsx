@@ -1,30 +1,46 @@
+import { useEffect, useRef, useState } from 'react'
+
 import Box from '@mui/material/Box'
-import Typography from '@mui/material/Typography'
-import IconButton from '@mui/material/IconButton'
-import Button from '@mui/material/Button'
-import Divider from '@mui/material/Divider'
 import Chip from '@mui/material/Chip'
-import Tooltip from '@mui/material/Tooltip'
-import { useRef, useState, useEffect } from 'react'
+import Divider from '@mui/material/Divider'
+import IconButton from '@mui/material/IconButton'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
-import {
-  getChannelIcon,
-  useCounselEnd,
-  CounselExitSurveyDialog,
-  mapStatusToLabel,
-  STATUS_COLOR_MAP,
-  formatPhoneNumber,
-  formatConsultTime
-} from '../../shared'
-import AssignAgentDialog from '../components/AssignAgentDialog'
+import Tooltip from '@mui/material/Tooltip'
+import Typography from '@mui/material/Typography'
+
 import api from '@/api/deskApi'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
 
-const ChatNavbarButton = ({ icon, onClick }) => {
+import {
+  getChannelIcon,
+  useCounselEnd,
+  mapStatusToLabel,
+  STATUS_COLOR_MAP,
+  formatPhoneNumber,
+  formatConsultTime,
+  RIGHT_MENU_VIEW
+} from '../../shared'
+import AssignAgentDialog from '../components/AssignAgentDialog'
+
+const ChatNavbarButton = ({ icon, onClick, active = false }) => {
   return (
-    <IconButton sx={{ padding: '7px !important' }} onClick={onClick}>
-      <i className={icon} style={{ fontSize: '20px', color: 'var(--mui-palette-secondary-main)' }} />
+    <IconButton
+      sx={{
+        padding: '7px !important',
+        '&:hover': {
+          backgroundColor: 'primary.lighterOpacity'
+        }
+      }}
+      onClick={onClick}
+    >
+      <i
+        className={icon}
+        style={{
+          fontSize: '20px',
+          color: active ? 'var(--mui-palette-primary-main)' : 'var(--mui-palette-secondary-main)'
+        }}
+      />
     </IconButton>
   )
 }
@@ -35,6 +51,8 @@ const ChatNavbar = ({
   hasChatRoom = false,
   chatRoomId = null,
   selectedFromTabValue = null,
+  selectedRightMenuView,
+  onRightMenuItemClick,
   onChatRoomClosed
 }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false)
@@ -49,7 +67,7 @@ const ChatNavbar = ({
     chatRoomId,
     onChatRoomClosed
   })
-  const [surveyDialogOpen, setSurveyDialogOpen] = useState(false)
+  const selectedView = selectedRightMenuView ?? null
 
   const customer = roomDetail?.customer ?? {}
   const customerName = customer.name ?? ''
@@ -108,6 +126,11 @@ const ChatNavbar = ({
   // 상담 종료 버튼 (공통 훅 사용, 메뉴 닫은 뒤 알림 오픈)
   const counselEndHandler = () => {
     openCounselEndAlert({ beforeOpen: () => setDropdownOpen(false) })
+  }
+
+  const handleRightMenuClick = view => {
+    onRightMenuItemClick?.(view)
+    setDropdownOpen(false)
   }
 
   return (
@@ -245,23 +268,78 @@ const ChatNavbar = ({
             >
               {hasChatRoom ? (
                 <div>
-                  <MenuItem onClick={() => {}}>고객 정보</MenuItem>
-                  <MenuItem onClick={() => {}}>주문 정보</MenuItem>
-                  <MenuItem onClick={() => {}}>상품 검색</MenuItem>
-                  <MenuItem onClick={() => {}}>AI FAQ 어시스턴트</MenuItem>
-                  <MenuItem onClick={() => {}}>상담 템플릿</MenuItem>
-                  <MenuItem onClick={() => {}}>개인 템플릿</MenuItem>
-                  <MenuItem onClick={() => {}}>상담 내역</MenuItem>
+                  <MenuItem
+                    selected={selectedView === RIGHT_MENU_VIEW.CUSTOMER_INFO}
+                    onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.CUSTOMER_INFO)}
+                  >
+                    고객 정보
+                  </MenuItem>
+                  <MenuItem
+                    selected={selectedView === RIGHT_MENU_VIEW.ORDER_INFO}
+                    onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.ORDER_INFO)}
+                  >
+                    주문 정보
+                  </MenuItem>
+                  <MenuItem
+                    selected={selectedView === RIGHT_MENU_VIEW.PRODUCT_SEARCH}
+                    onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.PRODUCT_SEARCH)}
+                  >
+                    상품 검색
+                  </MenuItem>
+                  <MenuItem
+                    selected={selectedView === RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT}
+                    onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT)}
+                  >
+                    AI FAQ 어시스턴트
+                  </MenuItem>
+                  <MenuItem
+                    selected={selectedView === RIGHT_MENU_VIEW.COUNSEL_TEMPLATE}
+                    onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.COUNSEL_TEMPLATE)}
+                  >
+                    상담 템플릿
+                  </MenuItem>
+                  <MenuItem
+                    selected={selectedView === RIGHT_MENU_VIEW.PERSONAL_TEMPLATE}
+                    onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.PERSONAL_TEMPLATE)}
+                  >
+                    개인 템플릿
+                  </MenuItem>
+                  <MenuItem
+                    selected={selectedView === RIGHT_MENU_VIEW.COUNSEL_HISTORY}
+                    onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.COUNSEL_HISTORY)}
+                  >
+                    상담 내역
+                  </MenuItem>
                   <Divider variant='middle' flexItem sx={{ alignSelf: 'center', height: 'auto', mx: 4 }} />
                   <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
                   <MenuItem onClick={counselEndHandler}>상담 종료</MenuItem>
                 </div>
               ) : (
                 <div>
-                  <MenuItem onClick={() => {}}>고객 정보</MenuItem>
-                  <MenuItem onClick={() => {}}>상품 검색</MenuItem>
-                  <MenuItem onClick={() => {}}>상담 템플릿</MenuItem>
-                  <MenuItem onClick={() => {}}>개인 템플릿</MenuItem>
+                  <MenuItem
+                    selected={selectedView === RIGHT_MENU_VIEW.CUSTOMER_INFO}
+                    onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.CUSTOMER_INFO)}
+                  >
+                    고객 정보
+                  </MenuItem>
+                  <MenuItem
+                    selected={selectedView === RIGHT_MENU_VIEW.PRODUCT_SEARCH}
+                    onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.PRODUCT_SEARCH)}
+                  >
+                    상품 검색
+                  </MenuItem>
+                  <MenuItem
+                    selected={selectedView === RIGHT_MENU_VIEW.COUNSEL_TEMPLATE}
+                    onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.COUNSEL_TEMPLATE)}
+                  >
+                    상담 템플릿
+                  </MenuItem>
+                  <MenuItem
+                    selected={selectedView === RIGHT_MENU_VIEW.PERSONAL_TEMPLATE}
+                    onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.PERSONAL_TEMPLATE)}
+                  >
+                    개인 템플릿
+                  </MenuItem>
                 </div>
               )}
             </Menu>
@@ -270,22 +348,66 @@ const ChatNavbar = ({
         {/* 3. wide + 챗룸 미선택: 버튼 4개만, dot 아이콘 없음 */}
         {isWide && !hasChatRoom && (
           <>
-            <ChatNavbarButton icon='tabler-user' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-file-search' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-bookmark' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-star' onClick={() => {}} />
+            <ChatNavbarButton
+              icon='tabler-user'
+              active={selectedView === RIGHT_MENU_VIEW.CUSTOMER_INFO}
+              onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.CUSTOMER_INFO)}
+            />
+            <ChatNavbarButton
+              icon='tabler-file-search'
+              active={selectedView === RIGHT_MENU_VIEW.PRODUCT_SEARCH}
+              onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.PRODUCT_SEARCH)}
+            />
+            <ChatNavbarButton
+              icon='tabler-bookmark'
+              active={selectedView === RIGHT_MENU_VIEW.COUNSEL_TEMPLATE}
+              onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.COUNSEL_TEMPLATE)}
+            />
+            <ChatNavbarButton
+              icon='tabler-star'
+              active={selectedView === RIGHT_MENU_VIEW.PERSONAL_TEMPLATE}
+              onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.PERSONAL_TEMPLATE)}
+            />
           </>
         )}
         {/* 4. wide + 챗룸 선택: 버튼 7개 + Divider + dot 아이콘, 메뉴는 담당자 배정/상담 종료 */}
         {isWide && hasChatRoom && (
           <>
-            <ChatNavbarButton icon='tabler-user' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-shopping-cart' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-file-search' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-file-ai' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-bookmark' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-star' onClick={() => {}} />
-            <ChatNavbarButton icon='tabler-history' onClick={() => {}} />
+            <ChatNavbarButton
+              icon='tabler-user'
+              active={selectedView === RIGHT_MENU_VIEW.CUSTOMER_INFO}
+              onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.CUSTOMER_INFO)}
+            />
+            <ChatNavbarButton
+              icon='tabler-shopping-cart'
+              active={selectedView === RIGHT_MENU_VIEW.ORDER_INFO}
+              onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.ORDER_INFO)}
+            />
+            <ChatNavbarButton
+              icon='tabler-file-search'
+              active={selectedView === RIGHT_MENU_VIEW.PRODUCT_SEARCH}
+              onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.PRODUCT_SEARCH)}
+            />
+            <ChatNavbarButton
+              icon='tabler-file-ai'
+              active={selectedView === RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT}
+              onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT)}
+            />
+            <ChatNavbarButton
+              icon='tabler-bookmark'
+              active={selectedView === RIGHT_MENU_VIEW.COUNSEL_TEMPLATE}
+              onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.COUNSEL_TEMPLATE)}
+            />
+            <ChatNavbarButton
+              icon='tabler-star'
+              active={selectedView === RIGHT_MENU_VIEW.PERSONAL_TEMPLATE}
+              onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.PERSONAL_TEMPLATE)}
+            />
+            <ChatNavbarButton
+              icon='tabler-history'
+              active={selectedView === RIGHT_MENU_VIEW.COUNSEL_HISTORY}
+              onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.COUNSEL_HISTORY)}
+            />
             <Divider orientation='vertical' variant='middle' flexItem />
             <IconButton
               ref={dropdownAnchorRef}

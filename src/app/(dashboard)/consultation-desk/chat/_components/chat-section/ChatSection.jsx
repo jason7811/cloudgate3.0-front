@@ -24,7 +24,9 @@ function ChatSection({
   isWaitingRoom,
   selectedFromTabValue,
   onStartConsult,
-  roomDetailRefreshTrigger
+  roomDetailRefreshTrigger,
+  onRightMenuItemClick,
+  selectedRightMenuView
 }) {
   const dispatch = useDispatch()
   const {
@@ -198,6 +200,8 @@ function ChatSection({
           hasChatRoom={Boolean(chatRoomId)}
           chatRoomId={chatRoomId}
           selectedFromTabValue={selectedFromTabValue}
+          selectedRightMenuView={selectedRightMenuView}
+          onRightMenuItemClick={onRightMenuItemClick}
           onChatRoomClosed={() => {
             setRoomDetail(prev => (prev ? { ...prev, status: 'SUMMARY_WAITING' } : null))
             onChatRoomClosedFromParent?.()

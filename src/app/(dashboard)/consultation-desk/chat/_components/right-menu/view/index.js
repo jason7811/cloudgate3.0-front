@@ -1,0 +1,7 @@
+export { default as CustomerInfoView } from './CustomerInfoView'
+export { default as OrderInfoView } from './OrderInfoView'
+export { default as ProductSearchView } from './ProductSearchView'
+export { default as AiFaqAssistantView } from './AiFaqAssistantView'
+export { default as CounselTemplateView } from './CounselTemplateView'
+export { default as PersonalTemplateView } from './PersonalTemplateView'
+export { default as CounselHistoryView } from './CounselHistoryView'

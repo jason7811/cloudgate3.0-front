@@ -18,7 +18,9 @@ const StyledMain = styled.main`
 
   &:has(.${commonLayoutClasses.contentHeightFixed}) {
     display: flex;
-    overflow: hidden;
+    flex-direction: column;
+    min-block-size: 0;
+    overflow: visible;
   }
 `
 

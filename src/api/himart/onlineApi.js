@@ -2,7 +2,7 @@
  * 하이마트 온라인API
  *
  * - localhost (pnpm run dev) → 프록시 사용: /onlineapi/* → Next.js rewrites → aigateway-dev.e-himart.co.kr:8000
- * - 그 외 (스테이징/실서비스) → 직접 호출: http://aigateway-dev.e-himart.co.kr:8000 (API 서버 CORS 허용 필요)
+ * - 그 외 (스테이징/실서비스) → 직접 호출: https://aigateway-dev.e-himart.co.kr:8000 (API 서버 CORS 허용 필요)
  * - 인증: X-Gateway-Auth (Bearer), Authority
  * - 환경 변수: NEXT_PUBLIC_ONLINE_API_BASE_URL(직접호출 시), NEXT_PUBLIC_X_GATEWAY_AUTH, NEXT_PUBLIC_API_GATEWAY_AUTHORITY
  */
@@ -15,18 +15,21 @@ const basePath =
 const ONLINE_API_DIRECT_URL =
   typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_ONLINE_API_BASE_URL
     ? process.env.NEXT_PUBLIC_ONLINE_API_BASE_URL
-    : 'http://aigateway-dev.e-himart.co.kr:8000'
+    : 'https://aigateway-dev.e-himart.co.kr:8000'
 
 /**
  * 실행 환경에 따른 BASE_URL 결정 (CORS 회피를 위해 localhost도 프록시 사용)
  * - localhost → 상대 경로 /onlineapi (Next.js rewrites 프록시)
- * - 그 외 → 절대 URL (직접 호출)
+ * - 그 외 → 절대 URL (직접 호출). HTTPS 페이지면 API도 HTTPS로 요청 (mixed-content 차단 방지)
  */
 function getBaseURL() {
   if (typeof window === 'undefined') return `${basePath}/onlineapi`
-  return window.location.hostname === 'localhost'
-    ? `${basePath}/onlineapi`
-    : ONLINE_API_DIRECT_URL
+  if (window.location.hostname === 'localhost') return `${basePath}/onlineapi`
+  let url = ONLINE_API_DIRECT_URL
+  if (window.location.protocol === 'https:' && url.startsWith('http:')) {
+    url = url.replace(/^http:\/\//i, 'https://')
+  }
+  return url
 }
 
 const BASE_URL = getBaseURL()

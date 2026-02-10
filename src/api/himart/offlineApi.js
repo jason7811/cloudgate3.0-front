@@ -1,8 +1,8 @@
 /**
- * 외부 API 호출 (환경에 따라 자동 전환)
+ * 하이마트 오프라인API
  *
- * - localhost (pnpm run dev) → 프록시 사용: /aichatapi/* → Next.js rewrites → tess.himart.co.kr (CORS 없음)
- * - 그 외 (스테이징/실서비스) → 직접 호출: https://tess.himart.co.kr/aichatapi (API 서버 CORS 허용 필요)
+ * - tess.himart.co.kr/aichatapi (고객/상품/상담 등 오프라인 연동)
+ * - localhost (pnpm run dev) → 프록시 사용 (Next.js rewrites), 그 외 → 직접 호출 (CORS 필요)
  */
 
 import axios from 'axios'
@@ -10,11 +10,6 @@ import axios from 'axios'
 const basePath =
   typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_BASEPATH ? process.env.NEXT_PUBLIC_BASEPATH : ''
 
-/**
- * 실행 환경에 따른 BASE_URL 결정 (런타임 hostname 기준)
- * - localhost → 상대 경로 (Next.js rewrites 프록시)
- * - 그 외 → 절대 URL (직접 호출)
- */
 function getBaseURL() {
   if (typeof window === 'undefined') return `${basePath}/aichatapi`
   return window.location.hostname === 'localhost'
@@ -25,7 +20,7 @@ function getBaseURL() {
 const BASE_URL = getBaseURL()
 const AUTH_TOKEN = 'a0b1c0d5e3f9g5h7i6j7k8l'
 
-const externalApiClient = axios.create({
+const offlineApiClient = axios.create({
   baseURL: BASE_URL,
   headers: {
     Accept: 'application/json',
@@ -35,24 +30,27 @@ const externalApiClient = axios.create({
   timeout: 30000
 })
 
-externalApiClient.interceptors.request.use(
+offlineApiClient.interceptors.request.use(
   config => {
-    console.log(`[External API] ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`)
+    console.log(
+      `[Himart 오프라인 API] ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`
+    )
     return config
   },
   error => Promise.reject(error)
 )
 
-externalApiClient.interceptors.response.use(
+offlineApiClient.interceptors.response.use(
   response => {
-    console.log(`[External API] Response ${response.status} ${response.config.url}`)
+    console.log(
+      `[Himart 오프라인 API] Response ${response.status} ${response.config.url}`
+    )
     return response
   },
   error => {
-    console.error('[External API] Error', error)
+    console.error('[Himart 오프라인 API] Error', error)
     const cfg = error?.config || {}
 
-    // UI에서 개발자도구 없이 확인할 수 있도록 디버그 정보 첨부
     error.__debug = {
       time: new Date().toISOString(),
       code: error?.code ?? null,
@@ -91,12 +89,14 @@ externalApiClient.interceptors.response.use(
 )
 
 export const getCustomerInfo = async custId => {
-  const response = await externalApiClient.post('/custinfoselect', { CUST_ID: custId })
+  const response = await offlineApiClient.post('/custinfoselect', {
+    CUST_ID: custId
+  })
   return response.data
 }
 
 export const getProductInfo = async (brchId, prdId) => {
-  const response = await externalApiClient.post('/prdinfoselect', {
+  const response = await offlineApiClient.post('/prdinfoselect', {
     BRCH_ID: brchId,
     PRD_ID: prdId
   })
@@ -104,23 +104,32 @@ export const getProductInfo = async (brchId, prdId) => {
 }
 
 export const getConsultHistory = async custId => {
-  const response = await externalApiClient.post('/coninfoselect', { CUST_ID: custId })
+  const response = await offlineApiClient.post('/coninfoselect', {
+    CUST_ID: custId
+  })
   return response.data
 }
 
 export const getSalesProductInfo = async prdId => {
-  const response = await externalApiClient.post('/saleprdselect', { PRD_ID: prdId })
+  const response = await offlineApiClient.post('/saleprdselect', {
+    PRD_ID: prdId
+  })
   return response.data
 }
 
 export const getSttinfoselect = async callId => {
-  const response = await externalApiClient.post('/sttinfoselect', { CALL_ID: callId })
+  const response = await offlineApiClient.post('/sttinfoselect', {
+    CALL_ID: callId
+  })
   return response.data
 }
 
-export const postExternalApi = async (endpoint, data) => {
-  const response = await externalApiClient.post(endpoint, data)
+export const postOfflineApi = async (endpoint, data) => {
+  const response = await offlineApiClient.post(endpoint, data)
   return response.data
 }
 
-export default externalApiClient
+/** @deprecated postOfflineApi 사용 권장 */
+export const postExternalApi = postOfflineApi
+
+export default offlineApiClient

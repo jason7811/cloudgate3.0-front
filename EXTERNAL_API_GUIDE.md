@@ -41,7 +41,7 @@ import {
   getProductInfo, 
   getConsultHistory, 
   getSalesProductInfo 
-} from '@/api/externalApi'
+} from '@/api/himart'
 
 // 고객 조회
 const customer = await getCustomerInfo('110047167')
@@ -64,7 +64,7 @@ const salesProduct = await getSalesProductInfo('0000138610')
 - `/coninfoselect` - 상담 이력 조회
 - `/saleprdselect` - 세일즈툴 상품 정보
 
-새 API를 추가하려면 `src/api/externalApi.js`에 함수 추가:
+새 API를 추가하려면 `src/api/himart/offlineApi.js`(오프라인 팀) 또는 `onlineApi.js`(온라인 팀)에 함수 추가:
 
 ```javascript
 /**
@@ -73,7 +73,7 @@ const salesProduct = await getSalesProductInfo('0000138610')
  * @returns {Promise} 응답 데이터
  */
 export const getNewApiData = async (param) => {
-  const response = await externalApiClient.post('/newendpoint', {
+  const response = await offlineApiClient.post('/newendpoint', {
     PARAM: param
   });
   return response.data;
@@ -83,7 +83,7 @@ export const getNewApiData = async (param) => {
 또는 범용 함수 사용:
 
 ```javascript
-import { postExternalApi } from '@/api/externalApi'
+import { postExternalApi } from '@/api/himart'
 
 const result = await postExternalApi('/newendpoint', {
   PARAM1: 'value1',
@@ -101,7 +101,10 @@ const result = await postExternalApi('/newendpoint', {
 ├── .env.production              # 프로덕션 환경 변수
 └── src/
     └── api/
-        └── externalApi.js       # 외부 API (localhost=프록시, 그외=직접호출, 자동 전환)
+        └── himart/
+            ├── index.js         # himart API re-export
+            ├── offlineApi.js    # 오프라인 팀 제공 API (tess.himart.co.kr/aichatapi)
+            └── onlineApi.js     # 온라인 팀 제공 API (추가 예정)
 ```
 
 ---
@@ -124,7 +127,7 @@ async rewrites() {
 - 개발 모드에서만 작동
 - `/aichatapi/*` 요청을 외부 API로 프록시
 
-### src/api/externalApi.js
+### src/api/himart/offlineApi.js (오프라인 팀)
 
 ```javascript
 const BASE_URL = process.env.NODE_ENV === 'development' 
@@ -202,8 +205,8 @@ Access-Control-Allow-Headers: Content-Type, Authorization, Accept
 ### 네트워크 에러
 
 ```javascript
-// 타임아웃 조정 (externalApi.js)
-const externalApiClient = axios.create({
+// 타임아웃 조정 (himart/offlineApi.js)
+const offlineApiClient = axios.create({
   timeout: 60000  // 60초
 });
 ```

@@ -329,6 +329,7 @@ const LeftMenu = ({
                                 <ChatCard
                                   key={`${tab.value}-${chatListItem.id}-${index}`}
                                   data={updatedChatListItem}
+                                  currentTab={tab.value}
                                   isSelected={
                                     selectedChatRoomId != null && String(selectedChatRoomId) === String(chatListItem.id)
                                   }

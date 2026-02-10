@@ -63,18 +63,21 @@ const TransferCounselDialog = ({ isOpen, onClose, brandId, chatRoomId, agentId, 
     if (chatRoomId == null || agentId == null) return
     setSubmitting(true)
     try {
+      const takeOverMemo = (data.memo ?? '').trim() || ''
       await api.chatRoomTab().postTakeOverRoom({
         sendData: {
           agentId: Number(agentId),
           brandCounselTypeId: null,
           chatRoomId: Number(chatRoomId),
           nextAgentId: Number(data.agentId),
-          takeOverMemo: (data.memo ?? '').trim() || ''
+          takeOverMemo
         }
       })
+      const transferAgent = agentList.find(a => String(a.id) === String(data.agentId))
+      const afterAgent = transferAgent ? { name: transferAgent.name, id: transferAgent.id } : null
       reset(defaultValues)
       onClose()
-      onTransferSuccess?.(chatRoomId)
+      onTransferSuccess?.(chatRoomId, afterAgent, takeOverMemo)
     } catch (err) {
       console.error(err)
     } finally {

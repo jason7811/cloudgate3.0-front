@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import api from '@/api/deskApi'
 import {
   mapChatToListItem,
@@ -28,10 +29,21 @@ import {
   buildAllFromStatus,
   createPlaceholderAgent,
   moveChatBetweenStatuses,
-  adjustTotalsForMove,
   getAllTabStatusesFromFilter,
   getRoomId
 } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
+import {
+  resetLeftMenuLists,
+  setMainStatusResults,
+  setAllTabResults,
+  replaceChatListByStatus,
+  adjustTotalsForMove as adjustTotalsForMoveAction,
+  mergeTotalElementsSlice,
+  setStatusListAndTotal,
+  appendChatListForStatus,
+  setHasMoreForStatus,
+  setPageForStatus
+} from '@/store/leftMenuSlice'
 import { useLeftMenuDelta } from './useLeftMenuDelta'
 
 /**
@@ -49,13 +61,20 @@ export function useLeftMenuController({
   leftMenuApplyDeltaRef = null,
   waitingChats = []
 }) {
-  // — State: 목록·로딩·페이지네이션 —
-  const [brandSelectValue, setBrandSelectValue] = useState([])
-  const [chatListByStatus, setChatListByStatus] = useState(INITIAL_CHAT_LIST_BY_STATUS)
-  const [totalElementsByStatus, setTotalElementsByStatus] = useState(INITIAL_TOTAL_ELEMENTS_BY_STATUS)
+  const dispatch = useDispatch()
+  // Redux: 탭별 목록·총개수·페이지·더보기
+  const chatListByStatus = useSelector(state => state.leftMenu?.chatListByStatus ?? INITIAL_CHAT_LIST_BY_STATUS)
+  const totalElementsByStatus = useSelector(
+    state => state.leftMenu?.totalElementsByStatus ?? INITIAL_TOTAL_ELEMENTS_BY_STATUS
+  )
+  const pageByStatus = useSelector(state => state.leftMenu?.pageByStatus ?? INITIAL_PAGE_BY_STATUS)
+  const hasMoreByStatus = useSelector(state => state.leftMenu?.hasMoreByStatus ?? INITIAL_HAS_MORE_BY_STATUS)
 
-  // 델타 업데이트 함수 제공
-  const deltaRef = useLeftMenuDelta({ setChatListByStatus, setTotalElementsByStatus })
+  // — State: 로컬 (목록 외) —
+  const [brandSelectValue, setBrandSelectValue] = useState([])
+
+  // 델타 업데이트 함수 제공 (Redux 디스패치)
+  const deltaRef = useLeftMenuDelta()
   useEffect(() => {
     if (leftMenuApplyDeltaRef) {
       leftMenuApplyDeltaRef.current = deltaRef.current
@@ -63,8 +82,6 @@ export function useLeftMenuController({
   }, [leftMenuApplyDeltaRef, deltaRef])
   const [loadingByStatus, setLoadingByStatus] = useState({})
   const [errorByStatus, setErrorByStatus] = useState({})
-  const [pageByStatus, setPageByStatus] = useState(INITIAL_PAGE_BY_STATUS)
-  const [hasMoreByStatus, setHasMoreByStatus] = useState(INITIAL_HAS_MORE_BY_STATUS)
   const [loadingMoreByStatus, setLoadingMoreByStatus] = useState(INITIAL_LOADING_MORE_BY_STATUS)
 
   // — State: 탭·검색·필터·날짜 —
@@ -86,19 +103,24 @@ export function useLeftMenuController({
     [brandSelectValue]
   )
 
-  // WAITING 탭: API 목록 + 소켓(INCOMING_CHAT_ROOM)으로 추가된 대기열 실시간 반영
+  // WAITING: API + 소켓 대기열 병합. 이관 탭: TRANSFER(보낸 건) + TAKE_OVER_ROOM(받은 건) 병합
   const chatListByStatusMerged = useMemo(() => {
     const apiWaiting = chatListByStatus.WAITING ?? []
     const apiIds = new Set(apiWaiting.map(c => String(getRoomId(c))))
     const fromSocket = (Array.isArray(waitingChats) ? waitingChats : []).filter(w => !apiIds.has(String(getRoomId(w))))
-    return { ...chatListByStatus, WAITING: [...apiWaiting, ...fromSocket] }
+    const transferList = chatListByStatus.TRANSFER ?? []
+    const takeOverList = chatListByStatus.TAKE_OVER_ROOM ?? []
+    return {
+      ...chatListByStatus,
+      WAITING: [...apiWaiting, ...fromSocket],
+      TAKE_OVER_ROOM: [...transferList, ...takeOverList]
+    }
   }, [chatListByStatus, waitingChats])
 
   // — Effect: 브랜드 변경 시 채팅 목록 전체 재조회 —
   useEffect(() => {
     if (brandIds.length === 0) {
-      setChatListByStatus(INITIAL_CHAT_LIST_BY_STATUS)
-      setTotalElementsByStatus(INITIAL_TOTAL_ELEMENTS_BY_STATUS)
+      dispatch(resetLeftMenuLists())
       setLoadingByStatus({})
       setErrorByStatus({})
       return
@@ -164,25 +186,14 @@ export function useLeftMenuController({
 
       // 전체(all) 탭은 별도 effect에서 조회하므로, 기존 all 데이터 덮어쓰지 않음
       if (!abortController.signal.aborted) {
-        setChatListByStatus(prev => ({ ...results, all: prev.all }))
-        setTotalElementsByStatus(prev => ({ ...totalElements, all: prev.all }))
-        setPageByStatus(prev => ({ ...INITIAL_PAGE_BY_STATUS, all: prev.all }))
-        setHasMoreByStatus(prev => {
-          const next = Object.fromEntries(
-            Object.keys(INITIAL_HAS_MORE_BY_STATUS).map(key => [
-              key,
-              (results[key] ?? []).length < (totalElements[key] ?? 0)
-            ])
-          )
-          return { ...next, all: prev.all }
-        })
+        dispatch(setMainStatusResults({ results, totalElements }))
       }
     }
 
     runFetches()
     return () => abortController.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brandIds.join(',')])
+  }, [brandIds.join(','), dispatch])
 
   // — Effect: 전체 탭용 for-operation API (날짜·필터·검색 변경 시 재호출) —
   useEffect(() => {
@@ -212,10 +223,7 @@ export function useLeftMenuController({
         if (abortController.signal.aborted) return
         const list = getListFromRes(res)
         const total = getTotalFromRes(res, list.length)
-        setChatListByStatus(prev => ({ ...prev, all: list }))
-        setTotalElementsByStatus(prev => ({ ...prev, all: total }))
-        setPageByStatus(prev => ({ ...prev, all: 1 }))
-        setHasMoreByStatus(prev => ({ ...prev, all: list.length < total }))
+        dispatch(setAllTabResults({ list, total }))
       })
       .catch(err => {
         if (!abortController.signal.aborted) setErrorByStatus(prev => ({ ...prev, all: err }))
@@ -231,7 +239,8 @@ export function useLeftMenuController({
     formatDateToYYYYMMDD(endDateRange),
     Array.isArray(filterSelectValue) ? filterSelectValue.join(',') : '',
     searchFilterSelectValue,
-    searchValue ?? ''
+    searchValue ?? '',
+    dispatch
   ])
 
   // — Effect: 대기 채팅방 소켓 이벤트 시 전체 탭만 리페치 —
@@ -262,10 +271,7 @@ export function useLeftMenuController({
         if (abortController.signal.aborted) return
         const list = getListFromRes(res)
         const total = getTotalFromRes(res, list.length)
-        setChatListByStatus(prev => ({ ...prev, all: list }))
-        setTotalElementsByStatus(prev => ({ ...prev, all: total }))
-        setPageByStatus(prev => ({ ...prev, all: 1 }))
-        setHasMoreByStatus(prev => ({ ...prev, all: list.length < total }))
+        dispatch(setAllTabResults({ list, total }))
       })
       .catch(err => {
         if (!abortController.signal.aborted) setErrorByStatus(prev => ({ ...prev, all: err }))
@@ -281,112 +287,92 @@ export function useLeftMenuController({
     searchFilterSelectValue,
     searchValue,
     startDateRange,
-    endDateRange
+    endDateRange,
+    dispatch
   ])
 
   // — Effect: Navbar/상담 시작 → WAITING → ACTIVE 낙관적 업데이트 (API 목록 또는 소켓 대기열) —
   useEffect(() => {
     if (!optimisticChatStartRoomId) return
     const chatRoomId = optimisticChatStartRoomId
-    let moveResult = null
-    setChatListByStatus(prev => {
-      const result = moveChatBetweenStatuses(prev, {
-        fromStatus: 'WAITING',
-        toStatus: 'ACTIVE',
-        chatRoomId,
-        transform: chat => ({
-          ...chat,
-          status: 'ACTIVE',
-          agent: createPlaceholderAgent(),
-          startTime: new Date().toISOString()
-        })
+    const result = moveChatBetweenStatuses(chatListByStatus, {
+      fromStatus: 'WAITING',
+      toStatus: 'ACTIVE',
+      chatRoomId,
+      transform: chat => ({
+        ...chat,
+        status: 'ACTIVE',
+        agent: createPlaceholderAgent(),
+        startTime: new Date().toISOString()
       })
-      if (result) moveResult = result
-      if (result) return result.chatListByStatus
-      // 소켓으로만 들어온 방(API WAITING에 없음): ACTIVE에 직접 추가
+    })
+    if (result) {
+      moveResult = result
+      dispatch(replaceChatListByStatus(result.chatListByStatus))
+      dispatch(adjustTotalsForMoveAction({ fromStatus: result.fromStatus, toStatus: result.toStatus }))
+    } else {
       const fromSocket = (waitingChats ?? []).find(w => String(getRoomId(w)) === String(chatRoomId))
       if (fromSocket) {
-        const activeList = prev.ACTIVE ?? []
+        const activeList = chatListByStatus.ACTIVE ?? []
         const transformed = {
           ...fromSocket,
           status: 'ACTIVE',
           agent: createPlaceholderAgent(),
           startTime: new Date().toISOString()
         }
-        return {
-          ...prev,
+        const nextList = {
+          ...chatListByStatus,
           ACTIVE: [...activeList, transformed],
-          all: buildAllFromStatus({ ...prev, ACTIVE: [...activeList, transformed] })
+          all: buildAllFromStatus({ ...chatListByStatus, ACTIVE: [...activeList, transformed] })
         }
-      }
-      return prev
-    })
-    if (moveResult) {
-      setTotalElementsByStatus(prev => adjustTotalsForMove(prev, moveResult.fromStatus, moveResult.toStatus))
-    } else {
-      const fromSocket = (waitingChats ?? []).some(w => String(getRoomId(w)) === String(chatRoomId))
-      if (fromSocket) {
-        setTotalElementsByStatus(prev => ({
-          ...prev,
-          WAITING: Math.max(0, (prev.WAITING ?? 0) - 1),
-          ACTIVE: (prev.ACTIVE ?? 0) + 1
-        }))
+        dispatch(replaceChatListByStatus(nextList))
+        dispatch(
+          mergeTotalElementsSlice({
+            WAITING: Math.max(0, (totalElementsByStatus.WAITING ?? 0) - 1),
+            ACTIVE: (totalElementsByStatus.ACTIVE ?? 0) + 1
+          })
+        )
       }
     }
-  }, [optimisticChatStartRoomId, waitingChats])
+  }, [optimisticChatStartRoomId, waitingChats, chatListByStatus, totalElementsByStatus, dispatch])
 
   // — Effect: 상담 종료 → ACTIVE → SUMMARY_WAITING 낙관적 업데이트 —
   useEffect(() => {
     if (!closedChatRoomId) return
-    let moveResult = null
-    setChatListByStatus(prev => {
-      const result = moveChatBetweenStatuses(prev, {
-        fromStatus: 'ACTIVE',
-        toStatus: 'SUMMARY_WAITING',
-        chatRoomId: closedChatRoomId,
-        transform: chat => ({ ...chat, status: 'SUMMARY_WAITING' })
-      })
-      if (result) moveResult = result
-      return result ? result.chatListByStatus : prev
+    const result = moveChatBetweenStatuses(chatListByStatus, {
+      fromStatus: 'ACTIVE',
+      toStatus: 'SUMMARY_WAITING',
+      chatRoomId: closedChatRoomId,
+      transform: chat => ({ ...chat, status: 'SUMMARY_WAITING' })
     })
-    if (moveResult) {
-      setTotalElementsByStatus(prev => adjustTotalsForMove(prev, moveResult.fromStatus, moveResult.toStatus))
+    if (result) {
+      dispatch(replaceChatListByStatus(result.chatListByStatus))
+      dispatch(adjustTotalsForMoveAction({ fromStatus: result.fromStatus, toStatus: result.toStatus }))
     }
     onClosedChatRoomHandled?.()
-  }, [closedChatRoomId, onClosedChatRoomHandled])
+  }, [closedChatRoomId, onClosedChatRoomHandled, chatListByStatus, dispatch])
 
   // — Effect: 상담 이관 성공 → ACTIVE/HOLD → SUMMARY_WAITING + Summary API 재호출 —
   useEffect(() => {
     if (!takeOverChatRoomId || brandIds.length === 0) return
     const chatRoomId = takeOverChatRoomId
-    let moveResult = null
-    setChatListByStatus(prev => {
-      // ACTIVE에서 찾기
-      const activeResult = moveChatBetweenStatuses(prev, {
-        fromStatus: 'ACTIVE',
-        toStatus: 'SUMMARY_WAITING',
-        chatRoomId,
-        transform: chat => ({ ...chat, status: 'SUMMARY_WAITING' })
-      })
-      if (activeResult) {
-        moveResult = activeResult
-        return activeResult.chatListByStatus
-      }
-      // HOLD에서 찾기 (보류중인 상담건 이관 시)
-      const holdResult = moveChatBetweenStatuses(prev, {
+    const activeResult = moveChatBetweenStatuses(chatListByStatus, {
+      fromStatus: 'ACTIVE',
+      toStatus: 'SUMMARY_WAITING',
+      chatRoomId,
+      transform: chat => ({ ...chat, status: 'SUMMARY_WAITING' })
+    })
+    const moveResult =
+      activeResult ||
+      moveChatBetweenStatuses(chatListByStatus, {
         fromStatus: 'HOLD',
         toStatus: 'SUMMARY_WAITING',
         chatRoomId,
         transform: chat => ({ ...chat, status: 'SUMMARY_WAITING' })
       })
-      if (holdResult) {
-        moveResult = holdResult
-        return holdResult.chatListByStatus
-      }
-      return prev
-    })
     if (moveResult) {
-      setTotalElementsByStatus(prev => adjustTotalsForMove(prev, moveResult.fromStatus, moveResult.toStatus))
+      dispatch(replaceChatListByStatus(moveResult.chatListByStatus))
+      dispatch(adjustTotalsForMoveAction({ fromStatus: moveResult.fromStatus, toStatus: moveResult.toStatus }))
     }
     const brandIdsStr = brandIds.join(',')
     api
@@ -396,14 +382,13 @@ export function useLeftMenuController({
       })
       .then(res => {
         const list = getListFromRes(res, true)
-        // Summary API 응답 데이터의 status를 SUMMARY_WAITING으로 강제 설정
         const normalizedList = list.map(item => ({ ...item, status: 'SUMMARY_WAITING' }))
-        setChatListByStatus(prev => ({ ...prev, SUMMARY_WAITING: normalizedList }))
-        setTotalElementsByStatus(prev => ({ ...prev, SUMMARY_WAITING: getTotalFromRes(res, normalizedList.length) }))
+        const total = getTotalFromRes(res, normalizedList.length)
+        dispatch(setStatusListAndTotal({ status: 'SUMMARY_WAITING', list: normalizedList, total }))
       })
       .catch(() => {})
       .finally(() => onTakeOverHandled?.())
-  }, [takeOverChatRoomId, brandIds.join(','), onTakeOverHandled])
+  }, [takeOverChatRoomId, brandIds.join(','), onTakeOverHandled, chatListByStatus, dispatch])
 
   // — Effect: 보류/재개 토글 → 소켓 이벤트로만 처리 (낙관적 업데이트 제거) —
   // 보류/재개 상태 변경은 소켓 이벤트(CHAT_ROOM_STATUS_UPDATE)로만 처리됩니다.
@@ -426,7 +411,7 @@ export function useLeftMenuController({
     setSearchFilterSelectValue('name')
   }, [statusTabValue])
 
-  // — Derived: 탭 카운트·필터링·탭 리스트 (WAITING은 소켓 병합 목록 사용) —
+  // — Derived: 탭 카운트 (WAITING/이관 탭은 병합 목록 길이 사용) —
   const statusCounts = useMemo(
     () =>
       Object.fromEntries(
@@ -434,7 +419,9 @@ export function useLeftMenuController({
           key,
           key === 'WAITING'
             ? (chatListByStatusMerged.WAITING ?? []).length
-            : (totalElementsByStatus[key] ?? (chatListByStatus[key] ?? []).length)
+            : key === 'TAKE_OVER_ROOM'
+              ? (chatListByStatusMerged.TAKE_OVER_ROOM ?? []).length
+              : (totalElementsByStatus[key] ?? (chatListByStatus[key] ?? []).length)
         ])
       ),
     [totalElementsByStatus, chatListByStatus, chatListByStatusMerged]
@@ -561,8 +548,8 @@ export function useLeftMenuController({
             }
           })
           const newList = getListFromRes(res)
-          setChatListByStatus(prev => ({ ...prev, all: [...(prev.all ?? []), ...newList] }))
-          setHasMoreByStatus(prev => ({ ...prev, all: newList.length >= ALL_TAB_PAGE_SIZE }))
+          dispatch(appendChatListForStatus({ status: tabValue, items: newList }))
+          dispatch(setHasMoreForStatus({ status: tabValue, hasMore: newList.length >= ALL_TAB_PAGE_SIZE }))
         } else if (MAIN_API_STATUS.includes(tabValue)) {
           const res = await api.chatRoomList().getChatRoomListByStatus({
             sendData: {
@@ -575,22 +562,20 @@ export function useLeftMenuController({
             }
           })
           const newList = getListFromRes(res)
-          // Main API 응답 데이터의 status를 요청한 상태값으로 강제 설정
           const normalizedList = newList.map(item => ({ ...item, status: tabValue }))
-          setChatListByStatus(prev => ({ ...prev, [tabValue]: [...(prev[tabValue] ?? []), ...normalizedList] }))
-          setHasMoreByStatus(prev => ({ ...prev, [tabValue]: normalizedList.length >= PAGE_SIZE }))
+          dispatch(appendChatListForStatus({ status: tabValue, items: normalizedList }))
+          dispatch(setHasMoreForStatus({ status: tabValue, hasMore: normalizedList.length >= PAGE_SIZE }))
         } else if (SUMMARY_API_STATUS_MAP[tabValue]) {
           const apiStatus = SUMMARY_API_STATUS_MAP[tabValue]
           const res = await api.chatRoomList().getSummaryChatRoomListByStatus({
             sendData: { brandIds: brandIdsStr, page: nextPage, size: PAGE_SIZE, status: apiStatus }
           })
           const newList = getListFromRes(res, true)
-          // Summary API 응답 데이터의 status를 UI 상태값으로 강제 설정
           const normalizedList = newList.map(item => ({ ...item, status: tabValue }))
-          setChatListByStatus(prev => ({ ...prev, [tabValue]: [...(prev[tabValue] ?? []), ...normalizedList] }))
-          setHasMoreByStatus(prev => ({ ...prev, [tabValue]: normalizedList.length >= PAGE_SIZE }))
+          dispatch(appendChatListForStatus({ status: tabValue, items: normalizedList }))
+          dispatch(setHasMoreForStatus({ status: tabValue, hasMore: normalizedList.length >= PAGE_SIZE }))
         }
-        setPageByStatus(prev => ({ ...prev, [tabValue]: nextPage }))
+        dispatch(setPageForStatus({ status: tabValue, page: nextPage }))
       } catch (err) {
         setErrorByStatus(prev => ({ ...prev, [tabValue]: err }))
       } finally {
@@ -605,7 +590,8 @@ export function useLeftMenuController({
       searchFilterSelectValue,
       searchValue,
       startDateRange,
-      endDateRange
+      endDateRange,
+      dispatch
     ]
   )
 

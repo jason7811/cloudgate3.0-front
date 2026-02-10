@@ -106,6 +106,7 @@ export function calculateStatusCounts(chatList) {
     SUMMARY_WAITING: 0,
     COMPLETED: 0,
     TAKE_OVER_ROOM: 0,
+    TRANSFER: 0,
     WAITING: 0
   }
   chatList.forEach(chat => {

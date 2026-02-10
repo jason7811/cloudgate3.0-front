@@ -46,6 +46,14 @@ function ChatSection({
     roomDetailRefreshTrigger
   })
 
+  /** 이관 성공: 들고 있는 room(roomDetail)을 부모에 넘겨 후처리 목록에 넣고 호출 */
+  const handleTransferSuccess = useCallback(
+    (id, afterAgent, takeOverMemo) => {
+      onTransferSuccess?.(id, afterAgent, takeOverMemo, roomDetail)
+    },
+    [onTransferSuccess, roomDetail]
+  )
+
   /** 전송 실패 메시지를 리스트에 추가 (failed 상태로 표시) */
   const handleSendFailed = useCallback(
     text => {
@@ -281,7 +289,7 @@ function ChatSection({
                   channelName={effectiveChannelName}
                   status={effectiveStatus}
                   agentId={agentId}
-                  onTransferSuccess={onTransferSuccess}
+                  onTransferSuccess={handleTransferSuccess}
                   onHoldSuccess={() => {
                     handleHoldSuccess()
                     onChatRoomHoldToggledFromParent?.(chatRoomId)

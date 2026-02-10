@@ -5,7 +5,7 @@ import 'dayjs/locale/ko'
 dayjs.extend(relativeTime)
 dayjs.locale('ko')
 
-/** 상태 코드 → UI 라벨 (단일 출처) */
+/** 상태 코드 → UI 라벨 (단일 출처). TRANSFER=이관 보낸, TAKE_OVER_ROOM=이관 받은, 둘 다 '이관' 탭 표시 */
 export function mapStatusToLabel(status) {
   const statusMap = {
     ASSIGN: '할당',
@@ -14,6 +14,7 @@ export function mapStatusToLabel(status) {
     SUMMARY_WAITING: '후처리',
     COMPLETED: '완료',
     TAKE_OVER_ROOM: '이관',
+    TRANSFER: '이관',
     WAITING: '대기중'
   }
   return statusMap[status] || status || '대기중'

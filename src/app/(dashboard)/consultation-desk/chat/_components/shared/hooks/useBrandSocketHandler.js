@@ -75,18 +75,26 @@ export function useBrandSocketHandler({
         }
         return
       }
-      // 이관: TAKE_OVER_CHAT_ROOM 이벤트는 무시 (이관 탭에 추가하지 않음)
+      // 이관 받은 사람만: TAKE_OVER_CHAT_ROOM → 후처리/이관(보낸)에서 제거 후 이관(받은) 탭에 추가
+      // (이관 보냈다가 돌려받은 경우: SUMMARY_WAITING·TRANSFER에 있던 건 제거하고 TAKE_OVER_ROOM으로만 표시)
       if (changeType === 'TAKE_OVER_CHAT_ROOM') {
+        if (body.agentId != null && body.agentId !== agentId) return
+        const room = data?.chatRoom ?? data
+        const roomId = getRoomId(room)
+        if (roomId != null) {
+          leftMenuDelta?.removeFromStatuses(roomId, ['SUMMARY_WAITING', 'TRANSFER'])
+          leftMenuDelta?.addToStatus(room, 'TAKE_OVER_ROOM')
+        }
         return
       }
 
-      // 매니저 이관
+      // 매니저 이관: 상담중/이관 탭에서 제거 (TRANSFER 포함)
       if (
         changeType === 'TAKE_OVER_CHAT_ROOM_BY_MANAGER_TO_TARGET_AGENT' ||
         changeType === 'TAKE_OVER_CHAT_ROOM_BY_MANAGER_TO_MAPPING_AGENT'
       ) {
         const roomId = getRoomId(data?.chatRoom ?? data ?? data)
-        if (roomId != null) leftMenuDelta?.removeFromStatuses(roomId, ['ACTIVE', 'TAKE_OVER_ROOM'])
+        if (roomId != null) leftMenuDelta?.removeFromStatuses(roomId, ['ACTIVE', 'TAKE_OVER_ROOM', 'TRANSFER'])
         return
       }
 
@@ -114,38 +122,74 @@ export function useBrandSocketHandler({
         }
         setWaitingChats(prev => prev.filter(c => String(getRoomId(c)) !== String(roomId)))
         if (roomId != null) {
-          leftMenuDelta?.removeFromStatuses(roomId, ['ASSIGN', 'ACTIVE', 'HOLD', 'TAKE_OVER_ROOM', 'SUMMARY_WAITING'])
+          leftMenuDelta?.removeFromStatuses(roomId, [
+            'ASSIGN',
+            'ACTIVE',
+            'HOLD',
+            'TAKE_OVER_ROOM',
+            'TRANSFER',
+            'SUMMARY_WAITING'
+          ])
         }
         return
       }
 
-      // 채팅방 상태 변경 (보류/재개 포함, 이관 제외)
+      // 채팅방 상태 변경: updateChatRoomStatus → 상담중에서 제거 후 탭은 TRANSFER or SUMMARY_WAITING
       if (changeType === 'CHAT_ROOM_STATUS_UPDATE') {
         const payload = data ?? body
         const room = payload?.chatRoom ?? payload
         const roomId = getRoomId(room)
         const newStatus = payload?.status ?? data?.status
         const isMyAgent = payload?.agentId == null || payload?.agentId === agentId
-        if (isMyAgent && room && roomId != null) {
-          // 이관 탭에는 추가하지 않음
+        const roomAgentId = room?.agent?.id ?? payload?.agentId
+
+        if (room && roomId != null) {
+          // TAKE_OVER_ROOM: 보낸 사람(A) → TRANSFER, 그 외 → SUMMARY_WAITING (후처리로 보이도록)
           if (newStatus === 'TAKE_OVER_ROOM') {
+            leftMenuDelta?.removeFromStatuses(roomId, [
+              'ASSIGN',
+              'ACTIVE',
+              'HOLD',
+              'TAKE_OVER_ROOM',
+              'TRANSFER',
+              'SUMMARY_WAITING',
+              'WAITING'
+            ])
+            if (roomAgentId != null && String(roomAgentId) === String(agentId)) {
+              leftMenuDelta?.addToStatus({ ...room, status: 'TRANSFER' }, 'TRANSFER')
+            } else {
+              leftMenuDelta?.addToStatus({ ...room, status: 'SUMMARY_WAITING' }, 'SUMMARY_WAITING')
+            }
             return
           }
 
-          const END_STATUSES = ['SUMMARY_WAITING', 'COMPLETED']
-          if (END_STATUSES.includes(newStatus) && String(roomId) === String(selectedChatRoomId)) {
-            dispatch(setChatRoomClosed(true))
+          if (isMyAgent) {
+            const END_STATUSES = ['SUMMARY_WAITING', 'COMPLETED']
+            if (END_STATUSES.includes(newStatus) && String(roomId) === String(selectedChatRoomId)) {
+              dispatch(setChatRoomClosed(true))
+            }
+            leftMenuDelta?.removeFromStatuses(roomId, [
+              'ASSIGN',
+              'ACTIVE',
+              'HOLD',
+              'TAKE_OVER_ROOM',
+              'TRANSFER',
+              'SUMMARY_WAITING',
+              'WAITING'
+            ])
+            leftMenuDelta?.addToStatus({ ...room, status: newStatus }, newStatus)
+          } else if (newStatus === 'SUMMARY_WAITING' || newStatus === 'COMPLETED') {
+            leftMenuDelta?.removeFromStatuses(roomId, [
+              'ASSIGN',
+              'ACTIVE',
+              'HOLD',
+              'TAKE_OVER_ROOM',
+              'TRANSFER',
+              'SUMMARY_WAITING',
+              'WAITING'
+            ])
+            leftMenuDelta?.addToStatus({ ...room, status: newStatus }, newStatus)
           }
-          // 기존 상태에서 모두 제거 후 새 상태로 추가 (보류/재개 포함 모든 상태 변경 처리)
-          leftMenuDelta?.removeFromStatuses(roomId, [
-            'ASSIGN',
-            'ACTIVE',
-            'HOLD',
-            'TAKE_OVER_ROOM',
-            'SUMMARY_WAITING',
-            'WAITING'
-          ])
-          leftMenuDelta?.addToStatus({ ...room, status: newStatus }, newStatus)
         }
         return
       }
@@ -205,13 +249,24 @@ export function useBrandSocketHandler({
           const room = item?.chatRoom ?? item
           const roomId = getRoomId(room)
           const newStatus = item?.status ?? room?.status
-          // 이관 탭에는 추가하지 않음
+          if (roomId == null) return
+          const roomAgentId = room?.agent?.id ?? item?.agentId
+          leftMenuDelta?.removeFromStatuses(roomId, [
+            'ASSIGN',
+            'ACTIVE',
+            'HOLD',
+            'TAKE_OVER_ROOM',
+            'TRANSFER',
+            'SUMMARY_WAITING'
+          ])
           if (newStatus === 'TAKE_OVER_ROOM') {
-            return
-          }
-          if (roomId != null) {
-            leftMenuDelta?.removeFromStatuses(roomId, ['ASSIGN', 'ACTIVE', 'HOLD', 'TAKE_OVER_ROOM', 'SUMMARY_WAITING'])
-            if (newStatus && room) leftMenuDelta?.addToStatus(room, newStatus)
+            if (roomAgentId != null && String(roomAgentId) === String(agentId)) {
+              leftMenuDelta?.addToStatus({ ...room, status: 'TRANSFER' }, 'TRANSFER')
+            } else if (room) {
+              leftMenuDelta?.addToStatus({ ...room, status: 'SUMMARY_WAITING' }, 'SUMMARY_WAITING')
+            }
+          } else if (newStatus && room) {
+            leftMenuDelta?.addToStatus({ ...room, status: newStatus }, newStatus)
           }
         })
         return

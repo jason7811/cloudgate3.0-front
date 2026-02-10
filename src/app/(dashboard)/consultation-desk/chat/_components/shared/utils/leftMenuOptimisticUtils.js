@@ -4,8 +4,8 @@
 
 import { FILTER_MENU_OPTIONS, FILTER_ID_TO_STATUS, ALL_TAB_STATUSES } from '../constants'
 
-/** all 배열 생성 순서 (단일 출처) */
-export const LIST_ORDER = ['ASSIGN', 'ACTIVE', 'HOLD', 'SUMMARY_WAITING', 'COMPLETED', 'TAKE_OVER_ROOM', 'WAITING']
+/** all 배열 생성 순서 (단일 출처). TRANSFER=이관 보낸, TAKE_OVER_ROOM=이관 받은 */
+export const LIST_ORDER = ['ASSIGN', 'ACTIVE', 'HOLD', 'SUMMARY_WAITING', 'COMPLETED', 'TAKE_OVER_ROOM', 'TRANSFER', 'WAITING']
 
 export const buildAllFromStatus = byStatus => LIST_ORDER.flatMap(k => byStatus[k] ?? [])
 

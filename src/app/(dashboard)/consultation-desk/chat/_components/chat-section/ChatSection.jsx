@@ -10,6 +10,7 @@ import { useChatSectionController, getChannelIcon } from '../shared'
 import Button from '@mui/material/Button'
 import api from '@/api/deskApi'
 import { addLocalMessage, removeMessage } from '@/store/chatSlice'
+import ChatSummaryBox from './ui/ChatSummaryBox'
 
 function ChatSection({
   chatRoomId,
@@ -215,6 +216,7 @@ function ChatSection({
           p: '16px'
         }}
       >
+        {/* <ChatSummaryBox /> */}
         {messagesLoading ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 4 }}>
             <Typography variant='body2' color='text.secondary'>

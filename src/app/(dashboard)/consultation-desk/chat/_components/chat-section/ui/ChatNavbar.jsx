@@ -59,13 +59,10 @@ const ChatNavbar = ({
   const channelIcon = hasChatRoom ? getChannelIcon(channelName) || null : null
   // 후처리 탭에서 TAKE_OVER_ROOM 건을 볼 때는 헤더에 '후처리'로 표시
   const rawStatus = roomDetail?.status
-  const isTakeOverInSummaryTab =
-    rawStatus === 'TAKE_OVER_ROOM' && selectedFromTabValue === 'SUMMARY_WAITING'
+  const isTakeOverInSummaryTab = rawStatus === 'TAKE_OVER_ROOM' && selectedFromTabValue === 'SUMMARY_WAITING'
   const displayStatus = isTakeOverInSummaryTab ? 'SUMMARY_WAITING' : rawStatus
-  const statusLabel =
-    displayStatus != null ? (mapStatusToLabel(displayStatus) ?? displayStatus) : ''
-  const statusColor =
-    (displayStatus != null && STATUS_COLOR_MAP[displayStatus]) || 'text.secondary'
+  const statusLabel = displayStatus != null ? (mapStatusToLabel(displayStatus) ?? displayStatus) : ''
+  const statusColor = (displayStatus != null && STATUS_COLOR_MAP[displayStatus]) || 'text.secondary'
   const consultTime = formatConsultTime(roomDetail?.createDate ?? roomDetail?.requestTime ?? '')
   const displayName = customerName || userKey || '-'
 

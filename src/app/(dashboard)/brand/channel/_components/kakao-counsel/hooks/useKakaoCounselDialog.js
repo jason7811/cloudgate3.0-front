@@ -40,14 +40,14 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isO
       kakaoCounselChannelPhoneNumber: '',
       category: '',
       subCategory: '',
-      detailCategory: ''
+      minorCategory: ''
     }
   })
 
   // 폼 값 감시
   const category = watch('category')
   const subCategory = watch('subCategory')
-  const detailCategory = watch('detailCategory')
+  const minorCategory = watch('minorCategory')
   const kakaoCounselChannelId = watch('kakaoCounselChannelId')
   const kakaoCounselChannelPhoneNumber = watch('kakaoCounselChannelPhoneNumber')
 
@@ -59,13 +59,13 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isO
   //   return {
   //     category: categoryOptions,
   //     subCategory: category ? baseSubOptions : [],
-  //     detailCategory: category && subCategory ? baseDetailOptions : []
+  //     minorCategory: category && subCategory ? baseDetailOptions : []
   //   }
   // }, [category, subCategory])
   const [categoryOptionsData, setCategoryOptionsData] = useState({
     category: [],
     subCategory: [],
-    detailCategory: []
+    minorCategory: []
   })
 
   useEffect(() => {
@@ -77,7 +77,7 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isO
     setCategoryOptionsData({
       category: [],
       subCategory: [],
-      detailCategory: []
+      minorCategory: []
     })
   }, [isOpen, reset])
 
@@ -129,7 +129,7 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isO
         setCategoryOptionsData(prev => ({
           ...prev,
           subCategory: mapped,
-          detailCategory: []
+          minorCategory: []
         }))
       })
   }, [category])
@@ -155,7 +155,7 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isO
 
         setCategoryOptionsData(prev => ({
           ...prev,
-          detailCategory: mapped
+          minorCategory: mapped
         }))
       })
   }, [category, subCategory])
@@ -163,14 +163,14 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isO
   useEffect(() => {
     console.log('category changed:', category)
     console.log('subCategory changed:', subCategory)
-    console.log('detailCategory changed:', detailCategory)
-  }, [category, subCategory, detailCategory])
+    console.log('minorCategory changed:', minorCategory)
+  }, [category, subCategory, minorCategory])
 
   // 버튼 활성화 조건
   const isTokenSendEnabled =
     !isTokenSent && Boolean(kakaoCounselChannelId?.trim()) && Boolean(kakaoCounselChannelPhoneNumber?.trim())
 
-  const isLinkEnabled = isTokenSent && Boolean(category) && Boolean(subCategory) && Boolean(detailCategory)
+  const isLinkEnabled = isTokenSent && Boolean(category) && Boolean(subCategory) && Boolean(minorCategory)
 
   // 연동 상태 텍스트
   const statusText = isLinked ? '연동 완료' : '연동 전'
@@ -182,10 +182,10 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isO
       if (type === 'category' && value) {
         // 대분류 변경 시 중분류, 소분류 초기화
         setValue('subCategory', '', { shouldValidate: false })
-        setValue('detailCategory', '', { shouldValidate: false })
+        setValue('minorCategory', '', { shouldValidate: false })
       } else if (type === 'subCategory' && value) {
         // 중분류 변경 시 소분류 초기화
-        setValue('detailCategory', '', { shouldValidate: false })
+        setValue('minorCategory', '', { shouldValidate: false })
       }
     },
     [setValue]
@@ -229,7 +229,7 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isO
     // 폼 값
     category,
     subCategory,
-    detailCategory,
+    minorCategory,
 
     // 카테고리
     categoryManagement: {

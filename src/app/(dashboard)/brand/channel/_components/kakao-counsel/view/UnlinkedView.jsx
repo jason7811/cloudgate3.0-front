@@ -16,6 +16,7 @@ const UnlinkedView = ({
   errors,
   category,
   subCategory,
+  minorCategory,
   filteredCategoryOptionsData,
   handleCategoryChange,
   setValue,
@@ -84,6 +85,7 @@ const UnlinkedView = ({
           categoryOptionsData={filteredCategoryOptionsData}
           category={category}
           subCategory={subCategory}
+          minorCategory={minorCategory}
           handleCategoryChange={handleCategoryChange}
           setValue={setValue}
           allowNewCategory={false}

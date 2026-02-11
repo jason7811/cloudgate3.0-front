@@ -69,6 +69,13 @@ const ChatNavbar = ({
   })
   const selectedView = selectedRightMenuView ?? null
 
+  // 채팅방이 있을 때 오른쪽 메뉴 디폴트: 고객 정보
+  useEffect(() => {
+    if (selectedRightMenuView == null && onRightMenuItemClick) {
+      onRightMenuItemClick(RIGHT_MENU_VIEW.CUSTOMER_INFO)
+    }
+  }, [hasChatRoom, chatRoomId, selectedRightMenuView, onRightMenuItemClick])
+
   const customer = roomDetail?.customer ?? {}
   const customerName = customer.name ?? ''
   const userKey = customer.userKey ?? ''

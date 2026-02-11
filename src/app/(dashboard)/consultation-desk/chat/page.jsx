@@ -13,7 +13,8 @@ import api from '@/api/deskApi'
 import {
   RightMenuControllerProvider,
   useChatEvents,
-  useRightMenuController
+  useRightMenuController,
+  RIGHT_MENU_VIEW
 } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
 import { useBrandSocketHandler } from '@/app/(dashboard)/consultation-desk/chat/_components/shared/hooks/useBrandSocketHandler'
 import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'

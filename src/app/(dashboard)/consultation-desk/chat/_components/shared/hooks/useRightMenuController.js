@@ -23,6 +23,18 @@ export function RightMenuControllerProvider({ chatRoomId = null, children }) {
   const [selectedView, setSelectedView] = useState(null)
   const [payload, setPayload] = useState(null)
   const [actionSeq, setActionSeq] = useState(0)
+  // 고객 정보 > 부가 정보 칩 선택 상태 (채팅방별로 보관)
+  const [customerExtraInfoSelectedByRoom, setCustomerExtraInfoSelectedByRoom] = useState({})
+
+  const roomKey = useMemo(() => {
+    // chatRoomId가 없을 때도 UI 상태를 유지할 수 있게 별도 키 사용
+    return chatRoomId == null ? '__NO_CHAT_ROOM__' : String(chatRoomId)
+  }, [chatRoomId])
+
+  const customerExtraInfoSelected = useMemo(() => {
+    const arr = customerExtraInfoSelectedByRoom?.[roomKey]
+    return Array.isArray(arr) ? arr : []
+  }, [customerExtraInfoSelectedByRoom, roomKey])
 
   const openView = useCallback((view, nextPayload = null) => {
     setSelectedView(view ?? null)
@@ -36,6 +48,50 @@ export function RightMenuControllerProvider({ chatRoomId = null, children }) {
     setActionSeq(s => s + 1)
   }, [])
 
+  // 현재 채팅방(roomKey)에 대한 선택 상태 설정
+  const setCustomerExtraInfoSelected = useCallback(
+    next => {
+      setCustomerExtraInfoSelectedByRoom(prev => {
+        const current = Array.isArray(prev?.[roomKey]) ? prev[roomKey] : []
+        const resolved = typeof next === 'function' ? next(current) : next
+        const normalized = Array.isArray(resolved) ? resolved : []
+        return { ...(prev ?? {}), [roomKey]: normalized }
+      })
+    },
+    [roomKey]
+  )
+
+  const toggleCustomerExtraInfoChip = useCallback(
+    chipKey => {
+      if (!chipKey) return
+      setCustomerExtraInfoSelected(curr => {
+        const has = curr.includes(chipKey)
+        return has ? curr.filter(k => k !== chipKey) : [...curr, chipKey]
+      })
+    },
+    [setCustomerExtraInfoSelected]
+  )
+
+  // 저장/초기 로딩 등을 위해 채팅방 지정으로 get/set도 제공
+  const getCustomerExtraInfoSelectedForRoom = useCallback(
+    targetChatRoomId => {
+      const k = targetChatRoomId == null ? '__NO_CHAT_ROOM__' : String(targetChatRoomId)
+      const arr = customerExtraInfoSelectedByRoom?.[k]
+      return Array.isArray(arr) ? arr : []
+    },
+    [customerExtraInfoSelectedByRoom]
+  )
+
+  const setCustomerExtraInfoSelectedForRoom = useCallback((targetChatRoomId, next) => {
+    const k = targetChatRoomId == null ? '__NO_CHAT_ROOM__' : String(targetChatRoomId)
+    setCustomerExtraInfoSelectedByRoom(prev => {
+      const current = Array.isArray(prev?.[k]) ? prev[k] : []
+      const resolved = typeof next === 'function' ? next(current) : next
+      const normalized = Array.isArray(resolved) ? resolved : []
+      return { ...(prev ?? {}), [k]: normalized }
+    })
+  }, [])
+
   const value = useMemo(() => {
     return {
       chatRoomId,
@@ -43,9 +99,27 @@ export function RightMenuControllerProvider({ chatRoomId = null, children }) {
       payload,
       actionSeq,
       openView,
-      clearView
+      clearView,
+      // customer info chips
+      customerExtraInfoSelected,
+      setCustomerExtraInfoSelected,
+      toggleCustomerExtraInfoChip,
+      getCustomerExtraInfoSelectedForRoom,
+      setCustomerExtraInfoSelectedForRoom
     }
-  }, [chatRoomId, selectedView, payload, actionSeq, openView, clearView])
+  }, [
+    chatRoomId,
+    selectedView,
+    payload,
+    actionSeq,
+    openView,
+    clearView,
+    customerExtraInfoSelected,
+    setCustomerExtraInfoSelected,
+    toggleCustomerExtraInfoChip,
+    getCustomerExtraInfoSelectedForRoom,
+    setCustomerExtraInfoSelectedForRoom
+  ])
 
   return <RightMenuControllerContext.Provider value={value}>{children}</RightMenuControllerContext.Provider>
 }
@@ -59,7 +133,19 @@ export function useRightMenuController() {
 
   const fallback = useMemo(() => {
     const noop = () => {}
-    return { chatRoomId: null, selectedView: null, payload: null, actionSeq: 0, openView: noop, clearView: noop }
+    return {
+      chatRoomId: null,
+      selectedView: null,
+      payload: null,
+      actionSeq: 0,
+      openView: noop,
+      clearView: noop,
+      customerExtraInfoSelected: [],
+      setCustomerExtraInfoSelected: noop,
+      toggleCustomerExtraInfoChip: noop,
+      getCustomerExtraInfoSelectedForRoom: () => [],
+      setCustomerExtraInfoSelectedForRoom: noop
+    }
   }, [])
 
   return ctx ?? fallback

@@ -41,7 +41,6 @@ function RightMenu() {
     switch (selectedView) {
       case RIGHT_MENU_VIEW.CUSTOMER_INFO:
         return <CustomerInfoView />
-
       case RIGHT_MENU_VIEW.ORDER_INFO:
         return <OrderInfoView />
       case RIGHT_MENU_VIEW.PRODUCT_SEARCH:
@@ -60,11 +59,11 @@ function RightMenu() {
   })()
 
   return (
-    <Card sx={{ width: '100%', height: '100%' }}>
-      <Box sx={{ p: 4 }}>
+    <Card sx={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <Box sx={{ p: 4, flexShrink: 0 }}>
         <Typography variant='h6'>{title}</Typography>
-        {content}
       </Box>
+      <Box sx={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>{content}</Box>
     </Card>
   )
 }

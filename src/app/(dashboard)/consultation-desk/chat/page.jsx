@@ -50,6 +50,7 @@ export default function ChatConsultationDeskPage() {
 
   // UI 상태
   const [rightMenuWidth, setRightMenuWidth] = useState(425)
+  const [roomDetail, setRoomDetail] = useState(null)
   const isResizing = useRef(false)
   const contentBoxRef = useRef(null)
 
@@ -242,7 +243,7 @@ export default function ChatConsultationDeskPage() {
   }
 
   return (
-    <RightMenuControllerProvider chatRoomId={selectedChatRoomId}>
+    <RightMenuControllerProvider chatRoomId={selectedChatRoomId} roomDetail={roomDetail}>
       <Box
         ref={contentBoxRef}
         className={commonLayoutClasses.contentHeightFixed}
@@ -308,6 +309,7 @@ export default function ChatConsultationDeskPage() {
               <Grid sx={{ flexGrow: 1, minWidth: `${CHATSECTION_MIN_WIDTH}px`, width: `${CHATSECTION_MIN_WIDTH}px` }}>
                 <ChatSectionWithRightMenuController
                   chatRoomId={selectedChatRoomId}
+                  onRoomDetailChange={setRoomDetail}
                   optimisticChatStartRoomId={optimisticChatStartRoomId}
                   onOptimisticChatStartApplied={handleOptimisticChatStartApplied}
                   onChatRoomClosedFromParent={() => setClosedChatRoomId(selectedChatRoomId)}

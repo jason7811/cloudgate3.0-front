@@ -18,8 +18,9 @@ const RightMenuControllerContext = createContext(null)
  * RightMenu 패널에서 사용할 상태/이벤트 컨트롤러
  * - ChatNavbar에서 메뉴 클릭 → openView(view, payload)
  * - RightMenu 패널은 selectedView/actionSeq/payload를 구독해 렌더링 전환
+ * - roomDetail: 현재 선택된 채팅방 상세 (operation/ticket 새 창 등에서 brandId, displayId 사용)
  */
-export function RightMenuControllerProvider({ chatRoomId = null, children }) {
+export function RightMenuControllerProvider({ chatRoomId = null, roomDetail = null, children }) {
   const [selectedView, setSelectedView] = useState(null)
   const [payload, setPayload] = useState(null)
   const [actionSeq, setActionSeq] = useState(0)
@@ -95,6 +96,7 @@ export function RightMenuControllerProvider({ chatRoomId = null, children }) {
   const value = useMemo(() => {
     return {
       chatRoomId,
+      roomDetail,
       selectedView,
       payload,
       actionSeq,
@@ -109,6 +111,7 @@ export function RightMenuControllerProvider({ chatRoomId = null, children }) {
     }
   }, [
     chatRoomId,
+    roomDetail,
     selectedView,
     payload,
     actionSeq,
@@ -135,6 +138,7 @@ export function useRightMenuController() {
     const noop = () => {}
     return {
       chatRoomId: null,
+      roomDetail: null,
       selectedView: null,
       payload: null,
       actionSeq: 0,

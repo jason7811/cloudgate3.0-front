@@ -13,6 +13,7 @@ import Typography from '@mui/material/Typography'
 import CustomTextField from '@core/components/mui/TextField'
 import { useRightMenuController } from '../../shared'
 import CounselDetailDialog from './CounselDetailDialog'
+import BaseInfoItem from '../ui/BaseInfoItem'
 
 const EXTRA_INFO_CHIPS = [
   { key: 'MARKETING_AGREE', label: '마케팅 동의' },
@@ -73,43 +74,8 @@ const MOCK_CONSULTATION_HISTORY = [
   }
 ]
 
-const CustomerInfoItem = ({ label, value, content }) => {
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'row',
-        flexWrap: 'nowrap',
-        alignItems: 'center',
-        gap: 3,
-        py: '2px',
-        px: 6
-      }}
-    >
-      <Box sx={{ width: '80px', minWidth: '80px', flexShrink: 0 }}>
-        <Typography variant='InputLabel' color='text.subtitle' sx={{ whiteSpace: 'nowrap' }}>
-          {label}
-        </Typography>
-      </Box>
-      {content ? (
-        content
-      ) : (
-        <CustomTextField
-          fullWidth
-          name={value}
-          placeholder='-'
-          sx={{ width: '100%' }}
-          InputProps={{
-            readOnly: true
-          }}
-        />
-      )}
-    </Box>
-  )
-}
-
 const CustomerInfoView = () => {
-  const { customerExtraInfoSelected, toggleCustomerExtraInfoChip } = useRightMenuController()
+  const { chatRoomId, roomDetail, customerExtraInfoSelected, toggleCustomerExtraInfoChip } = useRightMenuController()
   const [counselDetailOpen, setCounselDetailOpen] = useState(false)
 
   return (
@@ -125,10 +91,10 @@ const CustomerInfoView = () => {
       }}
     >
       <Box sx={{ py: '10px', flexShrink: 0 }}>
-        <CustomerInfoItem label='이름' value='customerName' />
-        <CustomerInfoItem label='전화번호' value='customerPhone' />
+        <BaseInfoItem label='이름' value='customerName' readOnly={true} />
+        <BaseInfoItem label='전화번호' value='customerPhone' readOnly={true} />
         <Box sx={{ py: '10px' }}>
-          <CustomerInfoItem
+          <BaseInfoItem
             label='부가 정보'
             content={
               <Grid container spacing={1}>
@@ -152,8 +118,8 @@ const CustomerInfoView = () => {
             }
           />
         </Box>
-        <CustomerInfoItem label='관리 점포' value='manageStore' />
-        <CustomerInfoItem label='전담 직원' value='assignedAgent' />
+        <BaseInfoItem label='관리 점포' value='manageStore' readOnly={true} />
+        <BaseInfoItem label='전담 직원' value='assignedAgent' readOnly={true} />
       </Box>
       <Box sx={{ px: 6, pt: '10px', pb: 2, display: 'flex', flexDirection: 'column', gap: 1, flexShrink: 0 }}>
         <Typography variant='InputLabel' color='text.subtitle'>
@@ -362,7 +328,12 @@ const CustomerInfoView = () => {
           </TableBody>
         </Table>
       </TableContainer>
-      <CounselDetailDialog open={counselDetailOpen} onClose={() => setCounselDetailOpen(false)} />
+      <CounselDetailDialog
+        open={counselDetailOpen}
+        onClose={() => setCounselDetailOpen(false)}
+        roomDetail={roomDetail}
+        chatRoomId={chatRoomId}
+      />
     </Box>
   )
 }

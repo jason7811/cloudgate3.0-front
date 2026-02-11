@@ -14,6 +14,7 @@ import ChatSummaryBox from './ui/ChatSummaryBox'
 
 function ChatSection({
   chatRoomId,
+  onRoomDetailChange,
   optimisticChatStartRoomId,
   onOptimisticChatStartApplied,
   onChatRoomClosedFromParent,
@@ -48,6 +49,11 @@ function ChatSection({
     onOptimisticChatStartApplied,
     roomDetailRefreshTrigger
   })
+
+  // roomDetail 변경 시 상위로 전달 (RightMenu에서 operation/ticket 새 창 등에 사용)
+  useEffect(() => {
+    onRoomDetailChange?.(roomDetail)
+  }, [roomDetail, onRoomDetailChange])
 
   /** 이관 성공: 들고 있는 room(roomDetail)을 부모에 넘겨 후처리 목록에 넣고 호출 */
   const handleTransferSuccess = useCallback(

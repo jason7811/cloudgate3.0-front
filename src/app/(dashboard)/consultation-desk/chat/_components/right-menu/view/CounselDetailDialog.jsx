@@ -4,11 +4,14 @@ import DialogContent from '@mui/material/DialogContent'
 import CustomTextField from '@core/components/mui/TextField'
 import Button from '@mui/material/Button'
 import DialogActions from '@mui/material/DialogActions'
+import { getOperationTicketUrl } from '../../shared/utils'
 
-const CounselDetailDialog = ({ open, onClose }) => {
+const CounselDetailDialog = ({ open, onClose, roomDetail = null, chatRoomId = null }) => {
   const handleOpenVoiceTextHistory = () => {
-    window.open(`/`, '_blank', 'width=800')
-    console.log('구매 내역 상세 조회 새 창')
+    const brandId = roomDetail?.brand?.id
+    const callId = roomDetail?.callId ?? chatRoomId
+    const url = getOperationTicketUrl({ brandId, callId, view: 'voice-text' })
+    if (url) window.open(url, '_blank', 'width=460,height=640')
   }
 
   return (

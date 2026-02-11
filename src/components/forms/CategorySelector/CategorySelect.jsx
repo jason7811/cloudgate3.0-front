@@ -49,7 +49,7 @@ const MENU_PROPS = {
 const NEW_OPTION_MAP = {
   category: { id: NEW_CATEGORY_VALUE, name: '대분류 신규 추가' },
   subCategory: { id: NEW_SUB_CATEGORY_VALUE, name: '중분류 신규 추가' },
-  minorCategory: { id: NEW_DETAIL_CATEGORY_VALUE, name: '소분류 신규 추가' }
+  detailCategory: { id: NEW_DETAIL_CATEGORY_VALUE, name: '소분류 신규 추가' }
 }
 
 // ========== 컴포넌트 ==========
@@ -74,7 +74,7 @@ const CategorySelect = ({
   // --- 폼 값
   const category = useWatch({ control, name: 'category' })
   const subCategory = useWatch({ control, name: 'subCategory' })
-  const minorCategory = useWatch({ control, name: 'minorCategory' })
+  const detailCategory = useWatch({ control, name: 'detailCategory' })
 
   // --- 신규 추가 관련 상태
   const [newCategoryInput, setNewCategoryInput] = useState('')
@@ -83,7 +83,7 @@ const CategorySelect = ({
   const [dynamicOptions, setDynamicOptions] = useState({
     category: [],
     subCategory: {},
-    minorCategory: {}
+    detailCategory: {}
   })
 
   // --- 하위 필드 초기화
@@ -91,9 +91,9 @@ const CategorySelect = ({
     level => {
       if (level === 'category') {
         setValue('subCategory', '', { shouldValidate: false })
-        setValue('minorCategory', '', { shouldValidate: false })
+        setValue('detailCategory', '', { shouldValidate: false })
       } else if (level === 'subCategory') {
-        setValue('minorCategory', '', { shouldValidate: false })
+        setValue('detailCategory', '', { shouldValidate: false })
       }
     },
     [setValue]
@@ -121,10 +121,10 @@ const CategorySelect = ({
       const ext = externalCategoryOptionsData
       const cat = Array.isArray(ext.category) ? ext.category : []
       const sub = Array.isArray(ext.subCategory) ? ext.subCategory : []
-      const minor = Array.isArray(ext.minorCategory) ? ext.minorCategory : []
+      const minor = Array.isArray(ext.detailCategory) ? ext.detailCategory : []
       const dynCat = dynamicOptions.category || []
       const dynSub = (category && dynamicOptions.subCategory?.[category]) || []
-      const dynMinor = (subCategory && dynamicOptions.minorCategory?.[subCategory]) || []
+      const dynMinor = (subCategory && dynamicOptions.detailCategory?.[subCategory]) || []
       const isMajorNew = category && (String(category).startsWith('new_') || dynCat.some(o => o.id === category))
       const isMiddleNew =
         subCategory && (String(subCategory).startsWith('new_') || (dynSub && dynSub.some(o => o.id === subCategory)))
@@ -134,10 +134,10 @@ const CategorySelect = ({
         subCategory: isMajorNew
           ? [NEW_OPTION_MAP.subCategory, ...dynSub]
           : [NEW_OPTION_MAP.subCategory, ...dynSub, ...sub],
-        minorCategory:
+        detailCategory:
           isMajorNew || isMiddleNew
-            ? [NEW_OPTION_MAP.minorCategory, ...dynMinor]
-            : [NEW_OPTION_MAP.minorCategory, ...dynMinor, ...minor]
+            ? [NEW_OPTION_MAP.detailCategory, ...dynMinor]
+            : [NEW_OPTION_MAP.detailCategory, ...dynMinor, ...minor]
       }
     }
 
@@ -146,7 +146,7 @@ const CategorySelect = ({
       return {
         category: getCategoryOptions('category', categoryOptions, dynamicOptions.category),
         subCategory: [],
-        minorCategory: []
+        detailCategory: []
       }
     }
 
@@ -156,9 +156,9 @@ const CategorySelect = ({
     return {
       category: getCategoryOptions('category', categoryOptions, dynamicOptions.category),
       subCategory: getCategoryOptions('subCategory', baseSub, dynamicOptions.subCategory, category),
-      minorCategory:
+      detailCategory:
         subCategory && subCategory !== NEW_SUB_CATEGORY_VALUE
-          ? getCategoryOptions('minorCategory', baseMinor, dynamicOptions.minorCategory, subCategory)
+          ? getCategoryOptions('detailCategory', baseMinor, dynamicOptions.detailCategory, subCategory)
           : []
     }
   }, [category, subCategory, dynamicOptions, getCategoryOptions, externalCategoryOptionsData, allowNewCategory])
@@ -180,10 +180,10 @@ const CategorySelect = ({
 
   // --- 중복 체크 필요 여부
   const isDuplicateCheckRequired = useMemo(() => {
-    if (categoryType === 'subCategory' || categoryType === 'minorCategory') {
+    if (categoryType === 'subCategory' || categoryType === 'detailCategory') {
       if (category === NEW_CATEGORY_VALUE || dynamicOptions.category.some(o => o.id === category)) return false
     }
-    if (categoryType === 'minorCategory') {
+    if (categoryType === 'detailCategory') {
       if (
         subCategory === NEW_SUB_CATEGORY_VALUE ||
         dynamicOptions.subCategory[category]?.some(o => o.id === subCategory)
@@ -212,12 +212,12 @@ const CategorySelect = ({
       }))
       setValue('subCategory', newId)
       resetChildren('subCategory')
-    } else if (categoryType === 'minorCategory' && category && subCategory) {
+    } else if (categoryType === 'detailCategory' && category && subCategory) {
       setDynamicOptions(prev => ({
         ...prev,
-        minorCategory: { ...prev.minorCategory, [subCategory]: [newItem] }
+        detailCategory: { ...prev.detailCategory, [subCategory]: [newItem] }
       }))
-      setValue('minorCategory', newId)
+      setValue('detailCategory', newId)
     }
 
     setNewCategoryInput('')
@@ -321,21 +321,21 @@ const CategorySelect = ({
 
       <Grid size={4}>
         <Controller
-          name='minorCategory'
+          name='detailCategory'
           control={control}
           render={({ field }) => (
             <SelectTwc
               required
-              listData={{ id: 'minorCategory', data: opts.minorCategory, placeholder: placeholders[2] }}
+              listData={{ id: 'detailCategory', data: opts.detailCategory, placeholder: placeholders[2] }}
               menuProps={MENU_PROPS}
               value={field.value ?? ''}
               callbackData={data => {
                 if (disabled) return
-                const v = data.minorCategory || ''
+                const v = data.detailCategory || ''
                 field.onChange(v)
                 if (v === NEW_DETAIL_CATEGORY_VALUE) {
-                  setCategoryType('minorCategory')
-                  setValue('minorCategory', '', { shouldValidate: false })
+                  setCategoryType('detailCategory')
+                  setValue('detailCategory', '', { shouldValidate: false })
                 } else if (v) {
                   setCategoryType(null)
                 }

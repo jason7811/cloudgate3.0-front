@@ -162,7 +162,9 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isO
 
   useEffect(() => {
     console.log('category changed:', category)
-  }, [category])
+    console.log('subCategory changed:', subCategory)
+    console.log('detailCategory changed:', detailCategory)
+  }, [category, subCategory, detailCategory])
 
   // 버튼 활성화 조건
   const isTokenSendEnabled =
@@ -227,6 +229,7 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isO
     // 폼 값
     category,
     subCategory,
+    detailCategory,
 
     // 카테고리
     categoryManagement: {

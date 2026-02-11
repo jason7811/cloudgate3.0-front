@@ -38,6 +38,7 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
     // 폼 값
     category,
     subCategory,
+    detailCategory,
 
     // 카테고리
     categoryManagement,
@@ -94,6 +95,7 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
           errors={errors}
           category={category}
           subCategory={subCategory}
+          detailCategory={detailCategory}
           filteredCategoryOptionsData={filteredCategoryOptionsData}
           handleCategoryChange={handleCategoryChange}
           setValue={setValue}

@@ -8,21 +8,10 @@ export const formatDateTime = dateTimeString => {
   return { date, time }
 }
 
-/**
- * 초기 날짜 범위 설정 (최근 30일)
- */
-export const getInitialDateRange = () => {
-  const endDate = new Date()
+import { getDateRangeFromPreset } from '@/utils/date/getDateRangeFromPreset'
 
-  endDate.setHours(23, 59, 59, 999)
-
-  const startDate = new Date()
-
-  startDate.setDate(startDate.getDate() - 30)
-  startDate.setHours(0, 0, 0, 0)
-
-  return { startDate, endDate }
-}
+/** 초기 날짜 범위 설정. 공통 로직은 @/utils/date/getDateRangeFromPreset 사용 */
+export const getInitialDateRange = getDateRangeFromPreset
 
 /**
  * 리스트에서 ID로 항목 찾기

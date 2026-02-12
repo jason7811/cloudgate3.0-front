@@ -9,7 +9,6 @@ import IconButton from '@/@core/components/mui/IconButton'
 import BaseInfoItem from '../ui/BaseInfoItem'
 import PersonalTemplateDialog from './dialog/PersonalTemplateDialog'
 import Dialog from '@mui/material/Dialog'
-import DialogTitle from '@mui/material/DialogTitle'
 import DialogContent from '@mui/material/DialogContent'
 import DialogContentText from '@mui/material/DialogContentText'
 import DialogActions from '@mui/material/DialogActions'
@@ -123,7 +122,9 @@ const PersonalTemplateView = () => {
   const { chatRoomId, roomDetail, selectedFromTabValue, setTemplateMessage } = useRightMenuController()
   const [open, setOpen] = useState(false)
   const [editingTemplate, setEditingTemplate] = useState(null)
+  const [allTemplateList, setAllTemplateList] = useState([])
   const [templateList, setTemplateList] = useState([])
+  const [searchKeyword, setSearchKeyword] = useState('')
   const [loading, setLoading] = useState(false)
   const [templateDialogOpen, setTemplateDialogOpen] = useState(false)
   const [selectedTemplate, setSelectedTemplate] = useState(null)
@@ -150,9 +151,11 @@ const PersonalTemplateView = () => {
           message: template.message ?? template.content ?? ''
         }))
 
+        setAllTemplateList(formattedTemplates)
         setTemplateList(formattedTemplates)
       })
       .catch(() => {
+        setAllTemplateList([])
         setTemplateList([])
       })
       .finally(() => {
@@ -185,6 +188,16 @@ const PersonalTemplateView = () => {
     if (savedTemplate) {
       if (editingTemplate) {
         // 수정: 해당 항목만 업데이트
+        setAllTemplateList(prev =>
+          prev.map(t =>
+            t.templateId === savedTemplate.templateId || t.templateId === editingTemplate.templateId
+              ? {
+                  templateId: savedTemplate.templateId ?? savedTemplate.id ?? editingTemplate.templateId,
+                  message: savedTemplate.message ?? savedTemplate.content ?? ''
+                }
+              : t
+          )
+        )
         setTemplateList(prev =>
           prev.map(t =>
             t.templateId === savedTemplate.templateId || t.templateId === editingTemplate.templateId
@@ -197,17 +210,48 @@ const PersonalTemplateView = () => {
         )
       } else {
         // 추가: 새 항목을 리스트 앞에 추가
-        setTemplateList(prev => [
-          {
-            templateId: savedTemplate.templateId ?? savedTemplate.id,
-            message: savedTemplate.message ?? savedTemplate.content ?? ''
-          },
-          ...prev
-        ])
+        const newTemplate = {
+          templateId: savedTemplate.templateId ?? savedTemplate.id,
+          message: savedTemplate.message ?? savedTemplate.content ?? ''
+        }
+        setAllTemplateList(prev => {
+          const updatedList = [newTemplate, ...prev]
+          // 검색어가 있으면 필터링 적용, 없으면 전체 리스트에 추가
+          if (searchKeyword.trim()) {
+            filterTemplates(updatedList, searchKeyword)
+          } else {
+            setTemplateList(updatedList)
+          }
+          return updatedList
+        })
       }
     } else {
       // 응답이 없으면 재조회 (fallback)
       fetchTemplateList()
+    }
+  }
+
+  // 템플릿 필터링 함수
+  const filterTemplates = (templates, keyword) => {
+    if (!keyword.trim()) {
+      setTemplateList(templates)
+      return
+    }
+    const filtered = templates.filter(template =>
+      template.message?.toLowerCase().includes(keyword.toLowerCase().trim())
+    )
+    setTemplateList(filtered)
+  }
+
+  // 조회 버튼 클릭 핸들러
+  const handleSearch = () => {
+    filterTemplates(allTemplateList, searchKeyword)
+  }
+
+  // Enter 키 입력 핸들러
+  const handleSearchKeyPress = e => {
+    if (e.key === 'Enter') {
+      handleSearch()
     }
   }
 
@@ -289,6 +333,7 @@ const PersonalTemplateView = () => {
         })
         .then(() => {
           // 삭제 성공 후 델타 업데이트: 리스트에서 해당 항목 제거
+          setAllTemplateList(prev => prev.filter(t => t.templateId !== templateIdToDelete))
           setTemplateList(prev => prev.filter(t => t.templateId !== templateIdToDelete))
           setDeletingTemplate(null)
         })
@@ -311,9 +356,22 @@ const PersonalTemplateView = () => {
 
   return (
     <>
-      <BaseInfoItem label='조회' labelMaxWidth='44px' value='templateKeyword' placeholder='검색어 입력' />
+      <BaseInfoItem
+        label='조회'
+        labelMaxWidth='44px'
+        value='templateKeyword'
+        placeholder='검색어 입력'
+        displayValue={searchKeyword}
+        onChange={e => setSearchKeyword(e.target.value)}
+        onKeyPress={handleSearchKeyPress}
+      />
       <div className='flex flex-row gap-[10px] px-6 pt-[10px] pb-4 justify-end'>
-        <Button variant='contained' color='primary' sx={{ textTransform: 'none', flexShrink: 0 }}>
+        <Button
+          variant='contained'
+          color='primary'
+          sx={{ textTransform: 'none', flexShrink: 0 }}
+          onClick={handleSearch}
+        >
           조회
         </Button>
       </div>

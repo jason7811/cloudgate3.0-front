@@ -11,6 +11,7 @@ const BaseInfoItem = ({
   placeholder = '-',
   displayValue,
   onChange,
+  onKeyPress,
   alignItems: alignItemsProp = 'center'
 }) => {
   const isStart = alignItemsProp === 'start'
@@ -42,6 +43,7 @@ const BaseInfoItem = ({
           value={fieldValue}
           placeholder={placeholder}
           onChange={onChange}
+          onKeyPress={onKeyPress}
           sx={{ width: '100%' }}
           InputProps={{
             readOnly: readOnly

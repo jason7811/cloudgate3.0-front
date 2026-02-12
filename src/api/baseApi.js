@@ -5,6 +5,8 @@ import secureLocalStorage from 'react-secure-storage'
 // ** Constants
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL
 const LOGIN_API_URL = '/auth/login'
+const BASE_PATH =
+  typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_BASEPATH ? process.env.NEXT_PUBLIC_BASEPATH : ''
 const NETWORK_ERROR_MESSAGE = '네트워크가 원활하지 않아 사용자 요청을 완료하지 못했습니다. 잠시 후 다시 시도해주세요.'
 
 // 로그인 관련 에러 코드 (컴포넌트에서 처리)
@@ -45,11 +47,16 @@ const parseJSON = data => {
 }
 
 /**
+ * 로그인 페이지 경로 (basePath 반영)
+ */
+const getLoginPath = () => `${BASE_PATH}/login`.replace(/\/+/g, '/')
+
+/**
  * 로그인 페이지로 리다이렉트
  */
 const redirectToLogin = () => {
-  if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
-    window.location.href = '/login'
+  if (typeof window !== 'undefined' && window.location.pathname !== getLoginPath()) {
+    window.location.href = getLoginPath()
   }
 }
 
@@ -337,7 +344,7 @@ export { authRequest, noAuthRequest, authMultiPartRequest }
 // 토큰 갱신 유틸리티
 let token = secureLocalStorage.getItem('token') || null
 
-export default {
+const baseApiClient = {
   recreateRequest(nextToken) {
     token = nextToken
     authRequest.defaults.headers.token = nextToken
@@ -350,3 +357,5 @@ export default {
   noAuthRequest,
   authMultiPartRequest
 }
+
+export default baseApiClient

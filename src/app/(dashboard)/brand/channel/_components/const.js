@@ -54,6 +54,7 @@ export const KAKAO_COUNSEL_DIALOG_TITLE = '카카오톡 상담톡'
 export const KAKAO_COUNSEL_DIALOG_SUBTITLE =
   '카카오톡 상담톡은 비즈니스 채널 인증이 완료된 카카오톡 채널만 이용 가능합니다.'
 export const KAKAO_COUNSEL_SUCCESS_MESSAGE = '카카오톡 상담톡이 연동되었습니다.'
+export const KAKAO_TOKEN_SEND_SUCCESS_MESSAGE = '입력된 휴대폰 번호로 인증토큰이 발송되었습니다.'
 
 export const KAKAO_COUNSEL_AUTO_END_TIME_INFO = [
   '∙ 카카오톡 상담톡 자동 종료 사용 설정은 유료 서비스로, 사용 설정 시 종료 시간 전 총 2회 카카오 알림톡 메시지가 발송되며, 발송 건당 비용이 과금됩니다.',

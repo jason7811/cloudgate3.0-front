@@ -80,7 +80,8 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
 
   const handleDialogClose = action => {
     onClose({
-      step: currentStep,
+      channelType: 'web_chat',
+      step: currentStep || 0,
       action,
       use: use === 'used' // 부모/저장용은 boolean으로 전달
     })

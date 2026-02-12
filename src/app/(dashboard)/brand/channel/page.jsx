@@ -229,6 +229,7 @@ function ChannelPageContent() {
     step: 0, // 0: 사용/미사용, 1:상담자동종료, 2: SDK푸시알림
     action: 'save', // save 다른체널인경우 다양하게 적용가능
     use: 'true' // 사용/미사용 설정값
+    channelType: 'web_chat' // 채널 타입 (웹챗 상세에서만 필요)
   }
   */
 
@@ -266,6 +267,7 @@ function ChannelPageContent() {
       console.log('상담자동종료 설정 저장 후 처리')
     }
 
+    // 전체 모달 닫기
     setOpenModal({ type: null, channel: null })
   }
 

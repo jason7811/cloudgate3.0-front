@@ -3,7 +3,7 @@
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import { Controller } from 'react-hook-form'
+import { Controller, useWatch } from 'react-hook-form'
 
 import CustomTextField from '@/@core/components/mui/TextField'
 import { CategorySelect } from '@components/forms/CategorySelector'
@@ -21,12 +21,16 @@ const UnlinkedView = ({
   handleCategoryChange,
   setValue,
   categoryManagement,
-  isTokenSendEnabled,
   isLinkEnabled,
   statusText,
+  isValidKakaoAccount,
   onTokenSend,
   onSubmit
 }) => {
+  // react-hook-form을 통해 입력값을 관찰하여 '인증토큰 발송' 버튼 활성 여부 결정
+  const kakaoCounselChannelId = useWatch({ control, name: 'kakaoCounselChannelId' }) || ''
+  const kakaoCounselChannelPhoneNumber = useWatch({ control, name: 'kakaoCounselChannelPhoneNumber' }) || ''
+  const areInputsFilled = Boolean(kakaoCounselChannelId && kakaoCounselChannelPhoneNumber)
   return (
     <Grid container spacing={4} component='form' id='kakao-counsel-form' onSubmit={onSubmit}>
       <Grid size={12}>
@@ -68,7 +72,8 @@ const UnlinkedView = ({
           <Button
             variant='outlined'
             color='secondary'
-            disabled={!isTokenSendEnabled}
+            // 입력값이 모두 채워진 경우 버튼 활성화
+            disabled={!areInputsFilled}
             onClick={onTokenSend}
             sx={{ whiteSpace: 'nowrap', height: 'fit-content', alignSelf: 'flex-end' }}
           >
@@ -76,6 +81,27 @@ const UnlinkedView = ({
           </Button>
         </Box>
       </Grid>
+      {isValidKakaoAccount && (
+        <Grid size={12}>
+          <Controller
+            name='kakaoToken'
+            control={control}
+            render={({ field }) => (
+              <CustomTextField
+                {...field}
+                fullWidth
+                required
+                labelText='인증토큰'
+                placeholder='휴대폰 번호로 발송된 인증토큰 입력'
+                value={field.value || ''}
+                error={Boolean(errors.kakaoToken)}
+                helperText={errors.kakaoToken?.message || ''}
+              />
+            )}
+          />
+        </Grid>
+      )}
+
       <Grid size={12}>
         <CategorySelect
           spacing={2}

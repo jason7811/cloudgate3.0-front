@@ -17,7 +17,12 @@ import { useKakaoCounselDialog } from './hooks/useKakaoCounselDialog'
 // Local Imports
 import LinkedView from './view/LinkedView'
 import UnlinkedView from './view/UnlinkedView'
-import { KAKAO_COUNSEL_DIALOG_TITLE, KAKAO_COUNSEL_DIALOG_SUBTITLE, KAKAO_COUNSEL_SUCCESS_MESSAGE } from '../const'
+import {
+  KAKAO_COUNSEL_DIALOG_TITLE,
+  KAKAO_COUNSEL_DIALOG_SUBTITLE,
+  KAKAO_COUNSEL_SUCCESS_MESSAGE,
+  KAKAO_TOKEN_SEND_SUCCESS_MESSAGE
+} from '../const'
 import { DIALOG_WIDTH } from '@brand/config/sizeConfig'
 
 /**
@@ -26,8 +31,10 @@ import { DIALOG_WIDTH } from '@brand/config/sizeConfig'
 const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => {
   const {
     // 상태
-    statusText,
     isLinkSuccessAlertOpen,
+    statusText,
+    isValidKakaoAccount, // 유효한 카카오 계정 상태 추가
+    isOpenValidAccountAlertOpen, // 토큰 발송 성공 알림창 상태 추가
 
     // 폼
     control,
@@ -53,8 +60,23 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
     handleCategoryChange,
     onSubmit,
     handleLinkSuccessAlertConfirm,
+    handleTokenSuccessAlertConfirm,
     handleUnlink
   } = useKakaoCounselDialog({ isLinked, channel, onClose, brandId, isOpen })
+
+  const handleDialogClose = action => {
+    console.log('KakaoCounselDialog - handleDialogClose called with action:', action)
+    if (action === 'cancel') {
+      onClose({}) // 그냥 닫기
+      return
+    }
+    // onClose({
+    //   channelType: 'kakao_talk',
+    //   step: currentStep || 0,
+    //   action,
+    //   use: use === 'used' // 부모/저장용은 boolean으로 전달
+    // })
+  }
 
   // 연동 완료 상태 렌더링
   if (isLinked && channel) {
@@ -63,7 +85,7 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
         maxWidth='sm' // 650px
         fullWidth
         open={isOpen}
-        onClose={onClose}
+        onClose={() => handleDialogClose('kakao_talk')}
         TransitionComponent={Fade}
       >
         <CustomDialogTitle title={KAKAO_COUNSEL_DIALOG_TITLE} subtitle={KAKAO_COUNSEL_DIALOG_SUBTITLE} />
@@ -85,7 +107,7 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
       maxWidth='sm' //650px
       fullWidth
       open={isOpen}
-      onClose={onClose}
+      onClose={() => handleDialogClose('kakao_talk')}
       TransitionComponent={Fade}
     >
       <CustomDialogTitle title={KAKAO_COUNSEL_DIALOG_TITLE} subtitle={KAKAO_COUNSEL_DIALOG_SUBTITLE} />
@@ -103,12 +125,13 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
           isTokenSendEnabled={isTokenSendEnabled}
           isLinkEnabled={isLinkEnabled}
           statusText={statusText}
+          isValidKakaoAccount={isValidKakaoAccount}
           onTokenSend={handleTokenSend}
           onSubmit={handleSubmit(onSubmit)}
         />
       </DialogContent>
       <DialogActions sx={{ justifyContent: 'center', pb: '44px' }}>
-        <Button variant='tonal' color='secondary' onClick={onClose}>
+        <Button variant='tonal' color='secondary' onClick={() => handleDialogClose('cancel')}>
           취소
         </Button>
         <Button type='submit' variant='contained' color='primary' form='kakao-counsel-form' disabled={!isLinkEnabled}>
@@ -121,6 +144,13 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
         useCancel={false}
         setButton={{ name: '확인', color: 'primary' }}
         callbackAlertEvent={handleLinkSuccessAlertConfirm}
+      />
+      <AlertTwc
+        message={KAKAO_TOKEN_SEND_SUCCESS_MESSAGE}
+        isOpen={isOpenValidAccountAlertOpen}
+        useCancel={false}
+        setButton={{ name: '확인', color: 'primary' }}
+        callbackAlertEvent={handleTokenSuccessAlertConfirm}
       />
     </Dialog>
   )

@@ -29,6 +29,10 @@ const RootLayout = props => {
 
   return (
     <html id='__next' lang='en' dir={DIRECTION} suppressHydrationWarning>
+      <head>
+        {/* 배포 후 캐시로 인한 구버전 노출 완화: 일부 환경에서 HTML 문서 재검증 유도 (근본 해결은 웹서버 Cache-Control) */}
+        <meta httpEquiv='Cache-Control' content='no-cache, max-age=0, must-revalidate' />
+      </head>
       <body className='flex is-full min-bs-full flex-auto flex-col'>
         <InitColorSchemeScript attribute='data' defaultMode={SYSTEM_MODE} />
         <ClientProviders direction={DIRECTION} systemMode={SYSTEM_MODE} settingsCookie={STATIC_SETTINGS_COOKIE} mode={MODE}>

@@ -32,9 +32,9 @@ const WaitingDropdown = ({ waitingChats = [] }) => {
 
   // 톡 상담 대기중 (categoryType이 'TALK'인 것들)
   const talkWaitingCount = waitingChats.filter(chat => chat.category?.categoryType === 'TALK').length
-  const webChatCount = waitingChats.filter(chat => chat.moduleChannel?.channelName === 'WEB_CHAT').length
-  const naverTalkCount = waitingChats.filter(chat => chat.moduleChannel?.channelName === 'NAVER_TALK').length
-  const kakaoTalkCount = waitingChats.filter(chat => chat.moduleChannel?.channelName === 'KAKAO_TALK').length
+  const webChatCount = waitingChats.filter(chat => chat.moduleChannel?.channelName.code === 'WEB_CHAT').length
+  const naverTalkCount = waitingChats.filter(chat => chat.moduleChannel?.channelName.code === 'NAVER_TALK').length
+  const kakaoTalkCount = waitingChats.filter(chat => chat.moduleChannel?.channelName.code === 'KAKAO_TALK').length
 
   // 통합된 드롭다운 핸들러 (타입: 'open' | 'close')
   const handleDropdown = (type, event) => {

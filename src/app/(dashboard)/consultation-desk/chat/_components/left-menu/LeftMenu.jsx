@@ -44,7 +44,12 @@ const LeftMenu = ({
   onChatRoomClosedFromCard,
   onChatRoomHoldToggledFromCard,
   holdToggleEvent,
-  onHoldToggleHandled
+  onHoldToggleHandled,
+  takeOverPayload,
+  onTakeOverHandled,
+  leftMenuApplyDeltaRef,
+  allTabRefreshTrigger = 0,
+  waitingChats = []
 }) => {
   const {
     mapChatToListItem,
@@ -84,7 +89,12 @@ const LeftMenu = ({
     closedChatRoomId,
     holdToggleEvent,
     onClosedChatRoomHandled,
-    onHoldToggleHandled
+    onHoldToggleHandled,
+    takeOverPayload,
+    onTakeOverHandled,
+    leftMenuApplyDeltaRef,
+    allTabRefreshTrigger,
+    waitingChats
   })
 
   // optimisticChatStartRoomId 클리어는 ChatSection에서 처리하지만, LeftMenu는 prop을 받아 유지(동작 동일)
@@ -309,7 +319,7 @@ const LeftMenu = ({
                           </Box>
                         ) : (
                           <>
-                            {listForTab.map(chat => {
+                            {listForTab.map((chat, index) => {
                               const chatListItem = mapChatToListItem(chat)
                               const updatedChatListItem = {
                                 ...chatListItem,
@@ -317,14 +327,15 @@ const LeftMenu = ({
                               }
                               return (
                                 <ChatCard
-                                  key={chatListItem.id}
+                                  key={`${tab.value}-${chatListItem.id}-${index}`}
                                   data={updatedChatListItem}
+                                  currentTab={tab.value}
                                   isSelected={
                                     selectedChatRoomId != null && String(selectedChatRoomId) === String(chatListItem.id)
                                   }
                                   onClick={() => {
                                     handleChatCardClick(chatListItem.id)
-                                    onSelectChatRoom?.(chatListItem.id)
+                                    onSelectChatRoom?.(chatListItem.id, tab.value)
                                   }}
                                   onChatRoomClosed={onChatRoomClosedFromCard}
                                   onHoldToggled={onChatRoomHoldToggledFromCard}

@@ -10,115 +10,15 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import RadioGroup from '@mui/material/RadioGroup'
 import Radio from '@mui/material/Radio'
 import CustomTextField from '@/@core/components/mui/TextField'
-import Chip from '@mui/material/Chip'
 import NoContentCard from '@/components/cards/NoContentCard/NoContentCard'
+import AgentListRow from './AgentListRow'
+import { normalizeAgent } from '../../shared'
 
 const MEMO_MAX_LENGTH = 1000
-
-const WORKING_STATUS_COLOR_MAP = {
-  상담중: 'success',
-  상담준비: 'secondary',
-  회의중: 'warning',
-  식사중: 'warning',
-  타업무: 'warning',
-  휴식중: 'warning'
-}
-
-//* 담당자 배정 Dialog
-const AgentCard = ({ agent }) => {
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 2,
-        height: '50px',
-        width: '100%',
-        minWidth: 0
-      }}
-    >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexShrink: 0, minWidth: 0, p: '10px' }}>
-        <Chip
-          label={agent.workingStatus}
-          color={WORKING_STATUS_COLOR_MAP[agent.workingStatus]}
-          variant='tonal'
-          size='small'
-          sx={{
-            width: '64px',
-            height: '24px',
-            p: 0,
-            px: 1,
-            py: 0.5,
-            '& .MuiChip-label': {
-              p: 0,
-              fontSize: '13px',
-              whiteSpace: 'nowrap'
-            }
-          }}
-        />
-        <Typography
-          variant='body2'
-          color='text.primary'
-          sx={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-        >
-          {agent.agentName}
-        </Typography>
-      </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flex: 1, minWidth: 0 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2, p: '10px', pl: 0 }}>
-          <Chip label='할당' color='secondary' variant='outlined' size='small' sx={{ width: 'fit-content' }} />
-          <Typography variant='body2' color='text.primary'>
-            {agent.assignChatRoomCt}
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2, p: '10px', pl: 0 }}>
-          <Chip label='상담중' color='secondary' variant='outlined' size='small' sx={{ width: 'fit-content' }} />
-          <Typography variant='body2' color='text.primary'>
-            {agent.activeChatRoomCt}
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2, p: '10px', pl: 0 }}>
-          <Chip label='후처리' color='secondary' variant='outlined' size='small' sx={{ width: 'fit-content' }} />
-          <Typography variant='body2' color='text.primary'>
-            {agent.summaryWaitingChatRoomCt}
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2, p: '10px', pl: 0 }}>
-          <Chip label='완료' color='secondary' variant='outlined' size='small' sx={{ width: 'fit-content' }} />
-          <Typography variant='body2' color='text.primary'>
-            {agent.completeChatRoomCt}
-          </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2, p: '10px', pl: 0 }}>
-          <Chip label='이관' color='secondary' variant='outlined' size='small' sx={{ width: 'fit-content' }} />
-          <Typography variant='body2' color='text.primary'>
-            {agent.takeOverRoomCt}
-          </Typography>
-        </Box>
-      </Box>
-    </Box>
-  )
-}
 
 const defaultValues = {
   agentId: '',
   memo: ''
-}
-
-/** API 응답이 snake_case일 수 있어 camelCase로 통일 */
-const normalizeAgent = agent => {
-  if (!agent || typeof agent !== 'object') return agent
-  return {
-    agentId: agent.agentId ?? agent.agent_id,
-    agentName: agent.agentName ?? agent.agent_name,
-    workingStatus: agent.workingStatus ?? agent.working_status ?? '-',
-    assignChatRoomCt: agent.assignChatRoomCt ?? agent.assign_chat_room_ct ?? 0,
-    activeChatRoomCt: agent.activeChatRoomCt ?? agent.active_chat_room_ct ?? 0,
-    summaryWaitingChatRoomCt: agent.summaryWaitingChatRoomCt ?? agent.summary_waiting_chat_room_ct ?? 0,
-    completeChatRoomCt: agent.completeChatRoomCt ?? agent.complete_chat_room_ct ?? 0,
-    takeOverRoomCt: agent.takeOverRoomCt ?? agent.take_over_room_ct ?? 0
-  }
 }
 
 const AssignAgentDialog = ({ open, onClose, agentList = [], loading = false }) => {
@@ -191,7 +91,7 @@ const AssignAgentDialog = ({ open, onClose, agentList = [], loading = false }) =
                           <FormControlLabel
                             value={String(agent.agentId)}
                             control={<Radio />}
-                            label={<AgentCard agent={agent} />}
+                            label={<AgentListRow agent={agent} variant='assign' />}
                             key={agent.agentId}
                             sx={{
                               pl: '15px',

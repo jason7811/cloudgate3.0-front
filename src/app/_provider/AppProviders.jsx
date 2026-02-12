@@ -9,6 +9,7 @@ import { ToastContainer } from '@/app/_provider/container'
 import ThemeProvider from '@/components/_template/theme'
 import { store } from '@/store'
 import AuthProvider from '@/app/_provider/AuthProvider'
+import SocketController from '@/app/_provider/SocketController'
 
 export default function ClientProviders({ children, direction, systemMode, settingsCookie, mode }) {
   return (
@@ -16,6 +17,7 @@ export default function ClientProviders({ children, direction, systemMode, setti
       <SettingsProvider settingsCookie={settingsCookie} mode={mode}>
         <ThemeProvider direction={direction} systemMode={systemMode}>
           <AuthProvider>
+            <SocketController />
             <VerticalNavProvider>
               {children}
               <ToastContainer>

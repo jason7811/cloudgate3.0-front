@@ -5,7 +5,7 @@ import Checkbox from '@mui/material/Checkbox'
 import ListItemText from '@mui/material/ListItemText'
 
 import CustomTextField from '@/@core/components/mui/TextField'
-import { useMultiSelect, createMultiSelectHandler } from '../../shared'
+import { useMultiSelect } from '../hooks/useMultiSelect'
 
 /**
  * BrandSelectCustom - 브랜드 멀티 셀렉트 컴포넌트 (SelectTwc 기반)

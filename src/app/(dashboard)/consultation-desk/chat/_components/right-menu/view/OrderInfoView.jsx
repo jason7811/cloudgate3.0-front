@@ -115,7 +115,7 @@ const OrderItem = ({ order, roomDetail, chatRoomId, showBorderBottom = true }) =
       hideCancel: true,
       view: 'purchase'
     })
-    if (url) window.open(url, '_blank', 'width=460,height=807')
+    if (url) window.open(url, '_blank', 'width=460,height=650')
   }, [roomDetail, chatRoomId])
   return (
     <Box
@@ -224,7 +224,18 @@ const OrderInfoView = () => {
   const [orderList] = useState(MOCK_ORDER_LIST)
 
   const handleSearch = () => {
-    console.log({ startDate, endDate, selectedPresetDays, purchaseMethod })
+    const searchFilters = {
+      period: {
+        startDate: startDate ? startDate.toISOString().split('T')[0] : null,
+        endDate: endDate ? endDate.toISOString().split('T')[0] : null,
+        selectedPresetDays: selectedPresetDays ? `${selectedPresetDays}일` : null
+      },
+      purchaseMethod:
+        purchaseMethod === 'all'
+          ? 'all'
+          : PURCHASE_METHOD_OPTIONS.find(opt => opt.id === purchaseMethod)?.id || purchaseMethod
+    }
+    console.log('=== 주문 내역 검색 필터 ===', searchFilters)
   }
 
   const handleReset = () => {
@@ -233,6 +244,9 @@ const OrderInfoView = () => {
     setSelectedPresetDays(null)
     setPurchaseMethod('all')
   }
+
+  // 조회 버튼 활성화 조건: chatRoomId가 있고 기간이 선택되어야 함
+  const isSearchDisabled = !chatRoomId || !startDate || !endDate
 
   return (
     <Box
@@ -247,6 +261,7 @@ const OrderInfoView = () => {
       }}
     >
       <Box sx={{ pt: '10px', pb: '20px', px: 2, gap: 2, display: 'flex', flexDirection: 'column' }}>
+        {/* 기간 선택 */}
         <Box
           sx={{
             display: 'flex',
@@ -293,6 +308,8 @@ const OrderInfoView = () => {
             </ButtonGroup>
           </Box>
         </Box>
+
+        {/* 구매 방식 선택 */}
         <BaseInfoItem
           label='구매 방식'
           content={
@@ -309,8 +326,16 @@ const OrderInfoView = () => {
             </Box>
           }
         />
+
+        {/* 조회 버튼 */}
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', px: 6 }}>
-          <Button variant='contained' color='primary' onClick={handleSearch} sx={{ textTransform: 'none' }}>
+          <Button
+            variant='contained'
+            color='primary'
+            onClick={handleSearch}
+            disabled={isSearchDisabled}
+            sx={{ textTransform: 'none' }}
+          >
             조회
           </Button>
         </Box>

@@ -33,28 +33,15 @@ export default function MyTicketsPage() {
       breakpoints: { xs: 12, sm: 12 }
     }
 
-    // 검색 기간: 해당 페이지에서 사용할 프리셋 버튼 정의
-    const dateRangePresets = [
-      { label: '오늘', days: 0 },
-      { label: '3일', days: 3 },
-      { label: '7일', days: 7 },
-      { label: '1개월', days: '1m' }
-    ]
     // 기본값: dateRangeDefaultDays 사용, 없으면 오늘(0)
     const dateRangeDefaultDays = '1m'
     const effectiveDefaultDays = dateRangeDefaultDays ?? 0
     const { startDate, endDate } = getInitialDateRange(effectiveDefaultDays)
 
-    const channelOptions = [
-      { id: 'web', name: '웹' },
-      { id: 'mobile', name: '모바일' },
-      { id: 'kakao', name: '카카오' }
-    ]
-
     return [
       {
         ...commonField,
-        id: 'brandId',
+        id: 'brandIds',
         type: 'select',
         label: '지점명',
         placeholder: '지점 선택',
@@ -68,14 +55,19 @@ export default function MyTicketsPage() {
         id: 'dateRange',
         type: 'datePreset',
         label: '검색 기간',
-        presets: dateRangePresets,
+        presets: [
+          { label: '오늘', days: 0 },
+          { label: '3일', days: 3 },
+          { label: '7일', days: 7 },
+          { label: '1개월', days: '1m' }
+        ],
         defaultDays: effectiveDefaultDays,
         defaultValue: { startDate, endDate },
         breakpoints: { xs: 12, sm: 6 }
       },
       {
         ...commonField,
-        id: 'keyword',
+        id: 'customerKeyword',
         type: 'textField',
         label: '고급 검색',
         placeholder: '이름, 전화번호, 이메일을 검색하세요.',
@@ -95,14 +87,70 @@ export default function MyTicketsPage() {
       },
       {
         ...commonField,
-        id: 'channel',
-        type: 'select',
-        label: '인입 채널',
-        placeholder: '채널 선택',
-        data: channelOptions,
+        id: 'ticketIncomingChannels',
+        type: 'checkbox',
+        label: '인입채널',
         useAll: true,
-        defaultValue: 'all',
-        breakpoints: { xs: 12, sm: 6 }
+        data: [
+          { id: 'TALK', name: '톡' },
+          { id: 'CHAT_BOT', name: '챗봇' },
+          { id: 'MEMO', name: '메모' },
+          { id: 'MESSAGE', name: '메시지' }
+        ],
+        defaultValue: 'TALK,CHAT_BOT,MEMO,MESSAGE',
+        breakpoints: { xs: 12, sm: 6, md: 4 },
+        expandable: true
+      },
+      {
+        ...commonField,
+        id: 'ticketStatuses',
+        type: 'checkbox',
+        label: '티켓상태',
+        data: [
+          { id: 'ACTIVE', name: '활성' },
+          { id: 'INACTIVE', name: '비활성' },
+          { id: 'RESOLVED', name: '해결' },
+          { id: 'PENDING', name: '보류' }
+        ],
+        defaultValue: 'ACTIVE,INACTIVE,RESOLVED,PENDING',
+        breakpoints: { xs: 12, sm: 6, md: 4 },
+        expandable: true
+      },
+      {
+        ...commonField,
+        id: 'ticketPriorities',
+        type: 'checkbox',
+        label: '우선순위',
+        data: [
+          { id: 'EMERGENCY', name: '긴급' },
+          { id: 'HIGH', name: '높음' },
+          { id: 'NORMAL', name: '보통' },
+          { id: 'LOW', name: '낮음' }
+        ],
+        defaultValue: 'EMERGENCY,HIGH,NORMAL,LOW',
+        breakpoints: { xs: 12, sm: 6, md: 4 },
+        expandable: true
+      },
+      {
+        ...commonField,
+        id: 'ticketTagIds',
+        type: 'tagSearch',
+        label: '태그 검색',
+        placeholder: '태그를 입력하세요',
+        debounceMs: 500,
+        defaultValue: '',
+        breakpoints: { xs: 12, sm: 6, md: 4 },
+        expandable: true
+      },
+      {
+        ...commonField,
+        id: 'consultationType',
+        type: 'consultationType',
+        label: '상담 유형',
+        defaultMode: 'search', // 'cascade': 3단 선택 먼저, 'search': 전체 검색 입력 먼저
+        defaultValue: '',
+        breakpoints: { xs: 12, sm: 6, md: 4 },
+        expandable: true
       }
     ]
   }, [])
@@ -130,6 +178,14 @@ export default function MyTicketsPage() {
   // 검색 초기화 핸들러
   const handleReset = useCallback(() => {
     setSearchData({})
+  }, [])
+
+  // 태그 검색 실시간 콜백 (searchList의 tagSearch에서 사용)
+  const handleRealtimeChange = useCallback((id, value) => {
+    if (id === 'tagSearch') {
+      // TODO: 실시간 태그 검색 API 또는 리스트 필터링
+      console.log('태그 검색(실시간):', value)
+    }
   }, [])
 
   // 테이블 행 클릭 핸들러
@@ -180,6 +236,7 @@ export default function MyTicketsPage() {
           onSearch={handleSearch}
           initialSearchData={{}}
           onReset={handleReset}
+          onRealtimeChange={handleRealtimeChange}
           fullWidth={true}
         />
       </Grid>

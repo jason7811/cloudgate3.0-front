@@ -1,7 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useState } from 'react'
 import Box from '@mui/material/Box'
 import IconButton from '@mui/material/IconButton'
 import BreakpointDebug from './BreakpointDebug'
@@ -11,12 +10,7 @@ import BreakpointDebug from './BreakpointDebug'
  * 흰 배경에서 호버 시 어두워져 잘 보이도록 함.
  */
 const BreakpointDebugTrigger = () => {
-  const searchParams = useSearchParams()
   const [show, setShow] = useState(false)
-
-  useEffect(() => {
-    if (searchParams.get('debug') === 'breakpoint') setShow(true)
-  }, [searchParams])
 
   return (
     <Box

@@ -20,22 +20,22 @@ import ScrollToTop from '@core/components/scroll-to-top'
 // Util Imports
 import { AuthInit } from '../_provider/container'
 
+// Static export 상수 (불필요한 리렌더링 방지)
+const MODE = 'light'
+const SYSTEM_MODE = 'light'
+
 const Layout = props => {
   const { children } = props
-
-  // Vars - Static export에서는 기본값 사용
-  const mode = 'light'
-  const systemMode = 'light'
 
   return (
     <>
       <LayoutWrapper
-        systemMode={systemMode}
+        systemMode={SYSTEM_MODE}
         verticalLayout={
           <VerticalLayout
             navigation={
               <Suspense fallback={<div />}>
-                <Navigation mode={mode} />
+                <Navigation mode={MODE} />
               </Suspense>
             }
             navbar={<Navbar />}

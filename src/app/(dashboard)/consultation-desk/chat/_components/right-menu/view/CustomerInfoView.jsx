@@ -91,6 +91,7 @@ const CustomerInfoView = () => {
   const [counselDetailOpen, setCounselDetailOpen] = useState(false)
   const [customerInfo, setCustomerInfo] = useState(null)
   const [customerInfoLoading, setCustomerInfoLoading] = useState(false)
+  const [saveLoading, setSaveLoading] = useState(false)
   const [formData, setFormData] = useState({
     customerName: '',
     customerPhone: '',
@@ -143,6 +144,33 @@ const CustomerInfoView = () => {
       .catch(() => {})
       .finally(() => setCustomerInfoLoading(false))
   }, [isWebChat, chatRoomId])
+
+  // * 비웹챗: 고객 정보 수정 저장 (putEditCustomerInfo)
+  const handleSaveCustomerInfo = () => {
+    if (isWebChat || !chatRoomId) return
+    const brandId = roomDetail?.brand?.id
+    const userKey = roomDetail?.customer?.userKey ?? ''
+    if (brandId == null) return
+    setSaveLoading(true)
+    api
+      .chatRoomTab()
+      .putEditCustomerInfo({
+        params: { chatRoomId, brandId },
+        sendData: {
+          brandId,
+          channelName: roomDetail?.moduleChannel?.channelName?.code ?? '',
+          email: formData.email ?? '',
+          memo: formData.customerNote ?? '',
+          name: formData.customerName ?? '',
+          phoneNumber: formData.customerPhone ?? '',
+          remarks: JSON.stringify({ address: {} }),
+          userKey
+        }
+      })
+      .then(() => {})
+      .catch(() => {})
+      .finally(() => setSaveLoading(false))
+  }
 
   return (
     <Box
@@ -260,8 +288,14 @@ const CustomerInfoView = () => {
                 onChange={e => setFormData(prev => ({ ...prev, customerNote: e.target.value }))}
               />
             </div>
-            <Button variant='contained' color='primary' sx={{ alignSelf: 'flex-end' }} onClick={() => {}}>
-              저장
+            <Button
+              variant='contained'
+              color='primary'
+              sx={{ alignSelf: 'flex-end' }}
+              disabled={saveLoading}
+              onClick={handleSaveCustomerInfo}
+            >
+              {saveLoading ? '저장 중...' : '저장'}
             </Button>
           </Box>
         </>

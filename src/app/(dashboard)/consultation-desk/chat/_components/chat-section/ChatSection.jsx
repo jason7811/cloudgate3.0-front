@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography'
 import ChatNavbar from './ui/ChatNavbar'
 import ChatInputField from './ui/ChatInputField'
 import ChatMessageList from './ui/ChatMessageList'
-import { useChatSectionController, getChannelIcon } from '../shared'
+import { useChatSectionController, getChannelIcon, useRightMenuController } from '../shared'
 import Button from '@mui/material/Button'
 import api from '@/api/deskApi'
 import { addLocalMessage, removeMessage } from '@/store/chatSlice'
@@ -30,6 +30,7 @@ function ChatSection({
   selectedRightMenuView
 }) {
   const dispatch = useDispatch()
+  const { templateMessage, clearTemplateMessage } = useRightMenuController()
   const {
     containerRef,
     containerWidth,
@@ -311,6 +312,8 @@ function ChatSection({
                     onChatRoomHoldToggledFromParent?.(chatRoomId)
                   }}
                   onSendFailed={handleSendFailed}
+                  templateMessage={templateMessage}
+                  onTemplateMessageApplied={clearTemplateMessage}
                 />
               )}
             </Box>

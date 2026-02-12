@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import Card from '@mui/material/Card'
 import Box from '@mui/material/Box'
 import TextField from '@mui/material/TextField'
@@ -27,11 +27,14 @@ const ChatInputField = ({
   agentId,
   onTransferSuccess,
   onHoldSuccess,
-  onSendFailed
+  onSendFailed,
+  templateMessage = null,
+  onTemplateMessageApplied
 }) => {
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
   const sendingRef = useRef(false)
+  const lastTemplateTimestampRef = useRef(0)
   const isHold = status === 'HOLD'
   const { openPauseAlert, openResumeAlert, handleConfirm, alertOpen, alertMessage, closeAlert } = useCounselHoldToggle({
     chatRoomId,
@@ -89,6 +92,55 @@ const ChatInputField = ({
       handleSendMessage()
     }
   }
+
+  // 템플릿 메시지 처리
+  useEffect(() => {
+    if (!templateMessage || !templateMessage.text) return
+
+    // 같은 템플릿 메시지가 중복 처리되지 않도록 timestamp 체크
+    if (templateMessage.timestamp <= lastTemplateTimestampRef.current) return
+    lastTemplateTimestampRef.current = templateMessage.timestamp
+
+    if (templateMessage.action === 'set') {
+      // 수정 후 보내기: 인풋창에 텍스트 설정
+      setMessage(templateMessage.text)
+      onTemplateMessageApplied?.()
+    } else if (templateMessage.action === 'send') {
+      // 즉시 보내기: 메시지 전송
+      const sendTemplateMessage = async () => {
+        const trimmed = templateMessage.text?.trim()
+        if (!trimmed || chatRoomId == null || agentId == null) {
+          onTemplateMessageApplied?.()
+          return
+        }
+        if (sendingRef.current) {
+          onTemplateMessageApplied?.()
+          return
+        }
+        sendingRef.current = true
+        setSending(true)
+        try {
+          await api.chatRoomTab().postSendTextChatMessage({
+            sendData: {
+              chatRoomId: Number(chatRoomId),
+              assistanceFaqId: null,
+              agentId: Number(agentId),
+              message: trimmed,
+              url: null
+            }
+          })
+        } catch (err) {
+          console.error('템플릿 메시지 전송 실패:', err)
+          onSendFailed?.(trimmed)
+        } finally {
+          sendingRef.current = false
+          setSending(false)
+          onTemplateMessageApplied?.()
+        }
+      }
+      sendTemplateMessage()
+    }
+  }, [templateMessage, chatRoomId, agentId, onTemplateMessageApplied, onSendFailed])
 
   return (
     <Card

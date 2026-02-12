@@ -245,7 +245,11 @@ export default function ChatConsultationDeskPage() {
   }
 
   return (
-    <RightMenuControllerProvider chatRoomId={selectedChatRoomId} roomDetail={roomDetail}>
+    <RightMenuControllerProvider
+      chatRoomId={selectedChatRoomId}
+      roomDetail={roomDetail}
+      selectedFromTabValue={selectedFromTabValue}
+    >
       <Box
         ref={contentBoxRef}
         className={commonLayoutClasses.contentHeightFixed}

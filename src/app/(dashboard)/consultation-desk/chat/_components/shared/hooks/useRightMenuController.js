@@ -19,13 +19,21 @@ const RightMenuControllerContext = createContext(null)
  * - ChatNavbar에서 메뉴 클릭 → openView(view, payload)
  * - RightMenu 패널은 selectedView/actionSeq/payload를 구독해 렌더링 전환
  * - roomDetail: 현재 선택된 채팅방 상세 (operation/ticket 새 창 등에서 brandId, displayId 사용)
+ * - selectedFromTabValue: 현재 채팅방이 선택된 탭 (전체 탭인지 확인용)
  */
-export function RightMenuControllerProvider({ chatRoomId = null, roomDetail = null, children }) {
+export function RightMenuControllerProvider({
+  chatRoomId = null,
+  roomDetail = null,
+  selectedFromTabValue = null,
+  children
+}) {
   const [selectedView, setSelectedView] = useState(null)
   const [payload, setPayload] = useState(null)
   const [actionSeq, setActionSeq] = useState(0)
   // 고객 정보 > 부가 정보 칩 선택 상태 (채팅방별로 보관)
   const [customerExtraInfoSelectedByRoom, setCustomerExtraInfoSelectedByRoom] = useState({})
+  // 템플릿 메시지 이벤트 (채팅방별로 보관)
+  const [templateMessageByRoom, setTemplateMessageByRoom] = useState({})
 
   const roomKey = useMemo(() => {
     // chatRoomId가 없을 때도 UI 상태를 유지할 수 있게 별도 키 사용
@@ -93,10 +101,35 @@ export function RightMenuControllerProvider({ chatRoomId = null, roomDetail = nu
     })
   }, [])
 
+  // 템플릿 메시지 설정 (채팅방별)
+  const templateMessage = useMemo(() => {
+    return templateMessageByRoom?.[roomKey] ?? null
+  }, [templateMessageByRoom, roomKey])
+
+  const setTemplateMessage = useCallback(
+    (messageText, action = 'set') => {
+      // action: 'set' (인풋에 설정) 또는 'send' (즉시 전송)
+      setTemplateMessageByRoom(prev => ({
+        ...(prev ?? {}),
+        [roomKey]: { text: messageText, action, timestamp: Date.now() }
+      }))
+    },
+    [roomKey]
+  )
+
+  const clearTemplateMessage = useCallback(() => {
+    setTemplateMessageByRoom(prev => {
+      const next = { ...(prev ?? {}) }
+      delete next[roomKey]
+      return next
+    })
+  }, [roomKey])
+
   const value = useMemo(() => {
     return {
       chatRoomId,
       roomDetail,
+      selectedFromTabValue,
       selectedView,
       payload,
       actionSeq,
@@ -107,11 +140,16 @@ export function RightMenuControllerProvider({ chatRoomId = null, roomDetail = nu
       setCustomerExtraInfoSelected,
       toggleCustomerExtraInfoChip,
       getCustomerExtraInfoSelectedForRoom,
-      setCustomerExtraInfoSelectedForRoom
+      setCustomerExtraInfoSelectedForRoom,
+      // template message
+      templateMessage,
+      setTemplateMessage,
+      clearTemplateMessage
     }
   }, [
     chatRoomId,
     roomDetail,
+    selectedFromTabValue,
     selectedView,
     payload,
     actionSeq,
@@ -121,7 +159,10 @@ export function RightMenuControllerProvider({ chatRoomId = null, roomDetail = nu
     setCustomerExtraInfoSelected,
     toggleCustomerExtraInfoChip,
     getCustomerExtraInfoSelectedForRoom,
-    setCustomerExtraInfoSelectedForRoom
+    setCustomerExtraInfoSelectedForRoom,
+    templateMessage,
+    setTemplateMessage,
+    clearTemplateMessage
   ])
 
   return <RightMenuControllerContext.Provider value={value}>{children}</RightMenuControllerContext.Provider>
@@ -139,6 +180,7 @@ export function useRightMenuController() {
     return {
       chatRoomId: null,
       roomDetail: null,
+      selectedFromTabValue: null,
       selectedView: null,
       payload: null,
       actionSeq: 0,
@@ -148,7 +190,10 @@ export function useRightMenuController() {
       setCustomerExtraInfoSelected: noop,
       toggleCustomerExtraInfoChip: noop,
       getCustomerExtraInfoSelectedForRoom: () => [],
-      setCustomerExtraInfoSelectedForRoom: noop
+      setCustomerExtraInfoSelectedForRoom: noop,
+      templateMessage: null,
+      setTemplateMessage: noop,
+      clearTemplateMessage: noop
     }
   }, [])
 

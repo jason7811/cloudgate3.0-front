@@ -12,6 +12,11 @@ import { useSelector } from 'react-redux'
 import Chip from '@mui/material/Chip'
 import api from '@/api/deskApi'
 import { useRightMenuController } from '../../shared'
+import Dialog from '@mui/material/Dialog'
+import DialogTitle from '@mui/material/DialogTitle'
+import DialogContent from '@mui/material/DialogContent'
+import DialogContentText from '@mui/material/DialogContentText'
+import DialogActions from '@mui/material/DialogActions'
 
 const TEMPLATE_TYPE_LIST = [
   { id: 'title', name: '제목' },
@@ -27,7 +32,7 @@ const formatCreateDate = str => {
   return { datePart: datePart || '', timePart }
 }
 
-const TemplateItemBox = ({ template }) => {
+const TemplateItemBox = ({ template, onUseTemplate, isEnabled = false }) => {
   // tags가 배열인 경우 처리 (API 응답은 [{id, searchKey}] 형태)
   const tagLabels = Array.isArray(template.tags)
     ? template.tags.map(tag => (typeof tag === 'string' ? tag : tag?.searchKey || tag?.name || ''))
@@ -85,7 +90,14 @@ const TemplateItemBox = ({ template }) => {
           />
         </div>
         <div className='px-6'>
-          <Button variant='outlined' color='primary' size='small' fullWidth>
+          <Button
+            variant='outlined'
+            color='primary'
+            size='small'
+            fullWidth
+            disabled={!isEnabled}
+            onClick={() => onUseTemplate?.(template)}
+          >
             템플릿 사용
           </Button>
         </div>
@@ -118,13 +130,48 @@ const TemplateItem = ({ title, description = '', content }) => {
 }
 
 const CounselTemplateView = () => {
-  const { chatRoomId, roomDetail } = useRightMenuController()
+  const { chatRoomId, roomDetail, selectedFromTabValue, setTemplateMessage } = useRightMenuController()
   const [selectedBrandId, setSelectedBrandId] = useState('all')
   const [searchType, setSearchType] = useState('all')
   const [templateKeyword, setTemplateKeyword] = useState('')
   const [templateList, setTemplateList] = useState([])
+  const [filteredTemplateList, setFilteredTemplateList] = useState([])
   const [loading, setLoading] = useState(false)
+  const [templateDialogOpen, setTemplateDialogOpen] = useState(false)
+  const [selectedTemplate, setSelectedTemplate] = useState(null)
   const brandInfosFromStore = useSelector(state => state.workplaceSlice?.authority?.brandInfos ?? [])
+  const currentAgentId = useSelector(state => state.userInfo?.info?.agentId)
+
+  // 템플릿 사용 버튼 활성화 조건 확인
+  // 1. chatRoomId가 있어야 함 (현재 채팅방이 선택되어 있어야 함)
+  // 2. 입력 가능한 상태여야 함 (ChatInputField가 렌더링되는 조건과 동일)
+  //    - WAITING, ASSIGN 상태가 아니어야 함
+  //    - SUMMARY_WAITING, TAKE_OVER_ROOM 상태가 아니어야 함
+  //    - ACTIVE 또는 HOLD 상태여야 함
+  // 3. 현재 사용자가 해당 상담건의 상담사여야 함
+  // 4. 전체 탭에서 선택한 경우가 아니어야 함 (전체 탭에서는 입력 불가)
+  const isTemplateButtonEnabled = (() => {
+    if (!chatRoomId) return false
+
+    // 전체 탭에서 선택한 경우 비활성화
+    if (selectedFromTabValue === 'all') return false
+
+    const status = roomDetail?.status
+    const roomAgentId = roomDetail?.agent?.id
+
+    // 입력 불가능한 상태 체크 (ChatInputField가 렌더링되지 않는 상태)
+    const isWaitingOrAssign = status === 'WAITING' || status === 'ASSIGN'
+    const isSummaryWaiting = status === 'SUMMARY_WAITING' || status === 'TAKE_OVER_ROOM'
+
+    // 입력 가능한 상태: WAITING/ASSIGN/SUMMARY_WAITING이 아니고, ACTIVE 또는 HOLD 상태
+    const isInputEnabled = !isWaitingOrAssign && !isSummaryWaiting && (status === 'ACTIVE' || status === 'HOLD')
+
+    // 현재 사용자가 상담사인지 확인
+    const isCurrentAgent =
+      currentAgentId != null && roomAgentId != null && String(currentAgentId) === String(roomAgentId)
+
+    return isInputEnabled && isCurrentAgent
+  })()
 
   // 채팅방이 선택되어 있으면 해당 브랜드로 고정
   const fixedBrandId = chatRoomId ? roomDetail?.brand?.id : null
@@ -146,6 +193,83 @@ const CounselTemplateView = () => {
 
   const handleSearchTypeChange = (field, data) => {
     setSearchType(data?.[field] || 'all')
+  }
+
+  // 템플릿 필터링 함수
+  const filterTemplates = (templates, keyword, type) => {
+    if (!keyword || keyword.trim() === '') {
+      return templates
+    }
+
+    const searchKeyword = keyword.trim().toLowerCase()
+
+    return templates.filter(template => {
+      if (type === 'all') {
+        // 전체 검색: 제목, 내용, 태그 모두 검색
+        const titleMatch = template.question?.toLowerCase().includes(searchKeyword) || false
+        const contentMatch = template.answer?.toLowerCase().includes(searchKeyword) || false
+        const tagLabels = Array.isArray(template.tags)
+          ? template.tags
+              .map(tag => (typeof tag === 'string' ? tag : tag?.searchKey || tag?.name || ''))
+              .join(' ')
+              .toLowerCase()
+          : ''
+        const tagMatch = tagLabels.includes(searchKeyword)
+
+        return titleMatch || contentMatch || tagMatch
+      } else if (type === 'title') {
+        // 제목만 검색
+        return template.question?.toLowerCase().includes(searchKeyword) || false
+      } else if (type === 'content') {
+        // 내용만 검색
+        return template.answer?.toLowerCase().includes(searchKeyword) || false
+      } else if (type === 'tags') {
+        // 태그만 검색
+        const tagLabels = Array.isArray(template.tags)
+          ? template.tags
+              .map(tag => (typeof tag === 'string' ? tag : tag?.searchKey || tag?.name || ''))
+              .join(' ')
+              .toLowerCase()
+          : ''
+        return tagLabels.includes(searchKeyword)
+      }
+      return true
+    })
+  }
+
+  // 조회 버튼 클릭 핸들러
+  const handleSearch = () => {
+    const filtered = filterTemplates(templateList, templateKeyword, searchType)
+    setFilteredTemplateList(filtered)
+  }
+
+  // 템플릿 사용 버튼 클릭 핸들러
+  const handleUseTemplate = template => {
+    setSelectedTemplate(template)
+    setTemplateDialogOpen(true)
+  }
+
+  // 다이얼로그 닫기 핸들러
+  const handleCloseDialog = () => {
+    setTemplateDialogOpen(false)
+    setSelectedTemplate(null)
+  }
+
+  // 템플릿 전송 방법 선택 핸들러
+  const handleTemplateSendMethod = method => {
+    if (!selectedTemplate?.answer) {
+      handleCloseDialog()
+      return
+    }
+
+    if (method === 'edit') {
+      // 수정 후 보내기: ChatInputField의 인풋창에 텍스트 설정
+      setTemplateMessage(selectedTemplate.answer, 'set')
+    } else if (method === 'send') {
+      // 즉시 보내기: ChatInputField에서 즉시 전송
+      setTemplateMessage(selectedTemplate.answer, 'send')
+    }
+    handleCloseDialog()
   }
 
   // 템플릿 목록 조회
@@ -187,10 +311,13 @@ const CounselTemplateView = () => {
         }))
 
         setTemplateList(formattedTemplates)
+        // 초기 로드 시 필터링 없이 전체 리스트 표시
+        setFilteredTemplateList(formattedTemplates)
       })
       .catch(() => {
         if (!controller.signal.aborted) {
           setTemplateList([])
+          setFilteredTemplateList([])
         }
       })
       .finally(() => {
@@ -238,6 +365,11 @@ const CounselTemplateView = () => {
                     placeholder='검색어 입력'
                     value={templateKeyword}
                     onChange={e => setTemplateKeyword(e.target.value)}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') {
+                        handleSearch()
+                      }
+                    }}
                   />
                 </Box>
               </Box>
@@ -245,7 +377,12 @@ const CounselTemplateView = () => {
           />
         </Box>
         <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', justifyContent: 'flex-end', px: 6, pb: 4 }}>
-          <Button variant='contained' color='primary' sx={{ textTransform: 'none', flexShrink: 0 }}>
+          <Button
+            variant='contained'
+            color='primary'
+            sx={{ textTransform: 'none', flexShrink: 0 }}
+            onClick={handleSearch}
+          >
             조회
           </Button>
         </Box>
@@ -263,7 +400,11 @@ const CounselTemplateView = () => {
         }}
       >
         <Typography variant='h6'>
-          템플릿 목록 (<span style={{ color: 'var(--mui-palette-primary-main)' }}>{templateList.length}</span>)
+          템플릿 목록 (
+          <span style={{ color: 'var(--mui-palette-primary-main)' }}>
+            {filteredTemplateList.length} / {templateList.length}
+          </span>
+          )
         </Typography>
       </Box>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, overflowY: 'auto', maxHeight: '100%' }}>
@@ -273,16 +414,63 @@ const CounselTemplateView = () => {
               로딩 중...
             </Typography>
           </Box>
-        ) : templateList.length === 0 ? (
+        ) : filteredTemplateList.length === 0 ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 4 }}>
             <Typography variant='body2' color='text.secondary'>
-              템플릿이 없습니다.
+              {templateList.length === 0 ? '템플릿이 없습니다.' : '검색 결과가 없습니다.'}
             </Typography>
           </Box>
         ) : (
-          templateList.map(template => <TemplateItemBox key={template.id} template={template} />)
+          filteredTemplateList.map(template => (
+            <TemplateItemBox
+              key={template.id}
+              template={template}
+              onUseTemplate={handleUseTemplate}
+              isEnabled={isTemplateButtonEnabled}
+            />
+          ))
         )}
       </Box>
+
+      {/* 템플릿 전송 방법 선택 다이얼로그 */}
+      <Dialog
+        open={templateDialogOpen}
+        onClose={handleCloseDialog}
+        maxWidth={false}
+        sx={{
+          '& .MuiDialog-paper': {
+            width: '600px',
+            maxWidth: '600px',
+            margin: 'auto'
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogContentText>템플릿을 보내실 방법을 선택해주세요</DialogContentText>
+        </DialogContent>
+        <DialogActions sx={{ px: 6, pb: 6, gap: 1 }}>
+          <div>
+            <Button
+              name='edit'
+              variant='tonal'
+              color='secondary'
+              onClick={() => handleTemplateSendMethod('edit')}
+              sx={{ flex: 1 }}
+            >
+              수정 후 보내기
+            </Button>
+            <Button
+              name='send'
+              variant='contained'
+              color='primary'
+              onClick={() => handleTemplateSendMethod('send')}
+              sx={{ flex: 1 }}
+            >
+              즉시 보내기
+            </Button>
+          </div>
+        </DialogActions>
+      </Dialog>
     </>
   )
 }

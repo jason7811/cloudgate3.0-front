@@ -356,7 +356,32 @@ const ProductSearchView = () => {
   const level2Options = CATEGORY_LEVEL2_MAP[category1] ?? []
   const level3Options = CATEGORY_LEVEL3_MAP[category2] ?? []
 
+  // 품목 검색 조회 핸들러
+  const handleItemSearch = useCallback(() => {
+    const searchConditions = {
+      검색타입: '품목 검색',
+      대분류: category1 ? CATEGORY_LEVEL1.find(cat => cat.id === category1)?.name || category1 : null,
+      중분류: category2 ? level2Options.find(cat => cat.id === category2)?.name || category2 : null,
+      소분류: category3 ? level3Options.find(cat => cat.id === category3)?.name || category3 : null
+    }
+    console.log('=== 품목 검색 조회 조건 ===', searchConditions)
+  }, [category1, category2, category3, level2Options, level3Options])
+
+  // 모델 검색 조회 핸들러
+  const handleModelSearch = useCallback(() => {
+    const searchConditions = {
+      검색타입: '모델 검색',
+      검색유형: PRODUCT_TYPE_LIST.find(opt => opt.id === productType)?.name || productType,
+      검색어: modelKeyword
+    }
+    console.log('=== 모델 검색 조회 조건 ===', searchConditions)
+  }, [productType, modelKeyword])
+
   const resultCount = productList.length
+
+  // 조회 버튼 활성화 조건
+  const isItemSearchDisabled = !category1 || !category2 || !category3
+  const isModelSearchDisabled = !modelKeyword || modelKeyword.trim() === ''
 
   return (
     <Box
@@ -449,7 +474,13 @@ const ProductSearchView = () => {
               />
             </Box>
             <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
-              <Button variant='contained' color='primary' sx={{ textTransform: 'none', flexShrink: 0 }}>
+              <Button
+                variant='contained'
+                color='primary'
+                disabled={isItemSearchDisabled}
+                onClick={handleItemSearch}
+                sx={{ textTransform: 'none', flexShrink: 0 }}
+              >
                 조회
               </Button>
             </Box>
@@ -476,7 +507,13 @@ const ProductSearchView = () => {
                   width='100%'
                 />
               </Box>
-              <Button variant='contained' color='primary' sx={{ textTransform: 'none', flexShrink: 0 }}>
+              <Button
+                variant='contained'
+                color='primary'
+                disabled={isModelSearchDisabled}
+                onClick={handleModelSearch}
+                sx={{ textTransform: 'none', flexShrink: 0 }}
+              >
                 조회
               </Button>
             </Box>

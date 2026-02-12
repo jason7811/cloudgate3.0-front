@@ -164,6 +164,16 @@ const UserDropdown = () => {
                       </Typography>
                     </Button>
                   </div>
+
+                  {/* 빌드 버전 정보 */}
+                  {(process.env.NEXT_PUBLIC_APP_VERSION || process.env.NEXT_PUBLIC_BUILD_ID) && (
+                    <div className='pli-4 prb-2'>
+                      <Typography variant='caption' color='text.disabled' component='div' align='center'>
+                        v{process.env.NEXT_PUBLIC_APP_VERSION || '-'}
+                        {process.env.NEXT_PUBLIC_BUILD_ID && ` · ${process.env.NEXT_PUBLIC_BUILD_ID}`}
+                      </Typography>
+                    </div>
+                  )}
                 </MenuList>
               </ClickAwayListener>
             </Paper>

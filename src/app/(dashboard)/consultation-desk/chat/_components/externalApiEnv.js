@@ -1,5 +1,5 @@
-import { getCustomerInfoDirect } from '@/api/externalApiDirect'
-import { getCustomerInfo } from '@/api/externalApi'
+import { getCustomerInfoDirect, getConsultHistoryDirect } from '@/api/externalApiDirect'
+import { getCustomerInfo, getConsultHistory } from '@/api/externalApi'
 
 /**
  * 상담데스크 외부 API 클라이언트 선택
@@ -21,4 +21,16 @@ export async function getCustomerInfoForChat(custId) {
     return getCustomerInfo(custId)
   }
   return getCustomerInfoDirect(custId)
+}
+
+/**
+ * 환경에 따라 상담 이력 API 호출 (웹챗/챗봇 시 상담 내역 테이블용)
+ * @param {string} custId - 고객 ID (CUST_ID)
+ * @returns {Promise} { data: Array } 상담 이력
+ */
+export async function getConsultHistoryForChat(custId) {
+  if (EXTERNAL_API_ENV === 'local') {
+    return getConsultHistory(custId)
+  }
+  return getConsultHistoryDirect(custId)
 }

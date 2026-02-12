@@ -12,7 +12,7 @@ import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import CustomTextField from '@core/components/mui/TextField'
 import api from '@/api/deskApi'
-import { getCustomerInfoForChat } from '../../externalApiEnv'
+import { getConsultHistoryForChat, getCustomerInfoForChat } from '../../externalApiEnv'
 import { useRightMenuController } from '../../shared'
 import CounselDetailDialog from './dialog/CounselDetailDialog'
 import BaseInfoItem from '../ui/BaseInfoItem'
@@ -43,8 +43,18 @@ const CONSULTATION_HISTORY_COLUMNS = [
   { label: '채널', minWidth: 52, ratio: 52 },
   { label: '상세', minWidth: 56, ratio: 56 }
 ]
-const CONSULTATION_RATIO_SUM = CONSULTATION_HISTORY_COLUMNS.reduce((acc, col) => acc + col.ratio, 0)
 
+const TICKET_HISTORY_COLUMNS = [
+  { label: 'ID', minWidth: 62, ratio: 62 },
+  { label: '제목', minWidth: 0, ratio: 100 },
+  { label: '상태', minWidth: 56, ratio: 56 },
+  { label: '채널', minWidth: 56, ratio: 56 },
+  { label: '날짜', minWidth: 88, ratio: 88 },
+  { label: '담당자', minWidth: 70, ratio: 70 }
+]
+
+const CONSULTATION_RATIO_SUM = CONSULTATION_HISTORY_COLUMNS.reduce((acc, col) => acc + col.ratio, 0)
+const TICKET_RATIO_SUM = TICKET_HISTORY_COLUMNS.reduce((acc, col) => acc + col.ratio, 0)
 /** 상담 내역 목데이터 */
 const MOCK_CONSULTATION_HISTORY = [
   {
@@ -85,6 +95,7 @@ const MOCK_CONSULTATION_HISTORY = [
   }
 ]
 
+const MOCK_TICKET_HISTORY = []
 const CustomerInfoView = () => {
   const { chatRoomId, roomDetail, customerExtraInfoSelected, setCustomerExtraInfoSelectedForRoom } =
     useRightMenuController()
@@ -92,6 +103,8 @@ const CustomerInfoView = () => {
   const [customerInfo, setCustomerInfo] = useState(null)
   const [customerInfoLoading, setCustomerInfoLoading] = useState(false)
   const [saveLoading, setSaveLoading] = useState(false)
+  const [consultationHistory, setConsultationHistory] = useState([])
+  const [consultationHistoryLoading, setConsultationHistoryLoading] = useState(false)
   const [formData, setFormData] = useState({
     customerName: '',
     customerPhone: '',
@@ -122,7 +135,37 @@ const CustomerInfoView = () => {
       .finally(() => setCustomerInfoLoading(false))
   }, [isWebChat, chatRoomId, custId, setCustomerExtraInfoSelectedForRoom])
 
-  // * 비웹챗: 고객 정보 조회 (desk API) → 폼에 반영
+  // * 웹챗: 상담 이력 조회 (coninfoselect) → 상담 내역 테이블
+  useEffect(() => {
+    if (!isWebChat || !custId) {
+      setConsultationHistory([])
+      return
+    }
+    setConsultationHistoryLoading(true)
+    setConsultationHistory([])
+    getConsultHistoryForChat(String(custId))
+      .then(res => {
+        const list = res?.data ?? []
+        const rows = (Array.isArray(list) ? list : []).map((item, idx) => {
+          const stdDt = item.STD_DT ?? ''
+          const [datePart = '', timePart = ''] = stdDt.split(' ')
+          return {
+            id: item.CALL_ID ?? `row-${idx}-${stdDt}`,
+            date: datePart,
+            time: timePart,
+            store: item.CON_ORG_NM ?? '-',
+            agent: item.CON_HUSR_NM ?? '-',
+            title: item.SUMMARY_SNTC ?? item.DESCRIPTION ?? '-',
+            channel: item.INF_CHNL_NM ?? '-'
+          }
+        })
+        setConsultationHistory(rows)
+      })
+      .catch(() => setConsultationHistory([]))
+      .finally(() => setConsultationHistoryLoading(false))
+  }, [isWebChat, custId])
+
+  // * 이외 채널(웹챗 이외): 고객 정보 조회 (desk API) → 폼에 반영
   useEffect(() => {
     if (isWebChat || !chatRoomId) return
     setCustomerInfoLoading(true)
@@ -145,7 +188,7 @@ const CustomerInfoView = () => {
       .finally(() => setCustomerInfoLoading(false))
   }, [isWebChat, chatRoomId])
 
-  // * 비웹챗: 고객 정보 수정 저장 (putEditCustomerInfo)
+  // * 이외 채널(웹챗 이외): 고객 정보 수정 (putEditCustomerInfo)
   const handleSaveCustomerInfo = () => {
     if (isWebChat || !chatRoomId) return
     const brandId = roomDetail?.brand?.id
@@ -228,7 +271,7 @@ const CustomerInfoView = () => {
             <BaseInfoItem label='관리 점포' value='manageStore' readOnly displayValue={customerInfo?.MG_ORG_NM} />
             <BaseInfoItem label='전담 직원' value='assignedAgent' readOnly displayValue={customerInfo?.MG_HUSR_NM} />
           </Box>
-          <Box sx={{ px: 6, pt: '10px', pb: 2, display: 'flex', flexDirection: 'column', gap: 1, flexShrink: 0 }}>
+          <Box sx={{ px: 6, pt: '10px', pb: 5, display: 'flex', flexDirection: 'column', gap: 1, flexShrink: 0 }}>
             <Typography variant='InputLabel' color='text.subtitle'>
               고객 약속 사항
             </Typography>
@@ -274,7 +317,7 @@ const CustomerInfoView = () => {
             displayValue={roomDetail?.customer?.userKey ?? ''}
             readOnly={true}
           />
-          <Box sx={{ px: 6, pt: '10px', pb: 2, display: 'flex', flexDirection: 'column', gap: 2, flexShrink: 0 }}>
+          <Box sx={{ px: 6, pt: '10px', pb: 5, display: 'flex', flexDirection: 'column', gap: 2, flexShrink: 0 }}>
             <div sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               <Typography variant='InputLabel' color='text.subtitle'>
                 고객 정보용 내부 메모
@@ -300,199 +343,477 @@ const CustomerInfoView = () => {
           </Box>
         </>
       )}
-      <Box sx={{ display: 'flex', px: 6, flexShrink: 0, height: '46px', alignItems: 'center' }}>
-        <Typography variant='h6'>상담 내역</Typography>
-      </Box>
-      <TableContainer
-        sx={{
-          border: '1px solid',
-          borderColor: 'divider',
-          borderRadius: 1,
-          overflow: 'hidden',
-          flexShrink: 0
-        }}
-      >
-        <Table size='small' sx={{ width: '100%', tableLayout: 'fixed' }}>
-          <colgroup>
-            {CONSULTATION_HISTORY_COLUMNS.map(col => (
-              <col
-                key={col.label}
-                style={{
-                  minWidth: `${col.minWidth}px`,
-                  width: `${(col.ratio / CONSULTATION_RATIO_SUM) * 100}%`
-                }}
-              />
-            ))}
-          </colgroup>
-          <TableHead>
-            <TableRow>
-              {CONSULTATION_HISTORY_COLUMNS.map(col => (
-                <TableCell
-                  key={col.label}
-                  sx={{
-                    fontWeight: 700,
-                    textAlign: 'center',
-                    minWidth: 0,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    px: 0,
-                    height: '38px',
-                    maxHeight: 50
-                  }}
-                >
-                  {col.label}
-                </TableCell>
-              ))}
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {MOCK_CONSULTATION_HISTORY.map(row => (
-              <TableRow key={row.id}>
-                <TableCell
-                  sx={{
-                    borderColor: 'divider',
-                    textAlign: 'center',
-                    minWidth: 0,
-                    maxHeight: 50,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    px: 0
-                  }}
-                >
-                  <Box
-                    sx={{
-                      display: '-webkit-box',
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis'
+      {isWebChat ? (
+        <>
+          <Box
+            sx={{
+              display: 'flex',
+              px: 6,
+              flexShrink: 0,
+              height: '46px',
+              alignItems: 'center',
+              borderTop: '1px solid',
+              borderColor: 'divider'
+            }}
+          >
+            <Typography variant='h6'>상담 내역</Typography>
+          </Box>
+          <TableContainer
+            sx={{
+              borderTop: '1px solid',
+              borderBottom: '1px solid',
+              borderColor: 'divider',
+              overflow: 'hidden',
+              flexShrink: 0
+            }}
+          >
+            <Table size='small' sx={{ width: '100%', tableLayout: 'fixed' }}>
+              <colgroup>
+                {CONSULTATION_HISTORY_COLUMNS.map(col => (
+                  <col
+                    key={col.label}
+                    style={{
+                      minWidth: `${col.minWidth}px`,
+                      width: `${(col.ratio / CONSULTATION_RATIO_SUM) * 100}%`
                     }}
-                  >
-                    <Box component='span' sx={{ display: 'block' }}>
-                      {row.date}
-                    </Box>
-                    <Box component='span' sx={{ display: 'block', color: 'text.secondary' }}>
-                      {row.time}
-                    </Box>
-                  </Box>
-                </TableCell>
-                <TableCell
-                  sx={{
-                    borderColor: 'divider',
-                    textAlign: 'center',
-                    minWidth: 0,
-                    maxHeight: 50,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    px: 1
-                  }}
-                >
-                  <Box
-                    sx={{
-                      display: '-webkit-box',
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis'
-                    }}
-                  >
-                    {row.store}
-                  </Box>
-                </TableCell>
-                <TableCell
-                  sx={{
-                    borderColor: 'divider',
-                    textAlign: 'center',
-                    minWidth: 0,
-                    maxHeight: 50,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    px: 1
-                  }}
-                >
-                  <Box
-                    sx={{
-                      display: '-webkit-box',
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis'
-                    }}
-                  >
-                    {row.agent}
-                  </Box>
-                </TableCell>
-                <TableCell
-                  sx={{
-                    borderColor: 'divider',
-                    textAlign: 'center',
-                    minWidth: 0,
-                    maxHeight: 50,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    px: 1
-                  }}
-                >
-                  <Box
-                    sx={{
-                      display: '-webkit-box',
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis'
-                    }}
-                  >
-                    {row.title}
-                  </Box>
-                </TableCell>
-                <TableCell
-                  sx={{
-                    borderColor: 'divider',
-                    textAlign: 'center',
-                    minWidth: 0,
-                    maxHeight: 50,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    px: 1
-                  }}
-                >
-                  <Box
-                    component='span'
-                    sx={{
-                      display: 'block',
-                      minWidth: 0,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap'
-                    }}
-                  >
-                    {row.channel}
-                  </Box>
-                </TableCell>
-                <TableCell
-                  sx={{
-                    borderColor: 'divider',
-                    textAlign: 'center',
-                    px: 1,
-                    maxHeight: 50,
-                    overflow: 'hidden'
-                  }}
-                >
-                  <Chip
-                    size='small'
-                    variant='outlined'
-                    color='primary'
-                    clickable
-                    onClick={() => setCounselDetailOpen(true)}
-                    sx={{ maxWidth: 44, cursor: 'pointer' }}
-                    label='보기'
                   />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
+                ))}
+              </colgroup>
+              <TableHead>
+                <TableRow>
+                  {CONSULTATION_HISTORY_COLUMNS.map(col => (
+                    <TableCell
+                      key={col.label}
+                      sx={{
+                        fontWeight: 700,
+                        textAlign: 'center',
+                        minWidth: 0,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        px: 0,
+                        height: '38px',
+                        maxHeight: 50
+                      }}
+                    >
+                      {col.label}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {consultationHistoryLoading ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={CONSULTATION_HISTORY_COLUMNS.length}
+                      sx={{
+                        height: 308,
+                        py: 0,
+                        px: 0,
+                        borderColor: 'divider',
+                        verticalAlign: 'middle'
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          width: '100%',
+                          height: '100%',
+                          color: 'text.secondary'
+                        }}
+                      >
+                        상담 내역 조회 중...
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                ) : consultationHistory.length === 0 || !chatRoomId ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={CONSULTATION_HISTORY_COLUMNS.length}
+                      sx={{
+                        height: 308,
+                        py: 0,
+                        px: 0,
+                        borderColor: 'divider',
+                        verticalAlign: 'middle'
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          width: '100%',
+                          height: '100%',
+                          gap: '10px'
+                        }}
+                      >
+                        <i className='tabler-mood-empty' style={{ fontSize: 24 }} />
+                        <Typography variant='body2' color='text.secondary'>
+                          상담 내역이 없습니다.
+                        </Typography>
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  consultationHistory.map(row => (
+                    <TableRow key={row.id}>
+                      <TableCell
+                        sx={{
+                          borderColor: 'divider',
+                          textAlign: 'center',
+                          minWidth: 0,
+                          maxHeight: 50,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          px: 0
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis'
+                          }}
+                        >
+                          <Box component='span' sx={{ display: 'block' }}>
+                            {row.date}
+                          </Box>
+                          <Box component='span' sx={{ display: 'block', color: 'text.secondary' }}>
+                            {row.time}
+                          </Box>
+                        </Box>
+                      </TableCell>
+                      <TableCell
+                        sx={{
+                          borderColor: 'divider',
+                          textAlign: 'center',
+                          minWidth: 0,
+                          maxHeight: 50,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          px: 1
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis'
+                          }}
+                        >
+                          {row.store}
+                        </Box>
+                      </TableCell>
+                      <TableCell
+                        sx={{
+                          borderColor: 'divider',
+                          textAlign: 'center',
+                          minWidth: 0,
+                          maxHeight: 50,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          px: 1
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis'
+                          }}
+                        >
+                          {row.agent}
+                        </Box>
+                      </TableCell>
+                      <TableCell
+                        sx={{
+                          borderColor: 'divider',
+                          textAlign: 'center',
+                          minWidth: 0,
+                          maxHeight: 50,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          px: 1
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis'
+                          }}
+                        >
+                          {row.title}
+                        </Box>
+                      </TableCell>
+                      <TableCell
+                        sx={{
+                          borderColor: 'divider',
+                          textAlign: 'center',
+                          minWidth: 0,
+                          maxHeight: 50,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          px: 1
+                        }}
+                      >
+                        <Box
+                          component='span'
+                          sx={{
+                            display: 'block',
+                            minWidth: 0,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap'
+                          }}
+                        >
+                          {row.channel}
+                        </Box>
+                      </TableCell>
+                      <TableCell
+                        sx={{
+                          borderColor: 'divider',
+                          textAlign: 'center',
+                          px: 1,
+                          maxHeight: 50,
+                          overflow: 'hidden'
+                        }}
+                      >
+                        <Chip
+                          size='small'
+                          variant='outlined'
+                          color='primary'
+                          clickable
+                          onClick={() => setCounselDetailOpen(true)}
+                          sx={{ maxWidth: 44, cursor: 'pointer' }}
+                          label='보기'
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </>
+      ) : (
+        <>
+          <Box
+            sx={{
+              display: 'flex',
+              px: 6,
+              flexShrink: 0,
+              height: '46px',
+              alignItems: 'center',
+              borderTop: '1px solid',
+              borderColor: 'divider'
+            }}
+          >
+            <Typography variant='h6'>티켓 내역</Typography>
+          </Box>
+          <TableContainer
+            sx={{
+              borderTop: '1px solid',
+              borderBottom: '1px solid',
+              borderColor: 'divider',
+              overflow: 'hidden',
+              flexShrink: 0
+            }}
+          >
+            <Table size='small' sx={{ width: '100%', tableLayout: 'fixed' }}>
+              <colgroup>
+                {TICKET_HISTORY_COLUMNS.map(col => (
+                  <col
+                    key={col.label}
+                    style={{
+                      minWidth: `${col.minWidth}px`,
+                      width: `${(col.ratio / TICKET_RATIO_SUM) * 100}%`
+                    }}
+                  />
+                ))}
+              </colgroup>
+              <TableHead>
+                <TableRow>
+                  {TICKET_HISTORY_COLUMNS.map(col => (
+                    <TableCell
+                      key={col.label}
+                      sx={{
+                        fontWeight: 700,
+                        textAlign: 'center',
+                        minWidth: 0,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        px: 0,
+                        height: '38px',
+                        maxHeight: 50
+                      }}
+                    >
+                      {col.label}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {MOCK_TICKET_HISTORY.map(row => (
+                  <TableRow key={row.id}>
+                    <TableCell
+                      sx={{
+                        borderColor: 'divider',
+                        textAlign: 'center',
+                        minWidth: 0,
+                        maxHeight: 50,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        px: 0
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis'
+                        }}
+                      >
+                        <Box component='span' sx={{ display: 'block' }}>
+                          {row.date}
+                        </Box>
+                        <Box component='span' sx={{ display: 'block', color: 'text.secondary' }}>
+                          {row.time}
+                        </Box>
+                      </Box>
+                    </TableCell>
+                    <TableCell
+                      sx={{
+                        borderColor: 'divider',
+                        textAlign: 'center',
+                        minWidth: 0,
+                        maxHeight: 50,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        px: 1
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis'
+                        }}
+                      >
+                        {row.store}
+                      </Box>
+                    </TableCell>
+                    <TableCell
+                      sx={{
+                        borderColor: 'divider',
+                        textAlign: 'center',
+                        minWidth: 0,
+                        maxHeight: 50,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        px: 1
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis'
+                        }}
+                      >
+                        {row.agent}
+                      </Box>
+                    </TableCell>
+                    <TableCell
+                      sx={{
+                        borderColor: 'divider',
+                        textAlign: 'center',
+                        minWidth: 0,
+                        maxHeight: 50,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        px: 1
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis'
+                        }}
+                      >
+                        {row.title}
+                      </Box>
+                    </TableCell>
+                    <TableCell
+                      sx={{
+                        borderColor: 'divider',
+                        textAlign: 'center',
+                        minWidth: 0,
+                        maxHeight: 50,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        px: 1
+                      }}
+                    >
+                      <Box
+                        component='span'
+                        sx={{
+                          display: 'block',
+                          minWidth: 0,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap'
+                        }}
+                      >
+                        {row.channel}
+                      </Box>
+                    </TableCell>
+                    <TableCell
+                      sx={{
+                        borderColor: 'divider',
+                        textAlign: 'center',
+                        px: 1,
+                        maxHeight: 50,
+                        overflow: 'hidden'
+                      }}
+                    >
+                      <Chip
+                        size='small'
+                        variant='outlined'
+                        color='primary'
+                        clickable
+                        onClick={() => setCounselDetailOpen(true)}
+                        sx={{ maxWidth: 44, cursor: 'pointer' }}
+                        label='보기'
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </>
+      )}
       <CounselDetailDialog
         open={counselDetailOpen}
         onClose={() => setCounselDetailOpen(false)}

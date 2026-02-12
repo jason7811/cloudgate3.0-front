@@ -1,9 +1,27 @@
 'use client'
 
 import { useSearchParams } from 'next/navigation'
-import { Suspense } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
+import CustomTextField from '@core/components/mui/TextField'
+import { getSttinfoselectForChat } from '@/app/(dashboard)/consultation-desk/chat/_components/externalApiEnv'
+
+/**
+ * STT 응답 data 배열을 "상담원: ~~~ / 고객: ~~~" 형태 문자열로 변환
+ * @param {Array} data - API 응답 data
+ * @returns {string}
+ */
+function formatSttDataToDisplay(data) {
+  if (!Array.isArray(data) || data.length === 0) return ''
+  return data
+    .map(item => {
+      const speaker = item.SNTC_SPKR_CD ?? ''
+      const content = item.SNTC_CONT ?? ''
+      return `${speaker}: ${content}`
+    })
+    .join('\n')
+}
 
 const VIEW = {
   VOICE_TEXT: 'voice-text', // 음성 텍스트 변환 내역
@@ -16,6 +34,30 @@ function TicketContent() {
   const callId = searchParams.get('callId')
   const hideCancel = searchParams.get('hideCancel') === 'true'
   const view = searchParams.get('view') || VIEW.VOICE_TEXT
+
+  const [voiceTextContent, setVoiceTextContent] = useState('')
+  const [voiceTextLoading, setVoiceTextLoading] = useState(false)
+
+  useEffect(() => {
+    if (view !== VIEW.VOICE_TEXT || !callId) return
+    let cancelled = false
+    setVoiceTextLoading(true)
+    getSttinfoselectForChat(String(callId))
+      .then(res => {
+        if (cancelled) return
+        const data = res?.data
+        setVoiceTextContent(formatSttDataToDisplay(data ?? []))
+      })
+      .catch(() => {
+        if (!cancelled) setVoiceTextContent('')
+      })
+      .finally(() => {
+        if (!cancelled) setVoiceTextLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [callId, view])
 
   if (!brandId || !callId) {
     return (
@@ -42,33 +84,42 @@ function TicketContent() {
   }
   // type: voice-text
   // 음성 텍스트 변환 내역 조회
-  else if (view === VIEW.VOICE_TEXT) {
+  if (view === VIEW.VOICE_TEXT) {
     return (
       <Box sx={{ p: 4 }}>
-        <Typography variant='h6' sx={{ mb: 2 }}>
-          음성 텍스트 변환 내역
-        </Typography>
-        <Typography variant='body2' color='text.secondary'>
-          brandId: {brandId} / callId: {callId} / hideCancel: {String(hideCancel)}
-        </Typography>
-        {/* TODO: 실제 음성 텍스트 변환 내역 API 연동 및 UI */}
+        <Box sx={{ pb: 3 }}>
+          <Typography variant='body1Medium' color='text.primary'>
+            음성 텍스트 변환 내역
+          </Typography>
+        </Box>
+        <CustomTextField
+          fullWidth
+          name='voiceTextHistory'
+          placeholder={voiceTextLoading ? '로딩 중...' : '음성 텍스트 변환 내역'}
+          multiline
+          rows={20.3}
+          value={voiceTextContent}
+          InputProps={{
+            readOnly: true
+          }}
+        />
       </Box>
     )
   }
   // 기본: 잘못된 타입
-  else {
-    return (
-      <Box sx={{ p: 4 }}>
-        <Typography color='text.secondary'>No Content</Typography>
-      </Box>
-    )
-  }
+  return (
+    <Box sx={{ p: 4 }}>
+      <Typography color='text.secondary'>No Content</Typography>
+    </Box>
+  )
 }
 
 export default function OperationTicketPage() {
   return (
-    <Suspense fallback={<Box sx={{ p: 4 }}>로딩 중...</Box>}>
-      <TicketContent />
-    </Suspense>
+    <Box sx={{ alignSelf: 'start', justifySelf: 'start', width: '100%' }}>
+      <Suspense fallback={<Box sx={{ p: 3 }}>로딩 중...</Box>}>
+        <TicketContent />
+      </Suspense>
+    </Box>
   )
 }

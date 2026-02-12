@@ -6,10 +6,10 @@ import Button from '@mui/material/Button'
 import DialogActions from '@mui/material/DialogActions'
 import { getOperationTicketUrl } from '../../../shared/utils'
 
-const CounselDetailDialog = ({ open, onClose, roomDetail = null, chatRoomId = null }) => {
+const CounselDetailDialog = ({ open, onClose, roomDetail = null, chatRoomId = null, callId = null }) => {
   const handleOpenVoiceTextHistory = () => {
     const brandId = roomDetail?.brand?.id
-    const callId = roomDetail?.callId ?? chatRoomId
+    if (!callId || !brandId) return
     const url = getOperationTicketUrl({ brandId, callId, view: 'voice-text' })
     if (url) window.open(url, '_blank', 'width=460,height=640')
   }

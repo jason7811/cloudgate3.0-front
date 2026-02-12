@@ -190,7 +190,7 @@ export default function WebChatSection({
                       variant='outlined'
                       color='primary'
                       clickable
-                      onClick={onDetailClick}
+                      onClick={() => onDetailClick(row.id)}
                       sx={{ maxWidth: 44, cursor: 'pointer' }}
                       label='보기'
                     />

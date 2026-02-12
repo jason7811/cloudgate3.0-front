@@ -17,6 +17,7 @@ export default function CustomerInfoView() {
   const isWebChat = roomDetail?.moduleChannel?.channelName?.code === 'WEB_CHAT'
 
   const [counselDetailOpen, setCounselDetailOpen] = useState(false)
+  const [selectedCallId, setSelectedCallId] = useState(null)
   const [customerInfo, setCustomerInfo] = useState(null)
   const [customerInfoLoading, setCustomerInfoLoading] = useState(false)
   const [saveLoading, setSaveLoading] = useState(false)
@@ -193,7 +194,10 @@ export default function CustomerInfoView() {
           consultationHistoryLoading={consultationHistoryLoading}
           consultationHistory={consultationHistory}
           chatRoomId={chatRoomId}
-          onDetailClick={() => setCounselDetailOpen(true)}
+          onDetailClick={callId => {
+            setSelectedCallId(callId)
+            setCounselDetailOpen(true)
+          }}
         />
       ) : (
         <NonWebChatSection
@@ -211,9 +215,13 @@ export default function CustomerInfoView() {
 
       <CounselDetailDialog
         open={counselDetailOpen}
-        onClose={() => setCounselDetailOpen(false)}
+        onClose={() => {
+          setCounselDetailOpen(false)
+          setSelectedCallId(null)
+        }}
         roomDetail={roomDetail}
         chatRoomId={chatRoomId}
+        callId={selectedCallId}
       />
       <AlertTwc
         title={alertMessage?.title}

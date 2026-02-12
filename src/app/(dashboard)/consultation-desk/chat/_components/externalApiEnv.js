@@ -1,5 +1,5 @@
-import { getCustomerInfoDirect, getConsultHistoryDirect } from '@/api/externalApiDirect'
-import { getCustomerInfo, getConsultHistory } from '@/api/externalApi'
+import { getCustomerInfoDirect, getConsultHistoryDirect, getSttinfoselectDirect } from '@/api/externalApiDirect'
+import { getCustomerInfo, getConsultHistory, getSttinfoselect } from '@/api/externalApi'
 
 /**
  * 상담데스크 외부 API 클라이언트 선택
@@ -33,4 +33,16 @@ export async function getConsultHistoryForChat(custId) {
     return getConsultHistory(custId)
   }
   return getConsultHistoryDirect(custId)
+}
+
+/**
+ * 환경에 따라 STT 상담 상세 API 호출 (음성 텍스트 변환 내역)
+ * @param {string} callId - STT 상담 ID (CALL_ID)
+ * @returns {Promise} { data: Array } STT 상담 상세
+ */
+export async function getSttinfoselectForChat(callId) {
+  if (EXTERNAL_API_ENV === 'local') {
+    return getSttinfoselect(callId)
+  }
+  return getSttinfoselectDirect(callId)
 }

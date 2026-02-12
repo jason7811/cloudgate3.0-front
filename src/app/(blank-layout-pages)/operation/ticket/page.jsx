@@ -5,7 +5,7 @@ import { Suspense, useEffect, useState } from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import CustomTextField from '@core/components/mui/TextField'
-import { getSttinfoselectForChat } from '@/app/(dashboard)/consultation-desk/chat/_components/externalApiEnv'
+import { getSttinfoselect } from '@/api/himart/offlineApi'
 import Chip from '@mui/material/Chip'
 
 /**
@@ -83,7 +83,7 @@ function TicketContent() {
     if (view !== VIEW.VOICE_TEXT || !callId) return
     let cancelled = false
     setVoiceTextLoading(true)
-    getSttinfoselectForChat(String(callId))
+    getSttinfoselect(String(callId))
       .then(res => {
         if (cancelled) return
         const data = res?.data

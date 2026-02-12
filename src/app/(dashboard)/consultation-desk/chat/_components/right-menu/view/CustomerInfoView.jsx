@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react'
 import Box from '@mui/material/Box'
 import api from '@/api/deskApi'
 import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'
-import { getConsultHistoryForChat, getCustomerInfoForChat } from '../../externalApiEnv'
 import { useRightMenuController } from '../../shared'
 import CounselDetailDialog from './dialog/CounselDetailDialog'
 import { EXTRA_INFO_API_MAP } from './customer-info/constants'
 import { NonWebChatSection, WebChatSection } from './customer-info'
+import { getCustomerInfo, getConsultHistory } from '@/api/himart/offlineApi'
 
 const INITIAL_FORM = { customerName: '', customerPhone: '', email: '', customerNote: '' }
 
@@ -35,7 +35,7 @@ export default function CustomerInfoView() {
     if (!isWebChat || !chatRoomId || !custId || !setCustomerExtraInfoSelectedForRoom) return
     setCustomerInfoLoading(true)
     setCustomerInfo(null)
-    getCustomerInfoForChat(String(custId))
+    getCustomerInfo(String(custId))
       .then(res => {
         const item = res?.data?.[0] ?? null
         setCustomerInfo(item)
@@ -58,7 +58,7 @@ export default function CustomerInfoView() {
     }
     setConsultationHistoryLoading(true)
     setConsultationHistory([])
-    getConsultHistoryForChat(String(custId))
+    getConsultHistory(String(custId))
       .then(res => {
         const list = res?.data ?? []
         const rows = (Array.isArray(list) ? list : []).map((item, idx) => {
@@ -137,7 +137,7 @@ export default function CustomerInfoView() {
       })
       .catch(() => setTicketList([]))
       .finally(() => setTicketListLoading(false))
-  }, [isWebChat, roomDetail, formData.customerPhone, formData.email])
+  }, [roomDetail])
 
   const hasFormChanges =
     formData.customerName !== initialFormData.customerName ||

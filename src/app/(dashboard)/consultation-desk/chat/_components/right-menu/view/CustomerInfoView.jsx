@@ -12,6 +12,7 @@ import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import CustomTextField from '@core/components/mui/TextField'
 import api from '@/api/deskApi'
+import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'
 import { getConsultHistoryForChat, getCustomerInfoForChat } from '../../externalApiEnv'
 import { useRightMenuController } from '../../shared'
 import CounselDetailDialog from './dialog/CounselDetailDialog'
@@ -99,13 +100,22 @@ const MOCK_TICKET_HISTORY = []
 const CustomerInfoView = () => {
   const { chatRoomId, roomDetail, customerExtraInfoSelected, setCustomerExtraInfoSelectedForRoom } =
     useRightMenuController()
+  const { showAlert, alertOpen, alertMessage, closeAlert } = useAlert()
   const [counselDetailOpen, setCounselDetailOpen] = useState(false)
   const [customerInfo, setCustomerInfo] = useState(null)
   const [customerInfoLoading, setCustomerInfoLoading] = useState(false)
   const [saveLoading, setSaveLoading] = useState(false)
   const [consultationHistory, setConsultationHistory] = useState([])
   const [consultationHistoryLoading, setConsultationHistoryLoading] = useState(false)
+  const [ticketList, setTicketList] = useState([])
+  const [ticketListLoading, setTicketListLoading] = useState(false)
   const [formData, setFormData] = useState({
+    customerName: '',
+    customerPhone: '',
+    email: '',
+    customerNote: ''
+  })
+  const [initialFormData, setInitialFormData] = useState({
     customerName: '',
     customerPhone: '',
     email: '',
@@ -165,7 +175,7 @@ const CustomerInfoView = () => {
       .finally(() => setConsultationHistoryLoading(false))
   }, [isWebChat, custId])
 
-  // * 이외 채널(웹챗 이외): 고객 정보 조회 (desk API) → 폼에 반영
+  // * 챗룸 아닌 경우: 고객 정보 조회 (customerInfo) → 폼에 반영
   useEffect(() => {
     if (isWebChat || !chatRoomId) return
     setCustomerInfoLoading(true)
@@ -175,18 +185,25 @@ const CustomerInfoView = () => {
       .then(res => {
         const d = res?.data.data
         if (d) {
-          setFormData(prev => ({
-            ...prev,
+          const next = {
             customerName: d.name ?? '',
             customerPhone: d.phoneNumber ?? '',
             email: d.email ?? '',
             customerNote: d.memo ?? ''
-          }))
+          }
+          setFormData(prev => ({ ...prev, ...next }))
+          setInitialFormData(prev => ({ ...prev, ...next }))
         }
       })
       .catch(() => {})
       .finally(() => setCustomerInfoLoading(false))
   }, [isWebChat, chatRoomId])
+
+  const hasFormChanges =
+    formData.customerName !== initialFormData.customerName ||
+    formData.customerPhone !== initialFormData.customerPhone ||
+    formData.email !== initialFormData.email ||
+    formData.customerNote !== initialFormData.customerNote
 
   // * 이외 채널(웹챗 이외): 고객 정보 수정 (putEditCustomerInfo)
   const handleSaveCustomerInfo = () => {
@@ -210,10 +227,48 @@ const CustomerInfoView = () => {
           userKey
         }
       })
-      .then(() => {})
+      .then(() => {
+        setInitialFormData(prev => ({ ...prev, ...formData }))
+        showAlert({ message: '고객 정보가 변경되었습니다.' })
+      })
       .catch(() => {})
       .finally(() => setSaveLoading(false))
   }
+
+  // * 챗룸 아닌 경우: 티켓 목록 조회 (customerByTickets) → 티켓 내역 테이블
+  useEffect(() => {
+    if (isWebChat) {
+      setTicketList([])
+      return
+    }
+    const talkBrandId = roomDetail?.brand?.id ?? roomDetail?.brandId ?? roomDetail?.brand?.brandId
+    const userKey = roomDetail?.customer?.userKey ?? ''
+    if (!talkBrandId || !userKey) {
+      setTicketList([])
+      return
+    }
+    setTicketListLoading(true)
+    api
+      .chatRoomTab()
+      .getTicketListByCustomer({
+        sendData: {
+          talkBrandId,
+          channelName: roomDetail?.moduleChannel?.channelName?.code ?? '',
+          userKey,
+          customerPhoneNumber: formData.customerPhone ?? '',
+          customerEmail: formData.customerEmail ?? formData.email ?? '',
+          page: 1,
+          size: 5
+        }
+      })
+      .then(res => {
+        const raw = res?.data?.content ?? res?.data?.data ?? res?.data ?? []
+        const list = Array.isArray(raw) ? raw : []
+        setTicketList(list)
+      })
+      .catch(() => setTicketList([]))
+      .finally(() => setTicketListLoading(false))
+  }, [isWebChat, roomDetail, formData.customerPhone, formData.email])
 
   return (
     <Box
@@ -291,6 +346,7 @@ const CustomerInfoView = () => {
         <>
           <BaseInfoItem
             label='이름'
+            readOnly={!chatRoomId}
             value='customerName'
             placeholder='이름 입력'
             displayValue={formData.customerName}
@@ -298,6 +354,7 @@ const CustomerInfoView = () => {
           />
           <BaseInfoItem
             label='전화번호'
+            readOnly={!chatRoomId}
             value='customerPhone'
             placeholder='- 없이 번호만 입력하세요.'
             displayValue={formData.customerPhone}
@@ -305,6 +362,7 @@ const CustomerInfoView = () => {
           />
           <BaseInfoItem
             label='이메일'
+            readOnly={!chatRoomId}
             value='email'
             placeholder='예) example@twc.co.kr'
             displayValue={formData.email}
@@ -329,16 +387,19 @@ const CustomerInfoView = () => {
                 rows={4}
                 value={formData.customerNote}
                 onChange={e => setFormData(prev => ({ ...prev, customerNote: e.target.value }))}
+                InputProps={{
+                  readOnly: !chatRoomId
+                }}
               />
             </div>
             <Button
               variant='contained'
               color='primary'
               sx={{ alignSelf: 'flex-end' }}
-              disabled={saveLoading}
+              disabled={saveLoading || !chatRoomId || !hasFormChanges}
               onClick={handleSaveCustomerInfo}
             >
-              {saveLoading ? '저장 중...' : '저장'}
+              저장
             </Button>
           </Box>
         </>
@@ -665,150 +726,156 @@ const CustomerInfoView = () => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {MOCK_TICKET_HISTORY.map(row => (
-                  <TableRow key={row.id}>
+                {ticketListLoading ? (
+                  <TableRow>
                     <TableCell
+                      colSpan={TICKET_HISTORY_COLUMNS.length}
                       sx={{
+                        height: 200,
+                        py: 0,
+                        px: 0,
                         borderColor: 'divider',
-                        textAlign: 'center',
-                        minWidth: 0,
-                        maxHeight: 50,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        px: 0
+                        verticalAlign: 'middle'
                       }}
                     >
                       <Box
                         sx={{
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis'
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          width: '100%',
+                          height: '100%',
+                          color: 'text.secondary'
                         }}
                       >
-                        <Box component='span' sx={{ display: 'block' }}>
-                          {row.date}
-                        </Box>
-                        <Box component='span' sx={{ display: 'block', color: 'text.secondary' }}>
-                          {row.time}
-                        </Box>
+                        티켓 내역 조회 중...
                       </Box>
-                    </TableCell>
-                    <TableCell
-                      sx={{
-                        borderColor: 'divider',
-                        textAlign: 'center',
-                        minWidth: 0,
-                        maxHeight: 50,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        px: 1
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis'
-                        }}
-                      >
-                        {row.store}
-                      </Box>
-                    </TableCell>
-                    <TableCell
-                      sx={{
-                        borderColor: 'divider',
-                        textAlign: 'center',
-                        minWidth: 0,
-                        maxHeight: 50,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        px: 1
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis'
-                        }}
-                      >
-                        {row.agent}
-                      </Box>
-                    </TableCell>
-                    <TableCell
-                      sx={{
-                        borderColor: 'divider',
-                        textAlign: 'center',
-                        minWidth: 0,
-                        maxHeight: 50,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        px: 1
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis'
-                        }}
-                      >
-                        {row.title}
-                      </Box>
-                    </TableCell>
-                    <TableCell
-                      sx={{
-                        borderColor: 'divider',
-                        textAlign: 'center',
-                        minWidth: 0,
-                        maxHeight: 50,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        px: 1
-                      }}
-                    >
-                      <Box
-                        component='span'
-                        sx={{
-                          display: 'block',
-                          minWidth: 0,
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap'
-                        }}
-                      >
-                        {row.channel}
-                      </Box>
-                    </TableCell>
-                    <TableCell
-                      sx={{
-                        borderColor: 'divider',
-                        textAlign: 'center',
-                        px: 1,
-                        maxHeight: 50,
-                        overflow: 'hidden'
-                      }}
-                    >
-                      <Chip
-                        size='small'
-                        variant='outlined'
-                        color='primary'
-                        clickable
-                        onClick={() => setCounselDetailOpen(true)}
-                        sx={{ maxWidth: 44, cursor: 'pointer' }}
-                        label='보기'
-                      />
                     </TableCell>
                   </TableRow>
-                ))}
+                ) : ticketList.length === 0 || !chatRoomId ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={TICKET_HISTORY_COLUMNS.length}
+                      sx={{
+                        height: 308,
+                        py: 0,
+                        px: 0,
+                        borderColor: 'divider',
+                        verticalAlign: 'middle'
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          width: '100%',
+                          height: '100%',
+                          gap: '10px'
+                        }}
+                      >
+                        <i className='tabler-mood-empty' style={{ fontSize: 24 }} />
+                        <Typography variant='body2' color='text.secondary'>
+                          티켓 내역이 없습니다.
+                        </Typography>
+                      </Box>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  ticketList.map(row => (
+                    <TableRow key={row.id}>
+                      <TableCell
+                        sx={{
+                          borderColor: 'divider',
+                          textAlign: 'center',
+                          minWidth: 0,
+                          maxHeight: 50,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          px: 1
+                        }}
+                      >
+                        {row.dispId ?? '-'}
+                      </TableCell>
+                      <TableCell
+                        sx={{
+                          borderColor: 'divider',
+                          textAlign: 'center',
+                          minWidth: 0,
+                          maxHeight: 50,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          px: 1
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis'
+                          }}
+                        >
+                          {row.subject ?? '-'}
+                        </Box>
+                      </TableCell>
+                      <TableCell
+                        sx={{
+                          borderColor: 'divider',
+                          textAlign: 'center',
+                          minWidth: 0,
+                          maxHeight: 50,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          px: 1
+                        }}
+                      >
+                        {row.status ?? '-'}
+                      </TableCell>
+                      <TableCell
+                        sx={{
+                          borderColor: 'divider',
+                          textAlign: 'center',
+                          minWidth: 0,
+                          maxHeight: 50,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          px: 1
+                        }}
+                      >
+                        {row.ticketIncomingChannel ?? '-'}
+                      </TableCell>
+                      <TableCell
+                        sx={{
+                          borderColor: 'divider',
+                          textAlign: 'center',
+                          minWidth: 0,
+                          maxHeight: 50,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          px: 1
+                        }}
+                      >
+                        {row.createDate ?? '-'}
+                      </TableCell>
+                      <TableCell
+                        sx={{
+                          borderColor: 'divider',
+                          textAlign: 'center',
+                          minWidth: 0,
+                          maxHeight: 50,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          px: 1
+                        }}
+                      >
+                        {row.agentName ?? '-'}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
               </TableBody>
             </Table>
           </TableContainer>
@@ -819,6 +886,12 @@ const CustomerInfoView = () => {
         onClose={() => setCounselDetailOpen(false)}
         roomDetail={roomDetail}
         chatRoomId={chatRoomId}
+      />
+      <AlertTwc
+        title={alertMessage?.title}
+        message={alertMessage?.message}
+        isOpen={alertOpen}
+        callbackAlertEvent={closeAlert}
       />
     </Box>
   )

@@ -12,7 +12,7 @@ import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import CustomTextField from '@core/components/mui/TextField'
 import { useRightMenuController } from '../../shared'
-import CounselDetailDialog from './CounselDetailDialog'
+import CounselDetailDialog from './dialog/CounselDetailDialog'
 import BaseInfoItem from '../ui/BaseInfoItem'
 
 const EXTRA_INFO_CHIPS = [

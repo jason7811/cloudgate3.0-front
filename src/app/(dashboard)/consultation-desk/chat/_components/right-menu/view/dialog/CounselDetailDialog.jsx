@@ -4,7 +4,7 @@ import DialogContent from '@mui/material/DialogContent'
 import CustomTextField from '@core/components/mui/TextField'
 import Button from '@mui/material/Button'
 import DialogActions from '@mui/material/DialogActions'
-import { getOperationTicketUrl } from '../../shared/utils'
+import { getOperationTicketUrl } from '../../../shared/utils'
 
 const CounselDetailDialog = ({ open, onClose, roomDetail = null, chatRoomId = null }) => {
   const handleOpenVoiceTextHistory = () => {

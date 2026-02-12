@@ -149,7 +149,6 @@ const ProductItem = ({ product, checked, onChange }) => {
           onChange()
         }}
         color='primary'
-        size='small'
       />
       <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 3, flex: 1 }}>
         <Box
@@ -293,7 +292,6 @@ const ProductSearchView = () => {
   const [sortBy, setSortBy] = useState('popular')
   const [sortAnchor, setSortAnchor] = useState(null)
   const [filterChecks, setFilterChecks] = useState([])
-  const [priceRange, setPriceRange] = useState([40, 250])
   const [category1, setCategory1] = useState()
   const [category2, setCategory2] = useState()
   const [category3, setCategory3] = useState()
@@ -462,20 +460,22 @@ const ProductSearchView = () => {
         {activeTab === 'model' && (
           <>
             <Box sx={{ px: 6, pb: 5, display: 'flex', flexDirection: 'row', gap: 2 }}>
-              <Box sx={{ width: '106px', flexShrink: 0 }}>
-                <SelectTwc
-                  value={productType}
-                  listData={{ id: 'productType', data: PRODUCT_TYPE_LIST }}
-                  callbackData={data => handleSelectChange('productType', data)}
+              <Box sx={{ display: 'flex', gap: 1, width: '100%', flex: 1, minWidth: 0 }}>
+                <Box sx={{ width: '106px', flexShrink: 0 }}>
+                  <SelectTwc
+                    value={productType}
+                    listData={{ id: 'productType', data: PRODUCT_TYPE_LIST }}
+                    callbackData={data => handleSelectChange('productType', data)}
+                  />
+                </Box>
+                <CustomTextField
+                  fullWidth
+                  placeholder='상품코드 입력'
+                  value={modelKeyword}
+                  onChange={e => setModelKeyword(e.target.value)}
+                  width='100%'
                 />
               </Box>
-              <CustomTextField
-                fullWidth
-                placeholder='상품코드 입력'
-                value={modelKeyword}
-                onChange={e => setModelKeyword(e.target.value)}
-                width='100%'
-              />
               <Button variant='contained' color='primary' sx={{ textTransform: 'none', flexShrink: 0 }}>
                 조회
               </Button>

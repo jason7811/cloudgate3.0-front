@@ -2,7 +2,7 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import CustomTextField from '@core/components/mui/TextField'
 
-const BaseInfoItem = ({ label, value, content, readOnly = false }) => {
+const BaseInfoItem = ({ label, value, content, readOnly = false, labelMaxWidth = '80px', placeholder = '-' }) => {
   return (
     <Box
       sx={{
@@ -12,10 +12,11 @@ const BaseInfoItem = ({ label, value, content, readOnly = false }) => {
         alignItems: 'center',
         gap: 3,
         py: '2px',
-        px: 6
+        px: 6,
+        width: '100%'
       }}
     >
-      <Box sx={{ width: '80px', minWidth: '80px', flexShrink: 0 }}>
+      <Box sx={{ width: labelMaxWidth, minWidth: labelMaxWidth, flexShrink: 0 }}>
         <Typography variant='InputLabel' color='text.subtitle' sx={{ whiteSpace: 'nowrap' }}>
           {label}
         </Typography>
@@ -26,7 +27,7 @@ const BaseInfoItem = ({ label, value, content, readOnly = false }) => {
         <CustomTextField
           fullWidth
           name={value}
-          placeholder='-'
+          placeholder={placeholder}
           sx={{ width: '100%' }}
           InputProps={{
             readOnly: readOnly

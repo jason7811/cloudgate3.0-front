@@ -12,7 +12,6 @@ import { Divider } from '@mui/material'
 import CustomTextField from '@core/components/mui/TextField'
 import {
   AuthCard,
-  AuthLink,
   AuthCardContent,
   AuthForm,
   AuthFormFields,

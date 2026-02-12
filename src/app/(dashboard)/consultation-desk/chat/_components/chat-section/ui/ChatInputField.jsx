@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import Card from '@mui/material/Card'
 import Box from '@mui/material/Box'
 import TextField from '@mui/material/TextField'
@@ -9,7 +9,9 @@ import Popover from '@mui/material/Popover'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
 import { useCounselHoldToggle } from '../../shared'
 import Tooltip from '@mui/material/Tooltip'
-import { FileSendDialog } from './FileSendDialog'
+import { FileSendDialog } from '../components/FileSendDialog'
+import TransferCounselDialog from '../components/TransferCounselDialog'
+import api from '@/api/deskApi'
 
 const SPRITE_IMAGE_URL = '/images/illustrations/img_sprite01.png'
 
@@ -17,14 +19,30 @@ const SPRITE_IMAGE_URL = '/images/illustrations/img_sprite01.png'
 const KAKAO_TALK_CHANNELS = ['KAKAO_TALK', 'KAKAO_COUNSEL', 'KAKAO']
 
 /** 보류중 상태일 때는 재개(play), 아니면 보류(pause) 아이콘/동작 */
-const ChatInputField = ({ chatRoomId, brandId, channelName = '', status = '', onHoldSuccess }) => {
+const ChatInputField = ({
+  chatRoomId,
+  brandId,
+  channelName = '',
+  status = '',
+  agentId,
+  onTransferSuccess,
+  onHoldSuccess,
+  onSendFailed,
+  templateMessage = null,
+  onTemplateMessageApplied
+}) => {
   const [message, setMessage] = useState('')
+  const [sending, setSending] = useState(false)
+  const sendingRef = useRef(false)
+  const lastTemplateTimestampRef = useRef(0)
   const isHold = status === 'HOLD'
   const { openPauseAlert, openResumeAlert, handleConfirm, alertOpen, alertMessage, closeAlert } = useCounselHoldToggle({
     chatRoomId,
     onSuccess: () => onHoldSuccess?.(chatRoomId)
   })
   const [isFileSendDialogOpen, setIsFileSendDialogOpen] = useState(false)
+  const [isTransferCounselDialogOpen, setIsTransferCounselDialogOpen] = useState(false)
+
   const handleCounselPauseClick = () => {
     openPauseAlert()
   }
@@ -36,6 +54,93 @@ const ChatInputField = ({ chatRoomId, brandId, channelName = '', status = '', on
   const handleImageSendClick = () => {
     setIsFileSendDialogOpen(true)
   }
+
+  const handleTransferCounselClick = () => {
+    setIsTransferCounselDialogOpen(true)
+  }
+
+  const handleSendMessage = async () => {
+    const trimmed = message?.trim()
+    if (!trimmed || chatRoomId == null || agentId == null) return
+    if (sendingRef.current) return
+    sendingRef.current = true
+    setSending(true)
+    try {
+      await api.chatRoomTab().postSendTextChatMessage({
+        sendData: {
+          chatRoomId: Number(chatRoomId),
+          assistanceFaqId: null,
+          agentId: Number(agentId),
+          message: trimmed,
+          url: null
+        }
+      })
+      setMessage('')
+    } catch (err) {
+      console.error('텍스트 메시지 전송 실패:', err)
+      onSendFailed?.(trimmed)
+    } finally {
+      sendingRef.current = false
+      setSending(false)
+    }
+  }
+
+  const handleKeyDown = e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      if (e.repeat) return
+      handleSendMessage()
+    }
+  }
+
+  // 템플릿 메시지 처리
+  useEffect(() => {
+    if (!templateMessage || !templateMessage.text) return
+
+    // 같은 템플릿 메시지가 중복 처리되지 않도록 timestamp 체크
+    if (templateMessage.timestamp <= lastTemplateTimestampRef.current) return
+    lastTemplateTimestampRef.current = templateMessage.timestamp
+
+    if (templateMessage.action === 'set') {
+      // 수정 후 보내기: 인풋창에 텍스트 설정
+      setMessage(templateMessage.text)
+      onTemplateMessageApplied?.()
+    } else if (templateMessage.action === 'send') {
+      // 즉시 보내기: 메시지 전송
+      const sendTemplateMessage = async () => {
+        const trimmed = templateMessage.text?.trim()
+        if (!trimmed || chatRoomId == null || agentId == null) {
+          onTemplateMessageApplied?.()
+          return
+        }
+        if (sendingRef.current) {
+          onTemplateMessageApplied?.()
+          return
+        }
+        sendingRef.current = true
+        setSending(true)
+        try {
+          await api.chatRoomTab().postSendTextChatMessage({
+            sendData: {
+              chatRoomId: Number(chatRoomId),
+              assistanceFaqId: null,
+              agentId: Number(agentId),
+              message: trimmed,
+              url: null
+            }
+          })
+        } catch (err) {
+          console.error('템플릿 메시지 전송 실패:', err)
+          onSendFailed?.(trimmed)
+        } finally {
+          sendingRef.current = false
+          setSending(false)
+          onTemplateMessageApplied?.()
+        }
+      }
+      sendTemplateMessage()
+    }
+  }, [templateMessage, chatRoomId, agentId, onTemplateMessageApplied, onSendFailed])
 
   return (
     <Card
@@ -57,6 +162,7 @@ const ChatInputField = ({ chatRoomId, brandId, channelName = '', status = '', on
         placeholder='메시지를 입력해주세요.'
         value={message}
         onChange={e => setMessage(e.target.value)}
+        onKeyDown={handleKeyDown}
         variant='standard'
         InputProps={{
           disableUnderline: true
@@ -155,32 +261,36 @@ const ChatInputField = ({ chatRoomId, brandId, channelName = '', status = '', on
             <i className='tabler-file-ai' style={{ fontSize: '20px' }} />
           </IconButton>{' '}
           <Divider orientation='vertical' flexItem sx={{ height: '24px', mx: '4px' }} />
-          <IconButton
-            size='small'
-            sx={{
-              color: 'text.secondary',
-              padding: '1px',
-              '&:hover': {
-                backgroundColor: 'action.hover'
-              }
-            }}
-            onClick={isHold ? handleResumeCounselClick : handleCounselPauseClick}
-            title={isHold ? '상담 재개' : '상담 보류'}
-          >
-            <i className={isHold ? 'tabler-player-play' : 'tabler-player-pause'} style={{ fontSize: '20px' }} />
-          </IconButton>
-          <IconButton
-            size='small'
-            sx={{
-              color: 'text.secondary',
-              padding: '1px',
-              '&:hover': {
-                backgroundColor: 'action.hover'
-              }
-            }}
-          >
-            <i className='tabler-arrow-autofit-right' style={{ fontSize: '20px' }} />
-          </IconButton>
+          <Tooltip title={isHold ? '상담 재개' : '상담 보류'} arrow>
+            <IconButton
+              size='small'
+              sx={{
+                color: 'text.secondary',
+                padding: '1px',
+                '&:hover': {
+                  backgroundColor: 'action.hover'
+                }
+              }}
+              onClick={isHold ? handleResumeCounselClick : handleCounselPauseClick}
+            >
+              <i className={isHold ? 'tabler-player-play' : 'tabler-player-pause'} style={{ fontSize: '20px' }} />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title='상담 이관' arrow>
+            <IconButton
+              size='small'
+              sx={{
+                color: 'text.secondary',
+                padding: '1px',
+                '&:hover': {
+                  backgroundColor: 'action.hover'
+                }
+              }}
+              onClick={handleTransferCounselClick}
+            >
+              <i className='tabler-arrow-autofit-right' style={{ fontSize: '20px' }} />
+            </IconButton>
+          </Tooltip>
         </Box>
 
         {/* 오른쪽 아이콘 그룹 */}
@@ -189,6 +299,8 @@ const ChatInputField = ({ chatRoomId, brandId, channelName = '', status = '', on
           <Button
             variant='contained'
             color='primary'
+            disabled={sending || !message?.trim()}
+            onClick={handleSendMessage}
             sx={{
               '&:hover': {
                 backgroundColor: 'primary.dark',
@@ -196,7 +308,7 @@ const ChatInputField = ({ chatRoomId, brandId, channelName = '', status = '', on
               }
             }}
           >
-            전송
+            {sending ? '전송 중...' : '전송'}
           </Button>
         </Box>
       </Box>
@@ -215,6 +327,15 @@ const ChatInputField = ({ chatRoomId, brandId, channelName = '', status = '', on
         onClose={() => setIsFileSendDialogOpen(false)}
         brandId={brandId}
         chatRoomId={chatRoomId}
+        channelName={channelName}
+      />
+      <TransferCounselDialog
+        isOpen={isTransferCounselDialogOpen}
+        onClose={() => setIsTransferCounselDialogOpen(false)}
+        brandId={brandId}
+        chatRoomId={chatRoomId}
+        agentId={agentId}
+        onTransferSuccess={onTransferSuccess}
       />
     </Card>
   )

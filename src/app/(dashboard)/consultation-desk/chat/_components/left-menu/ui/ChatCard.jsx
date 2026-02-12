@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useSelector } from 'react-redux'
 import { Box, useTheme } from '@mui/material'
 import Typography from '@mui/material/Typography'
 import Avatar from '@core/components/mui/Avatar'
@@ -8,11 +9,19 @@ import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import Tooltip from '@mui/material/Tooltip'
 import dateFormatters from '@/utils/formatters/dateFormatter'
-import { useCounselEnd, useCounselHoldToggle, getChannelIcon, toDisplayMessage, getRatingAlert } from '../../shared'
+import {
+  useCounselEnd,
+  useCounselHoldToggle,
+  getChannelIcon,
+  getDisplayMessageSegments,
+  getPreviewMediaType,
+  getRatingAlert
+} from '../../shared'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
 
 const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }) => {
   const theme = useTheme()
+  const currentAgentId = useSelector(state => state.userInfo?.info?.agentId)
   const [anchorEl, setAnchorEl] = useState(null)
   const open = Boolean(anchorEl)
   const chatRoomId = data?.id ?? data?.chatRoomId ?? null
@@ -40,19 +49,42 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
   const userName = cardData.customerName || cardData.userName || '고객'
   const category = cardData.categoryName || cardData.category || ''
   const rawMessage = cardData.previewText || cardData.message || '메시지가 없습니다.'
-  const message = toDisplayMessage(rawMessage)
-  const consultant = cardData.agentName || cardData.consultant || ''
+  const previewMedia = getPreviewMediaType(rawMessage, cardData.lastMessageType)
+  const messageSegments = getDisplayMessageSegments(rawMessage)
   const timestamp = cardData.lastMessageTime || cardData.requestTime || cardData.timestamp || ''
   const status = cardData.statusLabel || cardData.status || '대기중'
+
+  const currentId = currentAgentId != null ? String(currentAgentId) : null
+  const hasTransferAgents = cardData.beforeAgent || cardData.afterAgent
+  const isTransferType = (status === '이관' || status === '후처리') && hasTransferAgents
+  const isTakeOverReceived = isTransferType && currentId && String(cardData.takeOverToAgentId) === currentId
+  const isTakeOverSent = isTransferType && currentId && String(cardData.takeOverFromAgentId) === currentId
+
+  const consultantLabel = isTakeOverReceived ? '(From)' : isTakeOverSent ? '(To)' : '(상담사)'
+  const consultant =
+    (isTakeOverReceived && (cardData.beforeAgent?.name ?? cardData.takeOverFromName)) ||
+    (isTakeOverSent && (cardData.afterAgent?.name ?? cardData.takeOverToName)) ||
+    cardData.agentName ||
+    cardData.consultant ||
+    ''
+
   const hasNotification = cardData.hasNewMessage || cardData.hasNotification || false
   const { hasAlert, alertColor } = getRatingAlert(cardData.ratingAverage)
   const avatarUrl = cardData.avatarUrl
   const avatarText = brandName?.charAt(0)
   const channelIcon = getChannelIcon(cardData.channelName)
 
-  // 상태값에 따른 Chip 스타일 설정
+  // 상태값에 따른 Chip 스타일 설정 (할당 / 대기중 분리)
   const getStatusChipStyle = statusLabel => {
     const statusMap = {
+      할당: {
+        backgroundColor: 'secondary.main',
+        color: 'common.white'
+      },
+      대기중: {
+        backgroundColor: 'text.lighterOpacity',
+        color: 'text.secondary'
+      },
       상담중: {
         backgroundColor: 'primary.main',
         color: 'common.white'
@@ -72,10 +104,6 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
       이관: {
         backgroundColor: 'primary.lightOpacity',
         color: 'primary.main'
-      },
-      대기중: {
-        backgroundColor: 'text.lighterOpacity',
-        color: 'text.secondary'
       }
     }
     return (
@@ -86,8 +114,7 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
     )
   }
 
-  // 상태에 따라 표시 (할당은 대기중으로 표시, 상담중, 보류중, 후처리, 완료, 이관, 대기중)
-  const displayStatus = status === '할당' ? '대기중' : status
+  const displayStatus = status
   const displayStatusChipStyle = getStatusChipStyle(displayStatus)
 
   // 메뉴 열기/닫기 핸들러
@@ -323,25 +350,55 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
                   </Box>
                 </Box>
 
-                {/* 세 번째 줄: 메시지 미리보기 */}
+                {/* 세 번째 줄: 메시지 미리보기 (이미지/동영상이면 아이콘+라벨) */}
                 <Typography
                   variant='body2'
                   color='text.primary'
                   sx={{
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap'
+                    whiteSpace: 'nowrap',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.5
                   }}
                 >
-                  {message}
+                  {previewMedia?.type === 'image' && (
+                    <>
+                      <i className='tabler-photo' style={{ fontSize: 14, flexShrink: 0 }} />
+                      <span>이미지</span>
+                    </>
+                  )}
+                  {previewMedia?.type === 'video' && (
+                    <>
+                      <i className='tabler-video' style={{ fontSize: 14, flexShrink: 0 }} />
+                      <span>동영상</span>
+                    </>
+                  )}
+                  {!previewMedia &&
+                    messageSegments.map((seg, i) =>
+                      seg.bold ? (
+                        <Typography
+                          component='span'
+                          key={i}
+                          variant='body2'
+                          color='text.primary'
+                          sx={{ fontWeight: 700 }}
+                        >
+                          {seg.text}
+                        </Typography>
+                      ) : (
+                        seg.text
+                      )
+                    )}
                 </Typography>
               </Box>
 
-              {/* 네 번째 줄: 상담원 및 타임스탬프 */}
+              {/* 네 번째 줄: 상담원 및 타임스탬프 (이관: 받은 건 fromName, 보낸 건 toName) */}
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                 {consultant && (
                   <Typography variant='mini' color='text.subtitle'>
-                    (상담사)
+                    {consultantLabel}
                     <Typography component='span' variant='mini' color='text.primary' sx={{ ml: '4px' }}>
                       {consultant}
                     </Typography>

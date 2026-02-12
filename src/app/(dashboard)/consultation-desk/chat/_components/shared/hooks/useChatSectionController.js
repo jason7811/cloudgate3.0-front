@@ -1,66 +1,56 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import api from '@/api/deskApi'
+import { addChatMessages } from '@/store/chatSlice'
+import { getListFromRes, getDetailFromRes, getBanWordsFromRes } from '../utils/apiResponseUtils'
 
 const MESSAGE_LIST_PARAMS = { page: 1, size: 100, ascending: false }
 
-const getListFromRes = res => {
-  const raw = res?.data
-  const list = raw?.data ?? raw?.content ?? raw ?? []
-  return Array.isArray(list) ? list : []
-}
-
-const getDetailFromRes = res => {
-  const raw = res?.data
-  return raw?.data ?? raw ?? null
-}
-
-const getBanWordsFromRes = res => {
-  const raw = res?.data
-  const list = raw?.data ?? raw?.banWords ?? raw?.content ?? (Array.isArray(raw) ? raw : [])
-  const arr = Array.isArray(list) ? list.map(w => (typeof w === 'string' ? w : (w?.word ?? w?.name ?? String(w)))) : []
-  return arr
-}
-
 /**
- * ChatSection의 동시 상태 처리(메시지/상세/금칙어 fetch, abort, optimistic ACTIVE, hold 이벤트 refresh, resize observer)를 shared로 이동.
+ * ChatSection의 상태 처리(메시지/상세/금칙어 fetch, abort, 낙관적 ACTIVE, 보류 이벤트 refresh, resize)를 공유.
  */
 export function useChatSectionController({
   chatRoomId,
   optimisticChatStartRoomId,
   holdToggleEvent,
-  onOptimisticChatStartApplied
+  onOptimisticChatStartApplied,
+  roomDetailRefreshTrigger
 }) {
+  const dispatch = useDispatch()
+  const reduxCurrentChat = useSelector(state => state.chat?.currentChat)
+
+  // — State: UI —
   const containerRef = useRef(null)
   const [containerWidth, setContainerWidth] = useState(0)
 
+  // — State: 메시지 (API 로드용, Redux와 병합해 표시) —
   const [messages, setMessages] = useState([])
   const [messagesLoading, setMessagesLoading] = useState(false)
   const [messagesError, setMessagesError] = useState(null)
 
+  // — State: 방 상세·금칙어 —
   const [roomDetail, setRoomDetail] = useState(null)
   const [banWords, setBanWords] = useState([])
 
-  // Navbar에서 상담 수락 직후: 서버가 아직 WAITING을 줄 수 있어서, 이 방은 "낙관적으로 ACTIVE"로 간주
+  // — Derived: 낙관적 수락·유효 상태·채널명 —
   const isOptimisticRoom = useMemo(() => {
     if (optimisticChatStartRoomId == null || chatRoomId == null) return false
     return String(chatRoomId) === String(optimisticChatStartRoomId)
   }, [chatRoomId, optimisticChatStartRoomId])
 
-  // ChatInputField/Navbar에 넘길 상태. 낙관 수락 중이면 ACTIVE, 아니면 roomDetail 기준
   const effectiveStatus = useMemo(() => {
     if (!chatRoomId) return ''
     if (isOptimisticRoom) return 'ACTIVE'
     return roomDetail?.status ?? ''
   }, [chatRoomId, isOptimisticRoom, roomDetail?.status])
 
-  // 채널명 (이모지 버튼 활성화 등에 사용)
   const effectiveChannelName = useMemo(() => {
     return roomDetail?.moduleChannel?.channelName?.code ?? roomDetail?.moduleChannel?.channelName ?? ''
   }, [roomDetail])
 
-  // 상세 재조회 (보류/재개 성공 후 Navbar 반영용). applyOptimistic: true면 낙관 방일 때 status를 ACTIVE로 덮어씀
+  // — API: 상세 재조회 (보류/재개 후 Navbar 반영용) —
   const refreshRoomDetail = useCallback(
     async ({ applyOptimistic = false } = {}) => {
       if (!chatRoomId) return null
@@ -76,8 +66,7 @@ export function useChatSectionController({
     [chatRoomId, isOptimisticRoom]
   )
 
-  // chatRoomId 변경 시: 메시지 리스트 조회 API 호출
-  // AbortController: 방을 빠르게 바꿀 때 이전 요청 응답이 늦게 오는 경우에, 그걸로 state 덮어쓰지 않도록 이전 요청 무시하는 컨트롤러
+  // — Effect: chatRoomId 변경 시 메시지 목록 —
   useEffect(() => {
     if (!chatRoomId) {
       setMessages([])
@@ -93,7 +82,9 @@ export function useChatSectionController({
       .getMessageList({ chatRoomId, sendData: MESSAGE_LIST_PARAMS })
       .then(res => {
         if (controller.signal.aborted) return
-        setMessages(getListFromRes(res))
+        const list = getListFromRes(res, true)
+        setMessages(list)
+        dispatch(addChatMessages({ chatRoomId, messages: list }))
       })
       .catch(err => {
         if (controller.signal.aborted) return
@@ -104,9 +95,9 @@ export function useChatSectionController({
         if (!controller.signal.aborted) setMessagesLoading(false)
       })
     return () => controller.abort()
-  }, [chatRoomId])
+  }, [chatRoomId, dispatch])
 
-  // chatRoomId 변경 시: 금칙어 리스트 조회 API 호출
+  // — Effect: chatRoomId 변경 시 금칙어 —
   useEffect(() => {
     if (!chatRoomId) {
       setBanWords([])
@@ -126,8 +117,7 @@ export function useChatSectionController({
     return () => controller.abort()
   }, [chatRoomId])
 
-  // chatRoomId 변경 시: 채팅방 상세 데이터 조회 API 호출 (+ optimistic ACTIVE 반영/플래그 해제)
-  // 채팅방 상단바에 들어갈 정보 세팅을 위한 상세 데이터 조회
+  // — Effect: chatRoomId 변경 시 방 상세 초기 조회 —
   useEffect(() => {
     if (!chatRoomId) {
       setRoomDetail(null)
@@ -154,12 +144,30 @@ export function useChatSectionController({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatRoomId])
 
-  // 보류/재개 토글 이벤트: 왼쪽 카드(ChatCard)에서 보류/재개한 경우.
-  // ChatSection은 API를 안 부르므로 holdToggleEvent 구독해서 현재 방이면 상세 API 호출 → ChatNavbar에 반영
+  // — Effect: pick 직후 상세 1회 재조회 (roomDetailRefreshTrigger) —
+  useEffect(() => {
+    if (!chatRoomId || !roomDetailRefreshTrigger) return
+    const controller = new AbortController()
+    api
+      .chatRoomTab()
+      .getChatRoomDetail({ chatRoomId, sendData: {} })
+      .then(res => {
+        if (controller.signal.aborted) return
+        const detail = getDetailFromRes(res)
+        setRoomDetail(detail ? { ...detail, status: 'ACTIVE' } : detail)
+        onOptimisticChatStartApplied?.()
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setRoomDetail(null)
+      })
+    return () => controller.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomDetailRefreshTrigger])
+
+  // — Effect: 왼쪽 카드에서 보류/재개 시 현재 방이면 상세 재조회 —
   useEffect(() => {
     const toggledId = holdToggleEvent?.id
-    if (!chatRoomId || !toggledId) return
-    if (String(toggledId) !== String(chatRoomId)) return
+    if (!chatRoomId || !toggledId || String(toggledId) !== String(chatRoomId)) return
     const controller = new AbortController()
     api
       .chatRoomTab()
@@ -173,8 +181,7 @@ export function useChatSectionController({
     return () => controller.abort()
   }, [holdToggleEvent?.seq, chatRoomId])
 
-  // 채팅 영역 가로 사이즈 추적용
-  // ChatNavbar에 노출되는 버튼 개수 변경 위함
+  // — Effect: 채팅 영역 가로 사이즈 (Navbar 버튼 개수용) —
   useEffect(() => {
     const updateWidth = () => {
       if (containerRef.current) setContainerWidth(containerRef.current.offsetWidth)
@@ -185,8 +192,7 @@ export function useChatSectionController({
     return () => resizeObserver.disconnect()
   }, [])
 
-  // 입력창(ChatInputField)에서 보류/재개 버튼으로 API 성공했을 때만 호출.
-  // 여기서는 직접 API 치니까 성공 직후 상세 재조회 → ChatNavbar 반영 (왼쪽 카드에서 할 때는 위 holdToggleEvent effect가 담당)
+  // — Handler: 입력창에서 보류/재개 API 성공 후 상세 재조회 —
   const handleHoldSuccess = useCallback(async () => {
     try {
       await refreshRoomDetail()
@@ -195,21 +201,26 @@ export function useChatSectionController({
     }
   }, [refreshRoomDetail])
 
+  // — 표시용 메시지: 현재 방이 Redux와 일치하면 Redux(소켓 반영), 아니면 로컬
+  const displayMessages = useMemo(() => {
+    if (reduxCurrentChat?.chatRoomId != null && String(reduxCurrentChat.chatRoomId) === String(chatRoomId)) {
+      return reduxCurrentChat.chat ?? []
+    }
+    return messages
+  }, [chatRoomId, reduxCurrentChat?.chatRoomId, reduxCurrentChat?.chat, messages])
+
+  // — Return —
   return {
     containerRef,
     containerWidth,
-
-    messages,
+    messages: displayMessages,
     messagesLoading,
     messagesError,
-
     roomDetail,
     setRoomDetail,
     banWords,
-
     effectiveChannelName,
     effectiveStatus,
-
     refreshRoomDetail,
     handleHoldSuccess
   }

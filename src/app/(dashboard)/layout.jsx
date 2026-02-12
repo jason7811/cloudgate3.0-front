@@ -56,7 +56,7 @@ const Layout = props => {
           <i className='tabler-arrow-up' />
         </Button>
       </ScrollToTop>
-      {/* URL에 ?debug=breakpoint 있을 때만 창 크기·breakpoint 표시 (전체 대시보드 페이지 공통) */}
+      {/* 창 크기·breakpoint 표시 (전체 대시보드 페이지 공통) */}
       <Suspense fallback={null}>
         <BreakpointDebugTrigger />
       </Suspense>

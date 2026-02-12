@@ -2,7 +2,15 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import CustomTextField from '@core/components/mui/TextField'
 
-const BaseInfoItem = ({ label, value, content, readOnly = false, labelMaxWidth = '80px', placeholder = '-' }) => {
+const BaseInfoItem = ({
+  label,
+  value,
+  content,
+  readOnly = false,
+  labelMaxWidth = '80px',
+  placeholder = '-',
+  displayValue
+}) => {
   return (
     <Box
       sx={{
@@ -27,6 +35,7 @@ const BaseInfoItem = ({ label, value, content, readOnly = false, labelMaxWidth =
         <CustomTextField
           fullWidth
           name={value}
+          value={displayValue != null ? String(displayValue) : ''}
           placeholder={placeholder}
           sx={{ width: '100%' }}
           InputProps={{

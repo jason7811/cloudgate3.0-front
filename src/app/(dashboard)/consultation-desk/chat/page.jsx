@@ -13,8 +13,7 @@ import api from '@/api/deskApi'
 import {
   RightMenuControllerProvider,
   useChatEvents,
-  useRightMenuController,
-  RIGHT_MENU_VIEW
+  useRightMenuController
 } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
 import { useBrandSocketHandler } from '@/app/(dashboard)/consultation-desk/chat/_components/shared/hooks/useBrandSocketHandler'
 import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'
@@ -26,9 +25,12 @@ function ChatSectionWithRightMenuController({ chatRoomId, ...rest }) {
   const { openView, selectedView } = useRightMenuController()
 
   const handleRightMenuItemClick = useCallback(
-    view => {
+    (view, payload) => {
       if (!view) return
-      openView?.(view, { chatRoomId })
+      const data = payload ?? { chatRoomId }
+      openView?.(view, data)
+      console.log('[RightMenu] 선택 메뉴: ', { selectedMenu: view })
+      console.log('[RightMenu] data: ', data)
     },
     [openView, chatRoomId]
   )

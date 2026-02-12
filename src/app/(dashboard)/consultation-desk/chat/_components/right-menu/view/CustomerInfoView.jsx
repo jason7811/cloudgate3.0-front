@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
@@ -11,9 +11,19 @@ import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import CustomTextField from '@core/components/mui/TextField'
+import { getCustomerInfoForChat } from '../../externalApiEnv'
 import { useRightMenuController } from '../../shared'
 import CounselDetailDialog from './dialog/CounselDetailDialog'
 import BaseInfoItem from '../ui/BaseInfoItem'
+
+/** API 부가정보 필드 → EXTRA_INFO_CHIPS key 매핑 (Y이면 해당 칩 selected) */
+const EXTRA_INFO_API_MAP = [
+  { apiKey: 'MKTG_AGRMT_YN', chipKey: 'MARKETING_AGREE' },
+  { apiKey: 'SMS_AGRMT_YN', chipKey: 'SMS' },
+  { apiKey: 'APP_AGRMT_YN', chipKey: 'MARKETING_APP_AGREE' },
+  { apiKey: 'ON_MEMB_YN', chipKey: 'ONLINE_STAFF' },
+  { apiKey: 'HUSR_YN', chipKey: 'EMPLOYEE' }
+]
 
 const EXTRA_INFO_CHIPS = [
   { key: 'MARKETING_AGREE', label: '마케팅 동의' },
@@ -75,8 +85,33 @@ const MOCK_CONSULTATION_HISTORY = [
 ]
 
 const CustomerInfoView = () => {
-  const { chatRoomId, roomDetail, customerExtraInfoSelected, toggleCustomerExtraInfoChip } = useRightMenuController()
+  const { chatRoomId, roomDetail, customerExtraInfoSelected, setCustomerExtraInfoSelectedForRoom } =
+    useRightMenuController()
   const [counselDetailOpen, setCounselDetailOpen] = useState(false)
+  const [customerInfo, setCustomerInfo] = useState(null)
+  const [customerInfoLoading, setCustomerInfoLoading] = useState(false)
+
+  const custId = roomDetail?.customer?.id ?? null
+
+  // * 고객 정보 조회 API (하이마트 외부 api 호출)
+  useEffect(() => {
+    if (!chatRoomId || !custId || !setCustomerExtraInfoSelectedForRoom) return
+    setCustomerInfoLoading(true)
+    setCustomerInfo(null)
+    getCustomerInfoForChat(String(custId))
+      .then(res => {
+        const item = res?.data?.[0] ?? null
+        setCustomerInfo(item)
+        if (item) {
+          const selectedKeys = EXTRA_INFO_API_MAP.filter(
+            ({ apiKey }) => String(item[apiKey] ?? '').toUpperCase() === 'Y'
+          ).map(({ chipKey }) => chipKey)
+          setCustomerExtraInfoSelectedForRoom(chatRoomId, selectedKeys)
+        }
+      })
+      .catch(() => setCustomerInfo(null))
+      .finally(() => setCustomerInfoLoading(false))
+  }, [chatRoomId, custId, setCustomerExtraInfoSelectedForRoom])
 
   return (
     <Box
@@ -91,8 +126,18 @@ const CustomerInfoView = () => {
       }}
     >
       <Box sx={{ py: '10px', flexShrink: 0 }}>
-        <BaseInfoItem label='이름' value='customerName' readOnly={true} />
-        <BaseInfoItem label='전화번호' value='customerPhone' readOnly={true} />
+        <BaseInfoItem
+          label='고객명'
+          value='customerName'
+          readOnly
+          displayValue={customerInfoLoading ? '...' : customerInfo?.CUST_NM}
+        />
+        <BaseInfoItem
+          label='전화번호'
+          value='customerPhone'
+          readOnly
+          displayValue={customerInfoLoading ? '...' : customerInfo?.MPNO}
+        />
         <Box sx={{ py: '10px' }}>
           <BaseInfoItem
             label='부가 정보'
@@ -118,8 +163,8 @@ const CustomerInfoView = () => {
             }
           />
         </Box>
-        <BaseInfoItem label='관리 점포' value='manageStore' readOnly={true} />
-        <BaseInfoItem label='전담 직원' value='assignedAgent' readOnly={true} />
+        <BaseInfoItem label='관리 점포' value='manageStore' readOnly displayValue={customerInfo?.MG_ORG_NM} />
+        <BaseInfoItem label='전담 직원' value='assignedAgent' readOnly displayValue={customerInfo?.MG_HUSR_NM} />
       </Box>
       <Box sx={{ px: 6, pt: '10px', pb: 2, display: 'flex', flexDirection: 'column', gap: 1, flexShrink: 0 }}>
         <Typography variant='InputLabel' color='text.subtitle'>
@@ -130,6 +175,7 @@ const CustomerInfoView = () => {
           name='customerNote'
           multiline
           rows={4}
+          value={customerInfo?.CP_PROC_CNTT ?? ''}
           InputProps={{
             readOnly: true
           }}

@@ -72,9 +72,9 @@ const ChatNavbar = ({
   // 채팅방이 있을 때 오른쪽 메뉴 디폴트: 고객 정보
   useEffect(() => {
     if (selectedRightMenuView == null && onRightMenuItemClick) {
-      onRightMenuItemClick(RIGHT_MENU_VIEW.CUSTOMER_INFO)
+      onRightMenuItemClick(RIGHT_MENU_VIEW.CUSTOMER_INFO, { chatRoomId, roomDetail })
     }
-  }, [hasChatRoom, chatRoomId, selectedRightMenuView, onRightMenuItemClick])
+  }, [hasChatRoom, chatRoomId, selectedRightMenuView, onRightMenuItemClick, roomDetail])
 
   const customer = roomDetail?.customer ?? {}
   const customerName = customer.name ?? ''
@@ -136,7 +136,8 @@ const ChatNavbar = ({
   }
 
   const handleRightMenuClick = view => {
-    onRightMenuItemClick?.(view)
+    const payload = { chatRoomId, roomDetail }
+    onRightMenuItemClick?.(view, payload)
     setDropdownOpen(false)
   }
 

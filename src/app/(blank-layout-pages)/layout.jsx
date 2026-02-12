@@ -16,8 +16,7 @@ const Layout = props => {
         sx={{
           minHeight: '100svh',
           display: 'grid',
-          placeItems: 'center',
-          p: 2
+          placeItems: 'center'
         }}
       >
         {children}

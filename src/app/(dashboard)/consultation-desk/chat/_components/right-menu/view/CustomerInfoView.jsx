@@ -58,7 +58,7 @@ export default function CustomerInfoView() {
     }
     setConsultationHistoryLoading(true)
     setConsultationHistory([])
-    getConsultHistoryForChat('110047167')
+    getConsultHistoryForChat(String(custId))
       .then(res => {
         const list = res?.data ?? []
         const rows = (Array.isArray(list) ? list : []).map((item, idx) => {

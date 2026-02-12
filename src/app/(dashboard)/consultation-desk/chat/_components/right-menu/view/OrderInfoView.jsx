@@ -108,15 +108,15 @@ const getDateRangeByDays = days => {
 const OrderItem = ({ order, roomDetail, chatRoomId, showBorderBottom = true }) => {
   const handleOpenPurchaseDetail = useCallback(() => {
     const brandId = roomDetail?.brand?.id
-    const displayId = roomDetail?.displayId ?? roomDetail?.chatRoomId ?? chatRoomId
+    const callId = roomDetail?.displayId ?? roomDetail?.chatRoomId ?? chatRoomId
     const url = getOperationTicketUrl({
       brandId,
-      displayId,
+      callId,
       hideCancel: true,
       view: 'purchase'
     })
     if (url) window.open(url, '_blank', 'width=460,height=807')
-  }, [])
+  }, [roomDetail, chatRoomId])
   return (
     <Box
       key={order.id}
@@ -135,8 +135,8 @@ const OrderItem = ({ order, roomDetail, chatRoomId, showBorderBottom = true }) =
       <Typography variant='subtitle2' color='text.subtitle'>
         {order.purchaseDate}
       </Typography>
-      <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 3, py: '10px' }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, alignItems: 'center' }}>
+      <div className='flex flex-row gap-3 items-center py-[10px]'>
+        <div className='flex flex-col gap-3 items-center'>
           <Box
             component='img'
             src={order.productImage}
@@ -160,9 +160,9 @@ const OrderItem = ({ order, roomDetail, chatRoomId, showBorderBottom = true }) =
             onClick={handleOpenPurchaseDetail}
             sx={{ cursor: 'pointer', width: '80px' }}
           />
-        </Box>
-        <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+        </div>
+        <div className='flex flex-1 min-w-0 gap-[6px] flex-col'>
+          <div className='flex flex-row items-center gap-2'>
             <Chip
               label={order.channel === 'offline' ? `오프라인` : '온라인'}
               color={order.channel === 'offline' ? 'secondary' : 'primary'}
@@ -171,8 +171,8 @@ const OrderItem = ({ order, roomDetail, chatRoomId, showBorderBottom = true }) =
             <Typography variant='body2' color='text.disabled'>
               {order.storeName}
             </Typography>
-          </Box>
-          <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+          </div>
+          <div className='flex flex-col'>
             <Typography variant='body2Medium' color='text.primary'>
               {order.productName}
             </Typography>
@@ -183,7 +183,7 @@ const OrderItem = ({ order, roomDetail, chatRoomId, showBorderBottom = true }) =
               {order.quantity}개{' '}
               <span style={{ color: 'var(--mui-palette-primary-main)' }}>{order.price.toLocaleString()}원</span>
             </Typography>
-          </Box>
+          </div>
           <Typography
             variant='body2Medium'
             sx={{
@@ -194,8 +194,8 @@ const OrderItem = ({ order, roomDetail, chatRoomId, showBorderBottom = true }) =
           >
             {ORDER_STATUS_LABEL[order.status]}
           </Typography>
-        </Box>
-      </Box>
+        </div>
+      </div>
     </Box>
   )
 }

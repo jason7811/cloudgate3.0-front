@@ -6,6 +6,7 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import CustomTextField from '@core/components/mui/TextField'
 import { getSttinfoselectForChat } from '@/app/(dashboard)/consultation-desk/chat/_components/externalApiEnv'
+import Chip from '@mui/material/Chip'
 
 /**
  * STT 응답 data 배열을 "상담원: ~~~ / 고객: ~~~" 형태 문자열로 변환
@@ -21,6 +22,46 @@ function formatSttDataToDisplay(data) {
       return `${speaker}: ${content}`
     })
     .join('\n')
+}
+
+const BaseInfoItem = ({ label, value, contentColor = 'text.secondary' }) => {
+  return (
+    <div className='flex flex-row gap-3'>
+      <Box sx={{ width: '80px', minWidth: '80px', flexShrink: 0 }}>
+        <Typography variant='body2Medium' color='text.primary'>
+          {label}
+        </Typography>
+      </Box>
+      <Typography variant='body2' color={contentColor}>
+        {value}
+      </Typography>
+    </div>
+  )
+}
+
+const BaseInfoItemGroup = ({ label, value, contentColor = 'text.secondary' }) => {
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '10px',
+        paddingTop: '10px',
+        paddingBottom: '15px',
+        borderBottom: '1px solid',
+        borderColor: 'divider'
+      }}
+    >
+      <div className='inline-flex w-fit px-6 py-[5px]'>
+        <Chip label={label} size='small' />
+      </div>
+      <div className='flex flex-col gap-[7px] px-6'>
+        <BaseInfoItem label={label} value={value} contentColor={contentColor} />
+        <BaseInfoItem label={label} value={value} contentColor={contentColor} />
+        <BaseInfoItem label={label} value={value} contentColor={contentColor} />
+      </div>
+    </Box>
+  )
 }
 
 const VIEW = {
@@ -71,14 +112,62 @@ function TicketContent() {
   // 구매 내역 상세 조회
   if (view === VIEW.PURCHASE) {
     return (
-      <Box sx={{ p: 4 }}>
-        <Typography variant='h6' sx={{ mb: 2 }}>
-          구매 내역 상세 조회
-        </Typography>
-        <Typography variant='body2' color='text.secondary'>
-          brandId: {brandId} / callId: {callId} / hideCancel: {String(hideCancel)}
-        </Typography>
-        {/* TODO: 실제 구매 내역 상세 API 연동 및 UI */}
+      <Box>
+        <div className='flex flex-row gap-2 justify-between pt-3 pb-[6px] pl-6 pr-3'>
+          <Typography variant='body1Medium' color='text.primary'>
+            상세 구매 정보
+          </Typography>
+          <Chip variant='outlined' size='small' label='영수증 확인' clickable />
+        </div>
+        <Box
+          sx={{
+            py: '20px',
+            px: 6,
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '15px'
+          }}
+        >
+          <div className='flex flex-row gap-3 items-center'>
+            <Box
+              component='img'
+              src='https://picsum.photos/80/80?random=1'
+              alt='product image'
+              sx={{
+                width: 80,
+                height: 80,
+                objectFit: 'cover',
+                border: '1px solid',
+                borderColor: 'secondary.200',
+                borderRadius: 1,
+                flexShrink: 0
+              }}
+            />
+            <div className='flex flex-col'>
+              <Typography variant='body2Medium' color='text.primary'>
+                신일전자
+              </Typography>
+              <Typography variant='body2' color='text.secondary'>
+                신일전자 기계식 선풍기
+              </Typography>
+              <Typography variant='body2' color='text.disabled'>
+                SIF-EP14CA
+              </Typography>
+            </div>
+          </div>
+          <div className='flex flex-col gap-[5px]'>
+            <BaseInfoItem label='주문 날짜' value='2026-02-12' contentColor='action.active' />
+            <BaseInfoItem label='주문 번호' value='1234567890' contentColor='action.active' />
+            <BaseInfoItem label='주문 상태' value='주문 완료' contentColor='action.active' />
+          </div>
+        </Box>
+        <div>
+          <BaseInfoItemGroup label='주문 날짜' value='2026-02-12' contentColor='action.active' />
+          <BaseInfoItemGroup label='주문 번호' value='1234567890' contentColor='action.active' />
+          <BaseInfoItemGroup label='주문 상태' value='주문 완료' contentColor='action.active' />
+        </div>
       </Box>
     )
   }
@@ -108,7 +197,7 @@ function TicketContent() {
   }
   // 기본: 잘못된 타입
   return (
-    <Box sx={{ p: 4 }}>
+    <Box>
       <Typography color='text.secondary'>No Content</Typography>
     </Box>
   )
@@ -117,7 +206,7 @@ function TicketContent() {
 export default function OperationTicketPage() {
   return (
     <Box sx={{ alignSelf: 'start', justifySelf: 'start', width: '100%' }}>
-      <Suspense fallback={<Box sx={{ p: 3 }}>로딩 중...</Box>}>
+      <Suspense fallback={<Box>로딩 중...</Box>}>
         <TicketContent />
       </Suspense>
     </Box>

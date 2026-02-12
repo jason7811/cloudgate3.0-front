@@ -95,7 +95,10 @@ const api = {
       getMailTemplateList: data => authRequest.get(`/api/v2/templates`, { params: data.sendData }),
       getCustomTemplateList: data => authRequest.get(`/api/agent/fetchCustomTemplates`, { params: data.sendData }),
       postSaveCustomTemplate: data => authRequest.post(`/api/agent/saveCustomTemplate`, data.sendData),
-      postDeleteCustomTemplate: data => authRequest.post(`/api/agent/deleteCustomTemplate`, data.sendData),
+      postDeleteCustomTemplate: data =>
+        authRequest.post(`/api/agent/deleteCustomTemplate`, null, {
+          params: { customTemplateId: data.customTemplateId }
+        }),
       getMessageHistories: data => authRequest.get(`/api/customer/messages`, { params: data.sendData }),
 
       putEditCustomerInfo: data =>

@@ -407,17 +407,38 @@ const CounselTemplateView = () => {
           )
         </Typography>
       </Box>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, overflowY: 'auto', maxHeight: '100%' }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1,
+          overflowY: 'auto',
+          maxHeight: '100%',
+          flex: 1,
+          minHeight: 0
+        }}
+      >
         {loading ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 4 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, minHeight: 0 }}>
             <Typography variant='body2' color='text.secondary'>
               로딩 중...
             </Typography>
           </Box>
         ) : filteredTemplateList.length === 0 ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 4 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flex: 1,
+              minHeight: 0,
+              gap: '10px'
+            }}
+          >
+            <i className='tabler-mood-empty' style={{ fontSize: 24, color: 'var(--mui-palette-text-secondary)' }} />
             <Typography variant='body2' color='text.secondary'>
-              {templateList.length === 0 ? '템플릿이 없습니다.' : '검색 결과가 없습니다.'}
+              {templateList.length === 0 ? '상담 템플릿이 없습니다.' : '검색 결과가 없습니다.'}
             </Typography>
           </Box>
         ) : (

@@ -22,6 +22,12 @@ export default function MyTicketsPage() {
   // 테이블 컬럼 정의 (메모이제이션)
   const headCells = useMemo(() => createTableColumns(), [])
 
+  // 초기 날짜 범위 (컴포넌트 최초 마운트 시 한 번만 계산)
+  const initialDateRange = useMemo(() => {
+    const dateRangeDefaultDays = '1m'
+    return getInitialDateRange(dateRangeDefaultDays)
+  }, [])
+
   // 검색 필터 리스트 정의
   // commonField 사용법: 먼저 ...commonField 로 펼친 뒤, 해당 항목만 다른 값이면 뒤에 덮어쓰기
   // select 옵션: data(배열) 또는 dataSource('brandInfos') — dataSource 시 SearchFilterBoxNew에서 Redux 참조
@@ -32,11 +38,6 @@ export default function MyTicketsPage() {
       expandable: false,
       breakpoints: { xs: 12, sm: 12 }
     }
-
-    // 기본값: dateRangeDefaultDays 사용, 없으면 오늘(0)
-    const dateRangeDefaultDays = '1m'
-    const effectiveDefaultDays = dateRangeDefaultDays ?? 0
-    const { startDate, endDate } = getInitialDateRange(effectiveDefaultDays)
 
     return [
       {
@@ -61,8 +62,8 @@ export default function MyTicketsPage() {
           { label: '7일', days: 7 },
           { label: '1개월', days: '1m' }
         ],
-        defaultDays: effectiveDefaultDays,
-        defaultValue: { startDate, endDate },
+        defaultDays: '1m',
+        defaultValue: initialDateRange,
         breakpoints: { xs: 12, sm: 6 }
       },
       {
@@ -153,7 +154,7 @@ export default function MyTicketsPage() {
         expandable: true
       }
     ]
-  }, [])
+  }, [initialDateRange])
 
   // table button list 정의
   const buttonList = useMemo(() => {

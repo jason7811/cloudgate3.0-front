@@ -18,20 +18,20 @@ export const metadata = {
   description: 'HiMart'
 }
 
+// Static export 상수 (매번 새로운 객체 생성 방지로 불필요한 리렌더링 제거)
+const STATIC_SETTINGS_COOKIE = {}
+const SYSTEM_MODE = 'light'
+const DIRECTION = 'ltr'
+const MODE = 'light'
+
 const RootLayout = props => {
   const { children } = props
 
-  // Vars - Static export에서는 기본값 사용
-  const systemMode = 'light'
-  const direction = 'ltr'
-  const settingsCookie = {}
-  const mode = 'light'
-
   return (
-    <html id='__next' lang='en' dir={direction} suppressHydrationWarning>
+    <html id='__next' lang='en' dir={DIRECTION} suppressHydrationWarning>
       <body className='flex is-full min-bs-full flex-auto flex-col'>
-        <InitColorSchemeScript attribute='data' defaultMode={systemMode} />
-        <ClientProviders direction={direction} systemMode={systemMode} settingsCookie={settingsCookie} mode={mode}>
+        <InitColorSchemeScript attribute='data' defaultMode={SYSTEM_MODE} />
+        <ClientProviders direction={DIRECTION} systemMode={SYSTEM_MODE} settingsCookie={STATIC_SETTINGS_COOKIE} mode={MODE}>
           {children}
         </ClientProviders>
       </body>

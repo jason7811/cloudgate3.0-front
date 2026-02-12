@@ -11,6 +11,7 @@ import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 import CustomTextField from '@core/components/mui/TextField'
+import api from '@/api/deskApi'
 import { getCustomerInfoForChat } from '../../externalApiEnv'
 import { useRightMenuController } from '../../shared'
 import CounselDetailDialog from './dialog/CounselDetailDialog'
@@ -90,12 +91,19 @@ const CustomerInfoView = () => {
   const [counselDetailOpen, setCounselDetailOpen] = useState(false)
   const [customerInfo, setCustomerInfo] = useState(null)
   const [customerInfoLoading, setCustomerInfoLoading] = useState(false)
+  const [formData, setFormData] = useState({
+    customerName: '',
+    customerPhone: '',
+    email: '',
+    customerNote: ''
+  })
 
   const custId = roomDetail?.customer?.id ?? null
+  const isWebChat = roomDetail?.moduleChannel?.channelName?.code === 'WEB_CHAT'
 
-  // * 고객 정보 조회 API (하이마트 외부 api 호출)
+  // * 웹챗: 고객 정보 조회 (하이마트 외부 API)
   useEffect(() => {
-    if (!chatRoomId || !custId || !setCustomerExtraInfoSelectedForRoom) return
+    if (!isWebChat || !chatRoomId || !custId || !setCustomerExtraInfoSelectedForRoom) return
     setCustomerInfoLoading(true)
     setCustomerInfo(null)
     getCustomerInfoForChat(String(custId))
@@ -111,7 +119,30 @@ const CustomerInfoView = () => {
       })
       .catch(() => setCustomerInfo(null))
       .finally(() => setCustomerInfoLoading(false))
-  }, [chatRoomId, custId, setCustomerExtraInfoSelectedForRoom])
+  }, [isWebChat, chatRoomId, custId, setCustomerExtraInfoSelectedForRoom])
+
+  // * 비웹챗: 고객 정보 조회 (desk API) → 폼에 반영
+  useEffect(() => {
+    if (isWebChat || !chatRoomId) return
+    setCustomerInfoLoading(true)
+    api
+      .chatRoomTab()
+      .getCustomerInfo({ sendData: { chatRoomId } })
+      .then(res => {
+        const d = res?.data.data
+        if (d) {
+          setFormData(prev => ({
+            ...prev,
+            customerName: d.name ?? '',
+            customerPhone: d.phoneNumber ?? '',
+            email: d.email ?? '',
+            customerNote: d.memo ?? ''
+          }))
+        }
+      })
+      .catch(() => {})
+      .finally(() => setCustomerInfoLoading(false))
+  }, [isWebChat, chatRoomId])
 
   return (
     <Box
@@ -125,62 +156,116 @@ const CustomerInfoView = () => {
         overflowX: 'hidden'
       }}
     >
-      <Box sx={{ py: '10px', flexShrink: 0 }}>
-        <BaseInfoItem
-          label='고객명'
-          value='customerName'
-          readOnly
-          displayValue={customerInfoLoading ? '...' : customerInfo?.CUST_NM}
-        />
-        <BaseInfoItem
-          label='전화번호'
-          value='customerPhone'
-          readOnly
-          displayValue={customerInfoLoading ? '...' : customerInfo?.MPNO}
-        />
-        <Box sx={{ py: '10px' }}>
+      {isWebChat ? (
+        <>
+          <Box sx={{ py: '10px', flexShrink: 0 }}>
+            <BaseInfoItem
+              label='이름'
+              value='customerName'
+              readOnly
+              displayValue={customerInfoLoading ? '...' : customerInfo?.CUST_NM}
+            />
+            <BaseInfoItem
+              label='전화번호'
+              value='customerPhone'
+              readOnly
+              displayValue={customerInfoLoading ? '...' : customerInfo?.MPNO}
+            />
+            <Box sx={{ py: '10px' }}>
+              <BaseInfoItem
+                label='부가 정보'
+                alignItems='start'
+                content={
+                  <Grid container spacing={1}>
+                    {EXTRA_INFO_CHIPS.map(chip => {
+                      const selected = customerExtraInfoSelected.includes(chip.key)
+                      return (
+                        <Chip
+                          key={chip.key}
+                          label={chip.label}
+                          size='small'
+                          sx={{
+                            backgroundColor: selected ? 'primary.lightOpacity' : 'action.selected',
+                            color: selected ? 'primary.main' : 'text.primary',
+                            transition: 'background-color 0.15s ease',
+                            boxShadow: 'none'
+                          }}
+                        />
+                      )
+                    })}
+                  </Grid>
+                }
+              />
+            </Box>
+            <BaseInfoItem label='관리 점포' value='manageStore' readOnly displayValue={customerInfo?.MG_ORG_NM} />
+            <BaseInfoItem label='전담 직원' value='assignedAgent' readOnly displayValue={customerInfo?.MG_HUSR_NM} />
+          </Box>
+          <Box sx={{ px: 6, pt: '10px', pb: 2, display: 'flex', flexDirection: 'column', gap: 1, flexShrink: 0 }}>
+            <Typography variant='InputLabel' color='text.subtitle'>
+              고객 약속 사항
+            </Typography>
+            <CustomTextField
+              fullWidth
+              name='customerNote'
+              multiline
+              rows={4}
+              value={customerInfo?.CP_PROC_CNTT ?? ''}
+              InputProps={{
+                readOnly: true
+              }}
+            />
+          </Box>
+        </>
+      ) : (
+        <>
           <BaseInfoItem
-            label='부가 정보'
-            content={
-              <Grid container spacing={1}>
-                {EXTRA_INFO_CHIPS.map(chip => {
-                  const selected = customerExtraInfoSelected.includes(chip.key)
-                  return (
-                    <Chip
-                      key={chip.key}
-                      label={chip.label}
-                      size='small'
-                      sx={{
-                        backgroundColor: selected ? 'primary.lightOpacity' : 'action.selected',
-                        color: selected ? 'primary.main' : 'text.primary',
-                        transition: 'background-color 0.15s ease',
-                        boxShadow: 'none'
-                      }}
-                    />
-                  )
-                })}
-              </Grid>
-            }
+            label='이름'
+            value='customerName'
+            placeholder='이름 입력'
+            displayValue={formData.customerName}
+            onChange={e => setFormData(prev => ({ ...prev, customerName: e.target.value }))}
           />
-        </Box>
-        <BaseInfoItem label='관리 점포' value='manageStore' readOnly displayValue={customerInfo?.MG_ORG_NM} />
-        <BaseInfoItem label='전담 직원' value='assignedAgent' readOnly displayValue={customerInfo?.MG_HUSR_NM} />
-      </Box>
-      <Box sx={{ px: 6, pt: '10px', pb: 2, display: 'flex', flexDirection: 'column', gap: 1, flexShrink: 0 }}>
-        <Typography variant='InputLabel' color='text.subtitle'>
-          고객 약속 사항
-        </Typography>
-        <CustomTextField
-          fullWidth
-          name='customerNote'
-          multiline
-          rows={4}
-          value={customerInfo?.CP_PROC_CNTT ?? ''}
-          InputProps={{
-            readOnly: true
-          }}
-        />
-      </Box>
+          <BaseInfoItem
+            label='전화번호'
+            value='customerPhone'
+            placeholder='- 없이 번호만 입력하세요.'
+            displayValue={formData.customerPhone}
+            onChange={e => setFormData(prev => ({ ...prev, customerPhone: e.target.value }))}
+          />
+          <BaseInfoItem
+            label='이메일'
+            value='email'
+            placeholder='예) example@twc.co.kr'
+            displayValue={formData.email}
+            onChange={e => setFormData(prev => ({ ...prev, email: e.target.value }))}
+          />
+          <BaseInfoItem
+            label='유저키'
+            value='userKey'
+            placeholder='자동 생성'
+            displayValue={roomDetail?.customer?.userKey ?? ''}
+            readOnly={true}
+          />
+          <Box sx={{ px: 6, pt: '10px', pb: 2, display: 'flex', flexDirection: 'column', gap: 2, flexShrink: 0 }}>
+            <div sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+              <Typography variant='InputLabel' color='text.subtitle'>
+                고객 정보용 내부 메모
+              </Typography>
+              <CustomTextField
+                fullWidth
+                name='customerNote'
+                multiline
+                rows={4}
+                value={formData.customerNote}
+                onChange={e => setFormData(prev => ({ ...prev, customerNote: e.target.value }))}
+              />
+            </div>
+            <Button variant='contained' color='primary' sx={{ alignSelf: 'flex-end' }} onClick={() => {}}>
+              저장
+            </Button>
+          </Box>
+        </>
+      )}
       <Box sx={{ display: 'flex', px: 6, flexShrink: 0, height: '46px', alignItems: 'center' }}>
         <Typography variant='h6'>상담 내역</Typography>
       </Box>

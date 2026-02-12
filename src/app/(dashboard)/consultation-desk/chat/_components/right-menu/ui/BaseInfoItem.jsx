@@ -9,15 +9,19 @@ const BaseInfoItem = ({
   readOnly = false,
   labelMaxWidth = '80px',
   placeholder = '-',
-  displayValue
+  displayValue,
+  onChange,
+  alignItems: alignItemsProp = 'center'
 }) => {
+  const isStart = alignItemsProp === 'start'
+  const fieldValue = displayValue != null ? String(displayValue) : ''
   return (
     <Box
       sx={{
         display: 'flex',
         flexDirection: 'row',
         flexWrap: 'nowrap',
-        alignItems: 'center',
+        alignItems: alignItemsProp,
         gap: 3,
         py: '2px',
         px: 6,
@@ -25,7 +29,7 @@ const BaseInfoItem = ({
       }}
     >
       <Box sx={{ width: labelMaxWidth, minWidth: labelMaxWidth, flexShrink: 0 }}>
-        <Typography variant='InputLabel' color='text.subtitle' sx={{ whiteSpace: 'nowrap' }}>
+        <Typography variant='InputLabel' color='text.subtitle' sx={{ whiteSpace: 'nowrap', ...(isStart && { mt: 1 }) }}>
           {label}
         </Typography>
       </Box>
@@ -35,8 +39,9 @@ const BaseInfoItem = ({
         <CustomTextField
           fullWidth
           name={value}
-          value={displayValue != null ? String(displayValue) : ''}
+          value={fieldValue}
           placeholder={placeholder}
+          onChange={onChange}
           sx={{ width: '100%' }}
           InputProps={{
             readOnly: readOnly

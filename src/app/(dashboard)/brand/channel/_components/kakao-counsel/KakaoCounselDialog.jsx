@@ -24,6 +24,7 @@ import {
   KAKAO_TOKEN_SEND_SUCCESS_MESSAGE
 } from '../const'
 import { DIALOG_WIDTH } from '@brand/config/sizeConfig'
+import { useEffect } from 'react'
 
 /**
  * 카카오 상담톡 연동 다이얼로그
@@ -48,7 +49,6 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
     minorCategory,
 
     // 카테고리
-    categoryManagement,
     filteredCategoryOptionsData,
 
     // 버튼 활성화
@@ -63,6 +63,11 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
     handleTokenSuccessAlertConfirm,
     handleUnlink
   } = useKakaoCounselDialog({ isLinked, channel, onClose, brandId, isOpen })
+
+  useEffect(() => {
+    console.log('KakaoCounselDialog - isLinked:', isLinked)
+    console.log('KakaoCounselDialog - channel:', channel)
+  }, [channel, isLinked])
 
   const handleDialogClose = action => {
     console.log('KakaoCounselDialog - handleDialogClose called with action:', action)
@@ -121,9 +126,7 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
           filteredCategoryOptionsData={filteredCategoryOptionsData}
           handleCategoryChange={handleCategoryChange}
           setValue={setValue}
-          categoryManagement={categoryManagement}
           isTokenSendEnabled={isTokenSendEnabled}
-          isLinkEnabled={isLinkEnabled}
           statusText={statusText}
           isValidKakaoAccount={isValidKakaoAccount}
           onTokenSend={handleTokenSend}

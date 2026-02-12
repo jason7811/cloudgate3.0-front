@@ -90,8 +90,9 @@ const api = {
       requestTokenSend: data => authRequest.get(`/api/v1/kakao-talk-center/token`, { params: data.sendData }),
       requestKakaoConnect: data =>
         authRequest.post(`/api/channel/kakao/${data.brandId}/connect`, { params: data.sendData }),
+      // checkActiveChatRoom 확인후 카카오톡 연동해제
       requestKakaoDisconnect: data =>
-        authRequest.post(`/api/channel/kakao/${data.brandId}/disconnect`, { params: data.sendData }),
+        authRequest.delete(`/api/v3/module-channels/${data.moduleChannelId}`, { params: data.sendData }),
 
       // 카카오톡 알림톡 - 연동 신청 / 연동해제
       requestKakaoAlarmConnect: data =>

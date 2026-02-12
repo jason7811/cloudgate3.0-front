@@ -24,7 +24,9 @@ const CHANNEL_URL_MAP = {
 
 const STATUS_MAP = {
   APPROVAL: 'linked',
-  WAITING_APPROVAL: 'pending'
+  WAITING_APPROVAL: 'pending',
+  REJECTED: 'rejected',
+  CANCEL: 'cancel'
 }
 
 export const safeJsonParse = str => {
@@ -42,6 +44,7 @@ export const formatChannelList = apiList => {
 
   return apiList.map(item => {
     const channelCode = item.channelName?.code
+    const channelApproval = item.channelStatusType?.code
     const dataJson = item.dataJson || safeJsonParse(item.data)
 
     return {
@@ -55,17 +58,14 @@ export const formatChannelList = apiList => {
 
       isLinked: Boolean(item.id),
 
-      isEnabled: STATUS_MAP[item.channelStatusType?.code] && dataJson.use,
+      isWebchatEnable: STATUS_MAP[channelApproval] && dataJson.use ? true : false, // 웹챗/챗봇 전용: 사용/사용 안함
 
-      status: STATUS_MAP[item.channelStatusType?.code] || 'pending',
+      status: STATUS_MAP[channelApproval] || 'pending',
 
       linkedDate: item.createDate || null,
 
       // 원본 데이터 (필요 시 UI에서 사용)
       rawData: dataJson,
-
-      brandKey: dataJson?.brandKey || '',
-      brandKeyEncrypt: dataJson?.brandKeyEncrypt || '',
 
       url: CHANNEL_URL_MAP[channelCode] || '',
 

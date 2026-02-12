@@ -17,7 +17,7 @@ const ChannelItem = ({
   isLinked = false,
   status = 'none', // 'none' | 'pending' | 'rejected'
   channelType, // 'web_chat' | 'sms' | 'kakao_talk' | 'kakao_instant_message' | 'naver_talk'
-  isEnabled, // 웹챗/챗봇용: 사용/사용 안 함
+  isWebchatEnable, // 웹챗/챗봇용: 사용/사용 안 함
 
   onLinkClick,
   onDetailClick,
@@ -28,15 +28,11 @@ const ChannelItem = ({
   // 상태 텍스트
   const getStatusText = () => {
     // 웹챗/챗봇: 사용 중 / 사용 안 함 상태 표시
-    // if (channelType === 'web_chat') {
-    //   console.log('isLinked', typeof isLinked)
-    //   console.log('isEnabled', typeof isEnabled)
-    // }
-    if (channelType === 'web_chat' && isLinked && !isEnabled) {
-      // console.log('web_chat && isLinked && isEnabled === false 사용안함')
+    if (channelType === 'web_chat' && isLinked && !isWebchatEnable) {
+      // console.log('web_chat && isLinked && isWebchatEnable === false 사용안함')
       return '(사용안함)'
-    } else if (channelType === 'web_chat' && isLinked && isEnabled) {
-      // console.log('web_chat && isLinked && isEnabled === true 사용')
+    } else if (channelType === 'web_chat' && isLinked && isWebchatEnable) {
+      // console.log('web_chat && isLinked && isWebchatEnable === true 사용')
       return '(사용)'
     }
 

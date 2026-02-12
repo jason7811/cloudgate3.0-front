@@ -6,12 +6,8 @@ import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
-import {
-  categoryOptions,
-  subCategoryOptions,
-  detailCategoryOptions
-} from '@/app/(dashboard)/brand/ai-service/_components/lib/categoryMockData'
 
+/* API Imports */
 import api from '@/api/brandApi'
 
 /**
@@ -56,16 +52,6 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isO
   const kakaoCounselAuthToken = watch('kakaoCounselAuthToken') //  토큰 감시 추가
 
   // 카테고리 옵션 데이터 (신규 추가 기능 제외, 선택만 가능)
-  // const categoryOptionsData = useMemo(() => {
-  //   const baseSubOptions = category ? subCategoryOptions[category] || [] : []
-  //   const baseDetailOptions = category && subCategory ? detailCategoryOptions[subCategory] || [] : []
-
-  //   return {
-  //     category: categoryOptions,
-  //     subCategory: category ? baseSubOptions : [],
-  //     minorCategory: category && subCategory ? baseDetailOptions : []
-  //   }
-  // }, [category, subCategory])
   const [categoryOptionsData, setCategoryOptionsData] = useState({
     category: [],
     subCategory: [],
@@ -235,22 +221,16 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isO
 
   const handleLinkSuccessAlertConfirm = () => {
     setIsLinkSuccessAlertOpen(false)
-    // Pass a safe payload object so parent handlers that expect a payload don't error
     // onClose({})
   }
 
   const handleTokenSuccessAlertConfirm = () => {
     setIsOpenValidAccountAlertOpen(false)
-
-    // setIsValidKakaoAccount(false)
-    // Pass a safe payload object so parent handlers that expect a payload don't error
     // onClose({})
   }
 
   const handleUnlink = () => {
-    // TODO: 연동 해지 API 호출
-    console.log('연동 해지')
-    // Pass a safe payload object so parent handlers that expect a payload don't error
+    console.log('연동 해지 연동 해지 API 호출')
     // onClose({})
   }
 
@@ -273,10 +253,7 @@ export const useKakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isO
     minorCategory,
 
     // 카테고리
-    categoryManagement: {
-      categoryOptionsData,
-      handleCategoryChange
-    },
+    // filteredCategoryOptionsData로 카테고리 옵션과 핸들러를 전달합니다.
     filteredCategoryOptionsData: categoryOptionsData,
 
     // 버튼 활성화

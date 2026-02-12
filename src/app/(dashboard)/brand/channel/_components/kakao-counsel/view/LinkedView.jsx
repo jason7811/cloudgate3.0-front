@@ -5,6 +5,7 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 
 import { Typography } from '@mui/material'
+import { useEffect, useMemo } from 'react'
 
 import CustomTextField from '@/@core/components/mui/TextField'
 import { KAKAO_COUNSEL_CONNECT_STATUS_COMMENT } from '../../const'
@@ -14,12 +15,25 @@ import { getCategoryNames } from '@/utils/formatters/categoryFormatters'
  * 연동 완료 상태 뷰 컴포넌트
  */
 const LinkedView = ({ channel, statusText, onUnlink }) => {
-  // 각 카테고리 이름 가져오기 [대분류, 중분류, 소분류]
-  const [categoryName, subCategoryName, detailCategoryName] = getCategoryNames(
-    channel?.category,
-    channel?.subCategory,
-    channel?.detailCategory
+  // 표시 데이터는 channel 객체를 기준으로 사용합니다. 우선순위를 두지 않고 항상 channel을 읽습니다.
+
+  // 카테고리 이름은 우선 채널이 제공하는 명시적 필드를 사용하고,
+  // 없을 경우 기존의 getCategoryNames 결과를 폴백으로 사용합니다.
+  const [_derivedCategory, _derivedSubCategory, _derivedDetailCategory] = useMemo(
+    () => getCategoryNames(channel?.category, channel?.subCategory, channel?.detailCategory),
+    [channel?.category, channel?.subCategory, channel?.detailCategory]
   )
+
+  // dataJson 내부에 정보가 있는 경우 우선 사용하고, 없으면 최상위 필드로 폴백합니다.
+  const majorCategoryName = channel?.dataJson?.majorCategoryName ?? channel?.majorCategoryName ?? _derivedCategory ?? ''
+  const middleCategoryName =
+    channel?.dataJson?.middleCategoryName ?? channel?.middleCategoryName ?? _derivedSubCategory ?? ''
+  const subCategoryName = channel?.dataJson?.subCategoryName ?? channel?.subCategoryName ?? _derivedDetailCategory ?? ''
+
+  useEffect(() => {
+    // 디버그 로그: 필요 시 개발자 도구에서 확인
+    console.log('LinkedView channel => ', channel)
+  }, [channel])
 
   return (
     <Grid container spacing={4}>
@@ -27,9 +41,9 @@ const LinkedView = ({ channel, statusText, onUnlink }) => {
         <CustomTextField
           fullWidth
           labelText='검색용 아이디'
-          name='kakaoCounselChannelId'
+          name='plusFriendId'
           placeholder='검색용 아이디(@UUID) 입력'
-          value={channel.kakaoCounselChannelId || ''}
+          value={channel?.dataJson?.plusFriendId ?? channel?.plusFriendId ?? ''}
           InputProps={{
             readOnly: true
           }}
@@ -39,9 +53,9 @@ const LinkedView = ({ channel, statusText, onUnlink }) => {
         <CustomTextField
           fullWidth
           labelText='휴대폰 번호'
-          name='kakaoCounselChannelPhoneNumber'
+          name='phoneNumber'
           placeholder='발신 프로필로 등록된 번호 입력 (-제외)'
-          value={channel.kakaoCounselChannelPhoneNumber || ''}
+          value={channel?.dataJson?.phoneNumber ?? channel?.phoneNumber ?? ''}
           InputProps={{
             readOnly: true
           }}
@@ -51,10 +65,10 @@ const LinkedView = ({ channel, statusText, onUnlink }) => {
         <CustomTextField
           fullWidth
           labelText='인증토큰'
-          name='authToken'
+          name='token'
           placeholder='인증토큰'
           type='password'
-          value={channel.authToken || ''}
+          value={channel?.dataJson?.token ?? channel?.token ?? ''}
           InputProps={{
             readOnly: true
           }}
@@ -65,9 +79,9 @@ const LinkedView = ({ channel, statusText, onUnlink }) => {
           <CustomTextField
             fullWidth
             labelText='대분류'
-            name='category'
+            name='majorCategoryName'
             placeholder='대분류'
-            value={categoryName}
+            value={majorCategoryName}
             InputProps={{
               readOnly: true
             }}
@@ -77,9 +91,9 @@ const LinkedView = ({ channel, statusText, onUnlink }) => {
           <CustomTextField
             fullWidth
             labelText='중분류'
-            name='subCategory'
+            name='middleCategoryName'
             placeholder='중분류'
-            value={subCategoryName}
+            value={middleCategoryName}
             InputProps={{
               readOnly: true
             }}
@@ -89,9 +103,9 @@ const LinkedView = ({ channel, statusText, onUnlink }) => {
           <CustomTextField
             fullWidth
             labelText='소분류'
-            name='detailCategory'
+            name='subCategoryName'
             placeholder='소분류'
-            value={detailCategoryName}
+            value={subCategoryName}
             InputProps={{
               readOnly: true
             }}
@@ -102,9 +116,9 @@ const LinkedView = ({ channel, statusText, onUnlink }) => {
         <CustomTextField
           fullWidth
           labelText='발신 프로필 키'
-          name='kakaoCounselChannelProfileKey'
+          name='senderKey'
           placeholder='상담톡 연동 시 자동으로 생성됩니다.'
-          value={channel.kakaoCounselChannelProfileKey || ''}
+          value={channel?.dataJson?.senderKey ?? channel?.senderKey ?? ''}
           InputProps={{
             readOnly: true
           }}

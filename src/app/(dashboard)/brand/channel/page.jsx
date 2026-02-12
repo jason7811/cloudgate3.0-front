@@ -32,9 +32,6 @@ function ChannelPageContent() {
   const [disableChannelList, setDisableChannelList] = useState([])
   const [emailChannelList, setEmailChannelList] = useState([])
 
-  // 브랜드별 채널 데이터 가져오기
-  // const channelData = getChannelData('6737')
-
   useEffect(() => {
     if (!brandId) return
 
@@ -50,11 +47,8 @@ function ChannelPageContent() {
         const enableFormatted = formatChannelList(adapted.enableList)
         const disableFormatted = formatChannelList(adapted.disableList)
 
-        // console.log('adapted enable', adapted.enableList)
-        // console.log('formatted enable', enableFormatted)
-
-        setEnableChannelList(enableFormatted)
-        setDisableChannelList(disableFormatted)
+        setEnableChannelList(enableFormatted) // 연동완료
+        setDisableChannelList(disableFormatted) // 연동전
         setEmailChannelList(adapted.emailChannelList)
       } catch (error) {
         console.log('채널 리스트 조회 실패', error)
@@ -82,7 +76,7 @@ function ChannelPageContent() {
   const [isAutoTimeoutDialogOpen, setIsAutoTimeoutDialogOpen] = useState(false)
   const [autoTimeoutChannel, setAutoTimeoutChannel] = useState(null)
 
-  // 웹챗 관련 통합 상태: loading + 설정들
+  // 웹챗 관련 : loading + 설정들
   const [webChatConfig, setWebChatConfig] = useState({
     loading: false,
     settings: null, // getWebchatSettings (channel 단위)
@@ -90,11 +84,13 @@ function ChannelPageContent() {
     pushSettings: null // getWebchatPushSettings (brand 단위)
   })
 
-  // SMS 관련 상태: 로딩 + settings (getLinkedChannelStatus 결과 또는 fallback channel)
+  // SMS 관련 : 로딩 + settings (getLinkedChannelStatus 결과 또는 fallback channel)
   const [smsConfig, setSmsConfig] = useState({
     loading: false,
     settings: null
   })
+
+  // 카카오톡 상담톡 관련
 
   // 안전한 API 호출 헬퍼
   const safeApiCall = async (fn, payload) => {
@@ -147,6 +143,7 @@ function ChannelPageContent() {
 
   // 채널 상세(공통) 조회: 연동 전(new) 상태면 API 호출하지 않고 채널 자체를 사용,
   // 그 외(연동 요청중 / 반려 / 승인 등)는 API로 상세정보 조회
+  // 카카오톡 상담톡/ 카카오톡 알림톡/ SMS/ 네이버톡톡 등에 사용
   const fetchLinkedChannelSettings = async channel => {
     if (!channel) return channel
 
@@ -158,12 +155,12 @@ function ChannelPageContent() {
       return channel
     }
 
-    // brandId 필수: 없으면 채널을 그대로 반환
     if (!brandId) return channel
 
     try {
       const channelApi = api.channelLinkApi()
       const settingsData = await safeApiCall(channelApi.getLinkedChannelStatus, { channelId: channel.id })
+      // console.log('채널 상세(공통) fetchLinkedChannelSettings settingsData => ', settingsData)
       return settingsData ?? channel
     } catch (err) {
       console.log('fetchLinkedChannelSettings error:', err)
@@ -210,14 +207,22 @@ function ChannelPageContent() {
       } else if (channel.channelType === 'sms') {
         // SMS: 연동전이면 fetchLinkedChannelSettings에서 원본 채널을 반환,
         // 그 외이면 상세 응답을 반환 -> smsConfig에 저장하고 모달로 전달
-        const settings = await fetchLinkedChannelSettings(channel)
-        setSmsConfig({ loading: false, settings: settings ?? channel })
-        setOpenModal({ type: channel.channelType, channel: settings ?? channel })
+        const settings = (await fetchLinkedChannelSettings(channel)) ?? channel
+        const normalized = normalizeModalChannel(settings)
+        setSmsConfig({ loading: false, settings: normalized })
+        setOpenModal({ type: channel.channelType, channel: normalized })
+      } else if (channel.channelType === 'kakao_talk') {
+        // 카카오톡: 연동전이면 fetchLinkedChannelSettings에서 원본 채널을 반환,
+        // 그 외이면 상세 응답을 반환 -> 상세 응답을 정규화하여 모달에 전달
+        const settings = (await fetchLinkedChannelSettings(channel)) ?? channel
+        const normalized = normalizeModalChannel(settings)
+        setOpenModal({ type: channel.channelType, channel: normalized })
       } else {
         // 네이버톡톡 및 기타: 공통 규칙 적용
-        const settings = await fetchLinkedChannelSettings(channel)
-        // settings가 null이면 원본 채널 사용
-        setOpenModal({ type: channel.channelType, channel: settings ?? channel })
+        const settings = (await fetchLinkedChannelSettings(channel)) ?? channel
+        // 설정을 정규화하여 모달에 전달
+        const normalized = normalizeModalChannel(settings)
+        setOpenModal({ type: channel.channelType, channel: normalized })
       }
     }
   }
@@ -312,6 +317,20 @@ function ChannelPageContent() {
     }
   }
 
+  // 모달에 전달할 채널/설정 객체를 정규화하여 항상 isLinked/status 필드를 포함시킴
+  const normalizeModalChannel = maybeSettings => {
+    if (!maybeSettings) return maybeSettings
+
+    const linkState = deriveChannelLinkState(maybeSettings)
+
+    // 보수적으로 기존 status 값이 있으면 유지하고, 없으면 파생한 값을 사용
+    return {
+      ...maybeSettings,
+      isLinked: linkState.isLinked,
+      status: maybeSettings.status ?? linkState.status
+    }
+  }
+
   return (
     <>
       <Grid container rowSpacing={6}>
@@ -335,7 +354,7 @@ function ChannelPageContent() {
                       isLinked={channel.isLinked}
                       channelType={channel.channelType}
                       status={channel.status || 'none'}
-                      isEnabled={channel.isEnabled}
+                      isWebchatEnable={channel.isWebchatEnable}
                       hasNext={index < linkedChannels.length - 1}
                       onLinkClick={() => handleLinkClick(channel)}
                       onDetailClick={() => handleDetailClick(channel)}
@@ -387,7 +406,7 @@ function ChannelPageContent() {
           onClose={handleCloseModal}
           status={openModal.channel.status || 'none'}
           isLinked={openModal.channel.isLinked}
-          isEnabled={openModal.channel.isEnabled}
+          isWebchatEnable={openModal.channel.isWebchatEnable}
           brandId={brandId}
           // 단일 prop으로 통합 전달
           webChatConfig={webChatConfig}
@@ -400,7 +419,7 @@ function ChannelPageContent() {
           isOpen={openModal.type === 'kakao_talk'}
           onClose={handleCloseModal}
           status={openModal.channel.status || 'none'}
-          isLinked={openModal.channel.isLinked}
+          isLinked={deriveChannelLinkState(openModal.channel).isLinked}
           channel={openModal.channel}
         />
       )}

@@ -20,8 +20,6 @@ const UnlinkedView = ({
   filteredCategoryOptionsData,
   handleCategoryChange,
   setValue,
-  categoryManagement,
-  isLinkEnabled,
   statusText,
   isValidKakaoAccount,
   onTokenSend,

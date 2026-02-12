@@ -16,7 +16,6 @@ import Navbar from '@/components/_template/layout/vertical/Navbar'
 import VerticalFooter from '@/components/_template/layout/vertical/Footer'
 import HorizontalFooter from '@/components/_template/layout/horizontal/Footer'
 import ScrollToTop from '@core/components/scroll-to-top'
-import { BreakpointDebugTrigger } from '@/components/debug'
 
 // Util Imports
 import { AuthInit } from '../_provider/container'
@@ -56,10 +55,6 @@ const Layout = props => {
           <i className='tabler-arrow-up' />
         </Button>
       </ScrollToTop>
-      {/* 창 크기·breakpoint 표시 (전체 대시보드 페이지 공통) */}
-      <Suspense fallback={null}>
-        <BreakpointDebugTrigger />
-      </Suspense>
     </>
   )
 }

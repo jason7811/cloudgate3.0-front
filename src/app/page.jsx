@@ -41,11 +41,16 @@ export default function RootPage() {
       return () => clearTimeout(t)
     }
 
-    // 로그인으로 보낼 때 full-page 이동으로 확실히 전환 (스테이징에서 router.push만으로 안 넘어가는 경우 대비)
+    // 먼저 클라이언트 라우팅으로 이동 (full-page 이동 시 스테이징에서 / → /login → / 무한 리다이렉트 발생 가능)
+    router.push('/login')
     if (typeof window !== 'undefined') {
-      window.location.href = getLoginPath()
-    } else {
-      router.push('/login')
+      const fallback = () => {
+        if (!window.location.pathname.endsWith('/login')) {
+          window.location.href = getLoginPath()
+        }
+      }
+      const t = setTimeout(fallback, 1500)
+      return () => clearTimeout(t)
     }
   }, [router])
 

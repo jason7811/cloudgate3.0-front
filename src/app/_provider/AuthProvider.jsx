@@ -31,8 +31,12 @@ export default function AuthProvider({ children }) {
     const token = secureLocalStorage.getItem('token')
 
     // 공개 라우트: 로그인/회원가입/찾기 등은 리다이렉트 대상이 아님
+    // pathname이 null/undefined(초기 로드)일 때는 리다이렉트하지 않음 (무한 리다이렉트 방지)
     const publicRoutes = ['/login', '/change-password', '/find-account', '/signup', '/otp', '/himartapitest']
-    const isPublic = publicRoutes.some(route => pathname === route || pathname?.startsWith(route + '/'))
+    const isPublic =
+      pathname == null ||
+      pathname === '' ||
+      publicRoutes.some(route => pathname === route || pathname.startsWith(route + '/'))
 
     const runAuthCheck = async () => {
       if (token) {

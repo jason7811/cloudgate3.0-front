@@ -21,7 +21,7 @@ import { useAuth } from '@/hooks/useAuth'
 import api from '@/api'
 
 /* Store */
-import { setAgentAuthority } from '@/store/workplaceSlice'
+import { setAgentAuthority, setUserDetails } from '@/store/workplaceSlice'
 
 /* MUI */
 import Box from '@mui/material/Box'
@@ -149,6 +149,16 @@ export default function LoginCard() {
             setAgentAuthority({
               ...raw,
               brandInfos
+            })
+          )
+          dispatch(
+            setUserDetails({
+              workPlaceId: raw.workPlaceId ?? raw.workplaceId ?? raw.workplace?.id ?? '',
+              loginId: raw.loginId ?? '',
+              name: raw.name ?? '',
+              email: raw.email ?? '',
+              accountsType: raw.accountsType ?? '',
+              accountId: raw.accountId ?? null
             })
           )
         }

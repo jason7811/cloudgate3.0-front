@@ -1,6 +1,16 @@
+import { createRequire } from 'module'
+
+const require = createRequire(import.meta.url)
+const pkg = require('./package.json')
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   basePath: process.env.BASEPATH,
+  // 클라이언트에서 표시할 빌드 버전 정보 (UserDropdown 등)
+  env: {
+    NEXT_PUBLIC_APP_VERSION: pkg.version,
+    NEXT_PUBLIC_BUILD_ID: 'build-' + Date.now()
+  },
   // false: /onlineapi/* 요청이 .../list, .../summary 로 전달되어 백엔드 404 방지 (true면 Next가 / 붙여 리다이렉트)
   trailingSlash: false,
   reactStrictMode: false,

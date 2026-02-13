@@ -5,7 +5,7 @@ import MenuItem from '@mui/material/MenuItem'
 import Checkbox from '@mui/material/Checkbox'
 import ListItemText from '@mui/material/ListItemText'
 
-import { useMultiSelect, createMultiSelectHandler } from '../../shared'
+import { useMultiSelect, createMultiSelectHandler } from '../hooks/useMultiSelect'
 
 /**
  * FilterMenuCustom - 필터 메뉴 컴포넌트 (BrandSelectCustom 스타일)

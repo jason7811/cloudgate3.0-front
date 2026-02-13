@@ -1,10 +1,10 @@
 {
-  "name": "vuexy-mui-nextjs-admin-template",
-  "version": "4.0.0",
+  "name": "cloudgate",
+  "version": "0.0.001",
   "license": "Commercial",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev --turbopack --port 9090",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -18,6 +18,8 @@
     "build:prod": "cross-env NODE_ENV=production NEXT_PUBLIC_ENV=production next build"
   },
   "dependencies": {
+    "@stomp/stompjs": "^7.0.0",
+    "sockjs-client": "^1.6.1",
     "@emotion/cache": "11.14.0",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.0",

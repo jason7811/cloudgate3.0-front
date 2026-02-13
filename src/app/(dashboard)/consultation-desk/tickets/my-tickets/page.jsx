@@ -1,185 +1,160 @@
 'use client'
 
-import { useState, useCallback, useEffect, useMemo } from 'react'
+import { useState, useCallback, useMemo } from 'react'
+import { useSelector } from 'react-redux'
 
 import Grid from '@mui/material/Grid2'
-import Box from '@mui/material/Box'
 import { BaseCard } from '@/@brand/components'
-import CustomTextField from '@/@core/components/mui/TextField'
-import CustomAutocomplete from '@/@core/components/mui/Autocomplete'
-import { SelectTwc } from '@/components/forms/SelectTwc'
 import CustomTable from '@/components/display/CustomTable/CustomTable'
 import { mockTicketData } from '../_components/mockData'
-import { SearchFilterBox } from '@/components/forms/SearchFilterBox'
+import { SearchFilterBoxNew } from '@/components/forms/SearchFilterBox'
 import { createTableColumns } from '../_components/tableColumns'
-import {
-  brandList,
-  channelList,
-  ticketStatusList,
-  priorityList,
-  tagList,
-  consultationTypeList,
-  assigneeList,
-  assigneeTypeList
-} from '../_components/const'
 import { getInitialDateRange } from '../_components/utils'
 
 export default function MyTicketsPage() {
-  const [selectedIds, setSelectedIds] = useState([])
   const [tableData, setTableData] = useState(mockTicketData)
   const [searchData, setSearchData] = useState({})
+
+  // Redux workplace 정보 (테이블/기타 로직에서 필요 시 사용)
+  const authority = useSelector(state => state.workplaceSlice?.authority)
+  const userDetails = useSelector(state => state.workplaceSlice?.userDetails)
 
   // 테이블 컬럼 정의 (메모이제이션)
   const headCells = useMemo(() => createTableColumns(), [])
 
+  // 초기 날짜 범위 (컴포넌트 최초 마운트 시 한 번만 계산)
+  const initialDateRange = useMemo(() => {
+    const dateRangeDefaultDays = '1m'
+    return getInitialDateRange(dateRangeDefaultDays)
+  }, [])
+
   // 검색 필터 리스트 정의
+  // commonField 사용법: 먼저 ...commonField 로 펼친 뒤, 해당 항목만 다른 값이면 뒤에 덮어쓰기
+  // select 옵션: data(배열) 또는 dataSource('brandInfos') — dataSource 시 SearchFilterBoxNew에서 Redux 참조
   const searchList = useMemo(() => {
-    const { startDate, endDate } = getInitialDateRange()
+    const commonField = {
+      required: false,
+      disabled: false,
+      expandable: false,
+      breakpoints: { xs: 12, sm: 12 }
+    }
 
     return [
       {
-        id: 'brandName',
-        type: 'autocomplete',
-        data: brandList,
+        ...commonField,
+        id: 'brandIds',
+        type: 'select',
         label: '지점명',
+        placeholder: '지점 선택',
+        dataSource: 'brandInfos',
         useAll: true,
-        breakpoints: { size: 6 },
-        defaultValue: 'all'
+        defaultValue: 'all',
+        breakpoints: { xs: 12, sm: 6 }
       },
       {
+        ...commonField,
         id: 'dateRange',
         type: 'datePreset',
         label: '검색 기간',
-        breakpoints: { size: 6 },
-        defaultValue: { startDate, endDate, selectedPreset: '' },
-        defaultPreset: true
+        presets: [
+          { label: '오늘', days: 0 },
+          { label: '3일', days: 3 },
+          { label: '7일', days: 7 },
+          { label: '1개월', days: '1m' }
+        ],
+        defaultDays: '1m',
+        defaultValue: initialDateRange,
+        breakpoints: { xs: 12, sm: 6 }
       },
       {
-        id: 'customerSearch',
+        ...commonField,
+        id: 'customerKeyword',
         type: 'textField',
-        label: '고객 검색',
+        label: '고급 검색',
         placeholder: '이름, 전화번호, 이메일을 검색하세요.',
-        data: '이름, 전화번호, 이메일을 검색하세요.',
         showSearchIcon: true,
-        breakpoints: { size: 6 }
+        defaultValue: '',
+        breakpoints: { xs: 12, sm: 6 }
       },
       {
-        id: 'ticketSearch',
+        ...commonField,
+        id: 'ticketKeyword',
         type: 'textField',
         label: '티켓 검색',
         placeholder: 'ID, 제목, 메모를 검색하세요.',
-        data: 'ID, 제목, 메모를 검색하세요.',
         showSearchIcon: true,
-        breakpoints: { size: 6 }
+        defaultValue: '',
+        breakpoints: { xs: 12, sm: 6 }
       },
-
-      // 확장 필터 (더보기)
       {
-        id: 'channels',
+        ...commonField,
+        id: 'ticketIncomingChannels',
         type: 'checkbox',
-        data: channelList,
-        label: '인입 채널',
-        isRow: true,
+        label: '인입채널',
         useAll: true,
-        expandable: true,
-        breakpoints: { size: 6 }
-      },
-      {
-        id: 'ticketStatus',
-        type: 'checkbox',
-        data: ticketStatusList,
-        label: '티켓 상태',
-        isRow: true,
-        expandable: true,
-        breakpoints: { size: 6 }
-      },
-      {
-        id: 'priority',
-        type: 'checkbox',
-        data: priorityList,
-        label: '우선순위',
-        isRow: true,
-        expandable: true,
-        breakpoints: { size: 6 }
-      },
-      {
-        id: 'tag',
-        type: 'multiSelect',
-        data: tagList,
-        label: '태그 검색',
-        placeholder: '태그를 검색하세요.',
-        expandable: true,
-        breakpoints: { size: 6 }
-      },
-      {
-        id: 'consultationType',
-        type: 'autocompleteSwitch',
-        label: '상담유형',
-        placeholder: '상담 유형 전체 검색하세요.',
-        data: consultationTypeList,
-        expandable: true,
-        selects: [
-          { id: 'consultationTypeL', label: '상담 유형', placeholder: '대분류', data: consultationTypeList },
-          { id: 'consultationTypeM', placeholder: '중분류', data: consultationTypeList },
-          { id: 'consultationTypeS', placeholder: '소분류', data: consultationTypeList }
+        data: [
+          { id: 'TALK', name: '톡' },
+          { id: 'CHAT_BOT', name: '챗봇' },
+          { id: 'MEMO', name: '메모' },
+          { id: 'MESSAGE', name: '메시지' }
         ],
-        breakpoints: { size: 6 }
+        defaultValue: 'TALK,CHAT_BOT,MEMO,MESSAGE',
+        breakpoints: { xs: 12, sm: 6, md: 4 },
+        expandable: true
       },
       {
-        id: 'assigneeGroup',
-        type: 'custom',
-        expandable: true,
-        breakpoints: { size: 6 },
-        render: (value, allSearchData, updateSearchData) => {
-          return (
-            <Box sx={{ display: 'flex', gap: 2 }}>
-              <Box sx={{ width: '140px' }}>
-                <SelectTwc
-                  listData={{
-                    id: 'consultationType2',
-                    label: '상담사',
-                    data: assigneeTypeList
-                  }}
-                  value={allSearchData.consultationType2 || 'all'}
-                  useAll={true}
-                  callbackData={data => {
-                    updateSearchData(data)
-                  }}
-                />
-              </Box>
-              <Box sx={{ flex: 1 }}>
-                <CustomAutocomplete
-                  options={assigneeList}
-                  getOptionLabel={option => option.name || ''}
-                  value={
-                    allSearchData.consultationType3
-                      ? assigneeList.find(item => item.id === allSearchData.consultationType3) || null
-                      : null
-                  }
-                  onChange={(event, newValue) => {
-                    updateSearchData({
-                      consultationType3: newValue ? newValue.id : ''
-                    })
-                  }}
-                  renderInput={params => (
-                    <CustomTextField {...params} label='담당자' placeholder='상담사를 선택 또는 검색하세요.' />
-                  )}
-                  filterOptions={(options, { inputValue }) => {
-                    if (!inputValue) return options
-                    const searchLower = inputValue.toLowerCase()
-
-                    return options.filter(option => option.name?.toLowerCase().includes(searchLower))
-                  }}
-                  isOptionEqualToValue={(option, value) => option.id === value?.id}
-                  disableClearable
-                />
-              </Box>
-            </Box>
-          )
-        }
+        ...commonField,
+        id: 'ticketStatuses',
+        type: 'checkbox',
+        label: '티켓상태',
+        data: [
+          { id: 'ACTIVE', name: '활성' },
+          { id: 'INACTIVE', name: '비활성' },
+          { id: 'RESOLVED', name: '해결' },
+          { id: 'PENDING', name: '보류' }
+        ],
+        defaultValue: 'ACTIVE,INACTIVE,RESOLVED,PENDING',
+        breakpoints: { xs: 12, sm: 6, md: 4 },
+        expandable: true
+      },
+      {
+        ...commonField,
+        id: 'ticketPriorities',
+        type: 'checkbox',
+        label: '우선순위',
+        data: [
+          { id: 'EMERGENCY', name: '긴급' },
+          { id: 'HIGH', name: '높음' },
+          { id: 'NORMAL', name: '보통' },
+          { id: 'LOW', name: '낮음' }
+        ],
+        defaultValue: 'EMERGENCY,HIGH,NORMAL,LOW',
+        breakpoints: { xs: 12, sm: 6, md: 4 },
+        expandable: true
+      },
+      {
+        ...commonField,
+        id: 'ticketTagIds',
+        type: 'tagSearch',
+        label: '태그 검색',
+        placeholder: '태그를 입력하세요',
+        debounceMs: 500,
+        defaultValue: '',
+        breakpoints: { xs: 12, sm: 6, md: 4 },
+        expandable: true
+      },
+      {
+        ...commonField,
+        id: 'consultationType',
+        type: 'consultationType',
+        label: '상담 유형',
+        defaultMode: 'search', // 'cascade': 3단 선택 먼저, 'search': 전체 검색 입력 먼저
+        defaultValue: '',
+        breakpoints: { xs: 12, sm: 6, md: 4 },
+        expandable: true
       }
     ]
-  }, [])
+  }, [initialDateRange])
 
   // table button list 정의
   const buttonList = useMemo(() => {
@@ -193,44 +168,25 @@ export default function MyTicketsPage() {
     ]
   }, [])
 
-  // 검색 실행 핸들러
+  // 검색 버튼 클릭 시에만 호출 — 전달받은 필터 값을 부모 state에 저장
   const handleSearch = useCallback(filters => {
-    // searchData를 평탄화하여 저장
-    const flattenedData = {
-      brandName: filters.brandName || 'all',
-      startDate: filters.dateRange?.startDate || null,
-      endDate: filters.dateRange?.endDate || null,
-      selectedPreset: filters.dateRange?.selectedPreset || '',
-      customerSearch: filters.customerSearch || '',
-      ticketSearch: filters.ticketSearch || '',
-      channels: filters.channels || '',
-      ticketStatus: filters.ticketStatus || '',
-      priority: filters.priority || '',
-      tag: filters.tag || '',
-      consultationType: filters.consultationType || '',
-      consultationType2: filters.consultationType2 || '',
-      consultationType3: filters.consultationType3 || ''
-    }
-
-    setSearchData(flattenedData)
+    setSearchData(filters || {})
 
     // TODO: 실제 검색 API 호출
-    console.log('검색 실행:', flattenedData)
-  }, [])
-
-  // search 콜백 이벤트 핸들러
-  const handleSearchEvent = useCallback(({ callbackType, data }) => {
-    console.log('검색 콜백 이벤트:', callbackType, data)
-
-    // 필요시 추가 로직 처리
-    if (callbackType === 'searchValue') {
-      // 특정 필터 변경 시 추가 처리 가능
-    }
+    console.log('검색 실행:', filters)
   }, [])
 
   // 검색 초기화 핸들러
   const handleReset = useCallback(() => {
     setSearchData({})
+  }, [])
+
+  // 태그 검색 실시간 콜백 (searchList의 tagSearch에서 사용)
+  const handleRealtimeChange = useCallback((id, value) => {
+    if (id === 'tagSearch') {
+      // TODO: 실시간 태그 검색 API 또는 리스트 필터링
+      console.log('태그 검색(실시간):', value)
+    }
   }, [])
 
   // 테이블 행 클릭 핸들러
@@ -276,12 +232,12 @@ export default function MyTicketsPage() {
   return (
     <Grid container rowSpacing={6}>
       <Grid size={12}>
-        <SearchFilterBox
+        <SearchFilterBoxNew
           searchList={searchList}
           onSearch={handleSearch}
           initialSearchData={{}}
-          onSearchEvent={handleSearchEvent}
           onReset={handleReset}
+          onRealtimeChange={handleRealtimeChange}
           fullWidth={true}
         />
       </Grid>

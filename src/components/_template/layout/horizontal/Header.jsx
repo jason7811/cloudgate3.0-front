@@ -9,6 +9,7 @@ import LayoutHeader from '@layouts/components/horizontal/Header'
 // Hook Imports
 import useHorizontalNav from '@menu/hooks/useHorizontalNav'
 
+//* 실제 사용 X
 const Header = () => {
   // Hooks
   const { isBreakpointReached } = useHorizontalNav()

@@ -100,6 +100,11 @@ export function useLeftMenuController({
   const [filterSelectValue, setFilterSelectValue] = useState(() => FILTER_MENU_OPTIONS.map(option => String(option.id)))
   const [newMessageStatus, setNewMessageStatus] = useState({})
 
+  // 낙관적 업데이트 effect가 chatListByStatus 변경 시 재실행되며 무한 루프되는 것 방지 (트리거당 1회만 처리)
+  const lastHandledOptimisticRoomRef = useRef(null)
+  const lastHandledClosedRoomRef = useRef(null)
+  const lastHandledTakeOverRoomRef = useRef(null)
+
   const brandIds = useMemo(
     () => (Array.isArray(brandSelectValue) ? brandSelectValue.map(String) : []),
     [brandSelectValue]
@@ -305,8 +310,13 @@ export function useLeftMenuController({
 
   // — Effect: Navbar/상담 시작 → WAITING → ACTIVE 낙관적 업데이트 (API 목록 또는 소켓 대기열) —
   useEffect(() => {
-    if (!optimisticChatStartRoomId) return
+    if (!optimisticChatStartRoomId) {
+      lastHandledOptimisticRoomRef.current = null
+      return
+    }
     const chatRoomId = optimisticChatStartRoomId
+    if (lastHandledOptimisticRoomRef.current === chatRoomId) return
+    lastHandledOptimisticRoomRef.current = chatRoomId
     const result = moveChatBetweenStatuses(chatListByStatus, {
       fromStatus: 'WAITING',
       toStatus: 'ACTIVE',
@@ -319,7 +329,6 @@ export function useLeftMenuController({
       })
     })
     if (result) {
-      moveResult = result
       dispatch(replaceChatListByStatus(result.chatListByStatus))
       dispatch(adjustTotalsForMoveAction({ fromStatus: result.fromStatus, toStatus: result.toStatus }))
     } else {
@@ -350,7 +359,12 @@ export function useLeftMenuController({
 
   // — Effect: 상담 종료 → ACTIVE → SUMMARY_WAITING 낙관적 업데이트 —
   useEffect(() => {
-    if (!closedChatRoomId) return
+    if (!closedChatRoomId) {
+      lastHandledClosedRoomRef.current = null
+      return
+    }
+    if (lastHandledClosedRoomRef.current === closedChatRoomId) return
+    lastHandledClosedRoomRef.current = closedChatRoomId
     const result = moveChatBetweenStatuses(chatListByStatus, {
       fromStatus: 'ACTIVE',
       toStatus: 'SUMMARY_WAITING',
@@ -367,7 +381,12 @@ export function useLeftMenuController({
   // — Effect: 상담 이관 성공 → ACTIVE/HOLD → SUMMARY_WAITING + Summary API 재호출 (afterAgent는 이관 다이얼로그에서만 세팅) —
   useEffect(() => {
     const chatRoomId = takeOverPayload?.chatRoomId
-    if (!chatRoomId || brandIds.length === 0) return
+    if (!chatRoomId || brandIds.length === 0) {
+      if (!chatRoomId) lastHandledTakeOverRoomRef.current = null
+      return
+    }
+    if (lastHandledTakeOverRoomRef.current === chatRoomId) return
+    lastHandledTakeOverRoomRef.current = chatRoomId
     const afterAgent = takeOverPayload?.afterAgent ?? null
     const takeOverMemo = takeOverPayload?.takeOverMemo ?? null
     const extra = { ...(afterAgent && { afterAgent }), ...(takeOverMemo != null && { takeOverMemo }) }

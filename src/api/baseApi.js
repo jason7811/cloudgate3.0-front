@@ -8,6 +8,7 @@ const LOGIN_API_URL = '/auth/login'
 const BASE_PATH =
   typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_BASEPATH ? process.env.NEXT_PUBLIC_BASEPATH : ''
 const NETWORK_ERROR_MESSAGE = '네트워크가 원활하지 않아 사용자 요청을 완료하지 못했습니다. 잠시 후 다시 시도해주세요.'
+const NETWORK_ERROR_TOAST_ID = 'network-error'
 
 // 로그인 관련 에러 코드 (컴포넌트에서 처리)
 const LOGIN_ERROR_CODES = [
@@ -242,13 +243,15 @@ const handleErrorResponse = error => {
       return Promise.reject(error.response.data || error)
     }
 
-    // 2. 네트워크 에러 처리
+    // 2. 네트워크 에러 처리 (토스트로 노출 — alert 대신)
     if (!error.response) {
       const isNetworkError = error.toString().includes('Network Error') || error.message?.includes('Network')
 
       if (isNetworkError && typeof window !== 'undefined') {
-        console.error('Network error:', NETWORK_ERROR_MESSAGE)
-        alert(NETWORK_ERROR_MESSAGE)
+        console.warn('Network error:', NETWORK_ERROR_MESSAGE)
+        import('@/utils/toast').then(({ default: toast }) =>
+          toast.error(NETWORK_ERROR_MESSAGE, { duration: 5000, id: NETWORK_ERROR_TOAST_ID })
+        )
       }
 
       return Promise.reject(error)
@@ -268,10 +271,12 @@ const handleErrorResponse = error => {
         alert(message)
       }
 
-      // 네트워크 에러 코드
+      // 네트워크 에러 코드 (토스트로 노출, 동일 id로 중복 노출 방지)
       if (code === -502 && typeof window !== 'undefined') {
-        console.error('Network error:', NETWORK_ERROR_MESSAGE)
-        alert(NETWORK_ERROR_MESSAGE)
+        console.warn('Network error:', NETWORK_ERROR_MESSAGE)
+        import('@/utils/toast').then(({ default: toast }) =>
+          toast.error(NETWORK_ERROR_MESSAGE, { duration: 5000, id: NETWORK_ERROR_TOAST_ID })
+        )
       }
 
       return Promise.reject(error)

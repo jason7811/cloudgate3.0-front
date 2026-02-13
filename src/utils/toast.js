@@ -4,6 +4,14 @@ import GuideToast from '@/components/toast/GuideToast'
 import RefreshToast from '@/components/toast/RefreshToast'
 
 /**
+ * 토스트 전역 옵션 (Toaster position 등)
+ * - position: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'
+ */
+export const toastOptions = {
+  position: 'top-center'
+}
+
+/**
  * Refresh 모드 토스트
  * 가로 760px, 배경색 primary.main
  */

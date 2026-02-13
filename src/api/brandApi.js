@@ -93,6 +93,13 @@ const api = {
       // checkActiveChatRoom 확인후 카카오톡 연동해제
       requestKakaoDisconnect: data =>
         authRequest.delete(`/api/v3/module-channels/${data.moduleChannelId}`, { params: data.sendData }),
+      // 카카오톡 상담톡 - 자동종료 설정 조회/저장
+      getKakaoAutoClose: data =>
+        authRequest.get(`/api/v3/brands/${data.brandId}/brand-custom-option-map`, {
+          params: { definitionName: 'KAKAO_TALK_AUTO_CLOSE' }
+        }),
+      setKakaoAutoClose: data =>
+        authRequest.post(`/api/v3/brands/${data.brandId}/kakao-talk-auto-close`, data.sendData),
 
       // 카카오톡 알림톡 - 연동 신청 / 연동해제
       requestKakaoAlarmConnect: data =>

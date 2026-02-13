@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 // MUI Imports
 import Dialog from '@mui/material/Dialog'
@@ -10,30 +10,91 @@ import Button from '@mui/material/Button'
 import Fade from '@mui/material/Fade'
 import Grid from '@mui/material/Grid2'
 
-import { toastRefresh } from '@/utils/toast'
-
 // Custom Components Imports
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
+import { TimePresetSelector } from '@/components/forms/PresetSelector'
+
+// API
+import api from '@/api/brandApi'
 
 // Brand Components Imports
 import InfoBox from '@brand/components/InfoBox'
+import { toastRefresh } from '@/utils/toast'
 
 // Local Imports
 import ChannelRadioBox from '../ChannelRadioBox'
-import { TimePresetSelector } from '@/components/forms/PresetSelector'
 import { USE_OPTIONS, AUTO_END_APPLY_CRITERIA_OPTIONS, KAKAO_COUNSEL_AUTO_END_TIME_INFO } from '../const'
 
 /**
  * 카카오 상담톡 자동 종료 설정 다이얼로그
  */
-const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel }) => {
+const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel, brandId }) => {
   const [autoEndUse, setAutoEndUse] = useState('unused')
   const [applyCriteria, setApplyCriteria] = useState('availableTime')
   const [applyTimeHour, setApplyTimeHour] = useState('0hours')
   const [applyTimeMinute, setApplyTimeMinute] = useState('0minutes')
   const [isSaveSuccessAlertOpen, setIsSaveSuccessAlertOpen] = useState(false)
   const isUsed = autoEndUse === 'used'
+
+  useEffect(() => {
+    // isOpen 이 true면 getKakaoAutoClose 호출
+    if (!isOpen) return
+    if (!brandId) return
+
+    let mounted = true
+
+    ;(async () => {
+      try {
+        const res = await api.channelLinkApi().getKakaoAutoClose({ brandId })
+        const payload = res?.data ?? res
+        console.log('getKakaoAutoClose payload:', payload)
+
+        // use 값 정규화: true/false 또는 'used'|'unused' 등
+        const normalizeUse = raw => {
+          if (raw === true) return 'used'
+          if (raw === false) return 'unused'
+          if (typeof raw === 'string') {
+            const lower = raw.toLowerCase()
+            if (lower === 'used' || lower === 'true' || lower === '1') return 'used'
+            return 'unused'
+          }
+          return 'unused'
+        }
+
+        if (!mounted) return
+
+        const normalizedUse = normalizeUse(payload?.useWebChatAutoClose ?? payload?.use ?? payload?.enabled)
+        setAutoEndUse(normalizedUse)
+
+        if (typeof payload?.includingNonWorkingHours === 'boolean') {
+          setApplyCriteria(payload.includingNonWorkingHours ? 'includingNonWorkingHours' : 'availableTime')
+        } else {
+          setApplyCriteria(payload?.applyCriteria ?? payload?.apply_criteria ?? 'availableTime')
+        }
+
+        const durationMinutes =
+          payload?.autoCloseDuration ??
+          payload?.auto_close_duration ??
+          payload?.timeoutMinutes ??
+          payload?.timeoutMin ??
+          payload?.timeout ??
+          0
+
+        const timeoutSec = Number(durationMinutes || 0) * 60
+        const hours = Math.floor(timeoutSec / 3600)
+        const minutes = Math.floor((timeoutSec % 3600) / 60)
+        setApplyTimeHour(`${hours}hours`)
+        setApplyTimeMinute(`${minutes}minutes`)
+      } catch (err) {
+        console.error('getKakaoAutoClose error:', err)
+      }
+    })()
+
+    return () => {
+      mounted = false
+    }
+  }, [isOpen, channel, brandId])
 
   const handleAutoEndUseChange = event => {
     console.log('handleAutoEndUseChange', event.target.value)
@@ -59,6 +120,7 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel }) => {
   const handleSave = () => {
     // TODO: 자동 종료 시간 저장 API 호출
     console.log('자동 종료 시간 저장:', channel)
+    // TODO: 저장하면 소켓으로 (body.data.name === 'KAKAO_TALK'||'NAVER_TALK') && body.accountIds.indexOf(this.getAccountId) !== -1 조건일 경우 새로고침 토스트 띄움
     toastRefresh('카카오톡 상담톡 설정이 변경되었습니다. 새로고침 하시면 변경된 설정으로 사용 가능합니다.')
     setIsSaveSuccessAlertOpen(true)
   }

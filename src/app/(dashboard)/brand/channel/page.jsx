@@ -480,6 +480,7 @@ function ChannelPageContent() {
           channel={autoTimeoutChannel}
           onClose={handleCloseAutoTimeoutDialog}
           isOpen={isAutoTimeoutDialogOpen}
+          brandId={brandId}
         />
       )}
     </>

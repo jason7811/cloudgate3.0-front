@@ -246,8 +246,9 @@ const handleErrorResponse = error => {
     if (!error.response) {
       const isNetworkError = error.toString().includes('Network Error') || error.message?.includes('Network')
 
+      console.log('isNetworkError error :', error)
       if (isNetworkError && typeof window !== 'undefined') {
-        console.error('Network error:', NETWORK_ERROR_MESSAGE)
+        console.log('Network error:', NETWORK_ERROR_MESSAGE)
         alert(NETWORK_ERROR_MESSAGE)
       }
 
@@ -264,13 +265,13 @@ const handleErrorResponse = error => {
 
       // 구형 로그인 예외 코드
       if (LEGACY_LOGIN_EXCEPTION_CODES.includes(code) && message && typeof window !== 'undefined') {
-        console.error('Login exception:', message)
+        console.log('Login exception:', message)
         alert(message)
       }
 
       // 네트워크 에러 코드
       if (code === -502 && typeof window !== 'undefined') {
-        console.error('Network error:', NETWORK_ERROR_MESSAGE)
+        console.log('Network error:', NETWORK_ERROR_MESSAGE)
         alert(NETWORK_ERROR_MESSAGE)
       }
 
@@ -315,7 +316,7 @@ const handleErrorResponse = error => {
     // 알 수 없는 에러 구조
     return Promise.reject(error)
   } catch (e) {
-    console.error('Interceptor error:', e)
+    console.log('Interceptor error:', e)
 
     return Promise.reject(error)
   }

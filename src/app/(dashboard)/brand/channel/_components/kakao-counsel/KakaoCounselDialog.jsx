@@ -201,15 +201,13 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
     console.log('연동 해지 클릭 - 상담방 존재 여부 확인 API 호출 시작')
 
     if (!channel || !channel.id) {
-      console.warn('handleUnlink: channel.id가 없습니다. 기본 일반 연동 해지 확인창을 엽니다.')
-      setIsNomalUnlinkedConfirmAlertOpen(true)
+      // setIsNomalUnlinkedConfirmAlertOpen(true)
       return
     }
 
     try {
       const sendData = { brandId, moduleChannelId: channel.id }
       const res = await api.brandManagement().checkActiveChatRoom({ sendData })
-      // API 예시 응답: { exists: false, accountName: null, brandName: null }
       const exists = Boolean(res?.data?.exists)
       console.log('checkActiveChatRoom response =>', res)
 
@@ -219,16 +217,13 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
         setIsNomalUnlinkedConfirmAlertOpen(true)
       }
     } catch (err) {
-      console.error('checkActiveChatRoom error:', err)
-      // 실패 시에는 보수적으로 일반 확인창을 띄움
-      setIsNomalUnlinkedConfirmAlertOpen(true)
+      console.log('checkActiveChatRoom error:', err)
     }
   }
 
   const handleExistChatUnlinkedConfirmAlertConfirm = buttonName => {
     setIsExistChatUnlinkedConfirmAlertOpen(false)
     if (buttonName === 'ok') {
-      // moduleChannelId: 5895로 연동 해지 호출
       ;(async () => {
         try {
           const res = await api
@@ -238,7 +233,7 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
           // 연동 해지 후 다이얼로그 닫기
           onClose({})
         } catch (err) {
-          console.error('requestKakaoDisconnect error (exist-chat):', err)
+          console.log('requestKakaoDisconnect error (exist-chat):', err)
         }
       })()
     }
@@ -247,7 +242,6 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
   const handleNomalUnlinkedConfirmAlertConfirm = buttonName => {
     setIsNomalUnlinkedConfirmAlertOpen(false)
     if (buttonName === 'ok') {
-      // moduleChannelId: 5895로 연동 해지 호출
       ;(async () => {
         try {
           const res = await api
@@ -257,7 +251,7 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
           // 연동 해지 후 다이얼로그 닫기
           onClose({})
         } catch (err) {
-          console.error('requestKakaoDisconnect error (normal-unlink):', err)
+          console.log('requestKakaoDisconnect error (normal-unlink):', err)
         }
       })()
     }
@@ -321,11 +315,6 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
           setButton={{ name: '확인', color: 'primary' }}
           callbackAlertEvent={handleNomalUnlinkedConfirmAlertConfirm}
         />
-        {/* export const KAKAO_COUNSEL_UNLINK_DIALOG_TITLE = '카카오톡 상담톡 연동을 해지하시겠습니까?' export const
-      KAKAO_COUNSEL_UNLINK_DIALOG_SUBTITLE = '해지 시 상담톡 발신프로필이 삭제되며,\n복구가 불가능합니다.' export const
-      KAKAO_COUNSEL_UNLINK_EXIST_DIALOG_TITLE = '상담중 상태의 상담방이 존재합니다.' export const
-      KAKAO_COUNSEL_UNLINK_EXIST_DIALOG_SUBTITLE = '아직 진행 중인 상담이 있습니다.\n채널 연동을 해지하면 남아 있는
-      상담은 강제 종료됩니다.\n정말로 해지하시겠습니까?' */}
       </Dialog>
     )
   }

@@ -15,6 +15,7 @@ import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
 import { Controller, useForm } from 'react-hook-form'
+import SMSTemplateDialog from './_components/SMSTemplateDialog'
 
 const TabIcon = ({ icon, iconSrc, label, isSelected, onClick }) => {
   return (
@@ -101,7 +102,9 @@ export default function MessageSendPage() {
   const [optOutNumber, setOptOutNumber] = useState('080-123-1234')
   const [isAgree, setIsAgree] = useState(false)
   const handleTabClick = value => () => setSelectedTab(value)
-
+  const [open, setOpen] = useState(false)
+  const handleOpen = () => setOpen(true)
+  const handleClose = () => setOpen(false)
   const handleBranchNameChange = value => setBranchName(value)
   const { control, watch } = useForm({
     defaultValues: {
@@ -304,7 +307,13 @@ export default function MessageSendPage() {
                     보내기
                   </Button>
                   <div className='flex align-center justify-center gap-2'>
-                    <Button variant='tonal' color='primary' size='small' startIcon={<i className='tabler-bookmark' />}>
+                    <Button
+                      variant='tonal'
+                      color='primary'
+                      size='small'
+                      startIcon={<i className='tabler-bookmark' />}
+                      onClick={handleOpen}
+                    >
                       템플릿 선택
                     </Button>
 
@@ -318,6 +327,7 @@ export default function MessageSendPage() {
           </Grid>
         </Grid>
       </BaseCard>
+      <SMSTemplateDialog open={open} onClose={handleClose} />
     </Box>
   )
 }

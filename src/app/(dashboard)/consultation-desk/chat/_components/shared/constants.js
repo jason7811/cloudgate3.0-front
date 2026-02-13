@@ -44,7 +44,12 @@ export const SEARCH_TYPE_MAP = {
   contact: 'CONTACT'
 }
 
-/** LeftMenu에서 사용하는 모든 탭 value (단일 출처) */
+/**
+ * LeftMenu에서 사용하는 모든 탭/리스트 키 (단일 출처)
+ * - TAKE_OVER_ROOM: 서버 값. 이관 받은 상담사 쪽 목록 (TAKE_OVER_CHAT_ROOM 시 추가)
+ * - TRANSFER: UI 전용. 이관 보낸 상담사 쪽 목록 (CHAT_ROOM_STATUS_UPDATE TAKE_OVER_ROOM 시 agent.id === agentId 이면 추가)
+ * - 후처리 탭: SUMMARY_WAITING + TAKE_OVER_ROOM 중 agent.id !== agentId 인 건 (다른 사람이 보는 이관 후 후처리)
+ */
 export const TAB_VALUES = [
   'all',
   'ASSIGN',
@@ -53,6 +58,7 @@ export const TAB_VALUES = [
   'SUMMARY_WAITING',
   'COMPLETED',
   'TAKE_OVER_ROOM',
+  'TRANSFER',
   'WAITING'
 ]
 

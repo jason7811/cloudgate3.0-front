@@ -55,7 +55,10 @@ const api = {
       getCanPickChatRoom: data =>
         authRequest.get(`/api/v1/service/chat-rooms/${data.chatRoomId}/pick-availability`, { params: data.sendData }),
       getBanWords: data => authRequest.get(`/api/chat/${data.chatRoomId}/banWords`, { params: data.sendData }),
-      postSendMultiFile: data => authRequest.post(`/api/v2/chat-rooms/send-multifile`, data.sendData),
+      postSendMultiFile: data =>
+        authMultiPartRequest.post(`/api/v2/chat-rooms/send-multifile`, data.sendData, {
+          timeout: 50000
+        }),
       getSurveyOptionByBrand: data =>
         authRequest.get(`/api/external/survey/fetchBrandSurveyOption`, { params: data.sendData }),
       getSurveyList: data => authRequest.get(`/api/external/survey/fetchSurveyList`, { params: data.sendData }),
@@ -92,10 +95,14 @@ const api = {
       getMailTemplateList: data => authRequest.get(`/api/v2/templates`, { params: data.sendData }),
       getCustomTemplateList: data => authRequest.get(`/api/agent/fetchCustomTemplates`, { params: data.sendData }),
       postSaveCustomTemplate: data => authRequest.post(`/api/agent/saveCustomTemplate`, data.sendData),
-      postDeleteCustomTemplate: data => authRequest.post(`/api/agent/deleteCustomTemplate`, data.sendData),
+      postDeleteCustomTemplate: data =>
+        authRequest.post(`/api/agent/deleteCustomTemplate`, null, {
+          params: { customTemplateId: data.customTemplateId }
+        }),
       getMessageHistories: data => authRequest.get(`/api/customer/messages`, { params: data.sendData }),
 
-      putEditCustomerInfo: data => authRequest.put(`/api/customer/v2/editCustomerInfo`, data.sendData),
+      putEditCustomerInfo: data =>
+        authRequest.put(`/api/customer/v2/editCustomerInfo`, data.sendData, { params: data.params }),
       getTicketListByCustomer: data => authRequest.get(`/gateway/ticket/customerByTickets`, { params: data.sendData }),
       getCafe24OrderListByCellPhone: data =>
         authRequest.get(`/api/brand/cafe24/orderInfo/cellPhone`, { params: data.sendData }),

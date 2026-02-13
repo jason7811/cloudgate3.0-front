@@ -14,6 +14,7 @@ import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
+import { Controller, useForm } from 'react-hook-form'
 
 const TabIcon = ({ icon, iconSrc, label, isSelected, onClick }) => {
   return (
@@ -24,7 +25,15 @@ const TabIcon = ({ icon, iconSrc, label, isSelected, onClick }) => {
         justifyContent: 'center',
         alignItems: 'center',
         gap: '10px',
-        cursor: onClick ? 'pointer' : 'default'
+        cursor: onClick ? 'pointer' : 'default',
+        ...(!isSelected && {
+          '&:hover > *:first-child': {
+            backgroundColor: 'customColors.outlineBorder'
+          },
+          '&:hover > *:last-child': {
+            fontWeight: 600
+          }
+        })
       }}
     >
       <Box
@@ -36,7 +45,8 @@ const TabIcon = ({ icon, iconSrc, label, isSelected, onClick }) => {
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: isSelected ? 'primary.main' : 'action.focus',
-          borderRadius: '6px'
+          borderRadius: '6px',
+          ...(isSelected && { boxShadow: '0px 2px 6px 0px rgba(0,0,0,0.15)' })
         }}
       >
         {iconSrc ? (
@@ -70,17 +80,36 @@ const TabIcon = ({ icon, iconSrc, label, isSelected, onClick }) => {
 
 const TAB_VALUES = { SMS: 'sms', KAKAO: 'kakao' }
 
+/** SMS/LMS 바이트 계산 (EUC-KR 기준: 영문/숫자 1바이트, 한글 2바이트) */
+const getByteLength = str => {
+  if (!str) return 0
+  let bytes = 0
+  for (let i = 0; i < str.length; i++) {
+    bytes += str.charCodeAt(i) < 128 ? 1 : 2
+  }
+  return bytes
+}
+
+const SMS_BYTE_LIMIT = 90
+const LMS_BYTE_LIMIT = 2000
+
 export default function MessageSendPage() {
-  const [selectedTab, setSelectedTab] = useState(TAB_VALUES.KAKAO)
+  const [selectedTab, setSelectedTab] = useState(TAB_VALUES.SMS)
   const [branchName, setBranchName] = useState('all')
   const [sendMessageType, setSendMessageType] = useState('direct')
-  const [message, setMessage] = useState('')
   const [senderNumber, setSenderNumber] = useState('010-1234-1234')
   const [optOutNumber, setOptOutNumber] = useState('080-123-1234')
   const [isAgree, setIsAgree] = useState(false)
   const handleTabClick = value => () => setSelectedTab(value)
 
   const handleBranchNameChange = value => setBranchName(value)
+  const { control, watch } = useForm({
+    defaultValues: {
+      message: ''
+    }
+  })
+
+  const messageValue = watch('message')
 
   return (
     <Box>
@@ -187,7 +216,7 @@ export default function MessageSendPage() {
               <CustomTextField
                 label='발송 대상'
                 placeholder={`휴대폰 번호를 콤마(,)로 구분해서 입력하세요.\n예) 01012345678, 01012345678`}
-                value={message}
+                value={messageValue}
                 onChange={e => setMessage(e.target.value)}
                 fullWidth
                 multiline
@@ -241,15 +270,35 @@ export default function MessageSendPage() {
                   height: '627px'
                 }}
               >
-                <div className='flex flex-col'>
-                  <CustomTextField
-                    placeholder={`메시지를 입력하세요,\n90byte 초과 시 LMS로 자동 전환되고,\n이미지 첨부 시 MMS로 자동 전환됩니다.`}
-                    fullWidth
-                    multiline
-                    rows={17}
+                <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+                  <Controller
+                    name='message'
+                    control={control}
+                    render={({ field }) => {
+                      const byteLength = getByteLength(field.value || '')
+                      const isLMS = byteLength > SMS_BYTE_LIMIT
+                      const messageLabel = isLMS ? 'LMS' : 'SMS'
+                      const messageLimit = isLMS ? LMS_BYTE_LIMIT : SMS_BYTE_LIMIT
+
+                      return (
+                        <>
+                          <CustomTextField
+                            {...field}
+                            fullWidth
+                            multiline
+                            placeholder={`메시지를 입력하세요,\n90byte 초과 시 LMS로 자동 전환되고,\n이미지 첨부 시 MMS로 자동 전환됩니다.`}
+                            sx={{
+                              flex: 1,
+                              '& .MuiInputBase-root': { height: '100%' },
+                              '& textarea': { height: '100% !important', minHeight: '100%' }
+                            }}
+                          />
+                          <TextCountLabel label={messageLabel} value={byteLength} limit={messageLimit} unit=' byte' />
+                        </>
+                      )
+                    }}
                   />
-                  <TextCountLabel value={message.length} limit={1000} />
-                </div>
+                </Box>
                 <div className='flex flex-col gap-4 align-center justify-center'>
                   <Button variant='contained' color='primary' fullWidth>
                     보내기

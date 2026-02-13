@@ -38,7 +38,7 @@ const verticalMenuData = (brands = []) => {
         },
         {
           label: '메시지',
-          href: '/consultation-desk/messages/history',
+          href: '/consultation-desk/messages/send',
           icon: 'tabler-send'
         }
       ]

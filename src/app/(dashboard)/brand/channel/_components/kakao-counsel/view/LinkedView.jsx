@@ -16,9 +16,6 @@ import { getCategoryNames } from '@/utils/formatters/categoryFormatters'
  */
 const LinkedView = ({ channel, statusText, onUnlink }) => {
   // 표시 데이터는 channel 객체를 기준으로 사용합니다. 우선순위를 두지 않고 항상 channel을 읽습니다.
-
-  // 카테고리 이름은 우선 채널이 제공하는 명시적 필드를 사용하고,
-  // 없을 경우 기존의 getCategoryNames 결과를 폴백으로 사용합니다.
   const [_derivedCategory, _derivedSubCategory, _derivedDetailCategory] = useMemo(
     () => getCategoryNames(channel?.category, channel?.subCategory, channel?.detailCategory),
     [channel?.category, channel?.subCategory, channel?.detailCategory]

@@ -63,7 +63,7 @@ const ChannelItem = ({
   // 연동 완료 상태의 버튼들 렌더링
   const renderLinkedButtons = () => {
     // 카카오 상담톡: 자동 종료 설정 + 상세
-    if (channelType === 'kakao_talk') {
+    if (channelType === 'kakao_talk' || channelType === 'naver_talk') {
       return (
         <>
           <Button variant='outlined' color='primary' size='small' onClick={onAutoCloseClick}>

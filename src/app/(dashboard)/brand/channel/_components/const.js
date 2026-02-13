@@ -56,6 +56,13 @@ export const KAKAO_COUNSEL_DIALOG_SUBTITLE =
 export const KAKAO_COUNSEL_SUCCESS_MESSAGE = '카카오톡 상담톡이 연동되었습니다.'
 export const KAKAO_TOKEN_SEND_SUCCESS_MESSAGE = '입력된 휴대폰 번호로 인증토큰이 발송되었습니다.'
 
+export const KAKAO_COUNSEL_UNLINK_DIALOG_TITLE = '카카오톡 상담톡 연동을 해지하시겠습니까?'
+export const KAKAO_COUNSEL_UNLINK_DIALOG_SUBTITLE = '해지 시 상담톡 발신프로필이 삭제되며,\n복구가 불가능합니다.'
+
+export const KAKAO_COUNSEL_UNLINK_EXIST_DIALOG_TITLE = '상담중 상태의 상담방이 존재합니다.'
+export const KAKAO_COUNSEL_UNLINK_EXIST_DIALOG_SUBTITLE =
+  '아직 진행 중인 상담이 있습니다.\n채널 연동을 해지하면 남아 있는 상담은 강제 종료됩니다.\n정말로 해지하시겠습니까?'
+
 export const KAKAO_COUNSEL_AUTO_END_TIME_INFO = [
   '∙ 카카오톡 상담톡 자동 종료 사용 설정은 유료 서비스로, 사용 설정 시 종료 시간 전 총 2회 카카오 알림톡 메시지가 발송되며, 발송 건당 비용이 과금됩니다.',
   '∙ 채팅 가능 시간 내 고객이 채팅 시작 후, 해당 상담의 마지막 대화부터 자동 종료 시간이 적용되며 자동 종료 5분 전 / 3분 전 총 2회 고객에게 안내 멘트가 전송됩니다.',

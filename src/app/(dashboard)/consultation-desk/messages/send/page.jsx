@@ -343,7 +343,7 @@ export default function MessageSendPage() {
                               <Box
                                 sx={{
                                   display: 'flex',
-                                  flexWrap: 'wrap',
+                                  flexDirection: 'column',
                                   gap: '10px',
                                   mb: '10px',
                                   flexShrink: 0
@@ -378,19 +378,19 @@ export default function MessageSendPage() {
                                         position: 'absolute',
                                         top: 8,
                                         right: 8,
-                                        width: 28,
-                                        height: 28,
-                                        borderRadius: 1,
-                                        backgroundColor: 'rgba(0,0,0,0.5)',
+                                        width: 30,
+                                        height: 30,
+                                        borderRadius: '6px',
+                                        backgroundColor: 'customColors.paperBg',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         cursor: 'pointer',
-                                        color: 'white',
-                                        '&:hover': { backgroundColor: 'rgba(0,0,0,0.7)' }
+                                        color: 'secondary.main',
+                                        '&:hover': { backgroundColor: 'customColors.chatBg' }
                                       }}
                                     >
-                                      <i className='tabler-trash' style={{ fontSize: 16 }} />
+                                      <i className='tabler-trash' style={{ fontSize: 20 }} />
                                     </Box>
                                   </Box>
                                 ))}

@@ -10,13 +10,15 @@ import RadioGroup from '@mui/material/RadioGroup'
 import Radio from '@mui/material/Radio'
 import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
 import CustomTextField from '@/@core/components/mui/TextField'
-import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
-import { Controller, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import SMSTemplateDialog from './_components/SMSTemplateDialog'
+import SMSSendMessageView from './_components/SMSSendMessageView'
+import FileUploadWithChip from '@/components/inputs/FileUploadWithChip/FileUploadWithChip'
+import UserCustomChip from '@/app/(dashboard)/brand/chat-counsel/_components/shared/UserCustomChip'
+import KakaoSendMessageView from './_components/KakaoSendMessageView'
 
 const TabIcon = ({ icon, iconSrc, label, isSelected, onClick }) => {
   return (
@@ -106,7 +108,9 @@ export default function MessageSendPage() {
   const handleTabClick = value => () => setSelectedTab(value)
   const [open, setOpen] = useState(false)
   const [attachedImages, setAttachedImages] = useState([])
+  const [uploadedFile, setUploadedFile] = useState(null)
   const fileInputRef = useRef(null)
+  const excelFileInputRef = useRef(null)
   const handleOpen = () => setOpen(true)
   const handleClose = () => setOpen(false)
   const handleBranchNameChange = value => setBranchName(value)
@@ -132,6 +136,13 @@ export default function MessageSendPage() {
       return prev.filter(p => p.id !== id)
     })
   }
+
+  const handleFileChange = e => {
+    const file = e.target.files?.[0]
+    if (file) setUploadedFile(file)
+    e.target.value = ''
+  }
+  const handleRemoveFile = () => setUploadedFile(null)
 
   const { control, watch } = useForm({
     defaultValues: {
@@ -248,15 +259,46 @@ export default function MessageSendPage() {
                   </StyledRadioBox>
                 </RadioGroup>
               </Box>
-              <CustomTextField
-                label='발송 대상'
-                placeholder={`휴대폰 번호를 콤마(,)로 구분해서 입력하세요.\n예) 01012345678, 01012345678`}
-                value={recipients}
-                onChange={e => setRecipients(e.target.value)}
-                fullWidth
-                multiline
-                rows={3}
-              />
+              {sendMessageType === 'bulk' && (
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <div className='flex flex-row items-center gap-2'>
+                    <Typography variant='h6' color='text.primary'>
+                      엑셀 파일 등록
+                    </Typography>
+                    <UserCustomChip label='0' />
+                  </div>
+                  <div className='flex flex-row items-center gap-4'>
+                    <Button variant='tonal' color='success' onClick={() => {}} size='small'>
+                      샘플 다운로드
+                    </Button>
+                    <Typography variant='body2' color='text.secondary'>
+                      엑셀 파일을 다운로드하여 발송 대상 정보를 작성합니다.
+                    </Typography>
+                  </div>
+                  <div className='flex flex-row items-center gap-2'>
+                    <FileUploadWithChip
+                      accept='.xlsx,.xls,.csv'
+                      uploadedFile={uploadedFile}
+                      fileInputRef={excelFileInputRef}
+                      onFileChange={handleFileChange}
+                      onRemoveFile={handleRemoveFile}
+                      useBytesToMB={false}
+                      noContentlabel='업로드 된 파일이 없습니다.'
+                    />
+                  </div>
+                </Box>
+              )}
+              {sendMessageType === 'direct' && (
+                <CustomTextField
+                  label='발송 대상'
+                  placeholder={`휴대폰 번호를 콤마(,)로 구분해서 입력하세요.\n예) 01012345678, 01012345678`}
+                  value={recipients}
+                  onChange={e => setRecipients(e.target.value)}
+                  fullWidth
+                  multiline
+                  rows={3}
+                />
+              )}
               <div className='flex flex-row gap-[10px]'>
                 <SelectTwc
                   listData={{
@@ -285,172 +327,36 @@ export default function MessageSendPage() {
                   fullWidth
                 />
               </div>
-              <FormControlLabel
-                control={<Checkbox checked={isAgree} onChange={e => setIsAgree(e.target.checked)} />}
-                label='(광고) 문구 및 수신거부 표시'
-              />
+              {selectedTab === TAB_VALUES.SMS && (
+                <FormControlLabel
+                  control={<Checkbox checked={isAgree} onChange={e => setIsAgree(e.target.checked)} />}
+                  label='(광고) 문구 및 수신거부 표시'
+                />
+              )}
+              {selectedTab === TAB_VALUES.KAKAO && (
+                <FormControlLabel
+                  control={<Checkbox checked={isAgree} onChange={e => setIsAgree(e.target.checked)} />}
+                  label='발송 실패 시 SMS/LMS 전환 발송'
+                />
+              )}
             </Box>
           </Grid>
           <Grid size={6}>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, p: 6, pl: 0 }}>
-              <Typography variant='InputLabel'>발송 메시지</Typography>
-              <input
-                ref={fileInputRef}
-                type='file'
-                accept='image/*'
-                multiple
-                style={{ display: 'none' }}
-                onChange={handleImageFileChange}
+            {selectedTab === TAB_VALUES.SMS && (
+              <SMSSendMessageView
+                control={control}
+                attachedImages={attachedImages}
+                removeAttachedImage={removeAttachedImage}
+                fileInputRef={fileInputRef}
+                onImageAttachClick={handleImageAttachClick}
+                onImageFileChange={handleImageFileChange}
+                messageLabel={messageLabel}
+                byteLength={byteLength}
+                messageLimit={messageLimit}
+                onOpenTemplate={handleOpen}
               />
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 6,
-                  height: '627px'
-                }}
-              >
-                <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-                  {/* 테두리 박스: 그 안에 인풋 영역(이미지+텍스트)이 세로 full */}
-                  <Box
-                    sx={{
-                      flex: 1,
-                      minHeight: 0,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      border: '1px solid var(--mui-palette-divider)',
-                      borderRadius: '6px',
-                      overflow: 'hidden'
-                    }}
-                  >
-                    <Controller
-                      name='message'
-                      control={control}
-                      render={({ field }) => (
-                        <>
-                          {/* 인풋 영역: 상단 이미지(있을 때) + 텍스트 인풋(세로 full), 스크롤 가능 */}
-                          <Box
-                            sx={{
-                              flex: 1,
-                              minHeight: 0,
-                              display: 'flex',
-                              flexDirection: 'column',
-                              p: 2,
-                              overflow: 'auto'
-                            }}
-                          >
-                            {attachedImages.length > 0 && (
-                              <Box
-                                sx={{
-                                  display: 'flex',
-                                  flexDirection: 'column',
-                                  gap: '10px',
-                                  mb: '10px',
-                                  flexShrink: 0
-                                }}
-                              >
-                                {attachedImages.map(({ id, preview }) => (
-                                  <Box
-                                    key={id}
-                                    sx={{
-                                      position: 'relative',
-                                      maxWidth: 388,
-                                      flexShrink: 0
-                                    }}
-                                  >
-                                    <Box
-                                      component='img'
-                                      src={preview}
-                                      alt='첨부'
-                                      sx={{
-                                        width: '100%',
-                                        maxWidth: 388,
-                                        height: 'auto',
-                                        display: 'block',
-                                        borderRadius: 1,
-                                        objectFit: 'contain',
-                                        backgroundColor: 'action.hover'
-                                      }}
-                                    />
-                                    <Box
-                                      onClick={() => removeAttachedImage(id)}
-                                      sx={{
-                                        position: 'absolute',
-                                        top: 8,
-                                        right: 8,
-                                        width: 30,
-                                        height: 30,
-                                        borderRadius: '6px',
-                                        backgroundColor: 'customColors.paperBg',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        cursor: 'pointer',
-                                        color: 'secondary.main',
-                                        '&:hover': { backgroundColor: 'customColors.chatBg' }
-                                      }}
-                                    >
-                                      <i className='tabler-trash' style={{ fontSize: 20 }} />
-                                    </Box>
-                                  </Box>
-                                ))}
-                              </Box>
-                            )}
-                            <TextField
-                              {...field}
-                              fullWidth
-                              multiline
-                              variant='standard'
-                              placeholder={`메시지를 입력하세요,\n90byte 초과 시 LMS로 자동 전환되고,\n이미지 첨부 시 MMS로 자동 전환됩니다.`}
-                              InputProps={{ disableUnderline: true }}
-                              sx={{
-                                flexShrink: 0,
-                                minHeight: 70,
-                                '& .MuiInputBase-root': {
-                                  border: 'none',
-                                  padding: '0px 6px',
-                                  minHeight: 100,
-                                  alignItems: 'flex-start'
-                                },
-                                '& textarea': { minHeight: '100px !important' }
-                              }}
-                            />
-                          </Box>
-                        </>
-                      )}
-                    />
-                  </Box>
-                  <Box sx={{ py: 1, flexShrink: 0 }}>
-                    <TextCountLabel label={messageLabel} value={byteLength} limit={messageLimit} unit=' byte' />
-                  </Box>
-                </Box>
-                <div className='flex flex-col gap-4 align-center justify-center'>
-                  <Button variant='contained' color='primary' fullWidth>
-                    보내기
-                  </Button>
-                  <div className='flex align-center justify-center gap-2'>
-                    <Button
-                      variant='tonal'
-                      color='primary'
-                      size='small'
-                      startIcon={<i className='tabler-bookmark' />}
-                      onClick={handleOpen}
-                    >
-                      템플릿 선택
-                    </Button>
-                    <Button
-                      variant='tonal'
-                      color='primary'
-                      size='small'
-                      startIcon={<i className='tabler-photo' />}
-                      onClick={handleImageAttachClick}
-                    >
-                      이미지 첨부
-                    </Button>
-                  </div>
-                </div>
-              </Box>
-            </Box>
+            )}
+            {selectedTab === TAB_VALUES.KAKAO && <KakaoSendMessageView onOpenTemplate={handleOpen} />}
           </Grid>
         </Grid>
       </BaseCard>

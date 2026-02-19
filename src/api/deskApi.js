@@ -136,7 +136,7 @@ const api = {
         authRequest.get(`/api/v3/brands/${data.brandId}/faq-categories`, { params: data.sendData }),
       getFaqCategoriesLeaf: data =>
         authRequest.get(`/api/v3/brands/${data.brandId}/faq-categories-leaf`, { params: data.sendData }),
-      getAIAssistanceList: data => authRequest.get(`/api/v1/ai/assistance-faqs`, { params: data.sendData }),
+      getAIAssistanceList: data => authRequest.post(`/api/v1/ai/assistance-faqs`, data.sendData, { timeout: 60000 }),
       getOrderTicketChatRoomList: data =>
         authRequest.get(`/api/apps/v1/service/tickets/orders/for-operation`, {
           params: data.sendData

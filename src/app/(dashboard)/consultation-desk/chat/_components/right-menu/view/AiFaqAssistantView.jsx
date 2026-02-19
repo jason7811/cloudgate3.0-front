@@ -143,6 +143,8 @@ const AiFaqAssistantView = () => {
   const [categorySearchResults, setCategorySearchResults] = useState(INITIAL_CATEGORY_SEARCH_RESULTS)
   const [questionChips, setQuestionChips] = useState([]) // 분류별 검색 - 돋보기로 추가된 질문 텍스트 (최대 10개)
   const [chipLimitAlertOpen, setChipLimitAlertOpen] = useState(false)
+  const [searchErrorAlertOpen, setSearchErrorAlertOpen] = useState(false)
+  const [searchErrorAlertMessage, setSearchErrorAlertMessage] = useState('')
   const { payload, actionSeq, chatRoomId, roomDetail, selectedFromTabValue, setTemplateMessage } =
     useRightMenuController()
   const currentAgentId = useSelector(state => state.userInfo?.info?.agentId)
@@ -284,14 +286,40 @@ const AiFaqAssistantView = () => {
     }
   }, [])
 
-  const handleItemSearch = useCallback(() => {
-    const searchConditions = {
-      대분류: category1 ? level1Categories.find(cat => cat.id === category1)?.name || category1 : null,
-      중분류: category2 ? level2Categories.find(cat => cat.id === category2)?.name || category2 : null,
-      소분류: category3 ? level3Categories.find(cat => cat.id === category3)?.name || category3 : null
+  const handleItemSearch = useCallback(async () => {
+    const sendData = {
+      brandId: brandId != null ? Number(brandId) : null,
+      majorId: category1 != null && category1 !== '' ? Number(category1) : null,
+      middleId: category2 != null && category2 !== '' ? Number(category2) : null,
+      minorId: category3 != null && category3 !== '' ? Number(category3) : null,
+      page: 1,
+      searchMessage: searchValue?.trim() ?? '',
+      selectChatMessages: [...questionChips],
+      size: 5
     }
-    console.log('=== 분류별 검색 조회 조건 ===', searchConditions)
-  }, [category1, category2, category3, level1Categories, level2Categories, level3Categories])
+    try {
+      const res = await api.chatRoomTab().getAIAssistanceList({ sendData })
+      const raw = res?.data ?? res
+      const list = raw?.data ?? raw?.content ?? raw?.list ?? (Array.isArray(raw) ? raw : [])
+      const arr = Array.isArray(list) ? list : []
+      setCategorySearchResults(
+        arr.map((item, idx) => ({
+          id: item.id ?? item.faqId ?? idx,
+          category: item.category ?? item.categoryName ?? '-',
+          question: item.question ?? item.title ?? '-',
+          answer: item.answer ?? item.content ?? '-',
+          adoptionCount: item.adoptionCount ?? item.adoptCount ?? 0,
+          isFavorite: item.isFavorite ?? false
+        }))
+      )
+    } catch (err) {
+      const message = err?.message ?? ''
+      console.log('error', err)
+      setSearchErrorAlertMessage(message || '분류별 검색 조회에 실패했습니다.')
+      setSearchErrorAlertOpen(true)
+      setCategorySearchResults([])
+    }
+  }, [brandId, category1, category2, category3, searchValue, questionChips])
 
   const isItemSearchDisabled = !category1 || !category2 || !category3
 
@@ -417,7 +445,7 @@ const AiFaqAssistantView = () => {
               <Button variant='tonal' color='secondary'>
                 초기화
               </Button>
-              <Button variant='contained' color='primary'>
+              <Button variant='contained' color='primary' onClick={handleItemSearch}>
                 조회
               </Button>
             </div>
@@ -515,6 +543,11 @@ const AiFaqAssistantView = () => {
         message='추천 답변을 위한 메시지는 최대 10개까지만 검색 가능합니다..'
         isOpen={chipLimitAlertOpen}
         callbackAlertEvent={() => setChipLimitAlertOpen(false)}
+      />
+      <AlertTwc
+        message={searchErrorAlertMessage}
+        isOpen={searchErrorAlertOpen}
+        callbackAlertEvent={() => setSearchErrorAlertOpen(false)}
       />
     </Box>
   )

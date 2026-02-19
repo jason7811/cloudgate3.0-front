@@ -1,5 +1,6 @@
 'use client'
 import { useState, useCallback, useMemo, useEffect } from 'react'
+import { useSelector } from 'react-redux'
 import { Box, Typography, Chip } from '@mui/material'
 import { TabBox } from '@/components/navigation/TabBox'
 import CustomTextField from '@/@core/components/mui/TextField'
@@ -143,7 +144,7 @@ const FAVORITE_FIELD_LABELS = [
   { label: '답변 채택 수', key: 'adoptionCount', valueSx: { color: 'primary.main' } }
 ]
 
-const SearchResultItem = ({ item, isLast, fields }) => {
+const SearchResultItem = ({ item, isLast, fields, onSelect }) => {
   return (
     <Box key={item.id} className={`flex flex-col gap-2 py-4 ${!isLast ? 'border-b border-divider' : ''}`}>
       {fields.map(({ label, key, renderValue, valueSx }) => (
@@ -160,7 +161,7 @@ const SearchResultItem = ({ item, isLast, fields }) => {
           )}
         </div>
       ))}
-      <Button variant='outlined' color='primary' size='small' fullWidth>
+      <Button variant='outlined' color='primary' size='small' fullWidth onClick={() => onSelect?.(item)}>
         선택
       </Button>
     </Box>
@@ -177,7 +178,9 @@ const AiFaqAssistantView = () => {
   const [categorySearchResults, setCategorySearchResults] = useState(INITIAL_CATEGORY_SEARCH_RESULTS)
   const [questionChips, setQuestionChips] = useState([]) // 분류별 검색 - 돋보기로 추가된 질문 텍스트 (최대 10개)
   const [chipLimitAlertOpen, setChipLimitAlertOpen] = useState(false)
-  const { payload, actionSeq } = useRightMenuController()
+  const { payload, actionSeq, chatRoomId, roomDetail, selectedFromTabValue, setTemplateMessage } =
+    useRightMenuController()
+  const currentAgentId = useSelector(state => state.userInfo?.info?.agentId)
 
   // 채팅 메시지 돋보기로 열었을 때 해당 메시지 텍스트를 분류별 검색 칩 리스트에 추가 (최대 10개) + 분류별 검색 탭으로 전환
   // actionSeq 의존: 같은 메시지를 다시 눌렀을 때(칩 지운 뒤 재시도)에도 effect가 다시 실행되도록 함
@@ -271,6 +274,14 @@ const AiFaqAssistantView = () => {
   }, [category1, category2, category3, level2Options, level3Options])
 
   const isItemSearchDisabled = !category1 || !category2 || !category3
+
+  // FAQ 답변 선택 시 ChatInputField에 텍스트 설정 (수정 후 전송 가능)
+  const handleFaqAnswerSelect = useCallback(
+    item => {
+      setTemplateMessage?.(item?.answer ?? '', 'set')
+    },
+    [setTemplateMessage]
+  )
 
   return (
     <Box sx={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
@@ -405,6 +416,7 @@ const AiFaqAssistantView = () => {
                   item={item}
                   isLast={index === SEARCH_RESULT_LIST.length - 1}
                   fields={AGENT_FIELDS}
+                  onSelect={handleFaqAnswerSelect}
                 />
               ))}
             </div>
@@ -438,6 +450,7 @@ const AiFaqAssistantView = () => {
                   item={item}
                   isLast={index === categorySearchResults.length - 1}
                   fields={favoriteFields}
+                  onSelect={handleFaqAnswerSelect}
                 />
               ))}
             </div>
@@ -470,6 +483,7 @@ const AiFaqAssistantView = () => {
                   item={item}
                   isLast={index === favoriteList.length - 1}
                   fields={favoriteFields}
+                  onSelect={handleFaqAnswerSelect}
                 />
               ))}
             </div>

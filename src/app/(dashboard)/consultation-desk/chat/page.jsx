@@ -48,7 +48,7 @@ function ChatSectionWithRightMenuController({ chatRoomId, ...rest }) {
 export default function ChatConsultationDeskPage() {
   const dispatch = useDispatch()
   const agentId = useSelector(state => state.userInfo?.info?.agentId)
-  const workPlaceId = useSelector(state => state.workplaceSlice?.userDetails?.workPlaceId)
+  const workPlaceId = useSelector(state => state.workplaceSlice?.authority?.workplace?.id)
 
   // UI 상태
   const [rightMenuWidth, setRightMenuWidth] = useState(425)

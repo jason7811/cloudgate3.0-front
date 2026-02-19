@@ -12,6 +12,7 @@ import { SelectTwc } from '@/components/forms/SelectTwc'
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 import { useRightMenuController } from '../../shared'
 import { parseMessageContent } from '../../shared'
+import api from '@/api/deskApi'
 
 const TAB_LIST = [
   { value: 'agent', label: '지식 에이전트' },
@@ -19,51 +20,12 @@ const TAB_LIST = [
   { value: 'favorite', label: '즐겨찾기' }
 ]
 
-/** 대중소 분류 - 대분류 */
-const CATEGORY_LEVEL1 = [
-  { id: 'large-appliance', name: '대형가전' },
-  { id: 'small-appliance', name: '소형가전' },
-  { id: 'tv', name: 'TV/영상' }
-]
-
-/** 대중소 분류 - 중분류 (대분류별) */
-const CATEGORY_LEVEL2_MAP = {
-  'large-appliance': [
-    { id: 'fridge', name: '냉장고' },
-    { id: 'washer', name: '세탁기' },
-    { id: 'ac', name: '에어컨' }
-  ],
-  'small-appliance': [
-    { id: 'vacuum', name: '청소기' },
-    { id: 'air-purifier', name: '공기청정기' }
-  ],
-  tv: [
-    { id: 'tv', name: 'TV' },
-    { id: 'monitor', name: '모니터' }
-  ]
-}
-
-/** 대중소 분류 - 소분류 (중분류별) */
-const CATEGORY_LEVEL3_MAP = {
-  fridge: [
-    { id: '4door', name: '4도어 냉장고 (모듈/정수기)' },
-    { id: '2door', name: '2도어 냉장고' },
-    { id: 'sidebyside', name: '양문형 냉장고' }
-  ],
-  washer: [
-    { id: 'drum', name: '드럼세탁기' },
-    { id: 'front', name: '앞세탁기' }
-  ],
-  ac: [],
-  vacuum: [],
-  'air-purifier': [],
-  tv: [],
-  monitor: [],
-  '4door': [],
-  '2door': [],
-  sidebyside: [],
-  drum: [],
-  front: []
+/** API 응답 카테고리 항목을 SelectTwc용 { id, name } 형태로 정규화 */
+const normalizeCategoryItem = item => {
+  if (!item || typeof item !== 'object') return null
+  const id = item.id ?? item.categoryId ?? item.faqCategoryId
+  const name = item.name ?? item.categoryName ?? item.title ?? String(id ?? '')
+  return id != null ? { id, name } : null
 }
 
 const SEARCH_RESULT_LIST = [
@@ -175,12 +137,73 @@ const AiFaqAssistantView = () => {
   const [category1, setCategory1] = useState('')
   const [category2, setCategory2] = useState('')
   const [category3, setCategory3] = useState('')
+  const [level1Categories, setLevel1Categories] = useState([]) // 대분류 (API)
+  const [level2Categories, setLevel2Categories] = useState([]) // 중분류 (API, majorId 기준)
+  const [level3Categories, setLevel3Categories] = useState([]) // 소분류 (API, majorId + middleId 기준)
   const [categorySearchResults, setCategorySearchResults] = useState(INITIAL_CATEGORY_SEARCH_RESULTS)
   const [questionChips, setQuestionChips] = useState([]) // 분류별 검색 - 돋보기로 추가된 질문 텍스트 (최대 10개)
   const [chipLimitAlertOpen, setChipLimitAlertOpen] = useState(false)
   const { payload, actionSeq, chatRoomId, roomDetail, selectedFromTabValue, setTemplateMessage } =
     useRightMenuController()
   const currentAgentId = useSelector(state => state.userInfo?.info?.agentId)
+  const brandId = roomDetail?.brand?.id
+
+  // 대분류 카테고리 API 호출
+  useEffect(() => {
+    if (!brandId) {
+      setLevel1Categories([])
+      return
+    }
+    api
+      .chatRoomTab()
+      .getFaqCategories({ brandId, sendData: {} })
+      .then(res => {
+        const raw = res?.data ?? res
+        const list = raw?.data ?? raw?.content ?? raw?.list ?? (Array.isArray(raw) ? raw : [])
+        const arr = Array.isArray(list) ? list : []
+        const normalized = arr.map(normalizeCategoryItem).filter(Boolean)
+        setLevel1Categories(normalized)
+      })
+      .catch(() => setLevel1Categories([]))
+  }, [brandId])
+
+  // 중분류 카테고리 API 호출 (대분류 선택 시 majorId 쿼리로 조회)
+  useEffect(() => {
+    if (!brandId || !category1) {
+      setLevel2Categories([])
+      return
+    }
+    api
+      .chatRoomTab()
+      .getFaqCategories({ brandId, sendData: { majorId: category1 } })
+      .then(res => {
+        const raw = res?.data ?? res
+        const list = raw?.data ?? raw?.content ?? raw?.list ?? (Array.isArray(raw) ? raw : [])
+        const arr = Array.isArray(list) ? list : []
+        const normalized = arr.map(normalizeCategoryItem).filter(Boolean)
+        setLevel2Categories(normalized)
+      })
+      .catch(() => setLevel2Categories([]))
+  }, [brandId, category1])
+
+  // 소분류 카테고리 API 호출 (대분류·중분류 선택 시 majorId, middleId 쿼리로 조회)
+  useEffect(() => {
+    if (!brandId || !category1 || !category2) {
+      setLevel3Categories([])
+      return
+    }
+    api
+      .chatRoomTab()
+      .getFaqCategories({ brandId, sendData: { majorId: category1, middleId: category2 } })
+      .then(res => {
+        const raw = res?.data ?? res
+        const list = raw?.data ?? raw?.content ?? raw?.list ?? (Array.isArray(raw) ? raw : [])
+        const arr = Array.isArray(list) ? list : []
+        const normalized = arr.map(normalizeCategoryItem).filter(Boolean)
+        setLevel3Categories(normalized)
+      })
+      .catch(() => setLevel3Categories([]))
+  }, [brandId, category1, category2])
 
   // 채팅 메시지 돋보기로 열었을 때 해당 메시지 텍스트를 분류별 검색 칩 리스트에 추가 (최대 10개) + 분류별 검색 탭으로 전환
   // actionSeq 의존: 같은 메시지를 다시 눌렀을 때(칩 지운 뒤 재시도)에도 effect가 다시 실행되도록 함
@@ -261,17 +284,14 @@ const AiFaqAssistantView = () => {
     }
   }, [])
 
-  const level2Options = CATEGORY_LEVEL2_MAP[category1] ?? []
-  const level3Options = CATEGORY_LEVEL3_MAP[category2] ?? []
-
   const handleItemSearch = useCallback(() => {
     const searchConditions = {
-      대분류: category1 ? CATEGORY_LEVEL1.find(cat => cat.id === category1)?.name || category1 : null,
-      중분류: category2 ? level2Options.find(cat => cat.id === category2)?.name || category2 : null,
-      소분류: category3 ? level3Options.find(cat => cat.id === category3)?.name || category3 : null
+      대분류: category1 ? level1Categories.find(cat => cat.id === category1)?.name || category1 : null,
+      중분류: category2 ? level2Categories.find(cat => cat.id === category2)?.name || category2 : null,
+      소분류: category3 ? level3Categories.find(cat => cat.id === category3)?.name || category3 : null
     }
     console.log('=== 분류별 검색 조회 조건 ===', searchConditions)
-  }, [category1, category2, category3, level2Options, level3Options])
+  }, [category1, category2, category3, level1Categories, level2Categories, level3Categories])
 
   const isItemSearchDisabled = !category1 || !category2 || !category3
 
@@ -324,18 +344,18 @@ const AiFaqAssistantView = () => {
                   <SelectTwc
                     value={category1}
                     fullWidth
-                    listData={{ id: 'category1', data: CATEGORY_LEVEL1, placeholder: '대분류' }}
+                    listData={{ id: 'category1', data: level1Categories, placeholder: '대분류' }}
                     callbackData={data => handleCategoryChange(1, data)}
                   />
                   <SelectTwc
                     value={category2}
-                    listData={{ id: 'category2', data: level2Options, placeholder: '중분류' }}
+                    listData={{ id: 'category2', data: level2Categories, placeholder: '중분류' }}
                     callbackData={data => handleCategoryChange(2, data)}
                     isDisabled={!category1}
                   />
                   <SelectTwc
                     value={category3}
-                    listData={{ id: 'category3', data: level3Options, placeholder: '소분류' }}
+                    listData={{ id: 'category3', data: level3Categories, placeholder: '소분류' }}
                     callbackData={data => handleCategoryChange(3, data)}
                     isDisabled={!category2}
                   />

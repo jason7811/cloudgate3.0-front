@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography'
 import ChatNavbar from './ui/ChatNavbar'
 import ChatInputField from './ui/ChatInputField'
 import ChatMessageList from './ui/ChatMessageList'
-import { useChatSectionController, getChannelIcon, useRightMenuController } from '../shared'
+import { useChatSectionController, getChannelIcon, useRightMenuController, RIGHT_MENU_VIEW } from '../shared'
 import Button from '@mui/material/Button'
 import api from '@/api/deskApi'
 import { addLocalMessage, removeMessage } from '@/store/chatSlice'
@@ -30,7 +30,8 @@ function ChatSection({
   selectedRightMenuView
 }) {
   const dispatch = useDispatch()
-  const { templateMessage, clearTemplateMessage } = useRightMenuController()
+  const { templateMessage, clearTemplateMessage, faqSearchMode, toggleFaqSearchMode, openView } =
+    useRightMenuController()
   const {
     containerRef,
     containerWidth,
@@ -247,6 +248,8 @@ function ChatSection({
             onRetryMessage={handleRetryMessage}
             onDeleteMessage={handleDeleteMessage}
             brandInfo={brandInfo}
+            isFaqSearchMode={faqSearchMode}
+            onFaqMessageSelect={msg => openView(RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT, { message: msg })}
           />
         )}
       </Box>
@@ -314,6 +317,8 @@ function ChatSection({
                   onSendFailed={handleSendFailed}
                   templateMessage={templateMessage}
                   onTemplateMessageApplied={clearTemplateMessage}
+                  isFaqSearchMode={faqSearchMode}
+                  onFaqSearchModeToggle={toggleFaqSearchMode}
                 />
               )}
             </Box>

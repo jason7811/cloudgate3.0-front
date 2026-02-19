@@ -34,6 +34,8 @@ export function RightMenuControllerProvider({
   const [customerExtraInfoSelectedByRoom, setCustomerExtraInfoSelectedByRoom] = useState({})
   // 템플릿 메시지 이벤트 (채팅방별로 보관)
   const [templateMessageByRoom, setTemplateMessageByRoom] = useState({})
+  // FAQ 어시스턴트 검색 모드 (인풋 필드 아이콘 on/off, 메시지별 돋보기 노출)
+  const [faqSearchMode, setFaqSearchMode] = useState(false)
 
   const roomKey = useMemo(() => {
     // chatRoomId가 없을 때도 UI 상태를 유지할 수 있게 별도 키 사용
@@ -125,6 +127,10 @@ export function RightMenuControllerProvider({
     })
   }, [roomKey])
 
+  const toggleFaqSearchMode = useCallback(() => {
+    setFaqSearchMode(prev => !prev)
+  }, [])
+
   const value = useMemo(() => {
     return {
       chatRoomId,
@@ -144,7 +150,11 @@ export function RightMenuControllerProvider({
       // template message
       templateMessage,
       setTemplateMessage,
-      clearTemplateMessage
+      clearTemplateMessage,
+      // FAQ search mode (message list magnifying glass)
+      faqSearchMode,
+      setFaqSearchMode,
+      toggleFaqSearchMode
     }
   }, [
     chatRoomId,
@@ -162,7 +172,10 @@ export function RightMenuControllerProvider({
     setCustomerExtraInfoSelectedForRoom,
     templateMessage,
     setTemplateMessage,
-    clearTemplateMessage
+    clearTemplateMessage,
+    faqSearchMode,
+    setFaqSearchMode,
+    toggleFaqSearchMode
   ])
 
   return <RightMenuControllerContext.Provider value={value}>{children}</RightMenuControllerContext.Provider>
@@ -193,7 +206,10 @@ export function useRightMenuController() {
       setCustomerExtraInfoSelectedForRoom: noop,
       templateMessage: null,
       setTemplateMessage: noop,
-      clearTemplateMessage: noop
+      clearTemplateMessage: noop,
+      faqSearchMode: false,
+      setFaqSearchMode: noop,
+      toggleFaqSearchMode: noop
     }
   }, [])
 

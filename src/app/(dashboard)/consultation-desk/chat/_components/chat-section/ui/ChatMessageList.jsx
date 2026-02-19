@@ -243,7 +243,7 @@ const BanWordBubble = ({ message, timeStr, banWords = [] }) => {
  * 3단계(content 내부 타입) 처리: text/photo/video/combination/file
  */
 //* 채팅 말풍선 UI 컴포넌트
-const MessageBubble = ({ message, isLeft, timeStr }) => {
+const MessageBubble = ({ message, isLeft, timeStr, isFaqSearchMode = false, onFaqMessageSelect }) => {
   const content = useMemo(() => parseContent(message.content), [message.content])
 
   const bubbleBg = isLeft ? 'background.paper' : 'secondary.dark'
@@ -275,6 +275,7 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
   }
 
   //* 말풍선 컨테이너 컴포넌트: sender에 따른 좌측/우측 정렬, 시간 렌더링. contentWidth 지정 시 말풍선 가로를 해당 값으로 고정(이미지/동영상용)
+  // 말풍선(children)과 FAQ 검색 버튼을 가로로 배치. FAQ 모드가 아닐 때는 버튼만 비표시하여 레이아웃 동일 유지
   const Container = ({ children, contentWidth }) => (
     <Box
       sx={{
@@ -287,15 +288,43 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
     >
       <Box
         sx={{
-          backgroundColor: bubbleBg,
-          borderRadius: '6px',
-          ...(isLeft ? { borderTopLeftRadius: 0 } : { borderTopRightRadius: 0 }),
-          py: '10px',
-          maxWidth: contentWidth != null ? contentWidth : '70%',
-          ...(contentWidth != null ? { width: contentWidth, minWidth: 0, px: 0 } : { px: '16px' })
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: '8px',
+          width: '100%',
+          minWidth: 0,
+          justifyContent: 'flex-start',
+          ...(isLeft ? { flexDirection: 'row' } : { flexDirection: 'row-reverse' })
         }}
       >
-        {children}
+        <Box
+          sx={{
+            backgroundColor: bubbleBg,
+            borderRadius: '6px',
+            ...(isLeft ? { borderTopLeftRadius: 0 } : { borderTopRightRadius: 0 }),
+            py: '10px',
+            maxWidth: contentWidth != null ? contentWidth : '70%',
+            ...(contentWidth != null ? { width: contentWidth, minWidth: 0, px: 0 } : { px: '16px' })
+          }}
+        >
+          {children}
+        </Box>
+        {isFaqSearchMode && (
+          <IconButton
+            onClick={() => onFaqMessageSelect?.(message)}
+            aria-label='이 메시지로 FAQ 검색'
+            sx={{
+              color: 'primary.main',
+              width: '34px',
+              height: '34px',
+              backgroundColor: 'background.paper',
+              '&:hover': { backgroundColor: 'primary.lighterOpacity' }
+            }}
+          >
+            <i className='tabler-search' style={{ fontSize: '18px', color: 'primary.main' }} />
+          </IconButton>
+        )}
       </Box>
       {renderTimeRow()}
     </Box>
@@ -582,162 +611,188 @@ const MessageBubble = ({ message, isLeft, timeStr }) => {
  * - 소켓 메시지는 brandName이 없을 수 있으므로 brandInfo로 보정
  * - memo로 메모이제이션하여 동일한 브랜드 아이콘 재렌더링 방지
  */
-const AgentAvatar = memo(({ message, brandInfo }) => {
-  const isSystem = message.senderType === 'SYSTEM'
-  const brandName = message.brandName ?? brandInfo?.name ?? ''
-  const brandImage = message.brandImage ?? message.brandImageUrl ?? brandInfo?.brandIcon
+const AgentAvatar = memo(
+  ({ message, brandInfo }) => {
+    const isSystem = message.senderType === 'SYSTEM'
+    const brandName = message.brandName ?? brandInfo?.name ?? ''
+    const brandImage = message.brandImage ?? message.brandImageUrl ?? brandInfo?.brandIcon
 
-  // 시스템 아바타
-  if (isSystem) {
+    // 시스템 아바타
+    if (isSystem) {
+      return (
+        <Avatar
+          src='/images/icon/himart_icon.svg'
+          alt='시스템'
+          sx={{
+            width: '38px',
+            height: '38px',
+            bgcolor: 'grey.100',
+            '& img': {
+              objectFit: 'cover'
+            }
+          }}
+        />
+      )
+    }
+
+    // 지점 아바타 (이미지가 있는 경우)
+    if (brandImage) {
+      return (
+        <Avatar
+          src={brandImage}
+          alt={brandName || '지점'}
+          sx={{
+            width: 38,
+            height: 38,
+            bgcolor: 'chat.bg',
+            '& img': {
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover'
+            }
+          }}
+        />
+      )
+    }
+
+    const initial = brandName
+      ? String(brandName).trim().charAt(0).toUpperCase()
+      : (message.senderName?.charAt(0) ?? '?')
+    // 지점 아바타 (이미지가 없는 경우: 지점명 첫 글자)
     return (
       <Avatar
-        src='/images/icon/himart_icon.svg'
-        alt='시스템'
         sx={{
           width: '38px',
           height: '38px',
-          bgcolor: 'grey.100',
-          '& img': {
-            objectFit: 'cover'
-          }
+          bgcolor: 'customColors.chatBg',
+          border: '1px solid',
+          borderColor: 'divider'
         }}
-      />
+      >
+        <Typography variant='subtitle2' color='text.primary'>
+          {initial}
+        </Typography>
+      </Avatar>
     )
-  }
+  },
+  (prevProps, nextProps) => {
+    // 메모이제이션 비교 함수: brandImage와 senderType이 동일하면 재렌더링 방지
+    const prevBrandImage =
+      prevProps.message.brandImage ?? prevProps.message.brandImageUrl ?? prevProps.brandInfo?.brandIcon
+    const nextBrandImage =
+      nextProps.message.brandImage ?? nextProps.message.brandImageUrl ?? nextProps.brandInfo?.brandIcon
 
-  // 지점 아바타 (이미지가 있는 경우)
-  if (brandImage) {
     return (
-      <Avatar
-        src={brandImage}
-        alt={brandName || '지점'}
-        sx={{
-          width: 38,
-          height: 38,
-          bgcolor: 'chat.bg',
-          '& img': {
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover'
-          }
-        }}
-      />
+      prevProps.message.senderType === nextProps.message.senderType &&
+      prevBrandImage === nextBrandImage &&
+      prevProps.message.brandName === nextProps.message.brandName &&
+      prevProps.brandInfo?.name === nextProps.brandInfo?.name
     )
   }
-
-  const initial = brandName ? String(brandName).trim().charAt(0).toUpperCase() : (message.senderName?.charAt(0) ?? '?')
-  // 지점 아바타 (이미지가 없는 경우: 지점명 첫 글자)
-  return (
-    <Avatar
-      sx={{
-        width: '38px',
-        height: '38px',
-        bgcolor: 'customColors.chatBg',
-        border: '1px solid',
-        borderColor: 'divider'
-      }}
-    >
-      <Typography variant='subtitle2' color='text.primary'>
-        {initial}
-      </Typography>
-    </Avatar>
-  )
-}, (prevProps, nextProps) => {
-  // 메모이제이션 비교 함수: brandImage와 senderType이 동일하면 재렌더링 방지
-  const prevBrandImage = prevProps.message.brandImage ?? prevProps.message.brandImageUrl ?? prevProps.brandInfo?.brandIcon
-  const nextBrandImage = nextProps.message.brandImage ?? nextProps.message.brandImageUrl ?? nextProps.brandInfo?.brandIcon
-  
-  return (
-    prevProps.message.senderType === nextProps.message.senderType &&
-    prevBrandImage === nextBrandImage &&
-    prevProps.message.brandName === nextProps.message.brandName &&
-    prevProps.brandInfo?.name === nextProps.brandInfo?.name
-  )
-})
+)
 
 /**
  * 일반 채팅 메시지 렌더링 (아바타 + 말풍선)
  * - memo로 메모이제이션하여 불필요한 재렌더링 방지
  */
-const RegularChatMessage = memo(({ message, timeStr, brandInfo }) => {
-  const isUser = message.senderType === 'USER'
-  const isLeft = isUser
+const RegularChatMessage = memo(
+  ({ message, timeStr, brandInfo, isFaqSearchMode = false, onFaqMessageSelect }) => {
+    const isUser = message.senderType === 'USER'
+    const isLeft = isUser
 
-  // 채널 아이콘 메모이제이션
-  const channelIconUrl = useMemo(() => getChannelIcon(message.channelName), [message.channelName])
+    // 채널 아이콘 메모이제이션
+    const channelIconUrl = useMemo(() => getChannelIcon(message.channelName), [message.channelName])
 
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: 2,
-        width: '100%'
-      }}
-    >
-      {isLeft && (
-        <>
-          {/* 사용자 아바타 - 채널 아이콘 */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
-            <Avatar
-              src={channelIconUrl}
-              alt={message.channelName || '채널'}
-              sx={{
-                width: 38,
-                height: 38,
-                '& img': {
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'contain'
-                }
-              }}
-            />
-            <Typography variant='body2Medium' color='text.main' sx={{ fontSize: '12px' }}>
-              {message.senderName || '고객'}
-            </Typography>
-          </Box>
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'flex-start',
+          gap: 2,
+          width: '100%'
+        }}
+      >
+        {isLeft && (
+          <>
+            {/* 사용자 아바타 - 채널 아이콘 */}
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
+              <Avatar
+                src={channelIconUrl}
+                alt={message.channelName || '채널'}
+                sx={{
+                  width: 38,
+                  height: 38,
+                  '& img': {
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'contain'
+                  }
+                }}
+              />
+              <Typography variant='body2Medium' color='text.main' sx={{ fontSize: '12px' }}>
+                {message.senderName || '고객'}
+              </Typography>
+            </Box>
 
-          <Box sx={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'flex-start' }}>
-            <MessageBubble message={message} isLeft={true} timeStr={timeStr} />
-          </Box>
-        </>
-      )}
+            <Box sx={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'flex-start' }}>
+              <MessageBubble
+                message={message}
+                isLeft={true}
+                timeStr={timeStr}
+                isFaqSearchMode={isFaqSearchMode}
+                onFaqMessageSelect={onFaqMessageSelect}
+              />
+            </Box>
+          </>
+        )}
 
-      {!isLeft && (
-        <>
-          <Box sx={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'flex-end' }}>
-            <MessageBubble message={message} isLeft={false} timeStr={timeStr} />
-          </Box>
+        {!isLeft && (
+          <>
+            <Box sx={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'flex-end' }}>
+              <MessageBubble message={message} isLeft={false} timeStr={timeStr} />
+            </Box>
 
-          {/* 상담사/시스템 아바타 */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
-            <AgentAvatar message={message} brandInfo={brandInfo} />
-            <Typography variant='body2Medium' color='text.main' sx={{ fontSize: '12px' }}>
-              {message.senderType === 'SYSTEM' ? '시스템' : message.senderName}
-            </Typography>
-          </Box>
-        </>
-      )}
-    </Box>
-  )
-}, (prevProps, nextProps) => {
-  // 메시지 내용, 시간, brandInfo가 동일하면 재렌더링 방지
-  return (
-    prevProps.message.id === nextProps.message.id &&
-    prevProps.message.content === nextProps.message.content &&
-    prevProps.timeStr === nextProps.timeStr &&
-    prevProps.message.channelName === nextProps.message.channelName &&
-    prevProps.message.senderName === nextProps.message.senderName &&
-    prevProps.message.senderType === nextProps.message.senderType &&
-    prevProps.brandInfo === nextProps.brandInfo
-  )
-})
+            {/* 상담사/시스템 아바타 */}
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
+              <AgentAvatar message={message} brandInfo={brandInfo} />
+              <Typography variant='body2Medium' color='text.main' sx={{ fontSize: '12px' }}>
+                {message.senderType === 'SYSTEM' ? '시스템' : message.senderName}
+              </Typography>
+            </Box>
+          </>
+        )}
+      </Box>
+    )
+  },
+  (prevProps, nextProps) => {
+    // 메시지 내용, 시간, brandInfo, FAQ 검색 모드가 동일하면 재렌더링 방지
+    return (
+      prevProps.message.id === nextProps.message.id &&
+      prevProps.message.content === nextProps.message.content &&
+      prevProps.timeStr === nextProps.timeStr &&
+      prevProps.message.channelName === nextProps.message.channelName &&
+      prevProps.message.senderName === nextProps.message.senderName &&
+      prevProps.message.senderType === nextProps.message.senderType &&
+      prevProps.brandInfo === nextProps.brandInfo &&
+      prevProps.isFaqSearchMode === nextProps.isFaqSearchMode &&
+      prevProps.onFaqMessageSelect === nextProps.onFaqMessageSelect
+    )
+  }
+)
 
 /**
  * 개별 채팅 메시지 컴포넌트
  */
-const ChatMessageItem = ({ message, banWords = [], onRetryMessage, onDeleteMessage, brandInfo }) => {
+const ChatMessageItem = ({
+  message,
+  banWords = [],
+  onRetryMessage,
+  onDeleteMessage,
+  brandInfo,
+  isFaqSearchMode = false,
+  onFaqMessageSelect
+}) => {
   const timeStr = useMemo(() => formatTime(message.createDate), [message.createDate])
   const isAlertBar = ALERTBAR_MESSAGE_TYPES.has(message.messageType)
 
@@ -769,6 +824,21 @@ const ChatMessageItem = ({ message, banWords = [], onRetryMessage, onDeleteMessa
           </Box>
           <Box sx={{ flex: 1, minWidth: 0, display: 'flex', justifyContent: 'flex-start' }}>
             <BanWordBubble message={message} timeStr={timeStr} banWords={banWords} />
+            {isFaqSearchMode && (
+              <IconButton
+                size='small'
+                onClick={() => onFaqMessageSelect?.(message)}
+                aria-label='이 메시지로 FAQ 검색'
+                sx={{
+                  color: 'text.secondary',
+                  padding: '4px',
+                  flexShrink: 0,
+                  '&:hover': { backgroundColor: 'action.hover' }
+                }}
+              >
+                <i className='tabler-search' style={{ fontSize: '18px' }} />
+              </IconButton>
+            )}
           </Box>
         </Box>
       )
@@ -785,7 +855,13 @@ const ChatMessageItem = ({ message, banWords = [], onRetryMessage, onDeleteMessa
           agentName={message.senderName !== '시스템' ? message.senderName : undefined}
           date={dateOnly}
         />
-        <RegularChatMessage message={message} timeStr={timeStr} brandInfo={brandInfo} />
+        <RegularChatMessage
+          message={message}
+          timeStr={timeStr}
+          brandInfo={brandInfo}
+          isFaqSearchMode={isFaqSearchMode}
+          onFaqMessageSelect={onFaqMessageSelect}
+        />
       </Box>
     )
   }
@@ -803,7 +879,13 @@ const ChatMessageItem = ({ message, banWords = [], onRetryMessage, onDeleteMessa
   if (message.sendStatus === 'failed') {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0.5 }}>
-        <RegularChatMessage message={message} timeStr={timeStr} brandInfo={brandInfo} />
+        <RegularChatMessage
+          message={message}
+          timeStr={timeStr}
+          brandInfo={brandInfo}
+          isFaqSearchMode={isFaqSearchMode}
+          onFaqMessageSelect={onFaqMessageSelect}
+        />
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Button size='small' variant='outlined' onClick={() => onRetryMessage?.(message)}>
             재전송
@@ -815,7 +897,15 @@ const ChatMessageItem = ({ message, banWords = [], onRetryMessage, onDeleteMessa
       </Box>
     )
   }
-  return <RegularChatMessage message={message} timeStr={timeStr} brandInfo={brandInfo} />
+  return (
+    <RegularChatMessage
+      message={message}
+      timeStr={timeStr}
+      brandInfo={brandInfo}
+      isFaqSearchMode={isFaqSearchMode}
+      onFaqMessageSelect={onFaqMessageSelect}
+    />
+  )
 }
 
 /**
@@ -827,67 +917,82 @@ const ChatMessageItem = ({ message, banWords = [], onRetryMessage, onDeleteMessa
  * @param {Function} [props.onDeleteMessage] - sendStatus === 'failed' 메시지 삭제 시 호출
  * @param {Object} [props.brandInfo] - 브랜드 정보 (소켓 메시지에 brandName 없을 때 지점명/이미지 보정용)
  */
-const ChatMessageList = memo(({ messages = [], banWords = [], onRetryMessage, onDeleteMessage, brandInfo }) => {
-  // 시간순으로 재정렬 (숫자 id는 오름차순, temp- 문자열 id는 뒤로)
-  const sortedMessages = useMemo(
-    () =>
-      [...messages].sort((a, b) => {
-        const idA = a.id
-        const idB = b.id
-        if (typeof idA === 'number' && typeof idB === 'number') return idA - idB
-        if (typeof idA === 'number') return -1
-        if (typeof idB === 'number') return 1
-        return (a.createDate || '').localeCompare(b.createDate || '')
-      }),
-    [messages]
-  )
+const ChatMessageList = memo(
+  ({
+    messages = [],
+    banWords = [],
+    onRetryMessage,
+    onDeleteMessage,
+    brandInfo,
+    isFaqSearchMode = false,
+    onFaqMessageSelect
+  }) => {
+    // 시간순으로 재정렬 (숫자 id는 오름차순, temp- 문자열 id는 뒤로)
+    const sortedMessages = useMemo(
+      () =>
+        [...messages].sort((a, b) => {
+          const idA = a.id
+          const idB = b.id
+          if (typeof idA === 'number' && typeof idB === 'number') return idA - idB
+          if (typeof idA === 'number') return -1
+          if (typeof idB === 'number') return 1
+          return (a.createDate || '').localeCompare(b.createDate || '')
+        }),
+      [messages]
+    )
 
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 4,
-        width: '100%'
-      }}
-    >
-      {sortedMessages.map((message, index) => {
-        const currentDate = extractDate(message.createDate)
-        const prevDate = index > 0 ? extractDate(sortedMessages[index - 1].createDate) : null
-        const showDateDivider = currentDate && currentDate !== prevDate
+    return (
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 4,
+          width: '100%'
+        }}
+      >
+        {sortedMessages.map((message, index) => {
+          const currentDate = extractDate(message.createDate)
+          const prevDate = index > 0 ? extractDate(sortedMessages[index - 1].createDate) : null
+          const showDateDivider = currentDate && currentDate !== prevDate
 
-        return (
-          <Box key={message.id} sx={{ display: 'flex', flexDirection: 'column', gap: 4, width: '100%' }}>
-            {/* 날짜 구분선 렌더링 */}
-            {showDateDivider && (
-              <Divider
-                sx={{ '&.MuiDivider-root': { '&::before, &::after': { borderColor: 'secondary.lightOpacity' } } }}
-              >
-                <Typography variant='body2' color='text.primary'>
-                  {formatDate(currentDate)}
-                </Typography>
-              </Divider>
-            )}
-            {/* 개별 채팅 메시지 렌더링 */}
-            <ChatMessageItem
-              message={message}
-              banWords={banWords}
-              onRetryMessage={onRetryMessage}
-              onDeleteMessage={onDeleteMessage}
-              brandInfo={brandInfo}
-            />
-          </Box>
-        )
-      })}
-    </Box>
-  )
-}, (prevProps, nextProps) => {
-  // messages 배열이 변경되었는지 확인 (얕은 비교)
-  return (
-    prevProps.messages === nextProps.messages &&
-    prevProps.banWords === nextProps.banWords &&
-    prevProps.brandInfo === nextProps.brandInfo
-  )
-})
+          return (
+            <Box key={message.id} sx={{ display: 'flex', flexDirection: 'column', gap: 4, width: '100%' }}>
+              {/* 날짜 구분선 렌더링 */}
+              {showDateDivider && (
+                <Divider
+                  sx={{ '&.MuiDivider-root': { '&::before, &::after': { borderColor: 'secondary.lightOpacity' } } }}
+                >
+                  <Typography variant='body2' color='text.primary'>
+                    {formatDate(currentDate)}
+                  </Typography>
+                </Divider>
+              )}
+              {/* 개별 채팅 메시지 렌더링 */}
+              <ChatMessageItem
+                message={message}
+                banWords={banWords}
+                onRetryMessage={onRetryMessage}
+                onDeleteMessage={onDeleteMessage}
+                brandInfo={brandInfo}
+                isFaqSearchMode={isFaqSearchMode}
+                onFaqMessageSelect={onFaqMessageSelect}
+              />
+            </Box>
+          )
+        })}
+      </Box>
+    )
+  },
+  (prevProps, nextProps) => {
+    // messages 배열이 변경되었는지 확인 (얕은 비교)
+    return (
+      prevProps.messages === nextProps.messages &&
+      prevProps.banWords === nextProps.banWords &&
+      prevProps.brandInfo === nextProps.brandInfo &&
+      prevProps.isFaqSearchMode === nextProps.isFaqSearchMode &&
+      prevProps.onFaqMessageSelect === nextProps.onFaqMessageSelect
+    )
+  }
+)
 
 export default ChatMessageList

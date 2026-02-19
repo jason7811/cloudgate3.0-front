@@ -29,7 +29,9 @@ const ChatInputField = ({
   onHoldSuccess,
   onSendFailed,
   templateMessage = null,
-  onTemplateMessageApplied
+  onTemplateMessageApplied,
+  isFaqSearchMode = false,
+  onFaqSearchModeToggle
 }) => {
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
@@ -250,8 +252,10 @@ const ChatInputField = ({
           </Popover> */}
           <IconButton
             size='small'
+            onClick={onFaqSearchModeToggle}
+            aria-label={isFaqSearchMode ? 'FAQ 검색 모드 끄기' : 'FAQ 검색 모드 켜기'}
             sx={{
-              color: 'text.secondary',
+              color: isFaqSearchMode ? 'primary.main' : 'text.secondary',
               padding: '1px',
               '&:hover': {
                 backgroundColor: 'action.hover'

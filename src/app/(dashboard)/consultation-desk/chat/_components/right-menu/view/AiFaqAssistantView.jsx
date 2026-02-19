@@ -1,6 +1,6 @@
 'use client'
-import { useState, useCallback, useMemo } from 'react'
-import { Box, Typography } from '@mui/material'
+import { useState, useCallback, useMemo, useEffect } from 'react'
+import { Box, Typography, Chip } from '@mui/material'
 import { TabBox } from '@/components/navigation/TabBox'
 import CustomTextField from '@/@core/components/mui/TextField'
 import Button from '@mui/material/Button'
@@ -8,6 +8,9 @@ import InputAdornment from '@mui/material/InputAdornment'
 import BaseInfoItem from '../ui/BaseInfoItem'
 import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
 import { SelectTwc } from '@/components/forms/SelectTwc'
+import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
+import { useRightMenuController } from '../../shared'
+import { parseMessageContent } from '../../shared'
 
 const TAB_LIST = [
   { value: 'agent', label: '지식 에이전트' },
@@ -172,6 +175,31 @@ const AiFaqAssistantView = () => {
   const [category2, setCategory2] = useState('')
   const [category3, setCategory3] = useState('')
   const [categorySearchResults, setCategorySearchResults] = useState(INITIAL_CATEGORY_SEARCH_RESULTS)
+  const [questionChips, setQuestionChips] = useState([]) // 분류별 검색 - 돋보기로 추가된 질문 텍스트 (최대 10개)
+  const [chipLimitAlertOpen, setChipLimitAlertOpen] = useState(false)
+  const { payload, actionSeq } = useRightMenuController()
+
+  // 채팅 메시지 돋보기로 열었을 때 해당 메시지 텍스트를 분류별 검색 칩 리스트에 추가 (최대 10개) + 분류별 검색 탭으로 전환
+  // actionSeq 의존: 같은 메시지를 다시 눌렀을 때(칩 지운 뒤 재시도)에도 effect가 다시 실행되도록 함
+  useEffect(() => {
+    if (!payload?.message) return
+    const content = parseMessageContent(payload.message.content)
+    const text = (content?.text ?? '').trim()
+    if (!text || typeof text !== 'string') return
+    setActiveTab('category')
+    setQuestionChips(prev => {
+      const withoutDup = prev.filter(t => t !== text)
+      if (withoutDup.length >= 10) {
+        setChipLimitAlertOpen(true)
+        return prev
+      }
+      return [...withoutDup, text]
+    })
+  }, [payload?.message, actionSeq])
+
+  const handleDeleteQuestionChip = useCallback(indexToRemove => {
+    setQuestionChips(prev => prev.filter((_, i) => i !== indexToRemove))
+  }, [])
 
   const handleToggleFavorite = useCallback(id => {
     setCategorySearchResults(prev =>
@@ -257,6 +285,8 @@ const AiFaqAssistantView = () => {
             <CustomTextField
               fullWidth
               placeholder='질문을 입력하세요.'
+              value={searchValue}
+              onChange={e => setSearchValue(e.target.value ?? '')}
               action={
                 <Button variant='contained' color='primary' disabled={searchDisabled}>
                   검색
@@ -317,9 +347,40 @@ const AiFaqAssistantView = () => {
                 <Typography variant='InputLabel' color='text.subtitle' sx={{ whiteSpace: 'nowrap' }}>
                   질문 검색
                 </Typography>
-                <TextCountLabel value={searchValue.length} limit={10} />
+                <TextCountLabel value={questionChips.length} limit={10} />
               </div>
-              <CustomTextField fullWidth placeholder='메시지 검색 혹은 검색어 입력' />
+
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flex: 1 }}>
+                <CustomTextField
+                  fullWidth
+                  placeholder='메시지 검색 혹은 검색어 입력'
+                  value={searchValue}
+                  onChange={e => setSearchValue(e.target.value ?? '')}
+                />
+                {questionChips.length > 0 && (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: '5px',
+                      minWidth: 0,
+                      overflow: 'hidden'
+                    }}
+                  >
+                    {questionChips.map((label, index) => (
+                      <Chip
+                        key={`${index}-${label}`}
+                        label={label.length > 30 ? `${label.slice(0, 30)}…` : label}
+                        size='small'
+                        variant='tonal'
+                        color='secondary'
+                        onDelete={() => handleDeleteQuestionChip(index)}
+                        sx={{ maxWidth: '100%' }}
+                      />
+                    ))}
+                  </Box>
+                )}
+              </Box>
             </Box>
             <div className='flex flex-row justify-end px-6 pb-2 pt-1 gap-2'>
               <Button variant='tonal' color='secondary'>
@@ -415,6 +476,12 @@ const AiFaqAssistantView = () => {
           </Box>
         </>
       )}
+
+      <AlertTwc
+        message='추천 답변을 위한 메시지는 최대 10개까지만 검색 가능합니다..'
+        isOpen={chipLimitAlertOpen}
+        callbackAlertEvent={() => setChipLimitAlertOpen(false)}
+      />
     </Box>
   )
 }

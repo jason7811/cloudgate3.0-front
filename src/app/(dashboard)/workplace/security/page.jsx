@@ -2,8 +2,11 @@
 
 import React, { useState, useCallback, useEffect } from 'react'
 import { useSelector } from 'react-redux'
+// react-hook-form is not required in this component; removed accidental import
 
 import { Box } from '@mui/material'
+import TextField from '@mui/material/TextField'
+import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import Grid from '@mui/material/Grid2'
 import { Radio, RadioGroup } from '@mui/material'
@@ -39,6 +42,13 @@ export default function SecurityPage() {
   const [connecttionIpConfig, setConnecttionIpConfig] = useState('false')
   const [personalMaskingConfig, setPersonalMaskingConfig] = useState('false')
   const [excelDownloadConfig, setExcelDownloadConfig] = useState('false')
+  // 접속 IP 목록 (각 항목: { ip: string, label: string })
+  const [ipList, setIpList] = useState([{ ip: '', label: '' }])
+  const [pendingConnectValue, setPendingConnectValue] = useState(null)
+  const confirmIpDisableAlert = useAlert({
+    title: '접속 IP 사용 해제 확인',
+    message: '등록한 접속 IP가 비활성화됩니다. 계속하시겠습니까?'
+  })
 
   // workplaceId from Redux store (used by save/load handlers)
   const workplaceIdFromStore = useSelector(state => state.workplace?.userDetails?.workPlaceId)
@@ -393,10 +403,23 @@ export default function SecurityPage() {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                   <Typography variant='h6'>{'접속 IP 설정'}</Typography>
                 </Box>
+
                 <RadioGroup
                   name='connecttion-ip-config-group'
                   value={connecttionIpConfig}
-                  onChange={e => setConnecttionIpConfig(e.target.value)}
+                  onChange={e => {
+                    const newVal = e.target.value
+                    const hasAdded =
+                      ipList.length > 1 ||
+                      ipList.some(it => (it.ip || '').trim() !== '' || (it.label || '').trim() !== '')
+                    if (connecttionIpConfig === 'true' && newVal === 'false' && hasAdded) {
+                      // show confirm dialog and defer change
+                      setPendingConnectValue(newVal)
+                      confirmIpDisableAlert.showAlert()
+                    } else {
+                      setConnecttionIpConfig(newVal)
+                    }
+                  }}
                   sx={{ display: 'block' }}
                 >
                   <Grid container columnSpacing={'24px'}>
@@ -418,6 +441,72 @@ export default function SecurityPage() {
                     </Grid>
                   </Grid>
                 </RadioGroup>
+
+                {/* connecttionIpConfig가 true일 때만 IP 리스트를 보여줍니다. */}
+                {connecttionIpConfig === 'true' && (
+                  <Box sx={{ border: '1px solid', borderColor: 'error.light', borderRadius: 1, p: 2, mt: 2 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+                      <Typography variant='h6' sx={{ fontWeight: 600 }}>
+                        접속 IP
+                      </Typography>
+                      <InfoTooltip content={'등록된 IP만 접속 허용'} />
+                    </Box>
+
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      {ipList.map((item, idx) => (
+                        <Box key={idx} sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+                          <TextField
+                            placeholder='예: 123.123.123.*'
+                            size='small'
+                            sx={{ width: '200px' }}
+                            value={item.ip}
+                            onChange={e => {
+                              const next = [...ipList]
+                              next[idx] = { ...next[idx], ip: e.target.value }
+                              setIpList(next)
+                            }}
+                            inputProps={{ 'aria-label': `ip-field-${idx}` }}
+                          />
+
+                          <TextField
+                            placeholder='설명 (예: 공용 IP, 상담사 홍길동 IP)'
+                            size='small'
+                            fullWidth
+                            value={item.label}
+                            onChange={e => {
+                              const next = [...ipList]
+                              next[idx] = { ...next[idx], label: e.target.value }
+                              setIpList(next)
+                            }}
+                            inputProps={{ 'aria-label': `ip-label-${idx}` }}
+                          />
+
+                          {ipList.length > 1 && (
+                            <IconButton
+                              aria-label={`delete-ip-${idx}`}
+                              color='default'
+                              onClick={() => setIpList(prev => prev.filter((_, i) => i !== idx))}
+                            >
+                              <i className='tabler-trash text-[18px]' />
+                            </IconButton>
+                          )}
+                        </Box>
+                      ))}
+
+                      <Box>
+                        <Button
+                          variant='outlined'
+                          color='primary'
+                          onClick={() => setIpList(prev => [...prev, { ip: '', label: '' }])}
+                          sx={{ textTransform: 'none', backgroundColor: '#E9263029' }}
+                        >
+                          접속 IP 추가
+                        </Button>
+                      </Box>
+                    </Box>
+                  </Box>
+                )}
+                {/* 로그인 2단계 인증 선택 시에만 표시: 해당 섹션은 현재 구현에서 필요하지 않으므로 비워둡니다. */}
               </Grid>
               <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 6 }}>
                 <Button
@@ -525,6 +614,23 @@ export default function SecurityPage() {
         useCancel={false}
         setButton={{ name: '확인', color: 'primary' }}
         callbackAlertEvent={closeAlert}
+      />
+
+      {/* 접속 IP 사용 해제 확인 다이얼로그 */}
+      <AlertTwc
+        isOpen={confirmIpDisableAlert.alertOpen}
+        title={confirmIpDisableAlert.alertMessage?.title}
+        message={confirmIpDisableAlert.alertMessage?.message}
+        useCancel={true}
+        setButton={{ name: '계속', color: 'primary' }}
+        callbackAlertEvent={buttonName => {
+          // 'ok'이면 pending value 적용, 'cancel'이면 아무 작업 안함
+          if (buttonName === 'ok' && pendingConnectValue !== null) {
+            setConnecttionIpConfig(pendingConnectValue)
+          }
+          setPendingConnectValue(null)
+          confirmIpDisableAlert.closeAlert()
+        }}
       />
     </>
   )

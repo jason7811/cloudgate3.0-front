@@ -8,14 +8,18 @@ import Typography from '@mui/material/Typography'
 import Grid from '@mui/material/Grid2'
 import { Radio, RadioGroup } from '@mui/material'
 import Button from '@mui/material/Button'
+import FormControlLabel from '@mui/material/FormControlLabel'
 
 import { BaseCard, BaseCardContent } from '@/@brand/components'
 import TitleHeader from '@components/navigation/TitleHeader/TitleHeader'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
 import RadioBox from '@/components/forms/RadioBox/RadioBox'
 import { SelectTwc } from '@/components/forms/SelectTwc'
+import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
 
 import workplaceApi from '@/api/workplaceApi'
+// api and dispatch are not used here; workplaceId should come from Redux store
+import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'
 
 import { MASKING_TOOLTIP_MSG, EXCEL_DOWNLOAD_TOOLTIP_MSG, AUTO_LOGOUT_TIME_OPTIONS } from './shared/const'
 /**
@@ -31,9 +35,16 @@ export default function SecurityPage() {
   const [applyTimeHour, setApplyTimeHour] = useState('24')
   // 기본값을 'false'로 두어 로드 전에도 라디오가 빈 상태가 되지 않도록 함
   const [twoStepLoginVerification, setTwoStepLoginVerification] = useState('false')
+  const [operationType, setOperationType] = useState('email')
   const [connecttionIpConfig, setConnecttionIpConfig] = useState('false')
   const [personalMaskingConfig, setPersonalMaskingConfig] = useState('false')
   const [excelDownloadConfig, setExcelDownloadConfig] = useState('false')
+
+  // workplaceId from Redux store (used by save/load handlers)
+  const workplaceIdFromStore = useSelector(state => state.workplace?.userDetails?.workPlaceId)
+  // Preserve the first non-empty workplaceId we receive from the store so
+  // subsequent temporary nulls won't block API calls.
+  const [initialWorkplaceId, setInitialWorkplaceId] = useState(null)
 
   // ============================================
   // Handler 함수들
@@ -48,10 +59,80 @@ export default function SecurityPage() {
     console.log('저장')
   }
 
+  // 자동 로그아웃 저장 핸들러 (expireTime만 payload로 전달, 나머지는 null)
+  // Alert 훅 (save handler에서 사용하므로 위로 이동)
+  const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert()
+
+  const handleSaveAutoLogout = useCallback(async () => {
+    console.log('handleSaveAutoLogout invoked')
+    const workplaceId = initialWorkplaceId || workplaceIdFromStore
+    if (!workplaceId) {
+      console.warn('workplaceId not found (initial nor store); aborting save')
+      return
+    }
+
+    const expireTimeNum = Number(applyTimeHour)
+
+    const payload = {
+      expireTime: Number.isFinite(expireTimeNum) ? expireTimeNum : null,
+      otpType: null,
+      usesPrivacyMasking: null,
+      usesExcelPassword: null
+    }
+
+    try {
+      console.log('handleSaveAutoLogout: workplaceId=', workplaceId, 'payload=', payload)
+      await workplaceApi.securityManagement().patchAutoLogoutOption({ workplaceId, sendData: payload })
+      console.log('Auto logout setting saved', payload)
+      showAlert?.({ title: '저장 완료', message: '보안 설정 변경 내용이 저장되었습니다.' })
+    } catch (err) {
+      console.error('Failed to save auto logout', err)
+      showAlert?.({ title: '저장 실패', message: '보안 설정 저장 중 오류가 발생했습니다.' })
+    }
+  }, [applyTimeHour, workplaceIdFromStore, initialWorkplaceId, showAlert])
+
+  // Capture the first workplaceId value we receive and keep it for future
+  // load/save operations. This prevents transient store clears from
+  // preventing API calls.
+  useEffect(() => {
+    if (workplaceIdFromStore && !initialWorkplaceId) {
+      setInitialWorkplaceId(workplaceIdFromStore)
+    }
+  }, [workplaceIdFromStore, initialWorkplaceId])
+
+  // If we haven't captured an initial workplaceId from Redux, try localStorage / window
+  // as a non-dispatch fallback so the page can still load when the store is transiently empty.
+  useEffect(() => {
+    if (initialWorkplaceId) return
+    if (typeof window === 'undefined') return
+    // Check several localStorage keys and the agent-authority blob
+    const fallbackSimple =
+      localStorage.getItem('workPlaceId') || localStorage.getItem('workplaceId') || window?.WORKPLACE_ID || null
+    if (fallbackSimple) {
+      setInitialWorkplaceId(fallbackSimple)
+      return
+    }
+
+    const agentAuthRaw = localStorage.getItem('agent-authority')
+    if (agentAuthRaw) {
+      try {
+        const agentAuth = JSON.parse(agentAuthRaw)
+        const agentId = agentAuth?.workplace?.id ?? agentAuth?.workPlaceId ?? agentAuth?.workplaceId ?? null
+        if (agentId) {
+          setInitialWorkplaceId(String(agentId))
+          return
+        }
+      } catch (e) {
+        // ignore parse errors
+      }
+    }
+  }, [initialWorkplaceId])
+
+  // Alert 훅 (이미 상단에 선언됨)
+
   // ============================================
   // API 로딩 및 응답 매핑
   // ============================================
-  const workplaceIdFromStore = useSelector(state => state.workplace?.userDetails?.workPlaceId)
 
   useEffect(() => {
     const loadSecurityOptions = async workplaceId => {
@@ -88,216 +169,363 @@ export default function SecurityPage() {
       }
     }
 
-    // 우선순위: Redux store -> localStorage(workPlaceId/workplaceId) -> window.WORKPLACE_ID
-    const fallbackId =
-      (typeof window !== 'undefined' &&
-        (localStorage.getItem('workPlaceId') || localStorage.getItem('workplaceId') || window?.WORKPLACE_ID)) ||
-      null
+    // Try to load using preserved initialWorkplaceId or the current store value.
+    // If neither is available, call the menus API (without dispatching) to
+    // resolve the workplaceId and then load security options. This keeps the
+    // component from depending on Navigation/Login timing while also avoiding
+    // writing to Redux from here.
+    const fetchAndLoad = async () => {
+      const idToUse = initialWorkplaceId || workplaceIdFromStore
+      if (idToUse) {
+        loadSecurityOptions(idToUse)
+        return
+      }
 
-    const idToUse = workplaceIdFromStore || fallbackId
+      // Try localStorage/window fallback first
+      // Check agent-authority blob in localStorage for nested workplace id
+      const fallback =
+        typeof window !== 'undefined' &&
+        (localStorage.getItem('workPlaceId') || localStorage.getItem('workplaceId') || window?.WORKPLACE_ID)
+      if (fallback) {
+        setInitialWorkplaceId(fallback)
+        loadSecurityOptions(fallback)
+        return
+      }
 
-    if (idToUse) {
-      loadSecurityOptions(idToUse)
+      const agentAuthRaw = typeof window !== 'undefined' && localStorage.getItem('agent-authority')
+      if (agentAuthRaw) {
+        try {
+          const agentAuth = JSON.parse(agentAuthRaw)
+          const agentId = agentAuth?.workplace?.id ?? agentAuth?.workPlaceId ?? agentAuth?.workplaceId ?? null
+          if (agentId) {
+            setInitialWorkplaceId(String(agentId))
+            loadSecurityOptions(String(agentId))
+            return
+          }
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      // Do not call menus API from here; prefer localStorage/window only.
+      // If no id could be resolved from store/localStorage/window, skip loading.
+      console.warn('security page: workplaceId not found in store or localStorage; skipping load')
     }
-  }, [workplaceIdFromStore])
+
+    fetchAndLoad()
+  }, [workplaceIdFromStore, initialWorkplaceId])
   // ============================================
   // 화면에 표시할 UI 영역
   // ============================================
   return (
-    <Grid container rowSpacing={6}>
-      <Grid size={12}>
-        <TitleHeader title='보안 관리' subtitle='워크플레이스에 가입된 계정의 정보 및 상태를 관리 할 수 있습니다.' />
-      </Grid>
+    <>
+      <Grid container rowSpacing={6}>
+        <Grid size={12}>
+          <TitleHeader title='보안 관리' subtitle='워크플레이스에 가입된 계정의 정보 및 상태를 관리 할 수 있습니다.' />
+        </Grid>
+        {/* 안내 문구 제거: 로드중 표시를 UI에서 없앴습니다. */}
 
-      <Grid size={12} container direction='column' rowSpacing={4}>
-        <BaseCard fullWidth>
-          <BaseCardContent>
-            <Grid size={12}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                <Typography variant='h6'>{'자동 로그아웃'}</Typography>
-                <InfoTooltip
-                  content={
-                    '설정 시간 이상 서비스 동작이 없는 경우 자동 로그아웃 되며, 저장하지 않은 데이터는 삭제됩니다.'
-                  }
+        <Grid size={12} container direction='column' rowSpacing={4}>
+          <BaseCard fullWidth>
+            <BaseCardContent>
+              <Grid size={12}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+                  <Typography variant='h6'>{'자동 로그아웃'}</Typography>
+                  <InfoTooltip
+                    content={
+                      '설정 시간 이상 서비스 동작이 없는 경우 자동 로그아웃 되며, 저장하지 않은 데이터는 삭제됩니다.'
+                    }
+                  />
+                </Box>
+                <SelectTwc
+                  listData={{
+                    id: 'applyTimeHour',
+                    data: AUTO_LOGOUT_TIME_OPTIONS,
+                    label: '사용 설정 시간'
+                  }}
+                  fullWidth
+                  value={applyTimeHour}
+                  callbackData={handleTimeChange}
                 />
+              </Grid>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 6 }}>
+                <Button
+                  variant='contained'
+                  color='primary'
+                  onClick={handleSaveAutoLogout}
+                  disabled={!(initialWorkplaceId || workplaceIdFromStore)}
+                >
+                  저장
+                </Button>
               </Box>
-              <SelectTwc
-                listData={{
-                  id: 'applyTimeHour',
-                  data: AUTO_LOGOUT_TIME_OPTIONS,
-                  label: '사용 설정 시간'
-                }}
-                fullWidth
-                value={applyTimeHour}
-                callbackData={handleTimeChange}
-              />
-            </Grid>
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 6 }}>
-              <Button variant='contained' color='primary' onClick={handleSaved}>
-                저장
-              </Button>
-            </Box>
-          </BaseCardContent>
-        </BaseCard>
-        <BaseCard fullWidth>
-          <BaseCardContent>
-            <Grid size={12}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                <Typography variant='h6'>{'로그인 2단계 인증'}</Typography>
+            </BaseCardContent>
+          </BaseCard>
+          <BaseCard fullWidth>
+            <BaseCardContent>
+              <Grid size={12}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+                  <Typography variant='h6'>{'로그인 2단계 인증'}</Typography>
+                </Box>
+                <RadioGroup
+                  name='two-step-login-verification-group'
+                  value={twoStepLoginVerification}
+                  onChange={e => setTwoStepLoginVerification(e.target.value)}
+                  sx={{ display: 'block' }}
+                >
+                  <Grid container columnSpacing={'24px'}>
+                    <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
+                      <RadioBox
+                        value='true'
+                        label='사용함'
+                        caption='비밀번호 외에도 일회용 인증번호를 입력하여 로그인이 가능한 이중 보안 기능으로, 모든 멤버의 계정에 2단계 인증 보안 적용'
+                        control={<Radio />}
+                      />
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
+                      <RadioBox
+                        value='false'
+                        label='사용 안함'
+                        caption='2단계 인증 미사용 시, 계정 보안이 낮아져 사용자는 강력한 비밀번호 유지와 주기적인 변경에 주의'
+                        control={<Radio />}
+                      />
+                    </Grid>
+                  </Grid>
+                </RadioGroup>
+
+                {/* 로그인 2단계 인증 선택 시에만 표시 */}
+                {twoStepLoginVerification === 'true' && (
+                  <Grid container direction='column' sx={{ marginTop: '16px', gap: 4 }}>
+                    <StyledRadioBox focus={true} padding='16px'>
+                      <RadioGroup
+                        name='operation-type-group'
+                        value={operationType}
+                        onChange={e => setOperationType(e.target.value)}
+                        sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}
+                      >
+                        <Box
+                          sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 4, width: '100%' }}
+                        >
+                          <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <FormControlLabel
+                              sx={{ gap: '10px', whiteSpace: 'nowrap', margin: 0 }}
+                              value='email'
+                              control={<Radio />}
+                              label={
+                                <Typography variant='body1Medium' color='text.primary'>
+                                  이메일 인증
+                                </Typography>
+                              }
+                            />
+                            <InfoTooltip
+                              content={
+                                '설정 시간 이상 서비스 동작이 없는 경우 자동 로그아웃 되며, 저장하지 않은 데이터는 삭제됩니다.'
+                              }
+                            />
+                          </Box>
+                        </Box>
+                        <Box
+                          sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 4, width: '100%' }}
+                        >
+                          <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <FormControlLabel
+                              sx={{ gap: '10px', whiteSpace: 'nowrap', margin: 0, marginBottom: '3px' }}
+                              value='otp'
+                              control={<Radio />}
+                              label={
+                                <Typography variant='body1Medium' color='text.primary'>
+                                  OTP 인증
+                                </Typography>
+                              }
+                            />
+                            <InfoTooltip
+                              content={
+                                'OTP 설정 후 Twilio Authy 앱을 설치하여 모바일 기기로 일회용 인증번호를 받아 유효시간 내에 입력해야 정상 로그인됩니다.'
+                              }
+                            />
+                          </Box>
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              flexDirection: 'row',
+                              justifyContent: 'flex-end',
+                              alignItems: 'center',
+                              flex: 1,
+                              gap: 1
+                            }}
+                          >
+                            <Typography variant='body1Medium'>QR 초기화</Typography>
+                            <InfoTooltip
+                              content={
+                                '모바일 기기 변경 또는 분실 시 QR코드를 다시 등록해야 합니다. 초기화 후 로그인 시 QR코드를 다시 스캔하여 진행합니다.'
+                              }
+                            />
+                            <Button
+                              variant='contained'
+                              color='primary'
+                              onClick={handleSaved}
+                              disabled={operationType !== 'otp'}
+                              sx={{ ml: 2 }}
+                            >
+                              초기화 멤버 설정
+                            </Button>
+                          </Box>
+                        </Box>
+                      </RadioGroup>
+                    </StyledRadioBox>
+                  </Grid>
+                )}
+              </Grid>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 6 }}>
+                <Button
+                  variant='contained'
+                  color='primary'
+                  onClick={handleSaved}
+                  disabled={!(initialWorkplaceId || workplaceIdFromStore)}
+                >
+                  저장
+                </Button>
               </Box>
-              <RadioGroup
-                name='two-step-login-verification-group'
-                value={twoStepLoginVerification}
-                onChange={e => setTwoStepLoginVerification(e.target.value)}
-                sx={{ display: 'block' }}
-              >
-                <Grid container columnSpacing={'24px'}>
-                  <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <RadioBox
-                      value='true'
-                      label='사용함'
-                      caption='비밀번호 외에도 일회용 인증번호를 입력하여 로그인이 가능한 이중 보안 기능으로, 모든 멤버의 계정에 2단계 인증 보안 적용'
-                      control={<Radio />}
-                    />
+            </BaseCardContent>
+          </BaseCard>
+          <BaseCard fullWidth>
+            <BaseCardContent>
+              <Grid size={12}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+                  <Typography variant='h6'>{'접속 IP 설정'}</Typography>
+                </Box>
+                <RadioGroup
+                  name='connecttion-ip-config-group'
+                  value={connecttionIpConfig}
+                  onChange={e => setConnecttionIpConfig(e.target.value)}
+                  sx={{ display: 'block' }}
+                >
+                  <Grid container columnSpacing={'24px'}>
+                    <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
+                      <RadioBox
+                        value='true'
+                        label='사용함'
+                        caption='접속은 등록된 IP 주소로만 허용되며, 새로운 IP를 등록할 경우 이미 로그인한 회원은 재 로그인 시 해당 정책 적용'
+                        control={<Radio />}
+                      />
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
+                      <RadioBox
+                        value='false'
+                        label='사용 안함'
+                        caption='접속 IP 설정 사용 안 함으로 처리할 경우 IP 주소와 무관하게 어디서든 로그인 가능'
+                        control={<Radio />}
+                      />
+                    </Grid>
                   </Grid>
-                  <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <RadioBox
-                      value='false'
-                      label='사용 안함'
-                      caption='2단계 인증 미사용 시, 계정 보안이 낮아져 사용자는 강력한 비밀번호 유지와 주기적인 변경에 주의'
-                      control={<Radio />}
-                    />
-                  </Grid>
-                </Grid>
-              </RadioGroup>
-            </Grid>
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 6 }}>
-              <Button variant='contained' color='primary' onClick={handleSaved}>
-                저장
-              </Button>
-            </Box>
-          </BaseCardContent>
-        </BaseCard>
-        <BaseCard fullWidth>
-          <BaseCardContent>
-            <Grid size={12}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                <Typography variant='h6'>{'접속 IP 설정'}</Typography>
+                </RadioGroup>
+              </Grid>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 6 }}>
+                <Button
+                  variant='contained'
+                  color='primary'
+                  onClick={handleSaved}
+                  disabled={!(initialWorkplaceId || workplaceIdFromStore)}
+                >
+                  저장
+                </Button>
               </Box>
-              <RadioGroup
-                name='connecttion-ip-config-group'
-                value={connecttionIpConfig}
-                onChange={e => setConnecttionIpConfig(e.target.value)}
-                sx={{ display: 'block' }}
-              >
-                <Grid container columnSpacing={'24px'}>
-                  <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <RadioBox
-                      value='true'
-                      label='사용함'
-                      caption='접속은 등록된 IP 주소로만 허용되며, 새로운 IP를 등록할 경우 이미 로그인한 회원은 재 로그인 시 해당 정책 적용'
-                      control={<Radio />}
-                    />
+            </BaseCardContent>
+          </BaseCard>
+          <BaseCard fullWidth>
+            <BaseCardContent>
+              <Grid size={12}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+                  <Typography variant='h6'>{'개인정보 마스킹 설정'}</Typography>
+                  <InfoTooltip content={MASKING_TOOLTIP_MSG.description} />
+                </Box>
+                <RadioGroup
+                  name='personal-masking-config-group'
+                  value={personalMaskingConfig}
+                  onChange={e => setPersonalMaskingConfig(e.target.value)}
+                  sx={{ display: 'block' }}
+                >
+                  <Grid container columnSpacing={'24px'}>
+                    <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
+                      <RadioBox
+                        value='true'
+                        label='사용함'
+                        caption='리스트에 표시되는 고객의 개인정보가 일부 마스킹 처리되어 스크래핑 등으로 개인정보가 유출되는 것을 방지'
+                        control={<Radio />}
+                      />
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
+                      <RadioBox
+                        value='false'
+                        label='사용 안함'
+                        caption='리스트에 표시되는 고객의 개인정보가 마스킹 처리없이 전부 노출되어 개인정보 유출에 주의 필요'
+                        control={<Radio />}
+                      />
+                    </Grid>
                   </Grid>
-                  <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <RadioBox
-                      value='false'
-                      label='사용 안함'
-                      caption='접속 IP 설정 사용 안 함으로 처리할 경우 IP 주소와 무관하게 어디서든 로그인 가능'
-                      control={<Radio />}
-                    />
-                  </Grid>
-                </Grid>
-              </RadioGroup>
-            </Grid>
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 6 }}>
-              <Button variant='contained' color='primary' onClick={handleSaved}>
-                저장
-              </Button>
-            </Box>
-          </BaseCardContent>
-        </BaseCard>
-        <BaseCard fullWidth>
-          <BaseCardContent>
-            <Grid size={12}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                <Typography variant='h6'>{'개인정보 마스킹 설정'}</Typography>
-                <InfoTooltip content={MASKING_TOOLTIP_MSG.description} />
+                </RadioGroup>
+              </Grid>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 6 }}>
+                <Button
+                  variant='contained'
+                  color='primary'
+                  onClick={handleSaved}
+                  disabled={!(initialWorkplaceId || workplaceIdFromStore)}
+                >
+                  저장
+                </Button>
               </Box>
-              <RadioGroup
-                name='personal-masking-config-group'
-                value={personalMaskingConfig}
-                onChange={e => setPersonalMaskingConfig(e.target.value)}
-                sx={{ display: 'block' }}
-              >
-                <Grid container columnSpacing={'24px'}>
-                  <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <RadioBox
-                      value='true'
-                      label='사용함'
-                      caption='리스트에 표시되는 고객의 개인정보가 일부 마스킹 처리되어 스크래핑 등으로 개인정보가 유출되는 것을 방지'
-                      control={<Radio />}
-                    />
+            </BaseCardContent>
+          </BaseCard>
+          <BaseCard fullWidth>
+            <BaseCardContent>
+              <Grid size={12}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+                  <Typography variant='h6'>{'엑셀 파일 다운로드 비밀번호 설정'}</Typography>
+                  <InfoTooltip content={EXCEL_DOWNLOAD_TOOLTIP_MSG.description} />
+                </Box>
+                <RadioGroup
+                  name='excel-download-config-group'
+                  value={excelDownloadConfig}
+                  onChange={e => setExcelDownloadConfig(e.target.value)}
+                  sx={{ display: 'block' }}
+                >
+                  <Grid container columnSpacing={'24px'}>
+                    <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
+                      <RadioBox
+                        value='true'
+                        label='사용함'
+                        caption='엑셀 파일 다운로드 시 계정 비밀번호 입력을 통해 다운로드 할 수 있도록 제한하여 보안을 강화'
+                        control={<Radio />}
+                      />
+                    </Grid>
+                    <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
+                      <RadioBox
+                        value='false'
+                        label='사용 안함'
+                        caption='엑셀 파일 다운로드 시 누구나 다운로드 가능한 상태이므로 민감 정보 유출 주의 필요'
+                        control={<Radio />}
+                      />
+                    </Grid>
                   </Grid>
-                  <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <RadioBox
-                      value='false'
-                      label='사용 안함'
-                      caption='리스트에 표시되는 고객의 개인정보가 마스킹 처리없이 전부 노출되어 개인정보 유출에 주의 필요'
-                      control={<Radio />}
-                    />
-                  </Grid>
-                </Grid>
-              </RadioGroup>
-            </Grid>
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 6 }}>
-              <Button variant='contained' color='primary' onClick={handleSaved}>
-                저장
-              </Button>
-            </Box>
-          </BaseCardContent>
-        </BaseCard>
-        <BaseCard fullWidth>
-          <BaseCardContent>
-            <Grid size={12}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                <Typography variant='h6'>{'엑셀 파일 다운로드 비밀번호 설정'}</Typography>
-                <InfoTooltip content={EXCEL_DOWNLOAD_TOOLTIP_MSG.description} />
+                </RadioGroup>
+              </Grid>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 6 }}>
+                <Button variant='contained' color='primary' onClick={handleSaved}>
+                  저장
+                </Button>
               </Box>
-              <RadioGroup
-                name='excel-download-config-group'
-                value={excelDownloadConfig}
-                onChange={e => setExcelDownloadConfig(e.target.value)}
-                sx={{ display: 'block' }}
-              >
-                <Grid container columnSpacing={'24px'}>
-                  <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <RadioBox
-                      value='true'
-                      label='사용함'
-                      caption='엑셀 파일 다운로드 시 계정 비밀번호 입력을 통해 다운로드 할 수 있도록 제한하여 보안을 강화'
-                      control={<Radio />}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <RadioBox
-                      value='false'
-                      label='사용 안함'
-                      caption='엑셀 파일 다운로드 시 누구나 다운로드 가능한 상태이므로 민감 정보 유출 주의 필요'
-                      control={<Radio />}
-                    />
-                  </Grid>
-                </Grid>
-              </RadioGroup>
-            </Grid>
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 6 }}>
-              <Button variant='contained' color='primary' onClick={handleSaved}>
-                저장
-              </Button>
-            </Box>
-          </BaseCardContent>
-        </BaseCard>
+            </BaseCardContent>
+          </BaseCard>
+        </Grid>
       </Grid>
-    </Grid>
+      <AlertTwc
+        isOpen={alertOpen}
+        title={alertMessage?.title}
+        message={alertMessage?.message}
+        useCancel={false}
+        setButton={{ name: '확인', color: 'primary' }}
+        callbackAlertEvent={closeAlert}
+      />
+    </>
   )
 }

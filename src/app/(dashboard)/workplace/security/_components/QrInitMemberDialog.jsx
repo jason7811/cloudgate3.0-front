@@ -54,13 +54,19 @@ export default function QrInitMemberDialog({ open, onClose, workplaceId, onSucce
         else list = []
 
         setAccounts(list)
-        if (list.length > 0) setSelectedId(list[0]?.id ?? list[0]?.accountId ?? null)
+        // Do not auto-select the first member. Selection must be explicit by the user
+        // so the 초기화 button remains disabled until a member is chosen.
+        setSelectedId(null)
       } catch (e) {
         setAccounts([])
       } finally {
         setLoading(false)
       }
     }
+
+    // reset transient UI state when opened
+    setSearch('')
+    setSelectedId(null)
 
     load()
   }, [open, workplaceId])
@@ -93,10 +99,17 @@ export default function QrInitMemberDialog({ open, onClose, workplaceId, onSucce
     }
   }
 
+  const handleClose = () => {
+    // reset transient UI state when dialog is closed via Cancel or backdrop
+    setSearch('')
+    setSelectedId(null)
+    onClose && onClose()
+  }
+
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       maxWidth={false}
       PaperProps={{ sx: { width: 600, height: 518, display: 'flex', flexDirection: 'column' } }}
     >
@@ -194,10 +207,10 @@ export default function QrInitMemberDialog({ open, onClose, workplaceId, onSucce
         </Box>
       </DialogContent>
       <DialogActions sx={{ justifyContent: 'center', px: 6, pb: 4, textAlign: 'center' }}>
-        <Button onClick={onClose} color='inherit'>
+        <Button onClick={handleClose} color='inherit'>
           취소
         </Button>
-        <Button onClick={handleConfirm} variant='contained' color='primary' disabled={!selectedId || submitting}>
+        <Button onClick={handleConfirm} variant='contained' color='primary' disabled={selectedId == null || submitting}>
           초기화
         </Button>
       </DialogActions>

@@ -37,7 +37,6 @@ export default function SecurityPage() {
   // State 관리
   // ============================================
   const [applyTimeHour, setApplyTimeHour] = useState('24')
-  // 기본값을 'false'로 두어 로드 전에도 라디오가 빈 상태가 되지 않도록 함
   const [twoStepLoginVerification, setTwoStepLoginVerification] = useState('false')
   const [operationType, setOperationType] = useState('email')
   const [connecttionIpConfig, setConnecttionIpConfig] = useState('false')
@@ -51,10 +50,8 @@ export default function SecurityPage() {
     message: '등록한 접속 IP가 비활성화됩니다. 계속하시겠습니까?'
   })
 
-  // workplaceId from Redux store (used by save/load handlers)
   const workplaceIdFromStore = useSelector(state => state.workplace?.userDetails?.workPlaceId)
-  // Preserve the first non-empty workplaceId we receive from the store so
-  // subsequent temporary nulls won't block API calls.
+
   const [initialWorkplaceId, setInitialWorkplaceId] = useState(null)
 
   // ============================================
@@ -69,6 +66,40 @@ export default function SecurityPage() {
   const handleSaved = () => {
     // generic save handler placeholder (keeps previous behavior)
     console.log('저장')
+  }
+
+  // Save handler for 로그인 2단계 인증 section
+  const handleSaveTwoStep = async () => {
+    const workplaceId = initialWorkplaceId || workplaceIdFromStore
+    if (!workplaceId) {
+      console.warn('workplaceId not found; cannot save two-step auth')
+      return
+    }
+
+    // Build payload according to selected options
+    let otpType = 'NOT_USE'
+    if (twoStepLoginVerification === 'false') {
+      otpType = 'NOT_USE'
+    } else if (twoStepLoginVerification === 'true') {
+      if (operationType === 'email') otpType = 'EMAIL'
+      else if (operationType === 'otp') otpType = 'AUTHY'
+      else otpType = 'AUTHY'
+    }
+
+    const payload = {
+      expireTime: null,
+      otpType,
+      usesPrivacyMasking: null,
+      usesExcelPassword: null
+    }
+
+    try {
+      await workplaceApi.securityManagement().patchWorkplaceSecurityOption({ workplaceId, sendData: payload })
+      showAlert?.({ title: '저장 완료', message: '로그인 2단계 인증 설정이 저장되었습니다.' })
+    } catch (err) {
+      console.error('Failed to save two-step auth', err)
+      showAlert?.({ title: '저장 실패', message: '로그인 2단계 인증 저장 중 오류가 발생했습니다.' })
+    }
   }
 
   const handleOpenQrInitDialog = () => {
@@ -397,7 +428,7 @@ export default function SecurityPage() {
                 <Button
                   variant='contained'
                   color='primary'
-                  onClick={handleSaved}
+                  onClick={handleSaveTwoStep}
                   disabled={!(initialWorkplaceId || workplaceIdFromStore)}
                 >
                   저장

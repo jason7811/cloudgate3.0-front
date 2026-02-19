@@ -23,6 +23,7 @@ import StyledRadioBox from '@/components/forms/RadioBox/styled/styledRadioBox'
 import workplaceApi from '@/api/workplaceApi'
 // api and dispatch are not used here; workplaceId should come from Redux store
 import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'
+import QrInitMemberDialog from './_components/QrInitMemberDialog'
 
 import { MASKING_TOOLTIP_MSG, EXCEL_DOWNLOAD_TOOLTIP_MSG, AUTO_LOGOUT_TIME_OPTIONS } from './shared/const'
 /**
@@ -66,8 +67,15 @@ export default function SecurityPage() {
   }
 
   const handleSaved = () => {
+    // generic save handler placeholder (keeps previous behavior)
     console.log('저장')
   }
+
+  const handleOpenQrInitDialog = () => {
+    setOpenQrDialog(true)
+  }
+
+  const [openQrDialog, setOpenQrDialog] = useState(false)
 
   // 자동 로그아웃 저장 핸들러 (expireTime만 payload로 전달, 나머지는 null)
   // Alert 훅 (save handler에서 사용하므로 위로 이동)
@@ -372,7 +380,7 @@ export default function SecurityPage() {
                             <Button
                               variant='contained'
                               color='primary'
-                              onClick={handleSaved}
+                              onClick={handleOpenQrInitDialog}
                               disabled={operationType !== 'otp'}
                               sx={{ ml: 2 }}
                             >
@@ -630,6 +638,14 @@ export default function SecurityPage() {
           }
           setPendingConnectValue(null)
           confirmIpDisableAlert.closeAlert()
+        }}
+      />
+      <QrInitMemberDialog
+        open={openQrDialog}
+        onClose={() => setOpenQrDialog(false)}
+        workplaceId={initialWorkplaceId || workplaceIdFromStore}
+        onSuccess={({ accountId, account }) => {
+          showAlert?.({ title: '초기화 완료', message: '선택된 멤버의 QR 초기화가 완료되었습니다.' })
         }}
       />
     </>

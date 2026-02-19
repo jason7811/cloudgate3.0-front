@@ -46,8 +46,8 @@ export default function SecurityPage() {
   const [ipList, setIpList] = useState([{ ip: '', label: '' }])
   const [pendingConnectValue, setPendingConnectValue] = useState(null)
   const confirmIpDisableAlert = useAlert({
-    title: '접속 IP 사용 해제 확인',
-    message: '등록한 접속 IP가 비활성화됩니다. 계속하시겠습니까?'
+    title: '접속 IP 초기화 확인',
+    message: '접속허용으로 등록된 IP가 초기화 됩니다. 계속하시겠습니까?'
   })
 
   const workplaceIdFromStore = useSelector(state => state.workplace?.userDetails?.workPlaceId)
@@ -72,7 +72,7 @@ export default function SecurityPage() {
   const handleSaveTwoStep = async () => {
     const workplaceId = initialWorkplaceId || workplaceIdFromStore
     if (!workplaceId) {
-      console.warn('workplaceId not found; cannot save two-step auth')
+      console.log('workplaceId not found; cannot save two-step auth')
       return
     }
 
@@ -97,7 +97,7 @@ export default function SecurityPage() {
       await workplaceApi.securityManagement().patchWorkplaceSecurityOption({ workplaceId, sendData: payload })
       showAlert?.({ title: '저장 완료', message: '로그인 2단계 인증 설정이 저장되었습니다.' })
     } catch (err) {
-      console.error('Failed to save two-step auth', err)
+      console.log('Failed to save two-step auth', err)
       showAlert?.({ title: '저장 실패', message: '로그인 2단계 인증 저장 중 오류가 발생했습니다.' })
     }
   }
@@ -116,7 +116,7 @@ export default function SecurityPage() {
     console.log('handleSaveAutoLogout invoked')
     const workplaceId = initialWorkplaceId || workplaceIdFromStore
     if (!workplaceId) {
-      console.warn('workplaceId not found (initial nor store); aborting save')
+      console.log('workplaceId not found (initial nor store); aborting save')
       return
     }
 
@@ -135,10 +135,40 @@ export default function SecurityPage() {
       console.log('Auto logout setting saved', payload)
       showAlert?.({ title: '저장 완료', message: '보안 설정 변경 내용이 저장되었습니다.' })
     } catch (err) {
-      console.error('Failed to save auto logout', err)
+      console.log('Failed to save auto logout', err)
       showAlert?.({ title: '저장 실패', message: '보안 설정 저장 중 오류가 발생했습니다.' })
     }
   }, [applyTimeHour, workplaceIdFromStore, initialWorkplaceId, showAlert])
+
+  // Save handler for 접속 IP 설정
+  const handleSaveWhiteIp = async () => {
+    const workplaceId = initialWorkplaceId || workplaceIdFromStore
+    if (!workplaceId) {
+      console.log('workplaceId not found; cannot save white IPs')
+      return
+    }
+
+    // Build payload according to current ipList and use setting
+    const useWhiteIp = connecttionIpConfig === 'true'
+    const createWhiteIps = (ipList || [])
+      .filter(it => (it.ip || '').trim() !== '')
+      .map(it => ({ ipAddress: it.ip, contents: it.label ?? '' }))
+
+    const payload = {
+      createWhiteIps: useWhiteIp ? createWhiteIps : [],
+      modifyWhiteIps: [],
+      removeWhiteIpIds: [],
+      useWhiteIp
+    }
+
+    try {
+      await workplaceApi.securityManagement().patchWorkplaceWhiteIpOption({ workplaceId, sendData: payload })
+      showAlert?.({ title: '저장 완료', message: '접속 IP 설정이 저장되었습니다.' })
+    } catch (err) {
+      console.log('Failed to save white IPs', err)
+      showAlert?.({ title: '저장 실패', message: '접속 IP 설정 저장 중 오류가 발생했습니다.' })
+    }
+  }
 
   // Capture the first workplaceId value we receive and keep it for future
   // load/save operations. This prevents transient store clears from
@@ -192,12 +222,10 @@ export default function SecurityPage() {
         const info = data?.workPlacesInfoDTO
         if (!info) return
 
-        // expireTime -> applyTimeHour (ex: 12 -> '12') matching AUTO_LOGOUT_TIME_OPTIONS ids
         if (typeof info.expireTime === 'number') {
           setApplyTimeHour(String(info.expireTime))
         }
 
-        // otpType.code === 'NOT_USE' => twoStepLoginVerification = 'false'
         if (info.otpType?.code === 'NOT_USE') {
           setTwoStepLoginVerification('false')
         } else {
@@ -205,24 +233,23 @@ export default function SecurityPage() {
         }
 
         // useWhiteIp false => connecttionIpConfig 'false'
-        setConnecttionIpConfig(info.useWhiteIp === false ? 'false' : 'true')
+        const ipConfigVal = info.useWhiteIp === false ? 'false' : 'true'
+        setConnecttionIpConfig(ipConfigVal)
+        if (ipConfigVal === 'false') {
+          setIpList([])
+        } else {
+          setIpList(prev => (prev && prev.length > 0 ? prev : [{ ip: '', label: '' }]))
+        }
 
-        // usesPrivacyMasking false => personalMaskingConfig 'false'
         setPersonalMaskingConfig(info.usesPrivacyMasking === false ? 'false' : 'true')
 
-        // usesExcelPassword false => excelDownloadConfig 'false'
         setExcelDownloadConfig(info.usesExcelPassword === false ? 'false' : 'true')
       } catch (err) {
         // 로드 실패 시 콘솔에 출력
-        console.warn('Failed to load workplace security option', err)
+        console.log('Failed to load workplace security option', err)
       }
     }
 
-    // Try to load using preserved initialWorkplaceId or the current store value.
-    // If neither is available, call the menus API (without dispatching) to
-    // resolve the workplaceId and then load security options. This keeps the
-    // component from depending on Navigation/Login timing while also avoiding
-    // writing to Redux from here.
     const fetchAndLoad = async () => {
       const idToUse = initialWorkplaceId || workplaceIdFromStore
       if (idToUse) {
@@ -230,8 +257,6 @@ export default function SecurityPage() {
         return
       }
 
-      // Try localStorage/window fallback first
-      // Check agent-authority blob in localStorage for nested workplace id
       const fallback =
         typeof window !== 'undefined' &&
         (localStorage.getItem('workPlaceId') || localStorage.getItem('workplaceId') || window?.WORKPLACE_ID)
@@ -255,10 +280,6 @@ export default function SecurityPage() {
           // ignore
         }
       }
-
-      // Do not call menus API from here; prefer localStorage/window only.
-      // If no id could be resolved from store/localStorage/window, skip loading.
-      console.warn('security page: workplaceId not found in store or localStorage; skipping load')
     }
 
     fetchAndLoad()
@@ -457,6 +478,12 @@ export default function SecurityPage() {
                       confirmIpDisableAlert.showAlert()
                     } else {
                       setConnecttionIpConfig(newVal)
+                      // if disabling, clear the ipList immediately
+                      if (newVal === 'false') setIpList([])
+                      // if enabling and there are no rows, create an empty row so inputs are visible
+                      if (newVal === 'true' && (!ipList || ipList.length === 0)) {
+                        setIpList([{ ip: '', label: '' }])
+                      }
                     }
                   }}
                   sx={{ display: 'block' }}
@@ -548,14 +575,22 @@ export default function SecurityPage() {
                 {/* 로그인 2단계 인증 선택 시에만 표시: 해당 섹션은 현재 구현에서 필요하지 않으므로 비워둡니다. */}
               </Grid>
               <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 6 }}>
-                <Button
-                  variant='contained'
-                  color='primary'
-                  onClick={handleSaved}
-                  disabled={!(initialWorkplaceId || workplaceIdFromStore)}
-                >
-                  저장
-                </Button>
+                {/**
+                 * 저장 버튼 활성화 로직:
+                 * - workplaceId가 존재해야 함
+                 * - connecttionIpConfig가 'false'인 경우(사용안함)엔 저장 활성
+                 * - connecttionIpConfig가 'true'인 경우(사용함)엔 ipList에 실제 ip가 하나 이상 있어야 활성
+                 */}
+                {(() => {
+                  const hasWorkplace = Boolean(initialWorkplaceId || workplaceIdFromStore)
+                  const hasIpEntry = Array.isArray(ipList) && ipList.some(it => (it?.ip || '').trim() !== '')
+                  const canSaveWhiteIp = hasWorkplace && (connecttionIpConfig === 'false' || hasIpEntry)
+                  return (
+                    <Button variant='contained' color='primary' onClick={handleSaveWhiteIp} disabled={!canSaveWhiteIp}>
+                      저장
+                    </Button>
+                  )
+                })()}
               </Box>
             </BaseCardContent>
           </BaseCard>
@@ -661,11 +696,13 @@ export default function SecurityPage() {
         title={confirmIpDisableAlert.alertMessage?.title}
         message={confirmIpDisableAlert.alertMessage?.message}
         useCancel={true}
-        setButton={{ name: '계속', color: 'primary' }}
+        setButton={{ name: '확인', color: 'primary' }}
         callbackAlertEvent={buttonName => {
           // 'ok'이면 pending value 적용, 'cancel'이면 아무 작업 안함
           if (buttonName === 'ok' && pendingConnectValue !== null) {
             setConnecttionIpConfig(pendingConnectValue)
+            // if the applied value is disabling IP allow-list, clear entries
+            if (pendingConnectValue === 'false') setIpList([])
           }
           setPendingConnectValue(null)
           confirmIpDisableAlert.closeAlert()

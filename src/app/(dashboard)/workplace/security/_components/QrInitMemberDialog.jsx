@@ -53,6 +53,7 @@ export default function QrInitMemberDialog({ open, onClose, workplaceId, onSucce
         else if (payload?.items && Array.isArray(payload.items)) list = payload.items
         else list = []
 
+        console.log('Fetched QR init accounts ->', list)
         setAccounts(list)
         // Do not auto-select the first member. Selection must be explicit by the user
         // so the 초기화 button remains disabled until a member is chosen.
@@ -86,7 +87,7 @@ export default function QrInitMemberDialog({ open, onClose, workplaceId, onSucce
     if (!selectedId) return
     setSubmitting(true)
     try {
-      await workplaceApi.securityManagement().patchQRReset({ accountId: selectedId, sendData: {} })
+      await workplaceApi.securityManagement().patchQRReset({ accountId: selectedId })
       if (onSuccess) {
         const selected = accounts.find(a => (a.id ?? a.accountId) === selectedId) ?? null
         onSuccess({ accountId: selectedId, account: selected })

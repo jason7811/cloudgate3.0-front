@@ -168,7 +168,7 @@ const api = {
         authRequest.patch(`/api/v1/service/work-places/${data.workplaceId}/white-ip`, data.sendData),
       getQRAccountList: data =>
         authRequest.get(`/api/v1/work-places/${data.workplaceId}/accounts`, { params: data.sendData }),
-      patchQRReset: data => authRequest.patch(`/api/v1/accounts/${data.accountId}/otp-reset`, data.sendData)
+      patchQRReset: data => authRequest.patch(`/api/v1/accounts/${data.accountId}/otp-reset`)
     }
   }
 }

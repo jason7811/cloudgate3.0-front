@@ -152,6 +152,17 @@ export default function MyTicketsPage() {
         defaultValue: '',
         breakpoints: { xs: 12, sm: 6, md: 4 },
         expandable: true
+      },
+      {
+        ...commonField,
+        id: 'agentIds',
+        type: 'agentSearch',
+        label: '담당자',
+        statusId: 'agentStatus',
+        placeholder: '담당자를 선택 또는 검색하세요.',
+        defaultValue: '',
+        breakpoints: { xs: 12, sm: 6, md: 4 },
+        expandable: true
       }
     ]
   }, [initialDateRange])

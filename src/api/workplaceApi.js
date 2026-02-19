@@ -22,8 +22,7 @@ const api = {
           ...(data.sendData && { params: data.sendData })
         }),
       // 검색: talkBrandId 등 쿼리로 task-type 검색
-      searchTaskTypes: data =>
-        authRequest.get('/gateway/v3/tickets/task-types', { params: data.sendData }),
+      searchTaskTypes: data => authRequest.get('/gateway/v3/tickets/task-types', { params: data.sendData }),
       getTags: data => authRequest.get(`/gateway/v3/tickets/brands/${data.brandId}/tags`, { params: data.sendData })
     }
   },
@@ -160,7 +159,7 @@ const api = {
   securityManagement() {
     return {
       getWorkplaceSecurityOption: data =>
-        authRequest.get(`/api/v1/work-places/${data.workplaceId}/work-places-security`, { params: data.sendData }),
+        authRequest.get(`/api/v1/work-places/${data.workplaceId}/work-places-security`),
       patchWorkplaceSecurityOption: data =>
         authRequest.patch(`/api/v1/work-places-infos/${data.workplaceId}`, data.sendData),
       patchWorkplaceWhiteIpOption: data =>

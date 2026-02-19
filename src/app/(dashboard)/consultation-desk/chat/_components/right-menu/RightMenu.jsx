@@ -60,7 +60,7 @@ function RightMenu() {
 
   return (
     <Card sx={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      <Box sx={{ p: 4, flexShrink: 0 }}>
+      <Box sx={{ p: '17px', pl: '24px', pr: 3, flexShrink: 0 }}>
         <Typography variant='h6'>{title}</Typography>
       </Box>
       <Box sx={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>{content}</Box>

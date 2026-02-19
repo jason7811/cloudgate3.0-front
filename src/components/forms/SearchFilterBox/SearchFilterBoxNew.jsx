@@ -29,6 +29,7 @@ import { CheckboxTwc } from '@/components/forms/Checkbox'
 import { TagSearch } from '@/components/forms/TagSearch'
 import { ConsultationType } from '@/components/forms/ConsultationType'
 import { DatePresetSelector } from '@/components/forms/PresetSelector'
+import AgentSearch from '@/components/forms/AgentSearch/AgentSearch'
 
 /**
  * SearchFilterBoxNew - 공통 검색 필터 박스 (새 설계용 뼈대)
@@ -82,6 +83,12 @@ const SearchFilterBoxNew = ({
       }
 
       result[item.id] = v
+
+      // agentSearch: statusId 초기값 (useStatusSelect일 때만)
+      if (item.type === 'agentSearch' && item.statusId && item.useStatusSelect !== false) {
+        result[item.statusId] =
+          initialSearchData?.[item.statusId] ?? item.statusDefaultValue ?? ''
+      }
     })
     return result
   }, [searchList, initialSearchData])
@@ -129,11 +136,17 @@ const SearchFilterBoxNew = ({
     return { size: typeof size === 'object' && size !== null ? size : { xs: size } }
   }
 
-  // searchData.brandIds → API에 넘길 유효한 brandIds (tagSearch, consultationType 공통)
+  // searchData.brandIds → API에 넘길 유효한 brandIds (tagSearch, consultationType, agentSearch 공통)
   const effectiveBrandIds = useMemo(() => {
     const v = searchData.brandIds
     return v != null && v !== '' && v !== 'all' ? v : undefined
   }, [searchData.brandIds])
+
+  // 상담사 검색용 단일 brandId (첫 번째 브랜드)
+  const agentSearchBrandId = useMemo(() => {
+    if (!effectiveBrandIds) return undefined
+    return Array.isArray(effectiveBrandIds) ? effectiveBrandIds[0] : effectiveBrandIds
+  }, [effectiveBrandIds])
 
   // item.disabled: boolean | (searchData) => boolean
   const getItemDisabled = useCallback(
@@ -272,6 +285,28 @@ const SearchFilterBoxNew = ({
     </Grid>
   )
 
+  // agentSearch: useStatusSelect로 셀렉트(전체/활성/비활성) 표시 여부 결정. statusId로 구분 값, id로 선택 상담사 id 저장
+  const renderAgentSearch = item => {
+    const statusId = item.statusId ?? `${item.id}Status`
+    const useStatusSelect = item.useStatusSelect !== false
+    return (
+      <Grid key={item.id} {...getGridProps(item)}>
+        <AgentSearch
+          brandId={agentSearchBrandId}
+          statusValue={searchData[statusId] ?? ''}
+          agentIdValue={searchData[item.id] ?? ''}
+          statusId={statusId}
+          id={item.id}
+          onChange={handleSelectChange}
+          label={item.label ?? '상담사'}
+          placeholder={item.placeholder ?? '상담사를 검색하세요'}
+          disabled={getItemDisabled(item)}
+          useStatusSelect={useStatusSelect}
+        />
+      </Grid>
+    )
+  }
+
   // 체크박스: type: 'checkbox', id, label, data: [{ id, name }, ...], useAll(전체선택). defaultValue: 콤마 구분 id 문자열(예: 'TALK,MEMO')
   const renderCheckbox = item => {
     const isDisabled = getItemDisabled(item)
@@ -296,10 +331,11 @@ const SearchFilterBoxNew = ({
     if (item.type === 'checkbox') return renderCheckbox(item)
     if (item.type === 'tagSearch') return renderTagSearch(item)
     if (item.type === 'consultationType') return renderConsultationType(item)
+    if (item.type === 'agentSearch') return renderAgentSearch(item)
     return null
   }
 
-  const visibleTypes = ['textField', 'select', 'datePreset', 'checkbox', 'tagSearch', 'consultationType']
+  const visibleTypes = ['textField', 'select', 'datePreset', 'checkbox', 'tagSearch', 'consultationType', 'agentSearch']
   const isVisible = item => visibleTypes.includes(item.type)
 
   return (

@@ -122,7 +122,6 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }
   // channel이 변경되면 초기값 업데이트
   useEffect(() => {
     if (isOpen) {
-      console.log('NaverTalkDialog channel or status changed:', channel, status, isLinked)
       reset({
         naverTalkAccountId: getInitialValue('naverTalkAccountId'),
         naverTalkApiKey: getInitialValue('naverTalkApiKey'),
@@ -208,7 +207,6 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }
       setDuplicateAlertIsError(true)
       setDuplicateAlertOpen(true)
     } catch (err) {
-      console.log('checkNaverDuplicate failed', err)
       // 서버가 4xx/5xx로 중복 응답을 보낼 때는 err.response.data에 정보가 있음
       const serverErrorCode = err?.response?.data?.error?.code
       const serverErrorMessage = err?.response?.data?.error?.message
@@ -306,12 +304,8 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }
               setPendingApiList(null)
             }
 
-            // 성공 다이얼로그 오픈
-            console.log('연동 요청')
             setSuccessLinkDialogOpen(true)
           } catch (err) {
-            // 실패: 사용자에게 알림
-            console.log('createChannelLink failed', err)
             setDuplicateAlertMessage('연동 신청에 실패했습니다.')
             setDuplicateAlertIsError(true)
             setDuplicateAlertOpen(true)

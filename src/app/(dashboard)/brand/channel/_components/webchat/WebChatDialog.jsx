@@ -114,7 +114,7 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
           }
           await api.channelLinkApi().saveWebchatSettings(Data)
         } catch (error) {
-          console.log('채널 리스트 조회 실패', error)
+          // 실패 시 사용자에게 별도 알림 처리 필요 시 여기에 추가
         }
 
         setCurrentStep(prev => prev + 1)
@@ -205,7 +205,6 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
 
   const handleSave = async () => {
     // AutoEndSettingView에서 변경이 있으면 저장
-    console.log('handleSave called with brandId ->', brandId)
     try {
       if (!brandId) {
         // 브랜드 아이디가 없으면 저장하지 않음
@@ -253,7 +252,7 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
                   // payload = { use: 'used'|'unused', applyCriteria, timeoutSec }
                   // draft로 보관 (handleNext에서 저장 여부 판단)
                   setAutoEndDraft(payload)
-                  console.log('AutoEndSettingView changed ->', payload)
+                  // draft 저장
                 }}
               />
             </Box>

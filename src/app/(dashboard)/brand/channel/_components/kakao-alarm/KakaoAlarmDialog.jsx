@@ -171,9 +171,7 @@ const KakaoAlarmDialog = ({ isOpen, onClose, status, isLinked, channel, brandId 
           setIsLinkSuccessAlertOpen(true)
         }
       } catch (err) {
-        // createChannelLink failed
-        // TODO: 사용자 알림 추가 가능
-        console.log('createChannelLink error:', err)
+        // createChannelLink failed - 사용자 알림 추가 가능
       }
     })()
   }

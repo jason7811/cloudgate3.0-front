@@ -135,11 +135,7 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
       })
   }, [category, subCategory])
 
-  // useEffect(() => {
-  //   console.log('category changed:', category)
-  //   console.log('subCategory changed:', subCategory)
-  //   console.log('minorCategory changed:', minorCategory)
-  // }, [category, subCategory, minorCategory])
+  // (카테고리 변경 시 디버깅 로그 제거됨)
 
   // 버튼 활성화 조건
   const isTokenSendEnabled =
@@ -174,7 +170,7 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
     try {
       const sendData = { plusFriendId: kakaoCounselChannelId, phoneNumber: kakaoCounselChannelPhoneNumber }
       const res = await api.channelLinkApi().requestTokenSend({ sendData })
-      // console.log('requestTokenSend response:', res)
+      // requestTokenSend response 처리
 
       if (res.status === 200 && res.data === 'OK') {
         setIsValidKakaoAccount(true)
@@ -184,7 +180,6 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
         setIsValidKakaoAccount(false)
       }
     } catch (err) {
-      // console.log('requestTokenSend error:', err)
       setIsValidKakaoAccount(false)
     }
   }

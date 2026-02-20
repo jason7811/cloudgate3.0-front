@@ -50,8 +50,6 @@ function ChannelPageContent() {
         setDisableChannelList(disableFormatted) // 연동전
         setEmailChannelList(adapted.emailChannelList)
       } catch (error) {
-        console.log('채널 리스트 조회 실패', error)
-
         // 운영 안정성: 실패 시 초기화
         setEnableChannelList([])
         setDisableChannelList([])
@@ -97,7 +95,6 @@ function ChannelPageContent() {
       const res = await fn(payload)
       return res?.data ?? null
     } catch (err) {
-      console.log('safeApiCall error:', err)
       return null
     }
   }
@@ -127,7 +124,6 @@ function ChannelPageContent() {
       })
     } catch (err) {
       // 최후 보루: loading false 및 null 값들로 초기화
-      console.log('fetchWebChatSettings error:', err)
       setWebChatConfig({
         loading: false,
         settings: null,
@@ -157,15 +153,12 @@ function ChannelPageContent() {
       const settingsData = await safeApiCall(channelApi.getLinkedChannelStatus, { channelId: channel.id })
       return settingsData ?? channel
     } catch (err) {
-      console.log('fetchLinkedChannelSettings error:', err)
       return channel
     }
   }
 
   // 핸들러 함수들
   const handleLinkClick = async channel => {
-    console.log('연동 클릭', channel)
-
     // 웹챗/챗봇은 상세 버튼으로 처리
     if (channel.channelType === 'web_chat') {
       return
@@ -203,7 +196,6 @@ function ChannelPageContent() {
         setOpenModal({ type: channel.channelType, channel })
         return
       } catch (err) {
-        console.log('handleLinkClick getLinkedChannelStatus error:', err)
         setOpenModal({ type: channel.channelType, channel })
         return
       }
@@ -213,7 +205,7 @@ function ChannelPageContent() {
   }
 
   const handleDetailClick = async channel => {
-    console.log('상세버튼 클릭', channel)
+    // 상세 버튼 클릭 처리
 
     // 처리 가능한 채널 타입 목록
     if (
@@ -252,15 +244,14 @@ function ChannelPageContent() {
   }
 
   const handleCloseModal = async payload => {
-    console.log('handleCloseModal payload => ', payload)
-    /*
-  {
-    step: 0, // 0: 사용/미사용, 1:상담자동종료, 2: SDK푸시알림
-    action: 'save', // save 다른체널인경우 다양하게 적용가능
-    use: 'true' // 사용/미사용 설정값
-    channelType: 'web_chat' // 채널 타입 (웹챗 상세에서만 필요)
-  }
-  */
+    /* payload 예시
+      {
+        step: 0, // 0: 사용/미사용, 1:상담자동종료, 2: SDK푸시알림
+        action: 'save', // save 다른체널인경우 다양하게 적용가능
+        use: 'true' // 사용/미사용 설정값
+        channelType: 'web_chat' // 채널 타입 (웹챗 상세에서만 필요)
+      }
+    */
 
     if (payload && payload.action === 'refreshChannels') {
       // child에서 연동/해지 후 전체 채널 리스트를 전달하면 부모 상태를 갱신
@@ -274,7 +265,7 @@ function ChannelPageContent() {
         setDisableChannelList(disableFormatted)
         setEmailChannelList(adapted.emailChannelList)
       } catch (error) {
-        console.log('채널 리스트 갱신 실패 (from child):', error)
+        // 실패 시 초기화
         setEnableChannelList([])
         setDisableChannelList([])
         setEmailChannelList([])
@@ -301,16 +292,13 @@ function ChannelPageContent() {
 
         setEnableChannelList(enableFormatted)
       } catch (error) {
-        console.log('채널 리스트 조회 실패', error)
-
         // 운영 안정성: 실패 시 초기화
         setEnableChannelList([])
         setDisableChannelList([])
         setEmailChannelList([])
       }
     } else if (payload.action === 'save' && payload.step === 2) {
-      // 상담자동종료 설정 저장 후 처리
-      console.log('상담자동종료 설정 저장 후 처리')
+      // 상담자동종료 설정 저장 후 처리 (추가 동작 필요 시 여기에 작성)
     }
 
     // 전체 모달 닫기
@@ -318,7 +306,7 @@ function ChannelPageContent() {
   }
 
   const handleGuideClick = channelId => {
-    console.log('이용가이드 클릭', channelId)
+    // 이용가이드 클릭 처리
     // TODO: 이용가이드 모달/페이지
   }
 

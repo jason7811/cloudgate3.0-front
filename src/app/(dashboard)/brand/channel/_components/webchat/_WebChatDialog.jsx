@@ -115,7 +115,7 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
           }
           await api.channelLinkApi().saveWebchatSettings(Data)
         } catch (error) {
-          console.log('채널 리스트 조회 실패', error)
+          // 실패 시 사용자에게 별도 알림 처리 가능
         }
 
         setCurrentStep(prev => prev + 1)
@@ -144,7 +144,7 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
           // 선택적으로 부모 webChatConfig 갱신을 원하면 onClose 또는 부모에 통신 필요
         }
       } catch (error) {
-        console.log('자동종료 설정 저장 실패', error)
+        // 자동종료 설정 저장 실패 처리
         // 실패 시 사용자 알림(토스트) 추가 가능
       }
     }
@@ -162,8 +162,7 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
 
   // 단계에 따른 내용 결정 — 여기서 각 child에 initialConfig와 parentIsUsed를 전달
   const getContent = () => {
-    console.log('getContent  use =>', use)
-    console.log('getContent  currentStep =>', currentStep)
+    // getContent: 현재 단계에 따른 컨텐츠 반환
 
     // parentIsUsed: 부모(웹챗 전체 사용) 기준. AutoEndSettingView는 이 값을 보고
     // 사용안함이면 적용 기준을 비활성화 해야 함.
@@ -182,7 +181,7 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
               // payload = { use: 'used'|'unused', applyCriteria, timeoutSec }
               // draft로 보관 (handleNext에서 저장 여부 판단)
               setAutoEndDraft(payload)
-              console.log('AutoEndSettingView changed ->', payload)
+              // draft로 보관
             }}
             parentIsUsed={parentIsUsed}
           />

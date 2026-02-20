@@ -30,7 +30,6 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
   const [currentStep, setCurrentStep] = useState(0)
   // 기존은 문자열 'true'|'false' 방식 유지
   const [use, setUse] = useState('false')
-  const [isSDKPushAlarmValid, setIsSDKPushAlarmValid] = useState(true)
 
   // AutoEnd 변경 초안 (AutoEndSettingView에서 onChange로 전달받음)
   const [autoEndDraft, setAutoEndDraft] = useState(null)
@@ -81,9 +80,9 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
   const handleDialogClose = action => {
     onClose({
       channelType: 'web_chat',
-      step: currentStep || 0,
+      step: 0,
       action,
-      use: use === 'used' // 부모/저장용은 boolean으로 전달
+      use: true // 부모/저장용은 boolean으로 전달
     })
   }
 
@@ -137,7 +136,6 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
             }
           }
 
-          // 호출 (brandApi.setWebchatAutoClose uses { params: data.sendData })
           await api.channelLinkApi().setWebchatAutoClose(Data)
           // 저장 성공 시 draft 초기화
           setAutoEndDraft(null)
@@ -153,56 +151,6 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
       setCurrentStep(prev => prev + 1)
     }
   }
-
-  const handlePrevious = () => {
-    if (currentStep > 0) {
-      setCurrentStep(currentStep - 1)
-    }
-  }
-
-  // 단계에 따른 내용 결정 — 여기서 각 child에 initialConfig와 parentIsUsed를 전달
-  const getContent = () => {
-    console.log('getContent  use =>', use)
-    console.log('getContent  currentStep =>', currentStep)
-
-    // parentIsUsed: 부모(웹챗 전체 사용) 기준. AutoEndSettingView는 이 값을 보고
-    // 사용안함이면 적용 기준을 비활성화 해야 함.
-    const parentIsUsed = use === 'used'
-
-    switch (currentStep) {
-      case 0:
-        // UseSettingView에도 settings값(원본) 전달하면 뷰가 현재값을 렌더링/편집하기 편합니다.
-        return <UseSettingView value={use} onChange={handleUseChange} initialConfig={settings?.data ?? settings} />
-      case 1:
-        // AutoEndSettingView: initialConfig은 autoClose.data 또는 autoClose 자체
-        return (
-          <AutoEndSettingView
-            initialConfig={autoClose?.data ?? autoClose ?? null}
-            onChange={payload => {
-              // payload = { use: 'used'|'unused', applyCriteria, timeoutSec }
-              // draft로 보관 (handleNext에서 저장 여부 판단)
-              setAutoEndDraft(payload)
-              console.log('AutoEndSettingView changed ->', payload)
-            }}
-            parentIsUsed={parentIsUsed}
-          />
-        )
-      case 2:
-        return (
-          <SDKPushAlarmView
-            initialConfig={pushSettings?.data ?? pushSettings ?? null}
-            onValidationChange={setIsSDKPushAlarmValid}
-          />
-        )
-      default:
-        return <UseSettingView value={use} onChange={handleUseChange} initialConfig={settings?.data ?? settings} />
-    }
-  }
-
-  const content = getContent()
-  const isUsed = use === 'used'
-  const isFirstStep = currentStep === 0
-  const isLastStep = currentStep === WEBCHAT_DIALOG_PROGRESS_ITEMS.length - 1
 
   // AutoEnd draft -> API payload 변환
   const mapDraftToApi = draft => {
@@ -251,51 +199,75 @@ const WebChatDialog = ({ isOpen, onClose, webChatConfig = {}, brandId }) => {
 
   if (loading) return <div>로딩 중...</div>
 
+  const handleClose = () => {
+    onClose({ channelType: 'web_chat', step: currentStep || 0, action: 'cancel', use: true })
+  }
+
+  const handleSave = async () => {
+    // AutoEndSettingView에서 변경이 있으면 저장
+    console.log('handleSave called with brandId ->', brandId)
+    try {
+      if (!brandId) {
+        // 브랜드 아이디가 없으면 저장하지 않음
+      } else if (hasAutoEndChanged(autoClose, autoEndDraft)) {
+        const apiPayload = mapDraftToApi(autoEndDraft)
+        const Data = {
+          brandId,
+          sendData: {
+            useWebchatAutoClose: apiPayload.useWebchatAutoClose,
+            autoCloseDuration: apiPayload.autoCloseDuration,
+            includingNonWorkingHours: apiPayload.includingNonWorkingHours
+          }
+        }
+
+        // 호출 (brandApi.setWebchatAutoClose uses { params: data.sendData })
+        await api.channelLinkApi().setWebchatAutoClose(Data)
+        // 저장 성공 시 draft 초기화
+        setAutoEndDraft(null)
+        // 선택적으로 부모 webChatConfig 갱신을 원하면 onClose 또는 부모에 통신 필요
+        handleDialogClose('save')
+      }
+    } catch (error) {
+      console.log('자동종료 설정 저장 실패', error)
+      // 실패 시 사용자 알림(토스트) 추가 가능
+    }
+  }
+
   return (
     <Dialog
-      maxWidth='md' // 900px
+      maxWidth='sm' // 600px
       fullWidth
       open={isOpen}
       onClose={onClose}
       TransitionComponent={Fade}
     >
-      <CustomDialogTitle title='웹챗' subtitle='웹챗 관련 주요 설정을 관리할 수 있습니다.' />
+      <CustomDialogTitle title='상담 자동 종료 시간 설정' />
       <DialogContent sx={{ px: 11, py: 11 }}>
         <Grid container spacing={4}>
-          {/* 왼쪽: ProgressBox */}
-          <Grid size={4}>
-            <ProgressBox items={WEBCHAT_DIALOG_PROGRESS_ITEMS} currentStep={currentStep} />
-          </Grid>
-
           {/* 오른쪽: 컨텐츠 영역 */}
-          <Grid size={8} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <Box sx={{ py: 2, flex: 1 }}>{content}</Box>
-            <DialogActions sx={{ justifyContent: 'space-between', padding: '0px', mt: 'auto' }}>
-              <Button variant='tonal' color='secondary' disabled={isFirstStep || !isUsed} onClick={handlePrevious}>
-                <i className='tabler-arrow-left text-[16px]' />
-                이전
-              </Button>
-              <Button
-                variant='contained'
-                color='primary'
-                disabled={isLastStep && !isSDKPushAlarmValid}
-                onClick={isLastStep || (!isUsed && isFirstStep) ? () => handleDialogClose('save') : handleNext}
-              >
-                {isLastStep ? (
-                  '저장'
-                ) : isUsed ? (
-                  <>
-                    다음
-                    <i className='tabler-arrow-right text-[16px]' />
-                  </>
-                ) : (
-                  '저장'
-                )}
-              </Button>
-            </DialogActions>
+          <Grid size={12} sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <Box sx={{ py: 2, flex: 1 }}>
+              <AutoEndSettingView
+                initialConfig={autoClose?.data ?? autoClose ?? null}
+                onChange={payload => {
+                  // payload = { use: 'used'|'unused', applyCriteria, timeoutSec }
+                  // draft로 보관 (handleNext에서 저장 여부 판단)
+                  setAutoEndDraft(payload)
+                  console.log('AutoEndSettingView changed ->', payload)
+                }}
+              />
+            </Box>
           </Grid>
         </Grid>
       </DialogContent>
+      <DialogActions sx={{ justifyContent: 'center', px: 6, pb: 6 }}>
+        <Button variant='tonal' color='secondary' onClick={handleClose}>
+          취소
+        </Button>
+        <Button variant='contained' color='primary' onClick={handleSave}>
+          저장
+        </Button>
+      </DialogActions>
     </Dialog>
   )
 }

@@ -117,7 +117,7 @@ const AutoEndSettingView = ({ initialConfig = null, onChange = null }) => {
   return (
     <Grid container direction='column'>
       <ChannelRadioBox
-        title='상담 자동 종료 시간 사용 설정'
+        title='사용 설정'
         options={USE_OPTIONS}
         value={autoEndUse}
         onChange={handleAutoEndUseChange}

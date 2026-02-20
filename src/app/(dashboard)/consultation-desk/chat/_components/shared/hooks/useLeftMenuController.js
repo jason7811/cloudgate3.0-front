@@ -524,12 +524,31 @@ export function useLeftMenuController({
     [startDateRange, endDateRange, filterSelectValue, searchValue, searchFilterSelectValue]
   )
 
+  /** createDate(마지막 메시지/요청 시간) 기준 내림차순 정렬 - 최신이 위로 */
+  const sortByCreateDateDesc = useCallback(arr => {
+    if (!Array.isArray(arr) || arr.length === 0) return arr
+    return [...arr].sort((a, b) => {
+      const dateA = a?.lastMessageInfo?.createDate ?? a?.requestTime ?? ''
+      const dateB = b?.lastMessageInfo?.createDate ?? b?.requestTime ?? ''
+      return (dateB || '').localeCompare(dateA || '', undefined, { numeric: true })
+    })
+  }, [])
+
+  /** 탭별 목록을 createDate 기준 내림차순으로 정렬한 맵 (활성/비활성 탭 모두 동일 순서 적용) */
+  const sortedChatListByStatus = useMemo(() => {
+    const next = {}
+    Object.keys(chatListByStatusMerged || {}).forEach(key => {
+      next[key] = sortByCreateDateDesc(chatListByStatusMerged[key] ?? [])
+    })
+    return next
+  }, [chatListByStatusMerged, sortByCreateDateDesc])
+
   const filteredChatList = useMemo(() => {
-    const list = chatListByStatusMerged[statusTabValue] ?? []
+    const list = sortedChatListByStatus[statusTabValue] ?? []
     if (statusTabValue === 'all') return applyAllTabFilters(list, { includeSearch: true })
     if (searchValue?.trim()) return performSearch(list, searchFilterSelectValue, searchValue)
     return list
-  }, [chatListByStatusMerged, statusTabValue, applyAllTabFilters, searchValue, searchFilterSelectValue])
+  }, [sortedChatListByStatus, statusTabValue, applyAllTabFilters, searchValue, searchFilterSelectValue])
 
   const statusTabList = useMemo(
     () =>
@@ -662,13 +681,13 @@ export function useLeftMenuController({
     ]
   )
 
-  // — Return (WAITING 실시간 반영을 위해 병합 목록 노출) —
+  // — Return (WAITING 실시간 반영을 위해 병합 목록 노출, createDate 기준 정렬된 목록 전달) —
   return {
     mapChatToListItem,
     performSearch,
     formatDateToYYYYMMDD,
     brandSelectValue,
-    chatListByStatus: chatListByStatusMerged,
+    chatListByStatus: sortedChatListByStatus,
     newMessageStatus: effectiveNewMessageStatus,
     statusTabValue,
     searchFilterSelectValue,

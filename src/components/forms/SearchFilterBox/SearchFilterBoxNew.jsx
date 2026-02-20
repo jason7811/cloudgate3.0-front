@@ -29,7 +29,7 @@ import { CheckboxTwc } from '@/components/forms/Checkbox'
 import { TagSearch } from '@/components/forms/TagSearch'
 import { ConsultationType } from '@/components/forms/ConsultationType'
 import { DatePresetSelector } from '@/components/forms/PresetSelector'
-import AgentSearch from '@/components/forms/AgentSearch/AgentSearch'
+import { AgentSearch } from '@/components/forms/AgentSearch'
 
 /**
  * SearchFilterBoxNew - 공통 검색 필터 박스 (새 설계용 뼈대)
@@ -86,8 +86,7 @@ const SearchFilterBoxNew = ({
 
       // agentSearch: statusId 초기값 (useStatusSelect일 때만)
       if (item.type === 'agentSearch' && item.statusId && item.useStatusSelect !== false) {
-        result[item.statusId] =
-          initialSearchData?.[item.statusId] ?? item.statusDefaultValue ?? ''
+        result[item.statusId] = initialSearchData?.[item.statusId] ?? item.statusDefaultValue ?? ''
       }
     })
     return result

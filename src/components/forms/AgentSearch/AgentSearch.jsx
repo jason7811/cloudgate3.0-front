@@ -8,7 +8,7 @@ import Typography from '@mui/material/Typography'
 import CustomAutocomplete from '@/@core/components/mui/Autocomplete'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { SelectTwc } from '@/components/forms/SelectTwc'
-import workplaceApi from '@/api/workplaceApi'
+import searchFilterApi from '@/api/searchFilterApi'
 
 const AGENT_STATUS_OPTIONS = [
   { id: '', name: '전체' },
@@ -81,7 +81,7 @@ const AgentSearch = ({
     }
     const controller = new AbortController()
     setLoading(true)
-    workplaceApi
+    searchFilterApi
       .search()
       .getAgents({
         brandId,
@@ -268,4 +268,5 @@ const AgentSearch = ({
   )
 }
 
+export { AgentSearch }
 export default AgentSearch

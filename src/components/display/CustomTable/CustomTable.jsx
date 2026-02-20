@@ -294,19 +294,19 @@ export default function CustomTable({
   emptyMessage = '등록된 데이터가 없습니다.',
   disabled = false,
   isActionActive,
-  page,
-  rowsPerPage,
-  onPageChange,
-  onRowsPerPageChange
+  onPageStateChange,
+  totalCount
 }) {
   const [order, setOrder] = useState('asc')
   const [orderBy, setOrderBy] = useState(null)
   const [selected, setSelected] = useState([])
+  const [internalPage, setInternalPage] = useState(1)
   const [internalRowsPerPage, setInternalRowsPerPage] = useState(getStoredRowsPerPage)
   const [activeRowId, setActiveRowId] = useState(null)
 
-  // 부모가 넘기면 controlled, 아니면 로컬 스토리지 기반 내부 state 사용
-  const effectiveRowsPerPage = rowsPerPage !== undefined ? rowsPerPage : internalRowsPerPage
+  // 페이지네이션은 CustomTable 내부에서만 제어. 부모는 onPageStateChange로 필요 시 값만 읽어서 사용
+  const effectivePage = internalPage
+  const effectiveRowsPerPage = internalRowsPerPage
 
   // 정렬 가능한 컬럼 ID 배열 생성 (headCells에서 sortable이 true인 것만)
   const sortableColumns = useMemo(() => {
@@ -354,25 +354,19 @@ export default function CustomTable({
     onSelectedChange?.(newSelected)
   }
 
-  // 현재 페이지 변경 이벤트 핸들러
-  // const handleChangePage = (event, value) => {
-  //   setPage(value)
-  // }
+  // 현재 페이지 변경 (내부 state만 제어, 부모는 onPageStateChange로 필요 시 값만 구독)
   const handleChangePage = (event, value) => {
-    onPageChange?.(event, value)
+    setInternalPage(value)
+    onPageStateChange?.(value, effectiveRowsPerPage)
   }
 
-  // 페이지네이션 행 수 변경: 로컬 스토리지 저장 + 부모 콜백 또는 내부 state 갱신
+  // 페이지당 행 수 변경 (로컬 스토리지 저장 + 내부 state, 부모는 onPageStateChange로 필요 시 값만 구독)
   const handleChangeRowsPerPage = event => {
     const value = parseInt(event.target.value, 10)
     localStorage.setItem(ROWS_PER_PAGE_STORAGE_KEY, String(value))
-
-    if (onRowsPerPageChange) {
-      onRowsPerPageChange(event)
-    } else {
-      setInternalRowsPerPage(value)
-      onPageChange?.(event, 1)
-    }
+    setInternalRowsPerPage(value)
+    setInternalPage(1)
+    onPageStateChange?.(1, value)
   }
 
   // 모달이 닫히면 (isActionActive가 false가 되면) 하이라이트 해제
@@ -382,39 +376,45 @@ export default function CustomTable({
     }
   }, [isActionActive])
 
+  // 서버 사이드 페이지네이션: totalCount가 있으면 data는 현재 페이지만 담고, totalCount로 총 페이지 계산
+  const isServerSide = totalCount !== undefined && totalCount !== null
+
   // 정렬 및 페이지네이션 적용
   const visibleRows = useMemo(() => {
-    let sortedData = [...data]
+    if (isServerSide) {
+      // 서버 사이드: data가 현재 페이지 데이터이므로 그대로 표시 (정렬만 적용 가능)
+      let sortedData = [...data]
+      const pinnedItems = sortedData.filter(item => item.isPin === true)
+      const unpinnedItems = sortedData.filter(item => !item.isPin || item.isPin === false)
+      if (orderBy && sortableColumns.includes(orderBy)) {
+        const headCell = headCells.find(hc => hc.id === orderBy)
+        const actualSortKey = headCell?.sortKey || orderBy
+        unpinnedItems.sort(getComparator(order, actualSortKey))
+      }
+      return [...pinnedItems, ...unpinnedItems]
+    }
 
-    // isPinned이 true인 항목들을 먼저 분리 (정렬 제외)
+    let sortedData = [...data]
     const pinnedItems = sortedData.filter(item => item.isPin === true)
     const unpinnedItems = sortedData.filter(item => !item.isPin || item.isPin === false)
 
-    // 일반 항목들만 정렬 적용 (고정된 항목은 정렬 제외)
     if (orderBy && sortableColumns.includes(orderBy)) {
-      // headCell에서 sortKey가 있으면 그것을 사용, 없으면 orderBy 사용
       const headCell = headCells.find(hc => hc.id === orderBy)
       const actualSortKey = headCell?.sortKey || orderBy
-
       unpinnedItems.sort(getComparator(order, actualSortKey))
     }
 
-    // 고정된 항목들은 항상 포함하고, 일반 항목들만 페이지네이션 적용
     const pinnedCount = pinnedItems.length
-    const availableRowsPerPage = effectiveRowsPerPage - pinnedCount // 고정된 항목을 제외한 사용 가능한 행 수
-
-    // 일반 항목들에 대한 페이지네이션 계산
-    const unpinnedStartIndex = Math.max(0, (page - 1) * availableRowsPerPage)
+    const availableRowsPerPage = effectiveRowsPerPage - pinnedCount
+    const unpinnedStartIndex = Math.max(0, (effectivePage - 1) * availableRowsPerPage)
     const unpinnedEndIndex = unpinnedStartIndex + availableRowsPerPage
     const unpinnedPageItems = unpinnedItems.slice(unpinnedStartIndex, unpinnedEndIndex)
-
-    // 고정된 항목 + 해당 페이지의 일반 항목들
     return [...pinnedItems, ...unpinnedPageItems]
-  }, [data, order, orderBy, page, effectiveRowsPerPage, headCells])
+  }, [data, order, orderBy, effectivePage, effectiveRowsPerPage, headCells, isServerSide])
 
-  // 페이지네이션 계산 (고정된 항목을 제외한 일반 항목들만 계산)
+  // 페이지네이션 계산
   const pinnedCount = useMemo(() => data.filter(item => item.isPin === true).length, [data])
-  const unpinnedCount = data.length - pinnedCount
+  const unpinnedCount = isServerSide ? totalCount : data.length - pinnedCount
   const availableRowsPerPage = Math.max(1, effectiveRowsPerPage - pinnedCount)
   const totalPages = Math.ceil(unpinnedCount / availableRowsPerPage) || 1
 
@@ -561,15 +561,15 @@ export default function CustomTable({
       </TableContainer>
       {visibleRows.length > 0 && (
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 6, py: 4 }}>
-          {data.length > 0 && (
+          {(data.length > 0 || (isServerSide && totalCount > 0)) && (
             <Typography variant='body1' color='text.disabled'>
-              총 {data.length}
+              총 {isServerSide ? totalCount : data.length}건
             </Typography>
           )}
           {totalPages > 1 && (
             <Pagination
               count={totalPages}
-              page={page}
+              page={effectivePage}
               onChange={handleChangePage}
               variant='tonal'
               shape='rounded'

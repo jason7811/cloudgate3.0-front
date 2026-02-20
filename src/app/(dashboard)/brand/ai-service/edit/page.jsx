@@ -545,7 +545,6 @@ function AiServiceEditPageContent() {
             title={title}
             data={sortedFaqs}
             headCells={headCells}
-            page={page}
             buttonList={[
               { id: 'deleteRow' },
               { id: 'addRow' },

@@ -93,14 +93,15 @@ export default function ChatConsultationDeskPage() {
     dispatch(setWorkPlaceId(workPlaceId || null))
   }, [workPlaceId, dispatch])
 
-  // 브랜드 구독 소켓 핸들러
+  // 브랜드 구독 소켓 핸들러 (현재 방 상태 변경 시 ChatNavbar용 roomDetail 갱신 트리거 전달)
   const handleBrandMessage = useBrandSocketHandler({
     leftMenuDelta: leftMenuApplyDeltaRef.current,
     waitingChats,
     setWaitingChats,
     setAllTabRefreshTrigger,
     allTabRefreshTimeoutRef,
-    selectedChatRoomId
+    selectedChatRoomId,
+    onCurrentRoomStatusUpdate: () => setRoomDetailRefreshTrigger(t => t + 1)
   })
 
   useEffect(() => {

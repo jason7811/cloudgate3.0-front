@@ -55,6 +55,7 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
   const status = cardData.statusLabel || cardData.status || '대기중'
 
   const currentId = currentAgentId != null ? String(currentAgentId) : null
+  const isMyActiveConsult = status === '상담중' && currentId != null && String(cardData.agentId ?? '') === currentId
   const hasTransferAgents = cardData.beforeAgent || cardData.afterAgent
   const isTransferType = (status === '이관' || status === '후처리') && hasTransferAgents
   const isTakeOverReceived = isTransferType && currentId && String(cardData.takeOverToAgentId) === currentId
@@ -126,8 +127,12 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
     setAnchorEl(null)
   }
 
-  // 상태 변경 핸들러
-  const handleStatusChange = newStatus => {
+  // 상태 변경 핸들러 (채팅방 선택과 분리: 메뉴 클릭만 처리)
+  const handleStatusChange = (e, newStatus) => {
+    if (e) {
+      e.stopPropagation()
+      e.preventDefault()
+    }
     if (newStatus === '상담종료') {
       openCounselEndAlert({ beforeOpen: handleMenuClose })
       return
@@ -253,7 +258,7 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
                 <Typography variant='mini' color='text.disabled'>
                   {timeAgo}
                 </Typography>
-                {status === '상담중' && (
+                {isMyActiveConsult && (
                   <>
                     <IconButton
                       size='small'
@@ -274,6 +279,7 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
                       anchorEl={anchorEl}
                       open={open}
                       onClose={handleMenuClose}
+                      onClick={e => e.stopPropagation()}
                       anchorOrigin={{
                         vertical: 'bottom',
                         horizontal: 'right'
@@ -283,9 +289,9 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
                         horizontal: 'right'
                       }}
                     >
-                      <MenuItem onClick={() => handleStatusChange('상담이관')}>상담 이관</MenuItem>
-                      <MenuItem onClick={() => handleStatusChange('상담보류')}>상담 보류</MenuItem>
-                      <MenuItem onClick={() => handleStatusChange('상담종료')}>상담 종료</MenuItem>
+                      <MenuItem onClick={e => handleStatusChange(e, '상담이관')}>상담 이관</MenuItem>
+                      <MenuItem onClick={e => handleStatusChange(e, '상담보류')}>상담 보류</MenuItem>
+                      <MenuItem onClick={e => handleStatusChange(e, '상담종료')}>상담 종료</MenuItem>
                     </Menu>
                   </>
                 )}

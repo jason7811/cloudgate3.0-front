@@ -228,7 +228,7 @@ function ChatSection({
           p: '16px'
         }}
       >
-        <Box sx={{ flexShrink: 0 }}>
+        <Box sx={{ flexShrink: 0, mb: 4 }}>
           <ChatSummaryBox />
         </Box>
         {messagesLoading ? (

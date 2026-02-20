@@ -7,6 +7,7 @@ import {
   CustomerInfoView,
   OrderInfoView,
   ProductSearchView,
+  ProductDetailView,
   AiFaqAssistantView,
   CounselTemplateView,
   PersonalTemplateView,
@@ -24,6 +25,8 @@ function RightMenu() {
         return '주문 정보'
       case RIGHT_MENU_VIEW.PRODUCT_SEARCH:
         return '상품 검색'
+      case RIGHT_MENU_VIEW.PRODUCT_DETAIL:
+        return '상품 정보'
       case RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT:
         return 'AI FAQ 어시스턴트'
       case RIGHT_MENU_VIEW.COUNSEL_TEMPLATE:
@@ -45,6 +48,8 @@ function RightMenu() {
         return <OrderInfoView />
       case RIGHT_MENU_VIEW.PRODUCT_SEARCH:
         return <ProductSearchView />
+      case RIGHT_MENU_VIEW.PRODUCT_DETAIL:
+        return <ProductDetailView />
       case RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT:
         return <AiFaqAssistantView />
       case RIGHT_MENU_VIEW.COUNSEL_TEMPLATE:

@@ -97,6 +97,13 @@ const ChatNavbar = ({
   const statusColor = (displayStatus != null && STATUS_COLOR_MAP[displayStatus]) || 'text.secondary'
   const consultTime = formatConsultTime(roomDetail?.createDate ?? roomDetail?.requestTime ?? '')
   const displayName = customerName || userKey || '-'
+  // AI FAQ 어시스턴트: 내가 상담중인 건(ACTIVE + room.agent === 나)일 때만 노출
+  const isMyActiveConsult =
+    hasChatRoom &&
+    rawStatus === 'ACTIVE' &&
+    roomAgentId != null &&
+    currentAgentId != null &&
+    Number(roomAgentId) === Number(currentAgentId)
 
   // 고객 이름 오버플로우 체크
   useEffect(() => {
@@ -125,9 +132,10 @@ const ChatNavbar = ({
     }
     setAssignAgentLoading(true)
     setAssignAgentDialogOpen(true)
+    const exceptAgentIds = currentAgentId != null ? Number(currentAgentId) : []
     api
       .chatRoomTab()
-      .getCanAssignAgentList({ brandId, sendData: {} })
+      .getCanAssignAgentList({ brandId, sendData: { exceptAgentIds } })
       .then(res => {
         const raw = res?.data
         const list = raw?.data ?? raw?.content ?? (Array.isArray(raw) ? raw : [])
@@ -301,12 +309,14 @@ const ChatNavbar = ({
                   >
                     상품 검색
                   </MenuItem>
-                  <MenuItem
-                    selected={selectedView === RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT}
-                    onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT)}
-                  >
-                    AI FAQ 어시스턴트
-                  </MenuItem>
+                  {isMyActiveConsult && (
+                    <MenuItem
+                      selected={selectedView === RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT}
+                      onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT)}
+                    >
+                      AI FAQ 어시스턴트
+                    </MenuItem>
+                  )}
                   <MenuItem
                     selected={selectedView === RIGHT_MENU_VIEW.COUNSEL_TEMPLATE}
                     onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.COUNSEL_TEMPLATE)}
@@ -403,11 +413,13 @@ const ChatNavbar = ({
               active={selectedView === RIGHT_MENU_VIEW.PRODUCT_SEARCH}
               onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.PRODUCT_SEARCH)}
             />
-            <ChatNavbarButton
-              icon='tabler-file-ai'
-              active={selectedView === RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT}
-              onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT)}
-            />
+            {isMyActiveConsult && (
+              <ChatNavbarButton
+                icon='tabler-file-ai'
+                active={selectedView === RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT}
+                onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT)}
+              />
+            )}
             <ChatNavbarButton
               icon='tabler-bookmark'
               active={selectedView === RIGHT_MENU_VIEW.COUNSEL_TEMPLATE}

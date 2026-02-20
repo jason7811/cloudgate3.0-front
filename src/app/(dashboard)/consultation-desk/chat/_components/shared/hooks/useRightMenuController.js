@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
 export const RIGHT_MENU_VIEW = Object.freeze({
   CUSTOMER_INFO: 'CUSTOMER_INFO', // 고객 정보
@@ -41,6 +41,12 @@ export function RightMenuControllerProvider({
   const roomKey = useMemo(() => {
     // chatRoomId가 없을 때도 UI 상태를 유지할 수 있게 별도 키 사용
     return chatRoomId == null ? '__NO_CHAT_ROOM__' : String(chatRoomId)
+  }, [chatRoomId])
+
+  // ChatSection에서 선택된 채팅방이 바뀌면 오른쪽 메뉴는 고객 정보로 초기화
+  useEffect(() => {
+    setSelectedView(RIGHT_MENU_VIEW.CUSTOMER_INFO)
+    setPayload(null)
   }, [chatRoomId])
 
   const customerExtraInfoSelected = useMemo(() => {

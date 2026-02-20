@@ -250,6 +250,7 @@ function ChatSection({
             onRetryMessage={handleRetryMessage}
             onDeleteMessage={handleDeleteMessage}
             brandInfo={brandInfo}
+            fallbackChannelName={effectiveChannelName}
             isFaqSearchMode={faqSearchMode}
             onFaqMessageSelect={msg => openView(RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT, { message: msg })}
           />

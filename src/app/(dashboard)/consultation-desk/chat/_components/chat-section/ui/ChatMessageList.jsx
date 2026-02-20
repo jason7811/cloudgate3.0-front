@@ -692,16 +692,24 @@ const AgentAvatar = memo(
 )
 
 /**
+ * 메시지에서 표시용 채널명 반환 (소켓 메시지는 channelName 없을 수 있음 → channelType·fallback 사용)
+ */
+function getEffectiveChannelForMessage(message, fallbackChannelName) {
+  return message.channelName ?? message.channelType ?? fallbackChannelName ?? ''
+}
+
+/**
  * 일반 채팅 메시지 렌더링 (아바타 + 말풍선)
  * - memo로 메모이제이션하여 불필요한 재렌더링 방지
  */
 const RegularChatMessage = memo(
-  ({ message, timeStr, brandInfo, isFaqSearchMode = false, onFaqMessageSelect }) => {
+  ({ message, timeStr, brandInfo, fallbackChannelName = '', isFaqSearchMode = false, onFaqMessageSelect }) => {
     const isUser = message.senderType === 'USER'
     const isLeft = isUser
 
-    // 채널 아이콘 메모이제이션
-    const channelIconUrl = useMemo(() => getChannelIcon(message.channelName), [message.channelName])
+    // 채널 아이콘: 메시지에 channelName 없으면 방의 채널(fallbackChannelName) 사용 (NEW_CHAT_MESSAGE 대응)
+    const effectiveChannel = getEffectiveChannelForMessage(message, fallbackChannelName)
+    const channelIconUrl = useMemo(() => getChannelIcon(effectiveChannel), [effectiveChannel])
 
     return (
       <Box
@@ -719,7 +727,7 @@ const RegularChatMessage = memo(
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
               <Avatar
                 src={channelIconUrl}
-                alt={message.channelName || '채널'}
+                alt={effectiveChannel || '채널'}
                 sx={{
                   width: 38,
                   height: 38,
@@ -766,12 +774,14 @@ const RegularChatMessage = memo(
     )
   },
   (prevProps, nextProps) => {
-    // 메시지 내용, 시간, brandInfo, FAQ 검색 모드가 동일하면 재렌더링 방지
+    // 메시지 내용, 시간, brandInfo, fallbackChannelName, FAQ 검색 모드가 동일하면 재렌더링 방지
+    const prevChannel = getEffectiveChannelForMessage(prevProps.message, prevProps.fallbackChannelName)
+    const nextChannel = getEffectiveChannelForMessage(nextProps.message, nextProps.fallbackChannelName)
     return (
       prevProps.message.id === nextProps.message.id &&
       prevProps.message.content === nextProps.message.content &&
       prevProps.timeStr === nextProps.timeStr &&
-      prevProps.message.channelName === nextProps.message.channelName &&
+      prevChannel === nextChannel &&
       prevProps.message.senderName === nextProps.message.senderName &&
       prevProps.message.senderType === nextProps.message.senderType &&
       prevProps.brandInfo === nextProps.brandInfo &&
@@ -790,11 +800,13 @@ const ChatMessageItem = ({
   onRetryMessage,
   onDeleteMessage,
   brandInfo,
+  fallbackChannelName = '',
   isFaqSearchMode = false,
   onFaqMessageSelect
 }) => {
   const timeStr = useMemo(() => formatTime(message.createDate), [message.createDate])
   const isAlertBar = ALERTBAR_MESSAGE_TYPES.has(message.messageType)
+  const effectiveChannel = getEffectiveChannelForMessage(message, fallbackChannelName)
 
   // USER + TEXT 메시지 중 금칙어가 포함된 경우: 금칙어 부분만 배경색과 동일하게 표시 (드래그로 확인)
   if (message.senderType === 'USER' && message.messageType === 'TEXT' && banWords?.length > 0) {
@@ -805,8 +817,8 @@ const ChatMessageItem = ({
         <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: 1, width: '100%' }}>
           <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
             <Avatar
-              src={getChannelIcon(message.channelName)}
-              alt={message.channelName || '채널'}
+              src={getChannelIcon(effectiveChannel)}
+              alt={effectiveChannel || '채널'}
               sx={{
                 width: 38,
                 height: 38,
@@ -859,6 +871,7 @@ const ChatMessageItem = ({
           message={message}
           timeStr={timeStr}
           brandInfo={brandInfo}
+          fallbackChannelName={fallbackChannelName}
           isFaqSearchMode={isFaqSearchMode}
           onFaqMessageSelect={onFaqMessageSelect}
         />
@@ -883,6 +896,7 @@ const ChatMessageItem = ({
           message={message}
           timeStr={timeStr}
           brandInfo={brandInfo}
+          fallbackChannelName={fallbackChannelName}
           isFaqSearchMode={isFaqSearchMode}
           onFaqMessageSelect={onFaqMessageSelect}
         />
@@ -902,6 +916,7 @@ const ChatMessageItem = ({
       message={message}
       timeStr={timeStr}
       brandInfo={brandInfo}
+      fallbackChannelName={fallbackChannelName}
       isFaqSearchMode={isFaqSearchMode}
       onFaqMessageSelect={onFaqMessageSelect}
     />
@@ -916,6 +931,7 @@ const ChatMessageItem = ({
  * @param {Function} [props.onRetryMessage] - sendStatus === 'failed' 메시지 재전송 시 호출
  * @param {Function} [props.onDeleteMessage] - sendStatus === 'failed' 메시지 삭제 시 호출
  * @param {Object} [props.brandInfo] - 브랜드 정보 (소켓 메시지에 brandName 없을 때 지점명/이미지 보정용)
+ * @param {string} [props.fallbackChannelName] - 방 채널명 (NEW_CHAT_MESSAGE 등 소켓 메시지에 channelName 없을 때 아바타용)
  */
 const ChatMessageList = memo(
   ({
@@ -924,6 +940,7 @@ const ChatMessageList = memo(
     onRetryMessage,
     onDeleteMessage,
     brandInfo,
+    fallbackChannelName = '',
     isFaqSearchMode = false,
     onFaqMessageSelect
   }) => {
@@ -974,6 +991,7 @@ const ChatMessageList = memo(
                 onRetryMessage={onRetryMessage}
                 onDeleteMessage={onDeleteMessage}
                 brandInfo={brandInfo}
+                fallbackChannelName={fallbackChannelName}
                 isFaqSearchMode={isFaqSearchMode}
                 onFaqMessageSelect={onFaqMessageSelect}
               />
@@ -984,11 +1002,11 @@ const ChatMessageList = memo(
     )
   },
   (prevProps, nextProps) => {
-    // messages 배열이 변경되었는지 확인 (얕은 비교)
     return (
       prevProps.messages === nextProps.messages &&
       prevProps.banWords === nextProps.banWords &&
       prevProps.brandInfo === nextProps.brandInfo &&
+      prevProps.fallbackChannelName === nextProps.fallbackChannelName &&
       prevProps.isFaqSearchMode === nextProps.isFaqSearchMode &&
       prevProps.onFaqMessageSelect === nextProps.onFaqMessageSelect
     )

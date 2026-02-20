@@ -76,6 +76,16 @@ const ChannelItem = ({
       )
     }
 
+    if (channelType === 'web_chat') {
+      return (
+        <>
+          <Button variant='outlined' color='primary' size='small' onClick={onDetailClick}>
+            자동 종료 설정
+          </Button>
+        </>
+      )
+    }
+
     // 나머지 채널: 상세 버튼만
     return (
       <Button variant='tonal' color='primary' size='small' onClick={onDetailClick} sx={{ minWidth: 'unset' }}>

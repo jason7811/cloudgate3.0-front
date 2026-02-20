@@ -64,8 +64,7 @@ export const KAKAO_COUNSEL_UNLINK_EXIST_DIALOG_SUBTITLE =
   '아직 진행 중인 상담이 있습니다.\n채널 연동을 해지하면 남아 있는 상담은 강제 종료됩니다.\n정말로 해지하시겠습니까?'
 
 export const KAKAO_COUNSEL_AUTO_END_TIME_INFO = [
-  '∙ 카카오톡 상담톡 자동 종료 사용 설정은 유료 서비스로, 사용 설정 시 종료 시간 전 총 2회 카카오 알림톡 메시지가 발송되며, 발송 건당 비용이 과금됩니다.',
-  '∙ 채팅 가능 시간 내 고객이 채팅 시작 후, 해당 상담의 마지막 대화부터 자동 종료 시간이 적용되며 자동 종료 5분 전 / 3분 전 총 2회 고객에게 안내 멘트가 전송됩니다.',
+  '∙ 채팅 가능 시간 내 고객이 채팅 시작 후, 해당 상담의 마지막 대화부터 자동 종료 시간이 적용되며 자동 종료 5분 전 / 3분 전 총 2회 고객에게 안내멘트가 전송됩니다.',
   <Typography variant='body2' color='text.secondary'>
     ∙ <span style={{ color: 'var(--mui-palette-primary-main)' }}>[근무 일정 관리]</span>의 근무 외 시간은 자동 종료
     시간에서 제외됩니다.

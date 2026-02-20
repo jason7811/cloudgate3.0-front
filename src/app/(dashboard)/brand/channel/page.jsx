@@ -80,8 +80,8 @@ function ChannelPageContent() {
   const [webChatConfig, setWebChatConfig] = useState({
     loading: false,
     settings: null, // getWebchatSettings (channel 단위)
-    autoClose: null, // getWebchatAutoClose (brand 단위)
-    pushSettings: null // getWebchatPushSettings (brand 단위)
+    autoClose: null // getWebchatAutoClose (brand 단위)
+    // pushSettings 제거: getWebchatPushSettings 호출 더이상 사용 안함
   })
 
   // SMS 관련 : 로딩 + settings (getLinkedChannelStatus 결과 또는 fallback channel)
@@ -114,20 +114,18 @@ function ChannelPageContent() {
     try {
       const channelApi = api.channelLinkApi()
 
-      // 챗봇 사용유무, 상담 자동종료시간, SDK 푸시알림 설정 병렬 조회
+      // 챗봇 사용유무, 상담 자동종료시간 병렬 조회
       const calls = [
         safeApiCall(channelApi.getWebchatSettings, { channelId: channel.id }),
-        safeApiCall(channelApi.getWebchatAutoClose, { brandId }),
-        safeApiCall(channelApi.getWebchatPushSettings, { brandId })
+        safeApiCall(channelApi.getWebchatAutoClose, { brandId })
       ]
 
-      const [settingsData, autoCloseData, pushData] = await Promise.all(calls)
+      const [settingsData, autoCloseData] = await Promise.all(calls)
 
       setWebChatConfig({
         loading: false,
         settings: settingsData,
-        autoClose: autoCloseData,
-        pushSettings: pushData
+        autoClose: autoCloseData
       })
     } catch (err) {
       // 최후 보루: loading false 및 null 값들로 초기화
@@ -135,8 +133,7 @@ function ChannelPageContent() {
       setWebChatConfig({
         loading: false,
         settings: null,
-        autoClose: null,
-        pushSettings: null
+        autoClose: null
       })
     }
   }
@@ -238,7 +235,24 @@ function ChannelPageContent() {
   }
   */
 
-    if (payload.action === 'save' && payload.step === 0) {
+    if (payload && payload.action === 'refreshChannels') {
+      // child에서 연동/해지 후 전체 채널 리스트를 전달하면 부모 상태를 갱신
+      try {
+        const apiList = payload.apiList || []
+        const adapted = adaptChannelList(apiList)
+        const enableFormatted = formatChannelList(adapted.enableList)
+        const disableFormatted = formatChannelList(adapted.disableList)
+
+        setEnableChannelList(enableFormatted)
+        setDisableChannelList(disableFormatted)
+        setEmailChannelList(adapted.emailChannelList)
+      } catch (error) {
+        console.log('채널 리스트 갱신 실패 (from child):', error)
+        setEnableChannelList([])
+        setDisableChannelList([])
+        setEmailChannelList([])
+      }
+    } else if (payload.action === 'save' && payload.step === 0) {
       // 채널 연동 상태 저장
       try {
         const Data = {
@@ -421,6 +435,7 @@ function ChannelPageContent() {
           status={openModal.channel.status || 'none'}
           isLinked={deriveChannelLinkState(openModal.channel).isLinked}
           channel={openModal.channel}
+          brandId={brandId}
         />
       )}
 

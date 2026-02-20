@@ -88,8 +88,7 @@ const api = {
       // 카카오톡 상담톡 - 카테고리 조회 / 연동 신청 / 연동해제
       getKakaoCategories: data => authRequest.get(`/api/v1/kakao-talk-center/categories`, { params: data.sendData }),
       requestTokenSend: data => authRequest.get(`/api/v1/kakao-talk-center/token`, { params: data.sendData }),
-      requestKakaoConnect: data =>
-        authRequest.post(`/api/channel/kakao/${data.brandId}/connect`, { params: data.sendData }),
+      requestKakaoConnect: data => authRequest.post(`/api/v3/brands/${data.brandId}/module-channels`, data.sendData),
       // checkActiveChatRoom 확인후 카카오톡 연동해제
       requestKakaoDisconnect: data =>
         authRequest.delete(`/api/v3/module-channels/${data.moduleChannelId}`, { params: data.sendData }),

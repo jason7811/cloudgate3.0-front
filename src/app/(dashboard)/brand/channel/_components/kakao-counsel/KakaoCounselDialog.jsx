@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 
@@ -41,6 +41,7 @@ import {
 const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => {
   // 상태 관리
   const [isLinkSuccessAlertOpen, setIsLinkSuccessAlertOpen] = useState(false)
+  const [pendingApiList, setPendingApiList] = useState(null)
 
   const [isValidKakaoAccount, setIsValidKakaoAccount] = useState(false)
   const [isOpenValidAccountAlertOpen, setIsOpenValidAccountAlertOpen] = useState(false)
@@ -86,6 +87,7 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
     reset()
     setIsValidKakaoAccount(false)
     setIsOpenValidAccountAlertOpen(false)
+    setPendingApiList(null)
 
     setCategoryOptionsData({ category: [], subCategory: [], minorCategory: [] })
   }, [isOpen, reset])
@@ -144,17 +146,20 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
     !isValidKakaoAccount && Boolean(kakaoCounselChannelId?.trim()) && Boolean(kakaoCounselChannelPhoneNumber?.trim())
 
   const isLinkEnabled =
-    isValidKakaoAccount &&
+    // 연동 버튼 활성화 조건:
+    // - 카테고리(대/중/소)와 검색용 아이디, 휴대폰 번호는 항상 필요
+    // - 인증은 이미 검증된 상태(isValidKakaoAccount)이거나 사용자가 직접 입력한 kakaoCounselAuthToken 중 하나면 허용
     Boolean(category) &&
     Boolean(subCategory) &&
     Boolean(minorCategory) &&
-    Boolean(kakaoCounselAuthToken?.trim())
+    Boolean(kakaoCounselChannelId?.trim()) &&
+    Boolean(kakaoCounselChannelPhoneNumber?.trim()) &&
+    (isValidKakaoAccount || Boolean(kakaoCounselAuthToken?.trim()))
 
   const statusText = isLinked ? '연동 완료' : '연동 전'
 
   const handleCategoryChange = useCallback(
     (type, value) => {
-      console.log('category changed:', type, value)
       if (type === 'category' && value) {
         setValue('subCategory', '', { shouldValidate: false })
         setValue('minorCategory', '', { shouldValidate: false })
@@ -184,13 +189,51 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
     }
   }
 
-  const onSubmit = data => {
-    console.log('제출 데이터:', data)
-    setIsLinkSuccessAlertOpen(true)
+  const onSubmit = async data => {
+    // 제출 처리
+
+    // 요청 페이로드 구성
+    const categoryCode = `${data.category ?? ''}${data.subCategory ?? ''}${data.minorCategory ?? ''}`
+
+    const payload = {
+      channelName: 'KAKAO_TALK',
+      kakaoChannelDataCreateRequest: {
+        plusFriendId: data.kakaoCounselChannelId,
+        phoneNumber: data.kakaoCounselChannelPhoneNumber,
+        token: data.kakaoToken,
+        categoryCode
+      }
+    }
+
+    try {
+      await api.channelLinkApi().requestKakaoConnect({ brandId, sendData: payload })
+
+      // 연동 성공 후 전체 채널 목록을 재조회하고 성공 얼럿을 띄운다.
+      try {
+        const allRes = await api.channelLinkApi().getAllChannelInfo({ brandId })
+        const apiList = allRes?.data || []
+        setPendingApiList(apiList)
+        setIsLinkSuccessAlertOpen(true)
+      } catch (fetchErr) {
+        // getAllChannelInfo failed after connect; still show success alert and close modal.
+        setPendingApiList(null)
+        setIsLinkSuccessAlertOpen(true)
+      }
+    } catch (err) {
+      // requestKakaoConnect failed
+      // 실패 시 사용자 알림은 현재 없음
+    }
   }
 
   const handleLinkSuccessAlertConfirm = () => {
     setIsLinkSuccessAlertOpen(false)
+    // 성공 얼럿 확인 시 모달 닫고 부모에 apiList 전달(있다면)
+    if (pendingApiList) {
+      onClose({ action: 'refreshChannels', apiList: pendingApiList })
+      setPendingApiList(null)
+    } else {
+      onClose({})
+    }
   }
 
   const handleTokenSuccessAlertConfirm = () => {
@@ -198,7 +241,7 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
   }
 
   const handleUnlink = async () => {
-    console.log('연동 해지 클릭 - 상담방 존재 여부 확인 API 호출 시작')
+    // 연동 해지 클릭 - 상담방 존재 여부 확인
 
     if (!channel || !channel.id) {
       // setIsNomalUnlinkedConfirmAlertOpen(true)
@@ -209,7 +252,7 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
       const sendData = { brandId, moduleChannelId: channel.id }
       const res = await api.brandManagement().checkActiveChatRoom({ sendData })
       const exists = Boolean(res?.data?.exists)
-      console.log('checkActiveChatRoom response =>', res)
+      // use exists
 
       if (exists) {
         setIsExistChatUnlinkedConfirmAlertOpen(true)
@@ -217,7 +260,7 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
         setIsNomalUnlinkedConfirmAlertOpen(true)
       }
     } catch (err) {
-      console.log('checkActiveChatRoom error:', err)
+      // checkActiveChatRoom failed
     }
   }
 
@@ -226,14 +269,20 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
     if (buttonName === 'ok') {
       ;(async () => {
         try {
-          const res = await api
-            .channelLinkApi()
-            .requestKakaoDisconnect({ moduleChannelId: channel.id, sendData: { brandId } })
-          console.log('requestKakaoDisconnect(response) for exist-chat:', res)
-          // 연동 해지 후 다이얼로그 닫기
-          onClose({})
+          await api.channelLinkApi().requestKakaoDisconnect({ moduleChannelId: channel.id, sendData: { brandId } })
+
+          // 연동 해지 후 전체 채널 상태를 다시 조회하여 부모에 전달 (상위 컴포넌트가 상태를 갱신할 수 있도록)
+          try {
+            const allRes = await api.channelLinkApi().getAllChannelInfo({ brandId })
+            const apiList = allRes?.data || []
+            // 부모에서 처리하도록 payload로 전달
+            onClose({ action: 'refreshChannels', apiList })
+          } catch (fetchErr) {
+            // getAllChannelInfo failed after disconnect (exist-chat); close dialog without refresh
+            onClose({})
+          }
         } catch (err) {
-          console.log('requestKakaoDisconnect error (exist-chat):', err)
+          // requestKakaoDisconnect failed (exist-chat)
         }
       })()
     }
@@ -244,14 +293,19 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
     if (buttonName === 'ok') {
       ;(async () => {
         try {
-          const res = await api
-            .channelLinkApi()
-            .requestKakaoDisconnect({ moduleChannelId: channel.id, sendData: { brandId } })
-          console.log('requestKakaoDisconnect(response) for normal-unlink:', res)
-          // 연동 해지 후 다이얼로그 닫기
-          onClose({})
+          await api.channelLinkApi().requestKakaoDisconnect({ moduleChannelId: channel.id, sendData: { brandId } })
+
+          // 연동 해지 후 전체 채널 상태를 다시 조회하여 부모에 전달 (상위 컴포넌트가 상태를 갱신할 수 있도록)
+          try {
+            const allRes = await api.channelLinkApi().getAllChannelInfo({ brandId })
+            const apiList = allRes?.data || []
+            onClose({ action: 'refreshChannels', apiList })
+          } catch (fetchErr) {
+            // getAllChannelInfo failed after disconnect (normal-unlink); close dialog without refresh
+            onClose({})
+          }
         } catch (err) {
-          console.log('requestKakaoDisconnect error (normal-unlink):', err)
+          // requestKakaoDisconnect failed (normal-unlink)
         }
       })()
     }
@@ -259,13 +313,10 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
 
   const filteredCategoryOptionsData = categoryOptionsData
 
-  useEffect(() => {
-    // console.log('KakaoCounselDialog - isLinked:', isLinked)
-    // console.log('KakaoCounselDialog - channel:', channel)
-  }, [channel, isLinked])
+  // 상태 변경 관련 추가 로직 없음
 
   const handleDialogClose = action => {
-    console.log('KakaoCounselDialog - handleDialogClose called with action:', action)
+    // 다이얼로그 단순 닫기 처리
     if (action === 'cancel') {
       onClose({}) // 그냥 닫기
       return

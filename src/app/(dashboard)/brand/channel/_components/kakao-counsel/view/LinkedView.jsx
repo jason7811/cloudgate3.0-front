@@ -5,7 +5,7 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 
 import { Typography } from '@mui/material'
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 
 import CustomTextField from '@/@core/components/mui/TextField'
 import { KAKAO_COUNSEL_CONNECT_STATUS_COMMENT } from '../../const'
@@ -27,10 +27,7 @@ const LinkedView = ({ channel, statusText, onUnlink }) => {
     channel?.dataJson?.middleCategoryName ?? channel?.middleCategoryName ?? _derivedSubCategory ?? ''
   const subCategoryName = channel?.dataJson?.subCategoryName ?? channel?.subCategoryName ?? _derivedDetailCategory ?? ''
 
-  useEffect(() => {
-    // 디버그 로그: 필요 시 개발자 도구에서 확인
-    console.log('LinkedView channel => ', channel)
-  }, [channel])
+  // LinkedView는 prop인 channel을 그대로 표시합니다.
 
   return (
     <Grid container spacing={4}>

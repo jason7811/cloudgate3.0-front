@@ -34,7 +34,10 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel, brandId }) => {
   const [applyCriteria, setApplyCriteria] = useState('availableTime')
   const [applyTimeHour, setApplyTimeHour] = useState('0hours')
   const [applyTimeMinute, setApplyTimeMinute] = useState('0minutes')
+  const [initialApplyTimeHour, setInitialApplyTimeHour] = useState('0hours')
+  const [initialApplyTimeMinute, setInitialApplyTimeMinute] = useState('0minutes')
   const [isSaveSuccessAlertOpen, setIsSaveSuccessAlertOpen] = useState(false)
+  const [isInvalidTimeAlertOpen, setIsInvalidTimeAlertOpen] = useState(false)
   const isUsed = autoEndUse === 'used'
 
   useEffect(() => {
@@ -48,46 +51,47 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel, brandId }) => {
       try {
         const res = await api.channelLinkApi().getKakaoAutoClose({ brandId })
         const payload = res?.data ?? res
-        console.log('getKakaoAutoClose payload:', payload)
+        // getKakaoAutoClose payload parsed
 
-        // use 값 정규화: true/false 또는 'used'|'unused' 등
-        const normalizeUse = raw => {
-          if (raw === true) return 'used'
-          if (raw === false) return 'unused'
-          if (typeof raw === 'string') {
-            const lower = raw.toLowerCase()
-            if (lower === 'used' || lower === 'true' || lower === '1') return 'used'
-            return 'unused'
+        // 응답에 customOptionJson (우선) 또는 customOption (JSON 문자열)을 포함할 수 있음
+        let option = null
+        if (payload == null) {
+          option = null
+        } else if (payload.customOptionJson) {
+          option = payload.customOptionJson
+        } else if (payload.customOption) {
+          try {
+            option = JSON.parse(payload.customOption)
+          } catch (e) {
+            option = null
           }
-          return 'unused'
+        } else {
+          // fallback: 직접 값이 payload에 있는 경우
+          option = payload
         }
 
         if (!mounted) return
 
-        const normalizedUse = normalizeUse(payload?.useWebChatAutoClose ?? payload?.use ?? payload?.enabled)
-        setAutoEndUse(normalizedUse)
+        // option이 없으면 기본값 사용
+        const useValue = option?.use ?? false
+        setAutoEndUse(useValue ? 'used' : 'unused')
 
-        if (typeof payload?.includingNonWorkingHours === 'boolean') {
-          setApplyCriteria(payload.includingNonWorkingHours ? 'includingNonWorkingHours' : 'availableTime')
-        } else {
-          setApplyCriteria(payload?.applyCriteria ?? payload?.apply_criteria ?? 'availableTime')
-        }
+        const includingNonWorking = option?.includingNonWorkingHours ?? false
+        setApplyCriteria(includingNonWorking ? 'includingNonWorkingHours' : 'availableTime')
 
-        const durationMinutes =
-          payload?.autoCloseDuration ??
-          payload?.auto_close_duration ??
-          payload?.timeoutMinutes ??
-          payload?.timeoutMin ??
-          payload?.timeout ??
-          0
-
-        const timeoutSec = Number(durationMinutes || 0) * 60
+        const durationMinutes = Number(option?.autoCloseDuration ?? 0)
+        const timeoutSec = durationMinutes * 60
         const hours = Math.floor(timeoutSec / 3600)
         const minutes = Math.floor((timeoutSec % 3600) / 60)
-        setApplyTimeHour(`${hours}hours`)
-        setApplyTimeMinute(`${minutes}minutes`)
+        const hoursStr = `${hours}hours`
+        const minutesStr = `${minutes}minutes`
+        setApplyTimeHour(hoursStr)
+        setApplyTimeMinute(minutesStr)
+        // 초기값 저장 (revert 용도)
+        setInitialApplyTimeHour(hoursStr)
+        setInitialApplyTimeMinute(minutesStr)
       } catch (err) {
-        console.error('getKakaoAutoClose error:', err)
+        // ignore fetch error
       }
     })()
 
@@ -97,12 +101,10 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel, brandId }) => {
   }, [isOpen, channel, brandId])
 
   const handleAutoEndUseChange = event => {
-    console.log('handleAutoEndUseChange', event.target.value)
     setAutoEndUse(event.target.value)
   }
 
   const handleApplyCriteriaChange = event => {
-    console.log('handleApplyCriteriaChange', event.target.value)
     setApplyCriteria(event.target.value)
   }
 
@@ -117,12 +119,42 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel, brandId }) => {
     }
   }
 
-  const handleSave = () => {
-    // TODO: 자동 종료 시간 저장 API 호출
-    console.log('자동 종료 시간 저장:', channel)
-    // TODO: 저장하면 소켓으로 (body.data.name === 'KAKAO_TALK'||'NAVER_TALK') && body.accountIds.indexOf(this.getAccountId) !== -1 조건일 경우 새로고침 토스트 띄움
-    toastRefresh('카카오톡 상담톡 설정이 변경되었습니다. 새로고침 하시면 변경된 설정으로 사용 가능합니다.')
-    setIsSaveSuccessAlertOpen(true)
+  const handleSave = async () => {
+    // 자동 종료 시간 저장 API 호출
+    if (!brandId) return
+
+    // 시간 문자열에서 숫자 추출
+    const hours = Number(String(applyTimeHour || '').replace(/[^0-9]/g, '')) || 0
+    const minutes = Number(String(applyTimeMinute || '').replace(/[^0-9]/g, '')) || 0
+    const totalMinutes = hours * 60 + minutes
+
+    // validation: 최소 10분, 최대 24시간(1440분)
+    if (totalMinutes < 10 || totalMinutes > 1440) {
+      // invalid: show alert and revert to previous values
+      setIsInvalidTimeAlertOpen(true)
+      setApplyTimeHour(initialApplyTimeHour)
+      setApplyTimeMinute(initialApplyTimeMinute)
+      return
+    }
+
+    const useBoolean = isUsed
+    const includingNonWorkingHours = applyCriteria === 'includingNonWorkingHours'
+
+    const payload = {
+      use: useBoolean,
+      autoCloseDuration: totalMinutes,
+      includingNonWorkingHours
+    }
+
+    try {
+      await api.channelLinkApi().setKakaoAutoClose({ brandId, sendData: payload })
+
+      // 저장 성공 처리: 토스트 및 성공 얼럿
+      toastRefresh('카카오톡 상담톡 설정이 변경되었습니다. 새로고침 하시면 변경된 설정으로 사용 가능합니다.')
+      setIsSaveSuccessAlertOpen(true)
+    } catch (err) {
+      // failure ignored for now
+    }
   }
 
   return (
@@ -180,6 +212,15 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel, brandId }) => {
         callbackAlertEvent={() => {
           setIsSaveSuccessAlertOpen(false)
           onClose?.()
+        }}
+      />
+      <AlertTwc
+        message={`상담 자동종료 시간 제한에 맞지 않습니다.\n자동종료 시간은 최소 10분 ~ 최대 24시간입니다.\n재 설정 후 다시 시도해주세요.`}
+        isOpen={isInvalidTimeAlertOpen}
+        useCancel={false}
+        setButton={{ name: '확인', color: 'primary' }}
+        callbackAlertEvent={() => {
+          setIsInvalidTimeAlertOpen(false)
         }}
       />
     </Dialog>

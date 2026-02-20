@@ -304,7 +304,12 @@ function ChatSection({
                 </Box>
               ) : isSummaryWaitingView ? (
                 <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                  <Button variant='contained' color='primary' onClick={() => {}} sx={{ width: '100%' }}>
+                  <Button
+                    variant='contained'
+                    color='primary'
+                    onClick={() => openView?.(RIGHT_MENU_VIEW.COUNSEL_NOTE)}
+                    sx={{ width: '100%' }}
+                  >
                     상담 기록 입력
                   </Button>
                 </Box>

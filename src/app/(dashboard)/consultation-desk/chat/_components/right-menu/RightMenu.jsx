@@ -11,7 +11,8 @@ import {
   AiFaqAssistantView,
   CounselTemplateView,
   PersonalTemplateView,
-  CounselHistoryView
+  CounselHistoryView,
+  CounselNoteView
 } from './view'
 
 function RightMenu() {
@@ -35,6 +36,8 @@ function RightMenu() {
         return '개인 템플릿'
       case RIGHT_MENU_VIEW.COUNSEL_HISTORY:
         return '상담 내역'
+      case RIGHT_MENU_VIEW.COUNSEL_NOTE:
+        return '상담 기록 입력'
       default:
         return '고객 정보'
     }
@@ -58,6 +61,8 @@ function RightMenu() {
         return <PersonalTemplateView />
       case RIGHT_MENU_VIEW.COUNSEL_HISTORY:
         return <CounselHistoryView />
+      case RIGHT_MENU_VIEW.COUNSEL_NOTE:
+        return <CounselNoteView />
       default:
         return <CustomerInfoView />
     }

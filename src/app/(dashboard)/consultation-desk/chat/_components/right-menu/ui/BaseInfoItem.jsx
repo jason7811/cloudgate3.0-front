@@ -12,6 +12,7 @@ const BaseInfoItem = ({
   displayValue,
   onChange,
   onKeyPress,
+  required = false,
   alignItems: alignItemsProp = 'center'
 }) => {
   const isStart = alignItemsProp === 'start'
@@ -31,11 +32,11 @@ const BaseInfoItem = ({
     >
       <Box sx={{ width: labelMaxWidth, minWidth: labelMaxWidth, flexShrink: 0 }}>
         <Typography variant='InputLabel' color='text.subtitle' sx={{ whiteSpace: 'nowrap', ...(isStart && { mt: 1 }) }}>
-          {label}
+          {label} {required && <span style={{ color: 'var(--mui-palette-error-main)' }}> *</span>}
         </Typography>
       </Box>
       {content ? (
-        content
+        <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>{content}</Box>
       ) : (
         <CustomTextField
           fullWidth

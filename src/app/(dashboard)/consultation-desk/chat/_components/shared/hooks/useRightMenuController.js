@@ -10,7 +10,8 @@ export const RIGHT_MENU_VIEW = Object.freeze({
   AI_FAQ_ASSISTANT: 'AI_FAQ_ASSISTANT', // AI FAQ 어시스턴트
   COUNSEL_TEMPLATE: 'COUNSEL_TEMPLATE', // 상담 템플릿
   PERSONAL_TEMPLATE: 'PERSONAL_TEMPLATE', // 개인 템플릿
-  COUNSEL_HISTORY: 'COUNSEL_HISTORY' // 상담 내역
+  COUNSEL_HISTORY: 'COUNSEL_HISTORY', // 상담 내역
+  COUNSEL_NOTE: 'COUNSEL_NOTE' // 상담 기록 입력
 })
 
 const RightMenuControllerContext = createContext(null)

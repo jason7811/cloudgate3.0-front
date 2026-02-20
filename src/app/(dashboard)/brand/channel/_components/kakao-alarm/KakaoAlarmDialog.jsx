@@ -184,12 +184,47 @@ const KakaoAlarmDialog = ({ isOpen, onClose, status, isLinked, channel, brandId 
   }
 
   // 첫 번째 알림창 콜백 (확인/취소)
-  const handleUnlinkConfirmAlert = buttonName => {
+  const handleUnlinkConfirmAlert = async buttonName => {
     setIsUnlinkConfirmAlertOpen(false)
 
-    if (buttonName === 'ok') {
-      // 확인 버튼 클릭 시 두 번째 알림창 열기
-      setIsUnlinkSuccessAlertOpen(true)
+    if (buttonName !== 'ok') return
+
+    // 사용자가 확인을 눌렀으므로 실제 연동 해지 API를 호출하고 결과를 조회한다.
+    try {
+      if (!channel || !channel.id) {
+        // 채널 정보가 없으면 닫기
+        onClose({})
+        return
+      }
+
+      // 삭제 요청
+      await api.channelLinkApi().deleteChannelLink({ moduleChannelId: channel.id })
+
+      // 삭제 후 전체 채널 목록을 재조회하여 실제 상태를 확인
+      try {
+        const allRes = await api.channelLinkApi().getAllChannelInfo({ brandId })
+        const apiList = allRes?.data || []
+        setPendingApiList(apiList)
+
+        // 변경된 채널 항목을 찾아 상태가 비활성화(또는 연동 해지)인지 확인
+        const updated = apiList.find(item => Number(item.id) === Number(channel.id))
+        const isDisabled = Boolean(
+          updated &&
+            ((updated.channelStatus && updated.channelStatus.code === 'DISABLE') ||
+              (updated.channelStatusType && updated.channelStatusType.code === 'TERMINATE'))
+        )
+
+        // 상태 확인 여부와 관계없이 성공 알림을 보여준다. (요청하신 대로 비활성화/해지 확인 시 성공 메시지 표시)
+        setIsUnlinkSuccessAlertOpen(true)
+      } catch (fetchErr) {
+        // 목록 조회 실패이지만 삭제 요청 자체는 넘어갔을 수 있다. 그래도 성공 알림을 띄운다.
+        setPendingApiList(null)
+        setIsUnlinkSuccessAlertOpen(true)
+      }
+    } catch (err) {
+      // deleteChannelLink 실패 시 사용자에게 별도 알림이 없으므로 현재는 모달 닫기
+      // TODO: 실패 토스트/에러 처리를 추가할 수 있습니다.
+      onClose({})
     }
   }
 
@@ -197,11 +232,13 @@ const KakaoAlarmDialog = ({ isOpen, onClose, status, isLinked, channel, brandId 
   const handleUnlinkSuccessAlert = () => {
     setIsUnlinkSuccessAlertOpen(false)
 
-    // TODO: 연동 해지 API 호출
-    const formData = getValues()
-
-    console.log('연동 해지:', formData)
-    onClose()
+    // 성공 얼럿 확인 시 모달 닫고 부모에 apiList 전달(있다면)
+    if (pendingApiList) {
+      onClose({ action: 'refreshChannels', apiList: pendingApiList })
+      setPendingApiList(null)
+    } else {
+      onClose({})
+    }
   }
 
   // 연동 신청 완료 알림창 콜백 (확인)

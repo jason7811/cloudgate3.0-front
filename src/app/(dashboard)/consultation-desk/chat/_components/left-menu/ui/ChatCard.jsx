@@ -19,7 +19,7 @@ import {
 } from '../../shared'
 import { AlertTwc } from '@/components/dialog/AlertTwc'
 
-const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }) => {
+const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled, onOpenTransferDialog }) => {
   const theme = useTheme()
   const currentAgentId = useSelector(state => state.userInfo?.info?.agentId)
   const [anchorEl, setAnchorEl] = useState(null)
@@ -132,6 +132,15 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled }
     if (e) {
       e.stopPropagation()
       e.preventDefault()
+    }
+    if (newStatus === '상담이관') {
+      handleMenuClose()
+      onOpenTransferDialog?.({
+        chatRoomId,
+        brandId: cardData.brandId ?? cardData.brand?.id,
+        agentId: cardData.agentId
+      })
+      return
     }
     if (newStatus === '상담종료') {
       openCounselEndAlert({ beforeOpen: handleMenuClose })

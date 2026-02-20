@@ -10,7 +10,6 @@ import { AlertTwc } from '@/components/dialog/AlertTwc'
 import { useCounselHoldToggle } from '../../shared'
 import Tooltip from '@mui/material/Tooltip'
 import { FileSendDialog } from '../components/FileSendDialog'
-import TransferCounselDialog from '../components/TransferCounselDialog'
 import api from '@/api/deskApi'
 
 const SPRITE_IMAGE_URL = '/images/illustrations/img_sprite01.png'
@@ -26,6 +25,7 @@ const ChatInputField = ({
   status = '',
   agentId,
   onTransferSuccess,
+  onOpenTransferDialog,
   onHoldSuccess,
   onSendFailed,
   templateMessage = null,
@@ -43,7 +43,6 @@ const ChatInputField = ({
     onSuccess: () => onHoldSuccess?.(chatRoomId)
   })
   const [isFileSendDialogOpen, setIsFileSendDialogOpen] = useState(false)
-  const [isTransferCounselDialogOpen, setIsTransferCounselDialogOpen] = useState(false)
 
   const handleCounselPauseClick = () => {
     openPauseAlert()
@@ -58,7 +57,7 @@ const ChatInputField = ({
   }
 
   const handleTransferCounselClick = () => {
-    setIsTransferCounselDialogOpen(true)
+    onOpenTransferDialog?.()
   }
 
   const handleSendMessage = async () => {
@@ -332,14 +331,6 @@ const ChatInputField = ({
         brandId={brandId}
         chatRoomId={chatRoomId}
         channelName={channelName}
-      />
-      <TransferCounselDialog
-        isOpen={isTransferCounselDialogOpen}
-        onClose={() => setIsTransferCounselDialogOpen(false)}
-        brandId={brandId}
-        chatRoomId={chatRoomId}
-        agentId={agentId}
-        onTransferSuccess={onTransferSuccess}
       />
     </Card>
   )

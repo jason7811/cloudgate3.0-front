@@ -28,7 +28,8 @@ function ChatSection({
   roomDetailRefreshTrigger,
   onRightMenuItemClick,
   selectedRightMenuView,
-  onAssignAgentSuccess
+  onAssignAgentSuccess,
+  onOpenTransferDialog
 }) {
   const dispatch = useDispatch()
   const { templateMessage, clearTemplateMessage, faqSearchMode, toggleFaqSearchMode, openView } =
@@ -315,6 +316,7 @@ function ChatSection({
                   status={effectiveStatus}
                   agentId={agentId}
                   onTransferSuccess={handleTransferSuccess}
+                  onOpenTransferDialog={onOpenTransferDialog}
                   onHoldSuccess={() => {
                     handleHoldSuccess()
                     onChatRoomHoldToggledFromParent?.(chatRoomId)

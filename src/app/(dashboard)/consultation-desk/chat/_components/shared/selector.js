@@ -44,6 +44,7 @@ export function mapChatToListItem(chat) {
     // 아바타: 브랜드 아이콘 > 없음
     avatarUrl: brand?.brandIcon || undefined,
 
+    brandId: brand?.id ?? undefined,
     brandName: brand?.name ?? '-',
 
     customerName: customer?.name,

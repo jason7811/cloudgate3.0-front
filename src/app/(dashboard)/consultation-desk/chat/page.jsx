@@ -15,6 +15,7 @@ import {
   useChatEvents,
   useRightMenuController
 } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
+import TransferCounselDialog from '@/app/(dashboard)/consultation-desk/chat/_components/chat-section/components/TransferCounselDialog'
 import { useBrandSocketHandler } from '@/app/(dashboard)/consultation-desk/chat/_components/shared/hooks/useBrandSocketHandler'
 import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'
 import { setDisplayingChatRoomId, setCurrentChatRoomId, setAgentId, setWorkPlaceId } from '@/store/chatSlice'
@@ -63,6 +64,8 @@ export default function ChatConsultationDeskPage() {
   const [roomDetailRefreshTrigger, setRoomDetailRefreshTrigger] = useState(0)
   const [selectedFromTabValue, setSelectedFromTabValue] = useState(null)
   const [takeOverPayload, setTakeOverPayload] = useState(null)
+  const [transferDialogOpen, setTransferDialogOpen] = useState(false)
+  const [transferDialogPayload, setTransferDialogPayload] = useState(null)
   const leftMenuApplyDeltaRef = useRef(null)
   const subscriptionKeyRef = useRef(null)
 
@@ -292,6 +295,10 @@ export default function ChatConsultationDeskPage() {
                 onClosedChatRoomHandled={() => setClosedChatRoomId(null)}
                 onChatRoomClosedFromCard={id => setClosedChatRoomId(id)}
                 onChatRoomHoldToggledFromCard={handleHoldToggled}
+                onOpenTransferDialog={payload => {
+                  setTransferDialogPayload(payload ?? null)
+                  setTransferDialogOpen(true)
+                }}
                 holdToggleEvent={holdToggleEvent}
                 onHoldToggleHandled={handleHoldToggleHandled}
                 takeOverPayload={takeOverPayload}
@@ -341,6 +348,10 @@ export default function ChatConsultationDeskPage() {
                   onStartConsult={handleConfirmStartConsult}
                   roomDetailRefreshTrigger={roomDetailRefreshTrigger}
                   onAssignAgentSuccess={() => setRoomDetailRefreshTrigger(t => t + 1)}
+                  onOpenTransferDialog={() => {
+                    setTransferDialogPayload(null)
+                    setTransferDialogOpen(true)
+                  }}
                 />
               </Grid>
 
@@ -362,6 +373,28 @@ export default function ChatConsultationDeskPage() {
         </Grid>
         <AlertTwc message={alertMessage.message} isOpen={alertOpen} callbackAlertEvent={closeAlert} />
       </Box>
+      <TransferCounselDialog
+        isOpen={transferDialogOpen}
+        onClose={() => {
+          setTransferDialogOpen(false)
+          setTransferDialogPayload(null)
+        }}
+        chatRoomId={transferDialogPayload?.chatRoomId ?? selectedChatRoomId}
+        brandId={transferDialogPayload?.brandId ?? roomDetail?.brand?.id}
+        agentId={transferDialogPayload?.agentId ?? agentId}
+        onTransferSuccess={(chatRoomId, afterAgent, takeOverMemo) => {
+          setTakeOverPayload({
+            chatRoomId,
+            afterAgent: afterAgent ?? null,
+            takeOverMemo: takeOverMemo ?? null
+          })
+          if (String(chatRoomId) === String(selectedChatRoomId)) {
+            setRoomDetailRefreshTrigger(t => t + 1)
+          }
+          setTransferDialogOpen(false)
+          setTransferDialogPayload(null)
+        }}
+      />
     </RightMenuControllerProvider>
   )
 }

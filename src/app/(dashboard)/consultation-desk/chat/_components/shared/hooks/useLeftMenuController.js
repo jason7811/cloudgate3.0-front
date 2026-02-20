@@ -45,6 +45,7 @@ import {
   setPageForStatus,
   mergeRoomPayload
 } from '@/store/leftMenuSlice'
+import { clearNewMessageRoom } from '@/store/chatSlice'
 import { useLeftMenuDelta } from './useLeftMenuDelta'
 
 /**
@@ -71,6 +72,7 @@ export function useLeftMenuController({
   )
   const pageByStatus = useSelector(state => state.leftMenu?.pageByStatus ?? INITIAL_PAGE_BY_STATUS)
   const hasMoreByStatus = useSelector(state => state.leftMenu?.hasMoreByStatus ?? INITIAL_HAS_MORE_BY_STATUS)
+  const newMessageRoomIds = useSelector(state => state.chat?.newMessageRoomIds ?? {})
 
   // — State: 로컬 (목록 외) —
   const [brandSelectValue, setBrandSelectValue] = useState([])
@@ -479,6 +481,13 @@ export function useLeftMenuController({
     [totalElementsByStatus, chatListByStatus, chatListByStatusMerged]
   )
 
+  // 소켓 NEW_CHAT_MESSAGE(Redux) + API/클릭(로컬) 병합. 소켓이 true면 한 번이라도 카드 클릭했어도 새 메시지 도착 시 뱃지 표시되도록 Redux를 나중에 덮어씀.
+  const effectiveNewMessageStatus = useMemo(() => {
+    const fromRedux = Object.keys(newMessageRoomIds || {}).filter(k => newMessageRoomIds[k])
+    const reduxTrue = Object.fromEntries(fromRedux.map(k => [k, true]))
+    return { ...newMessageStatus, ...reduxTrue }
+  }, [newMessageRoomIds, newMessageStatus])
+
   const newMessageCounts = useMemo(() => {
     const counts = {}
     STATUS_TAB_ITEMS.forEach(({ value }) => {
@@ -488,11 +497,11 @@ export function useLeftMenuController({
       if (value === 'all') return
       const list = chatListByStatusMerged[value] ?? []
       list.forEach(chat => {
-        if (newMessageStatus[chat.chatRoomId] === true) counts[value]++
+        if (effectiveNewMessageStatus[chat.chatRoomId] === true) counts[value]++
       })
     })
     return counts
-  }, [chatListByStatusMerged, newMessageStatus])
+  }, [chatListByStatusMerged, effectiveNewMessageStatus])
 
   const statusTabListBase = useMemo(
     () => STATUS_TAB_ITEMS.map(({ value, label }) => ({ value, label, count: statusCounts[value] })),
@@ -572,9 +581,15 @@ export function useLeftMenuController({
     else setFilterMenuAnchorEl(null)
   }, [])
 
-  const handleChatCardClick = useCallback(chatRoomId => {
-    if (chatRoomId) setNewMessageStatus(prev => ({ ...prev, [chatRoomId]: false }))
-  }, [])
+  const handleChatCardClick = useCallback(
+    chatRoomId => {
+      if (chatRoomId) {
+        dispatch(clearNewMessageRoom(chatRoomId))
+        setNewMessageStatus(prev => ({ ...prev, [chatRoomId]: false }))
+      }
+    },
+    [dispatch]
+  )
 
   const handleLoadMore = useCallback(
     async tabValue => {
@@ -654,7 +669,7 @@ export function useLeftMenuController({
     formatDateToYYYYMMDD,
     brandSelectValue,
     chatListByStatus: chatListByStatusMerged,
-    newMessageStatus,
+    newMessageStatus: effectiveNewMessageStatus,
     statusTabValue,
     searchFilterSelectValue,
     searchValue,

@@ -21,7 +21,9 @@ const initialState = {
   /** KEYBOARD_TYPING_SENSOR 수신 시 { chatRoomId, ... } */
   typing: null,
   /** COMPLETE_AI_INFERENCE 수신 시 추론 결과 키 등 */
-  inferredKeys: null
+  inferredKeys: null,
+  /** NEW_CHAT_MESSAGE 수신 시 좌측 카드 뱃지용 (현재 열린 방 제외) { [chatRoomId]: true } */
+  newMessageRoomIds: {}
 }
 
 const chatSlice = createSlice({
@@ -96,13 +98,22 @@ const chatSlice = createSlice({
       const listIdx = state.messageIdList.indexOf(messageId)
       if (listIdx !== -1) state.messageIdList.splice(listIdx, 1)
     },
-    /** KEYBOARD_TYPING_SENSOR: 타이핑 감지 데이터 */
-    changeTyping(state, action) {
-      state.typing = action.payload ?? null
-    },
     /** COMPLETE_AI_INFERENCE: AI 추론 완료 데이터 */
     setInferredKeys(state, action) {
       state.inferredKeys = action.payload ?? null
+    },
+    /** NEW_CHAT_MESSAGE 수신 시 해당 방 뱃지 표시 (좌측 카드용) */
+    addNewMessageRoom(state, action) {
+      const id = action.payload != null ? String(action.payload) : null
+      if (!id) return
+      if (!state.newMessageRoomIds) state.newMessageRoomIds = {}
+      state.newMessageRoomIds[id] = true
+    },
+    /** 카드 클릭 등으로 해당 방 뱃지 해제 */
+    clearNewMessageRoom(state, action) {
+      const id = action.payload != null ? String(action.payload) : null
+      if (!id || !state.newMessageRoomIds) return
+      delete state.newMessageRoomIds[id]
     }
   }
 })
@@ -120,8 +131,9 @@ export const {
   setWaitingChatRooms,
   addLocalMessage,
   removeMessage,
-  changeTyping,
-  setInferredKeys
+  setInferredKeys,
+  addNewMessageRoom,
+  clearNewMessageRoom
 } = chatSlice.actions
 
 export default chatSlice.reducer

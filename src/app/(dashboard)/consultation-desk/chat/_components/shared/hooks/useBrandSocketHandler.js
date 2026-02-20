@@ -2,7 +2,8 @@
 
 import { useCallback } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { setChatRoomClosed, addNewMessageFromSocket } from '@/store/chatSlice'
+import { setChatRoomClosed, addNewMessageFromSocket, addNewMessageRoom } from '@/store/chatSlice'
+import { updateChatRoomLastMessage } from '@/store/leftMenuSlice'
 import { getRoomId } from '../utils/listUtils'
 
 /**
@@ -104,14 +105,21 @@ export function useBrandSocketHandler({
       if (changeType === 'NEW_CHAT_MESSAGE') {
         if (!data?.lastMessageInfo || data.lastMessageInfo.messageType === 'BROWSER_EXIT') return
         const msg = data.lastMessageInfo
+        const roomId = data.chatRoomId
+        const lastMessageInfo = {
+          ...msg,
+          createDate: msg.createDate ?? data.createDate ?? new Date().toISOString()
+        }
         dispatch(
           addNewMessageFromSocket({
-            messageData: {
-              chatRoomId: data.chatRoomId,
-              lastMessageInfo: { ...msg, createDate: msg.createDate ?? data.createDate ?? new Date().toISOString() }
-            }
+            messageData: { chatRoomId: roomId, lastMessageInfo }
           })
         )
+        if (roomId != null && String(roomId) !== String(selectedChatRoomId)) {
+          dispatch(addNewMessageRoom(roomId))
+        }
+        // 좌측 카드 마지막 메시지(미리보기) 갱신
+        dispatch(updateChatRoomLastMessage({ chatRoomId: roomId, lastMessageInfo }))
         return
       }
 
@@ -200,21 +208,23 @@ export function useBrandSocketHandler({
       if (changeType === 'NEW_CHAT_MESSAGE_BULK') {
         const items = Array.isArray(data) ? data : (data?.data ?? [])
         items.forEach(item => {
-          const lastMessageInfo = item?.lastMessageInfo ?? item
+          const lastMessageInfoRaw = item?.lastMessageInfo ?? item
           const chatRoomId = item?.chatRoomId ?? data?.chatRoomId
-          if (lastMessageInfo?.id && chatRoomId && lastMessageInfo.messageType !== 'BROWSER_EXIT') {
+          if (lastMessageInfoRaw?.id && chatRoomId && lastMessageInfoRaw.messageType !== 'BROWSER_EXIT') {
+            const lastMessageInfo = {
+              ...lastMessageInfoRaw,
+              createDate:
+                lastMessageInfoRaw.createDate ?? item.createDate ?? data?.createDate ?? new Date().toISOString()
+            }
             dispatch(
               addNewMessageFromSocket({
-                messageData: {
-                  chatRoomId,
-                  lastMessageInfo: {
-                    ...lastMessageInfo,
-                    createDate:
-                      lastMessageInfo.createDate ?? item.createDate ?? data?.createDate ?? new Date().toISOString()
-                  }
-                }
+                messageData: { chatRoomId, lastMessageInfo }
               })
             )
+            if (String(chatRoomId) !== String(selectedChatRoomId)) {
+              dispatch(addNewMessageRoom(chatRoomId))
+            }
+            dispatch(updateChatRoomLastMessage({ chatRoomId, lastMessageInfo }))
           }
         })
         return

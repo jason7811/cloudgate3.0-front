@@ -19,7 +19,7 @@ export const USE_OPTIONS = [
 // 자동 종료 적용 기준 옵션 (웹챗, 카카오 상담톡 자동 종료 설정)
 export const AUTO_END_APPLY_CRITERIA_OPTIONS = [
   { value: 'availableTime', label: '채팅 가능 시간에만' },
-  { value: 'outsideWorkTime', label: '근무 외 시간도 포함' }
+  { value: 'includingNonWorkingHours', label: '근무 외 시간도 포함' }
 ]
 
 // ** 웹챗

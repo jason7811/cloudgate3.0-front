@@ -14,11 +14,16 @@ export const createTableColumns = () => [
     width: '100px'
   },
   {
-    id: 'channel',
+    id: 'incomingChannel',
     label: '인입채널',
     align: 'center',
     cellAlign: 'center',
-    width: '120px'
+    width: '120px',
+    render: (value, row) => (
+      <Typography variant='body2' color='text.primary'>
+        {row.incomingChannel?.desc ?? value?.desc ?? '-'}
+      </Typography>
+    )
   },
   {
     id: 'priority',
@@ -26,7 +31,12 @@ export const createTableColumns = () => [
     align: 'center',
     cellAlign: 'center',
     width: '100px',
-    sortable: true
+    sortable: true,
+    render: (value, row) => (
+      <Typography variant='body2' color='text.primary'>
+        {row.priority?.desc ?? value?.desc ?? '-'}
+      </Typography>
+    )
   },
   {
     id: 'status',
@@ -50,17 +60,13 @@ export const createTableColumns = () => [
     sortable: true,
     sortKey: 'id',
     render: (value, row) => {
-      const consultationType = row.consultationType
-      const categoryText = consultationType?.category?.join(' > ') || ''
-      const typeText = consultationType?.type || ''
+      const taskTypes = row.taskTypes ?? []
+      const typeText = taskTypes.map(t => t?.name ?? t?.desc).filter(Boolean).join(', ') || '-'
 
       return (
         <Box>
           <Typography variant='body2' color='text.primary'>
-            {row.id}
-          </Typography>
-          <Typography variant='body1Medium' color='text.primary'>
-            {typeText}
+            {row.dispId ?? row.id}
           </Typography>
           <Typography
             variant='body2'
@@ -73,7 +79,10 @@ export const createTableColumns = () => [
               WebkitBoxOrient: 'vertical'
             }}
           >
-            {categoryText}
+            {row.subject ?? '-'}
+          </Typography>
+          <Typography variant='body2' color='text.secondary'>
+            {typeText}
           </Typography>
         </Box>
       )
@@ -85,41 +94,49 @@ export const createTableColumns = () => [
     align: 'center',
     cellAlign: 'center',
     render: (value, row) => {
+      const customer = row.customer
       return (
         <Box>
           <Typography variant='body2' color='text.primary' sx={{ mb: 0.5 }}>
-            {row.customerName}
+            {customer?.name ?? '-'}
           </Typography>
           <Typography variant='body2' color='text.secondary'>
-            {row.customerPhone}
+            {customer?.phoneNumber ?? '-'}
           </Typography>
         </Box>
       )
     }
   },
   {
-    id: 'assignee',
+    id: 'agent',
     label: '담당자',
     align: 'center',
     cellAlign: 'center',
-    width: '100px'
+    width: '100px',
+    render: (value, row) => (
+      <Typography variant='body2' color='text.primary'>
+        {row.agent?.name ?? value?.name ?? '-'}
+      </Typography>
+    )
   },
   {
-    id: 'requestDate',
+    id: 'createDate',
     label: '요청일자',
     align: 'center',
     cellAlign: 'center',
     width: '150px',
     sortable: true,
+    sortKey: 'createDate',
     type: 'date'
   },
   {
-    id: 'updatedAt',
+    id: 'modifyDate',
     label: '최근 업데이트',
     align: 'center',
     cellAlign: 'center',
     width: '150px',
     sortable: true,
+    sortKey: 'modifyDate',
     type: 'date'
   },
   {
@@ -151,11 +168,11 @@ export const createTableColumns = () => [
     cellAlign: 'center',
     render: (value, row) => {
       if (!row.tags || row.tags.length === 0) return '-'
-
+      const label = tag => (typeof tag === 'object' && tag != null ? tag?.name ?? tag?.desc ?? '-' : tag)
       return (
         <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', justifyContent: 'center' }}>
           {row.tags.map((tag, index) => (
-            <Chip key={index} label={tag} size='small' variant='tonal' />
+            <Chip key={index} label={label(tag)} size='small' variant='tonal' />
           ))}
         </Box>
       )

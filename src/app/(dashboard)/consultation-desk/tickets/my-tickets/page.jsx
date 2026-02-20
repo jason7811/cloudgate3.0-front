@@ -1,23 +1,31 @@
 'use client'
 
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { useSelector } from 'react-redux'
+import { useRouter } from 'next/navigation'
+import { format } from 'date-fns'
 
 import Grid from '@mui/material/Grid2'
 import { BaseCard } from '@/@brand/components'
-import CustomTable from '@/components/display/CustomTable/CustomTable'
-import { mockTicketData } from '../_components/mockData'
+import CustomTable, { getStoredRowsPerPage } from '@/components/display/CustomTable/CustomTable'
 import { SearchFilterBoxNew } from '@/components/forms/SearchFilterBox'
+import toast from '@/utils/toast'
+import ticketApi from '@/api/ticketApi'
 import { createTableColumns } from '../_components/tableColumns'
 import { getInitialDateRange } from '../_components/utils'
 
 export default function MyTicketsPage() {
-  const [tableData, setTableData] = useState(mockTicketData)
+  const router = useRouter()
+  const [tableData, setTableData] = useState([])
+  const [totalCount, setTotalCount] = useState(0)
   const [searchData, setSearchData] = useState({})
+  const [searchKey, setSearchKey] = useState(0)
+  const hasSearchedRef = useRef(false)
+  const searchDataRef = useRef(searchData)
+  searchDataRef.current = searchData
 
-  // Redux workplace 정보 (테이블/기타 로직에서 필요 시 사용)
-  const authority = useSelector(state => state.workplaceSlice?.authority)
-  const userDetails = useSelector(state => state.workplaceSlice?.userDetails)
+  // API agentIds = userInfo.info.agentId
+  const userInfo = useSelector(state => state.userInfo?.info)
 
   // 테이블 컬럼 정의 (메모이제이션)
   const headCells = useMemo(() => createTableColumns(), [])
@@ -140,7 +148,7 @@ export default function MyTicketsPage() {
         placeholder: '태그를 입력하세요',
         debounceMs: 500,
         defaultValue: '',
-        breakpoints: { xs: 12, sm: 6, md: 4 },
+        breakpoints: { xs: 12, sm: 6 },
         expandable: true
       },
       {
@@ -150,22 +158,39 @@ export default function MyTicketsPage() {
         label: '상담 유형',
         defaultMode: 'search', // 'cascade': 3단 선택 먼저, 'search': 전체 검색 입력 먼저
         defaultValue: '',
-        breakpoints: { xs: 12, sm: 6, md: 4 },
-        expandable: true
-      },
-      {
-        ...commonField,
-        id: 'agentIds',
-        type: 'agentSearch',
-        label: '담당자',
-        statusId: 'agentStatus',
-        placeholder: '담당자를 선택 또는 검색하세요.',
-        defaultValue: '',
-        breakpoints: { xs: 12, sm: 6, md: 4 },
+        breakpoints: { xs: 12, sm: 6 },
         expandable: true
       }
     ]
   }, [initialDateRange])
+
+  // searchList의 defaultValue만으로 구성한 초기 검색 payload (SearchFilterBoxNew getInitData + datePreset 변환과 동일)
+  const initialSearchPayload = useMemo(() => {
+    const payload = {}
+    searchList.forEach(item => {
+      if (!item?.id) return
+      let v = item.defaultValue
+      if (v === undefined) {
+        v = item.type === 'datePreset' ? { startDate: null, endDate: null } : ''
+      }
+      payload[item.id] = v
+    })
+    // SearchFilterBoxNew handleSearch와 동일: datePreset → startDate/endDate 문자열로 변환 후 dateRange 제거
+    searchList.forEach(item => {
+      if (item.type === 'datePreset' && payload[item.id] && typeof payload[item.id] === 'object') {
+        const range = payload[item.id]
+        payload.startDate = range?.startDate != null ? format(range.startDate, 'yyyy-MM-dd') : null
+        payload.endDate = range?.endDate != null ? format(range.endDate, 'yyyy-MM-dd') : null
+        delete payload[item.id]
+      }
+    })
+    return payload
+  }, [searchList])
+
+  // 페이지 접속 시 초기 검색 실행 (검색 버튼을 누른 것과 동일)
+  useEffect(() => {
+    handleSearch(initialSearchPayload)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- 마운트 시 1회만 실행
 
   // table button list 정의
   const buttonList = useMemo(() => {
@@ -179,13 +204,74 @@ export default function MyTicketsPage() {
     ]
   }, [])
 
-  // 검색 버튼 클릭 시에만 호출 — 전달받은 필터 값을 부모 state에 저장
-  const handleSearch = useCallback(filters => {
-    setSearchData(filters || {})
+  /** 티켓 목록 API 호출 (page, size는 CustomTable에서 받아온 값 사용) */
+  const fetchTickets = useCallback(
+    (pageNum, size, filters) => {
+      const agentId = userInfo?.agent?.id
+      if (agentId == null || agentId === '') {
+        setTableData([])
+        setTotalCount(0)
+        return
+      }
 
-    // TODO: 실제 검색 API 호출
-    console.log('검색 실행:', filters)
-  }, [])
+      const sendData = {
+        ...(filters || {}),
+        agentIds: agentId,
+        page: pageNum,
+        size,
+        order: 'MODIFY_DATE',
+        sort: 'DESC'
+      }
+
+      ticketApi
+        .getTickets({ sendData })
+        .then(res => {
+          // axios 응답: res.data = 서버 본문 { paging, data }
+          const body = res?.data ?? {}
+          const list = body?.data ?? []
+          const total = body?.paging?.totalElements ?? 0
+          setTableData(Array.isArray(list) ? list : [])
+          setTotalCount(Number(total) || 0)
+        })
+        .catch(() => {
+          setTableData([])
+          setTotalCount(0)
+        })
+    },
+    [userInfo?.agent?.id]
+  )
+
+  /**
+   * 검색 실행 핸들러 (SearchFilterBoxNew 검색 버튼 클릭 시 호출)
+   * - page는 1로, size는 CustomTable에서 사용 중인 rowsPerPage를 사용한다.
+   */
+  const handleSearch = useCallback(
+    filters => {
+      setSearchData(filters || {})
+      hasSearchedRef.current = true
+      setSearchKey(k => k + 1)
+
+      const agentId = userInfo?.agent?.id
+      if (agentId == null || agentId === '') {
+        setTableData([])
+        toast.error('담당자(에이전트) 정보가 없어 나에게 할당된 티켓을 조회할 수 없습니다.')
+        return
+      }
+
+      fetchTickets(1, getStoredRowsPerPage(), filters || {})
+    },
+    [userInfo?.agent?.id, fetchTickets]
+  )
+
+  /** CustomTable에서 페이지/행 수 변경 시 알려준 값을 받아 API 재호출 */
+  const handlePageStateChange = useCallback(
+    (newPage, newRowsPerPage) => {
+      if (hasSearchedRef.current) {
+        fetchTickets(newPage, newRowsPerPage, searchDataRef.current)
+      }
+    },
+    [fetchTickets]
+  )
 
   // 검색 초기화 핸들러
   const handleReset = useCallback(() => {
@@ -207,38 +293,23 @@ export default function MyTicketsPage() {
     // TODO: 티켓 상세 페이지로 이동 또는 모달 열기
   }, [])
 
-  // table 콜백 이벤트 핸들러
-  const handleButtonEvent = useCallback((event, data) => {
-    console.log('버튼 콜백 이벤트:', data)
-
-    if (data.id === 'deleteRow') {
-      if (data.selected.length > 0) {
-      } else {
+  // table 콜백 이벤트 핸들러 (addRow: CounselType과 동일하게 등록 페이지로 이동)
+  const handleButtonEvent = useCallback(
+    (event, data) => {
+      if (data.id === 'addRow') {
+        router.push('/consultation-desk/tickets/register')
+      } else if (data.id === 'deleteRow') {
+        if (data.selected.length > 0) {
+          // TODO: 삭제 처리
+        }
+      } else if (data.id === 'applyAll') {
+        // TODO: 일괄적용
+      } else if (data.id === 'mergeTickets') {
+        // TODO: 병합
       }
-    } else if (data.id === 'addRow') {
-    } else if (data.id === 'applyAll') {
-    } else if (data.id === 'mergeTickets') {
-    }
-  }, [])
-
-  // 선택 변경 핸들러
-  // const handleSelectedChange = useCallback(selected => {
-  //   setSelectedIds(selected)
-  // }, [])
-
-  // 추가 버튼 클릭 핸들러
-  // const handleAddClick = useCallback(() => {
-  //   console.log('추가 버튼 클릭')
-  //   // TODO: 티켓 추가 기능
-  // }, [])
-
-  // 삭제 버튼 클릭 핸들러
-  // const handleDeleteClick = useCallback(() => {
-  //   if (selectedIds.length > 0) {
-  //     console.log('삭제할 ID:', selectedIds)
-  //     // TODO: 삭제 확인 모달 및 삭제 API 호출
-  //   }
-  // }, [selectedIds])
+    },
+    [router]
+  )
 
   return (
     <Grid container rowSpacing={6}>
@@ -258,16 +329,16 @@ export default function MyTicketsPage() {
           <Grid container spacing={4}>
             <Grid size={12}>
               <CustomTable
+                key={searchKey}
                 title='티켓 목록'
                 data={tableData}
                 headCells={headCells}
                 buttonList={buttonList}
                 onRowClick={handleRowClick}
                 onButtonEvent={handleButtonEvent}
-                // onSelectedChange={handleSelectedChange}
-                // onAddClick={handleAddClick}
-                // onDeleteClick={handleDeleteClick}
                 emptyMessage='등록된 티켓이 없습니다.'
+                onPageStateChange={handlePageStateChange}
+                totalCount={totalCount}
               />
             </Grid>
           </Grid>

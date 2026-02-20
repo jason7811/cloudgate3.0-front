@@ -7,7 +7,7 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import CustomAutocomplete from '@/@core/components/mui/Autocomplete'
 import FormLabel from '@mui/material/FormLabel'
 import { useTheme } from '@mui/material/styles'
-import workplaceApi from '@/api/workplaceApi'
+import searchFilterApi from '@/api/searchFilterApi'
 
 // 상수
 const EMPTY_MESSAGE = '등록된 유형이 없습니다.'
@@ -99,8 +99,8 @@ const ConsultationType = ({
     if (cascadeDataCache.current.level1Key === cacheKey) return
 
     setCascadeLoading(true)
-    workplaceApi
-      .ticketDashboard()
+    searchFilterApi
+      .search()
       .getTaskTypes({ brandId: effectiveBrandId })
       .then(res => {
         const list = Array.isArray(res?.data) ? res.data : []
@@ -123,8 +123,8 @@ const ConsultationType = ({
     if (cascadeDataCache.current.level2Key === cacheKey) return
 
     setCascadeLoading(true)
-    workplaceApi
-      .ticketDashboard()
+    searchFilterApi
+      .search()
       .getTaskTypes({ brandId: effectiveBrandId, sendData: { parentTaskTypeId: cascadeValue.level1 } })
       .then(res => {
         const list = Array.isArray(res?.data) ? res.data : []
@@ -147,8 +147,8 @@ const ConsultationType = ({
     if (cascadeDataCache.current.level3Key === cacheKey) return
 
     setCascadeLoading(true)
-    workplaceApi
-      .ticketDashboard()
+    searchFilterApi
+      .search()
       .getTaskTypes({ brandId: effectiveBrandId, sendData: { parentTaskTypeId: cascadeValue.level2 } })
       .then(res => {
         const list = Array.isArray(res?.data) ? res.data : []
@@ -164,7 +164,7 @@ const ConsultationType = ({
     if (!shouldFetch) return
     setSearchLoading(true)
     try {
-      const res = await workplaceApi.ticketDashboard().searchTaskTypes({
+      const res = await searchFilterApi.search().searchTaskTypes({
         sendData: { talkBrandId: effectiveBrandId }
       })
       const list = Array.isArray(res?.data) ? res.data : []

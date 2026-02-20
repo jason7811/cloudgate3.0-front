@@ -1,19 +1,19 @@
+'use client'
+
 // Context Imports
 import { VerticalNavProvider } from '@menu/contexts/verticalNavContext'
 import { SettingsProvider } from '@core/contexts/settingsContext'
 import ThemeProvider from '@/components/_template/theme'
 
-// Util Imports
-import { getMode, getSettingsFromCookie, getSystemMode } from '@core/utils/serverHelpers'
+// Config Imports
+import themeConfig from '@configs/themeConfig'
 
-const Providers = async props => {
-  // Props
+const Providers = props => {
   const { children, direction } = props
 
-  // Vars
-  const mode = await getMode()
-  const settingsCookie = await getSettingsFromCookie()
-  const systemMode = await getSystemMode()
+  const mode = themeConfig.mode
+  const settingsCookie = {}
+  const systemMode = mode === 'system' ? 'light' : mode
 
   return (
     <VerticalNavProvider>

@@ -1,3 +1,4 @@
+import { patch } from '@mui/material'
 import { authRequest, noAuthRequest, authMultiPartRequest } from './baseApi'
 
 /**
@@ -167,14 +168,14 @@ const api = {
   securityManagement() {
     return {
       getWorkplaceSecurityOption: data =>
-        authRequest.get(`/api/v1/work-places/${data.workplaceId}/work-places-security`, { params: data.sendData }),
+        authRequest.get(`/api/v1/work-places/${data.workplaceId}/work-places-security`),
       patchWorkplaceSecurityOption: data =>
         authRequest.patch(`/api/v1/work-places-infos/${data.workplaceId}`, data.sendData),
       patchWorkplaceWhiteIpOption: data =>
         authRequest.patch(`/api/v1/service/work-places/${data.workplaceId}/white-ip`, data.sendData),
       getQRAccountList: data =>
         authRequest.get(`/api/v1/work-places/${data.workplaceId}/accounts`, { params: data.sendData }),
-      patchQRReset: data => authRequest.patch(`/api/v1/accounts/${data.accountId}/otp-reset`, data.sendData)
+      patchQRReset: data => authRequest.patch(`/api/v1/accounts/${data.accountId}/otp-reset`)
     }
   }
 }

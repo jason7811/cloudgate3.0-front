@@ -465,17 +465,15 @@ export function useLeftMenuController({
     setSearchFilterSelectValue('name')
   }, [statusTabValue])
 
-  // — Derived: 탭 카운트 (WAITING/후처리/이관 탭은 병합 목록 길이 사용) —
+  // — Derived: 탭 카운트. 소켓 델타(ASSIGN 등)와 API가 겹칠 때 total 중복을 막기 위해 실제 목록 길이 사용 —
   const statusCounts = useMemo(
     () =>
       Object.fromEntries(
         Object.keys(INITIAL_HAS_MORE_BY_STATUS).map(key => [
           key,
-          key === 'WAITING'
-            ? (chatListByStatusMerged.WAITING ?? []).length
-            : key === 'TAKE_OVER_ROOM'
-              ? (chatListByStatusMerged.TAKE_OVER_ROOM ?? []).length
-              : (totalElementsByStatus[key] ?? (chatListByStatus[key] ?? []).length)
+          key === 'all'
+            ? (totalElementsByStatus[key] ?? (chatListByStatus[key] ?? []).length)
+            : (chatListByStatusMerged[key] ?? []).length
         ])
       ),
     [totalElementsByStatus, chatListByStatus, chatListByStatusMerged]

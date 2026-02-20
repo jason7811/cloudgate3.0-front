@@ -2,6 +2,7 @@
 
 // React Imports
 import { useState, useEffect } from 'react'
+import api from '@/api/brandApi'
 
 import { useForm, Controller } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -28,18 +29,58 @@ import { KAKAO_ALARM_DIALOG_TITLE, KAKAO_ALARM_SUCCESS_SUBTITLE, KAKAO_ALARM_DIA
 // Validation Imports
 import { VALIDATION_SCHEMAS } from '@/utils/validation/validator'
 
-const KakaoAlarmDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
+const KakaoAlarmDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }) => {
+  const [pendingApiList, setPendingApiList] = useState(null)
   // 연동 완료 상태이거나 반려 상태일 때는 channel에서 초기값 가져오기
   const getInitialSearchId = () => {
-    if (isLinked && channel?.kakaoAlarmChannelId) return channel.kakaoAlarmChannelId
-    if (status === 'rejected' && channel?.kakaoAlarmChannelId) return channel.kakaoAlarmChannelId
+    // 우선순위: 상세(rawData/dataJson/data) 값 -> 기존 필드(kakaoAlarmChannelId)
+    // dataJson은 객체이거나 JSON 문자열일 수 있으므로 안전하게 파싱합니다.
+    const parseDataJson = () => {
+      const dj = channel?.rawData ?? channel?.dataJson ?? channel?.data
+      if (!dj) return null
+      if (typeof dj === 'string') {
+        try {
+          return JSON.parse(dj)
+        } catch {
+          return null
+        }
+      }
+      return dj
+    }
+
+    const parsed = parseDataJson()
+
+    // 우선순위: parsed dataJson의 plusFriendId -> nested 구조 -> 기존 채널 필드 -> 빈 문자열
+    if (parsed?.kakaoInstantMessagePlusFriendId) return parsed.kakaoInstantMessagePlusFriendId
+    if (parsed?.kakaoInstantMessageChannelData?.kakaoInstantMessagePlusFriendId)
+      return parsed.kakaoInstantMessageChannelData.kakaoInstantMessagePlusFriendId
+    if (channel?.kakaoAlarmChannelId) return channel.kakaoAlarmChannelId
 
     return ''
   }
 
   const getInitialPhoneNumber = () => {
-    if (isLinked && channel?.kakaoAlarmChannelPhoneNumber) return channel.kakaoAlarmChannelPhoneNumber
-    if (status === 'rejected' && channel?.kakaoAlarmChannelPhoneNumber) return channel.kakaoAlarmChannelPhoneNumber
+    // 우선순위: 상세(rawData/dataJson/data) 값 -> 기존 필드(kakaoAlarmChannelPhoneNumber)
+    const parseDataJson = () => {
+      const dj = channel?.rawData ?? channel?.dataJson ?? channel?.data
+      if (!dj) return null
+      if (typeof dj === 'string') {
+        try {
+          return JSON.parse(dj)
+        } catch {
+          return null
+        }
+      }
+      return dj
+    }
+
+    const parsed = parseDataJson()
+
+    // 우선순위: parsed dataJson의 number -> nested 구조 -> 기존 채널 필드 -> 빈 문자열
+    if (parsed?.kakaoInstantMessageNumber) return parsed.kakaoInstantMessageNumber
+    if (parsed?.kakaoInstantMessageChannelData?.kakaoInstantMessageNumber)
+      return parsed.kakaoInstantMessageChannelData.kakaoInstantMessageNumber
+    if (channel?.kakaoAlarmChannelPhoneNumber) return channel.kakaoAlarmChannelPhoneNumber
 
     return ''
   }
@@ -68,9 +109,12 @@ const KakaoAlarmDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   // channel이 변경되면 초기값 업데이트
   useEffect(() => {
     if (isOpen) {
+      const initialId = getInitialSearchId()
+      const initialNum = getInitialPhoneNumber()
+
       reset({
-        kakaoAlarmChannelId: getInitialSearchId(),
-        kakaoAlarmChannelPhoneNumber: getInitialPhoneNumber()
+        kakaoAlarmChannelId: initialId,
+        kakaoAlarmChannelPhoneNumber: initialNum
       })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -98,10 +142,40 @@ const KakaoAlarmDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   }
 
   const onSubmit = data => {
-    console.log('연동 요청:', data)
+    ;(async () => {
+      try {
+        // 제출 동작: createChannelLink를 호출하여 연동 신청을 진행합니다.
+        // 상세(getLinkedChannelStatus) 조회는 모달을 열 때(handleLinkClick)에서 처리하도록 분리되어 있습니다.
 
-    // 연동 신청 완료 알림창 먼저 표시
-    setIsLinkSuccessAlertOpen(true)
+        // 기본 연동 신청 흐름
+        const payload = {
+          channelName: 'KAKAO_INSTANT_MESSAGE',
+          kakaoInstantMessageChannelData: {
+            kakaoInstantMessagePlusFriendId: data.kakaoAlarmChannelId,
+            kakaoInstantMessageNumber: data.kakaoAlarmChannelPhoneNumber
+          }
+        }
+
+        const createRes = await api.channelLinkApi().createChannelLink({ brandId, sendData: payload })
+
+        // 연동 성공 후 전체 채널 목록을 재조회하고 성공 얼럿을 띄운다.
+        try {
+          const allRes = await api.channelLinkApi().getAllChannelInfo({ brandId })
+          const apiList = allRes?.data || []
+
+          setPendingApiList(apiList)
+          setIsLinkSuccessAlertOpen(true)
+        } catch (fetchErr) {
+          // getAllChannelInfo failed after connect; still show success alert and close modal.
+          setPendingApiList(null)
+          setIsLinkSuccessAlertOpen(true)
+        }
+      } catch (err) {
+        // createChannelLink failed
+        // TODO: 사용자 알림 추가 가능
+        console.log('createChannelLink error:', err)
+      }
+    })()
   }
 
   const handleUnlink = () => {
@@ -133,7 +207,12 @@ const KakaoAlarmDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
   // 연동 신청 완료 알림창 콜백 (확인)
   const handleLinkSuccessAlertConfirm = () => {
     setIsLinkSuccessAlertOpen(false)
-    onClose()
+    if (pendingApiList) {
+      onClose({ action: 'refreshChannels', apiList: pendingApiList })
+      setPendingApiList(null)
+    } else {
+      onClose({})
+    }
   }
 
   return (
@@ -183,7 +262,7 @@ const KakaoAlarmDialog = ({ isOpen, onClose, status, isLinked, channel }) => {
                     readOnly: isInputDisabled,
                     startAdornment: (
                       <InputAdornment position='start'>
-                        <InfoTooltip content='발송 실패 시 대체 문자번호' />
+                        <InfoTooltip content='카카오톡 내부 정책으로 발신 번호 등록이 필수입니다.' />
                       </InputAdornment>
                     )
                   }}

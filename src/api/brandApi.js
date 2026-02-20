@@ -67,8 +67,10 @@ const api = {
       getAllChannelInfo: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/module-channels`),
 
       // 채널 연동 생성
-      createChannelLink: data =>
-        authRequest.post(`/api/v3/brands/${this.brandIdentifier}/module-channels`, data.sendData),
+      createChannelLink: data => authRequest.post(`/api/v3/brands/${data.brandId}/module-channels`, data.sendData),
+
+      // 채널 연동 삭제
+      deleteChannelLink: data => authRequest.delete(`/api/v3/module-channels/${data.moduleChannelId}`),
 
       // 채널 연동 상세 조회
       getLinkedChannelStatus: data => authRequest.get(`/api/v3/module-channels/${data.channelId}`),
@@ -88,10 +90,9 @@ const api = {
       // 카카오톡 상담톡 - 카테고리 조회 / 연동 신청 / 연동해제
       getKakaoCategories: data => authRequest.get(`/api/v1/kakao-talk-center/categories`, { params: data.sendData }),
       requestTokenSend: data => authRequest.get(`/api/v1/kakao-talk-center/token`, { params: data.sendData }),
-      requestKakaoConnect: data => authRequest.post(`/api/v3/brands/${data.brandId}/module-channels`, data.sendData),
+      // (requestKakaoConnect removed) 사용처는 `createChannelLink`로 대체합니다.
       // checkActiveChatRoom 확인후 카카오톡 연동해제
-      requestKakaoDisconnect: data =>
-        authRequest.delete(`/api/v3/module-channels/${data.moduleChannelId}`, { params: data.sendData }),
+      // (requestKakaoDisconnect removed) 사용처는 `deleteChannelLink`로 대체합니다.
       // 카카오톡 상담톡 - 자동종료 설정 조회/저장
       getKakaoAutoClose: data =>
         authRequest.get(`/api/v3/brands/${data.brandId}/brand-custom-option-map`, {
@@ -101,6 +102,8 @@ const api = {
         authRequest.post(`/api/v3/brands/${data.brandId}/kakao-talk-auto-close`, data.sendData),
 
       // 카카오톡 알림톡 - 연동 신청 / 연동해제
+      // (requestKakaoAlarmConnect removed) 사용처는 `createChannelLink`로 대체합니다.
+      // (requestKakaoAlarmDisconnect removed) 사용처는 `deleteChannelLink`로 대체합니다.
       requestKakaoAlarmConnect: data =>
         authRequest.post(`/api/channel/kakao/${data.brandId}/alarm/connect`, { params: data.sendData }),
       requestKakaoAlarmDisconnect: data =>

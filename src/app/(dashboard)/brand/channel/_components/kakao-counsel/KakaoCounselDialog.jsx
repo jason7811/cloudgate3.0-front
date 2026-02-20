@@ -206,7 +206,7 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
     }
 
     try {
-      await api.channelLinkApi().requestKakaoConnect({ brandId, sendData: payload })
+      await api.channelLinkApi().createChannelLink({ brandId, sendData: payload })
 
       // 연동 성공 후 전체 채널 목록을 재조회하고 성공 얼럿을 띄운다.
       try {
@@ -220,7 +220,6 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
         setIsLinkSuccessAlertOpen(true)
       }
     } catch (err) {
-      // requestKakaoConnect failed
       // 실패 시 사용자 알림은 현재 없음
     }
   }
@@ -269,7 +268,7 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
     if (buttonName === 'ok') {
       ;(async () => {
         try {
-          await api.channelLinkApi().requestKakaoDisconnect({ moduleChannelId: channel.id, sendData: { brandId } })
+          await api.channelLinkApi().deleteChannelLink({ moduleChannelId: channel.id })
 
           // 연동 해지 후 전체 채널 상태를 다시 조회하여 부모에 전달 (상위 컴포넌트가 상태를 갱신할 수 있도록)
           try {
@@ -278,11 +277,10 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
             // 부모에서 처리하도록 payload로 전달
             onClose({ action: 'refreshChannels', apiList })
           } catch (fetchErr) {
-            // getAllChannelInfo failed after disconnect (exist-chat); close dialog without refresh
             onClose({})
           }
         } catch (err) {
-          // requestKakaoDisconnect failed (exist-chat)
+          // deleteChannelLink failed (exist-chat)
         }
       })()
     }
@@ -293,7 +291,7 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
     if (buttonName === 'ok') {
       ;(async () => {
         try {
-          await api.channelLinkApi().requestKakaoDisconnect({ moduleChannelId: channel.id, sendData: { brandId } })
+          await api.channelLinkApi().deleteChannelLink({ moduleChannelId: channel.id })
 
           // 연동 해지 후 전체 채널 상태를 다시 조회하여 부모에 전달 (상위 컴포넌트가 상태를 갱신할 수 있도록)
           try {
@@ -301,11 +299,10 @@ const KakaoCounselDialog = ({ isLinked, channel, onClose, brandId, isOpen }) => 
             const apiList = allRes?.data || []
             onClose({ action: 'refreshChannels', apiList })
           } catch (fetchErr) {
-            // getAllChannelInfo failed after disconnect (normal-unlink); close dialog without refresh
             onClose({})
           }
         } catch (err) {
-          // requestKakaoDisconnect failed (normal-unlink)
+          // deleteChannelLink failed (normal-unlink)
         }
       })()
     }

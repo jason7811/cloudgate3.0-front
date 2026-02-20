@@ -43,7 +43,6 @@ function ChannelPageContent() {
 
         const apiList = res?.data || []
         const adapted = adaptChannelList(apiList)
-        // console.log('채널정보 불러오기 adapted', adapted)
         const enableFormatted = formatChannelList(adapted.enableList)
         const disableFormatted = formatChannelList(adapted.disableList)
 
@@ -81,7 +80,6 @@ function ChannelPageContent() {
     loading: false,
     settings: null, // getWebchatSettings (channel 단위)
     autoClose: null // getWebchatAutoClose (brand 단위)
-    // pushSettings 제거: getWebchatPushSettings 호출 더이상 사용 안함
   })
 
   // SMS 관련 : 로딩 + settings (getLinkedChannelStatus 결과 또는 fallback channel)
@@ -157,7 +155,6 @@ function ChannelPageContent() {
     try {
       const channelApi = api.channelLinkApi()
       const settingsData = await safeApiCall(channelApi.getLinkedChannelStatus, { channelId: channel.id })
-      // console.log('채널 상세(공통) fetchLinkedChannelSettings settingsData => ', settingsData)
       return settingsData ?? channel
     } catch (err) {
       console.log('fetchLinkedChannelSettings error:', err)
@@ -166,7 +163,7 @@ function ChannelPageContent() {
   }
 
   // 핸들러 함수들
-  const handleLinkClick = channel => {
+  const handleLinkClick = async channel => {
     console.log('연동 클릭', channel)
 
     // 웹챗/챗봇은 상세 버튼으로 처리
@@ -180,6 +177,36 @@ function ChannelPageContent() {
       setSmsConfig({ loading: false, settings: null })
       setOpenModal({ type: channel.channelType, channel })
       return
+    }
+
+    // 메시지 계열(특히 카카오 알림톡)은 '연동 요청 중' 상태에서 연동 버튼을 눌러도
+    // 상세 API(getLinkedChannelStatus)를 호출하여 상세값을 모달에 채워 보여주어야 합니다.
+    if (
+      (channel.channelType === 'kakao_instant_message' ||
+        channel.channelType === 'kakao_talk' ||
+        channel.channelType === 'naver_talk') &&
+      (channel.status === 'pending' || channel.status === 'rejected')
+    ) {
+      try {
+        // formatChannelList로 포맷된 채널 객체가 넘어오기 때문에 deriveChannelLinkState 기반의 판별은
+        // 동작하지 않을 수 있습니다. 여기서는 channel.status(포맷된 값)와 channel.id를 기준으로 상세 조회합니다.
+
+        if (channel.id) {
+          const res = await api.channelLinkApi().getLinkedChannelStatus({ channelId: channel.id })
+          const settings = res?.data ?? channel
+          const normalized = normalizeModalChannel(settings)
+          setOpenModal({ type: channel.channelType, channel: normalized })
+          return
+        }
+
+        // id가 없으면 상세조회 불가하므로 기존 동작으로 폴백
+        setOpenModal({ type: channel.channelType, channel })
+        return
+      } catch (err) {
+        console.log('handleLinkClick getLinkedChannelStatus error:', err)
+        setOpenModal({ type: channel.channelType, channel })
+        return
+      }
     }
 
     setOpenModal({ type: channel.channelType, channel })
@@ -365,6 +392,7 @@ function ChannelPageContent() {
                       icon={channel.icon}
                       title={channel.title}
                       linkedDate={channel.linkedDate}
+                      rawData={channel.rawData}
                       isLinked={channel.isLinked}
                       channelType={channel.channelType}
                       status={channel.status || 'none'}
@@ -393,6 +421,7 @@ function ChannelPageContent() {
                       key={channel.id || `${channel.channelType}-${index}`}
                       icon={channel.icon}
                       title={channel.title}
+                      rawData={channel.rawData}
                       isLinked={channel.isLinked}
                       channelType={channel.channelType}
                       status={channel.status || 'none'}
@@ -447,6 +476,7 @@ function ChannelPageContent() {
           status={openModal.channel.status || 'none'}
           isLinked={openModal.channel.isLinked}
           channel={openModal.channel}
+          brandId={brandId}
         />
       )}
 

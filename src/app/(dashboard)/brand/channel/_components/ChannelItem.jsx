@@ -18,6 +18,7 @@ const ChannelItem = ({
   status = 'none', // 'none' | 'pending' | 'rejected'
   channelType, // 'web_chat' | 'sms' | 'kakao_talk' | 'kakao_instant_message' | 'naver_talk'
   isWebchatEnable, // 웹챗/챗봇용: 사용/사용 안 함
+  rawData = null, // formatChannelList에서 넘어오는 dataJson 객체
 
   onLinkClick,
   onDetailClick,
@@ -122,11 +123,12 @@ const ChannelItem = ({
               </Typography>
             )}
           </Box>
-          {isLinked && linkedDate && (
+          {/* 연동 완료된 채널인 경우에만 연동일을 표시합니다. */}
+          {isLinked && linkedDate ? (
             <Typography variant='body2' color='text.secondary'>
               연동일: {linkedDate}
             </Typography>
-          )}
+          ) : null}
         </Box>
       </Box>
 

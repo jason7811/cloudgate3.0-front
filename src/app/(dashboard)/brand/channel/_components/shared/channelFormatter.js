@@ -26,6 +26,7 @@ const STATUS_MAP = {
   APPROVAL: 'linked',
   WAITING_APPROVAL: 'pending',
   REJECTED: 'rejected',
+  REJECT: 'rejected',
   CANCEL: 'cancel'
 }
 
@@ -56,11 +57,13 @@ export const formatChannelList = apiList => {
 
       title: item.channelName?.desc || '',
 
-      isLinked: Boolean(item.id),
+      // isLinked는 승인(APPROVAL) 상태일 때만 true로 처리합니다.
+      // (WAITING_APPROVAL / REJECT 등은 연동 전으로 보여야 하므로 false)
+      isLinked: STATUS_MAP[channelApproval] === 'linked',
 
-      isWebchatEnable: STATUS_MAP[channelApproval] && dataJson.use ? true : false, // 웹챗/챗봇 전용: 사용/사용 안함
+      isWebchatEnable: STATUS_MAP[channelApproval] === 'linked' && dataJson?.use ? true : false, // 웹챗/챗봇 전용: 사용/사용 안함
 
-      status: STATUS_MAP[channelApproval] || 'pending',
+      status: STATUS_MAP[channelApproval] || 'none',
 
       linkedDate: item.createDate || null,
 

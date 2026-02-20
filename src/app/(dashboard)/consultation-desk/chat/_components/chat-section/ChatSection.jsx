@@ -228,7 +228,9 @@ function ChatSection({
           p: '16px'
         }}
       >
-        {/* <ChatSummaryBox /> */}
+        <Box sx={{ flexShrink: 0 }}>
+          <ChatSummaryBox />
+        </Box>
         {messagesLoading ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 4 }}>
             <Typography variant='body2' color='text.secondary'>

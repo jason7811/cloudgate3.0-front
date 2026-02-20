@@ -109,11 +109,9 @@ const api = {
         authRequest.get(`/api/v1/service/brands/${data.brandId}/naver-talk-id/duplication`, {
           params: data.sendData
         }),
-      requestNaverConnect: data =>
-        authRequest.post(`/api/channel/naver/${data.brandId}/connect`, { params: data.sendData }),
-      requestNaverDisconnect: data =>
-        authRequest.post(`/api/channel/naver/${data.brandId}/disconnect`, { params: data.sendData }),
-      // 네이버 톡톡 자동종료 조회/저장 (카카오와 분리)
+      // (requestNaverConnect removed) 사용처는 `createChannelLink`로 대체합니다.
+      // (requestNaverDisconnect removed) 사용처는 `deleteChannelLink`로 대체합니다.
+      // 네이버 톡톡 - 자동종료 조회/저장 (카카오와 분리)
       getNaverAutoClose: data =>
         authRequest.get(`/api/v3/brands/${data.brandId}/brand-custom-option-map`, {
           params: { definitionName: 'NAVER_TALK_AUTO_CLOSE' }

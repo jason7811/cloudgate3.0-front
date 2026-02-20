@@ -44,6 +44,8 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }
   // 연동 해지 다이얼로그 상태
   const [confirmUnlinkDialogOpen, setConfirmUnlinkDialogOpen] = useState(false)
   const [successUnlinkDialogOpen, setSuccessUnlinkDialogOpen] = useState(false)
+  // 상담중 상태 존재 시 별도 확인 다이얼로그
+  const [confirmExistChatUnlinkDialogOpen, setConfirmExistChatUnlinkDialogOpen] = useState(false)
 
   // 연동 요청 다이얼로그 상태
   const [confirmLinkDialogOpen, setConfirmLinkDialogOpen] = useState(false)
@@ -237,18 +239,43 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }
   // 다이얼로그 핸들러 통합
   const handleDialogClose = (dialogType, buttonName) => {
     if (dialogType === 'confirmUnlink') {
+      // user confirmed normal unlink -> perform delete
       setConfirmUnlinkDialogOpen(false)
       if (buttonName === 'ok') {
-        console.log('연동 해지')
-        setSuccessUnlinkDialogOpen(true)
+        ;(async () => {
+          try {
+            if (!channel || !channel.id) return
+            await api.channelLinkApi().deleteChannelLink({ moduleChannelId: channel.id })
+
+            // refresh channel list for parent
+            try {
+              const allRes = await api.channelLinkApi().getAllChannelInfo({ brandId })
+              const apiList = allRes?.data || []
+              setPendingApiList(apiList)
+            } catch (fetchErr) {
+              setPendingApiList(null)
+            }
+
+            // show success alert
+            setSuccessUnlinkDialogOpen(true)
+          } catch (err) {
+            // deletion failed: show error alert
+            setDuplicateAlertMessage('연동 해지에 실패했습니다.')
+            setDuplicateAlertIsError(true)
+            setDuplicateAlertOpen(true)
+          }
+        })()
       }
     } else if (dialogType === 'successUnlink') {
       setSuccessUnlinkDialogOpen(false)
-      onClose()
-      toastGuide({
-        title: '네이버톡톡',
-        content: `채널 연동이 해지되었습니다.\n해당 채널의 상담은 종료됩니다.`
-      })
+      // close and pass refreshed list if available
+      if (pendingApiList) {
+        onClose({ action: 'refreshChannels', apiList: pendingApiList })
+        setPendingApiList(null)
+      } else {
+        onClose()
+      }
+      toastGuide({ title: '네이버톡톡', content: `채널 연동이 해지되었습니다.` })
     } else if (dialogType === 'confirmLink') {
       // 연동 확인을 누르면 createChannelLink 호출 후 성공/실패 처리
       setConfirmLinkDialogOpen(false)
@@ -304,8 +331,26 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }
   }
 
   // 연동 해지 핸들러
-  const handleUnlink = () => {
-    setConfirmUnlinkDialogOpen(true)
+  const handleUnlink = async () => {
+    // check active chat rooms first
+    if (!channel || !channel.id) return
+
+    try {
+      const sendData = { brandId, moduleChannelId: channel.id }
+      const res = await api.brandManagement().checkActiveChatRoom({ sendData })
+      const exists = Boolean(res?.data?.exists)
+
+      if (exists) {
+        // there are active chat rooms -> show stronger warning
+        setConfirmExistChatUnlinkDialogOpen(true)
+      } else {
+        // no active chat rooms -> normal unlink confirm
+        setConfirmUnlinkDialogOpen(true)
+      }
+    } catch (err) {
+      // if check fails, fall back to normal confirm
+      setConfirmUnlinkDialogOpen(true)
+    }
   }
 
   // 제출 핸들러
@@ -315,6 +360,31 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }
       return
     }
     setConfirmLinkDialogOpen(true)
+  }
+
+  // 상담중 상태 존재 시 확인 다이얼로그 콜백
+  const handleExistChatUnlinkConfirm = async buttonName => {
+    setConfirmExistChatUnlinkDialogOpen(false)
+    if (buttonName === 'ok') {
+      try {
+        if (!channel || !channel.id) return
+        await api.channelLinkApi().deleteChannelLink({ moduleChannelId: channel.id })
+
+        try {
+          const allRes = await api.channelLinkApi().getAllChannelInfo({ brandId })
+          const apiList = allRes?.data || []
+          setPendingApiList(apiList)
+        } catch (fetchErr) {
+          setPendingApiList(null)
+        }
+
+        setSuccessUnlinkDialogOpen(true)
+      } catch (err) {
+        setDuplicateAlertMessage('연동 해지에 실패했습니다.')
+        setDuplicateAlertIsError(true)
+        setDuplicateAlertOpen(true)
+      }
+    }
   }
 
   return (
@@ -572,6 +642,17 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }
         useCancel={false}
         setButton={{ name: '확인', color: 'primary' }}
         callbackAlertEvent={() => setDuplicateAlertOpen(false)}
+      />
+
+      {/* 상담중 상태 존재 시 경고/확인 다이얼로그 (changePosition=true) */}
+      <AlertTwc
+        title='상담중 상태의 상담방이 존재합니다.'
+        message={`아직 진행 중인 상담이 있습니다.\n채널 연동을 해지하면 남아 있는 상담은 강제 종료됩니다.\n정말로 해지하시겠습니까?`}
+        isOpen={confirmExistChatUnlinkDialogOpen}
+        useCancel={true}
+        setButton={{ name: '해지', color: 'primary' }}
+        changePosition={true}
+        callbackAlertEvent={buttonName => handleExistChatUnlinkConfirm(buttonName)}
       />
 
       {/* 연동 해지/성공/취소 다이얼로그들 (기존) */}

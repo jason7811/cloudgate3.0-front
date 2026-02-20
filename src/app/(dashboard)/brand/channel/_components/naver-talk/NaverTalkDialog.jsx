@@ -55,6 +55,11 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }
   const [duplicateAlertOpen, setDuplicateAlertOpen] = useState(false)
   const [duplicateAlertMessage, setDuplicateAlertMessage] = useState('')
   const [duplicateAlertIsError, setDuplicateAlertIsError] = useState(false)
+  // 중복 체크에서 받아온 값 저장 (brandKey, webhook)
+  const [duplicatedBrandKey, setDuplicatedBrandKey] = useState('')
+  const [duplicatedWebhookUrl, setDuplicatedWebhookUrl] = useState('')
+  // 연동 신청 후 전달할 최신 채널 리스트
+  const [pendingApiList, setPendingApiList] = useState(null)
 
   // 초기값 가져오기 함수 통합
   const getInitialValue = fieldName => {
@@ -175,10 +180,20 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }
       // API wrapper returns axios response, normalize
       const json = res?.data ?? res
 
-      // 정상 응답: 예시 { brandKey: '1234', webHookUrl: 'https://...'}
+      // 서버가 error 객체를 성공 응답으로 보내는 경우도 있기 때문에 먼저 에러 코드 확인
+      if (json?.error?.code === 'DUPLICATED_NAVER_TALK_ID') {
+        setDuplicateAlertMessage('이미 존재하는 아이디입니다.')
+        setDuplicateAlertIsError(true)
+        setDuplicateAlertOpen(true)
+        return
+      }
+
       if (json?.webHookUrl || json?.brandKey) {
         const webhook = json?.webHookUrl ?? ''
         if (webhook) setValue('naverTalkWebhookUrl', webhook, { shouldValidate: true })
+        // 저장: brandKey와 webhook을 보관하여 연동 신청 시 사용
+        if (json?.brandKey) setDuplicatedBrandKey(json.brandKey)
+        if (webhook) setDuplicatedWebhookUrl(webhook)
         setDuplicateAlertMessage('사용 가능한 아이디입니다.')
         setDuplicateAlertIsError(false)
         setDuplicateAlertOpen(true)
@@ -235,14 +250,56 @@ const NaverTalkDialog = ({ isOpen, onClose, status, isLinked, channel, brandId }
         content: `채널 연동이 해지되었습니다.\n해당 채널의 상담은 종료됩니다.`
       })
     } else if (dialogType === 'confirmLink') {
+      // 연동 확인을 누르면 createChannelLink 호출 후 성공/실패 처리
       setConfirmLinkDialogOpen(false)
       if (buttonName === 'ok') {
-        console.log('연동 요청')
-        setSuccessLinkDialogOpen(true)
+        ;(async () => {
+          try {
+            // 요청 페이로드 구성
+            const payload = {
+              channelName: 'NAVER_TALK',
+              naverTalkTalkChannelDataCreateRequest: {
+                sendApiKey: naverTalkApiKey,
+                naverTalkId: naverTalkAccountId,
+                brandKey: duplicatedBrandKey || '',
+                webHookUrl: duplicatedWebhookUrl || '',
+                naverTalkChat: ''
+              }
+            }
+
+            // createChannelLink 호출
+            await api.channelLinkApi().createChannelLink({ brandId, sendData: payload })
+
+            // 연동 성공 후 전체 채널 목록 재조회
+            try {
+              const allRes = await api.channelLinkApi().getAllChannelInfo({ brandId })
+              const apiList = allRes?.data || []
+              setPendingApiList(apiList)
+            } catch (fetchErr) {
+              setPendingApiList(null)
+            }
+
+            // 성공 다이얼로그 오픈
+            console.log('연동 요청')
+            setSuccessLinkDialogOpen(true)
+          } catch (err) {
+            // 실패: 사용자에게 알림
+            console.log('createChannelLink failed', err)
+            setDuplicateAlertMessage('연동 신청에 실패했습니다.')
+            setDuplicateAlertIsError(true)
+            setDuplicateAlertOpen(true)
+          }
+        })()
       }
     } else if (dialogType === 'successLink') {
       setSuccessLinkDialogOpen(false)
-      onClose()
+      // 성공 다이얼로그 확인 시 모달 닫고 부모에 apiList 전달(있다면)
+      if (pendingApiList) {
+        onClose({ action: 'refreshChannels', apiList: pendingApiList })
+        setPendingApiList(null)
+      } else {
+        onClose()
+      }
     }
   }
 

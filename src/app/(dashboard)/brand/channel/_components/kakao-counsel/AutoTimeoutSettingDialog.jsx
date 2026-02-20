@@ -49,7 +49,15 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel, brandId }) => {
 
     ;(async () => {
       try {
-        const res = await api.channelLinkApi().getKakaoAutoClose({ brandId })
+        // 카카오 / 네이버 구분: 전달된 channel.channelType에 따라 적절한 API 호출
+        const channelType = channel?.channelType ?? ''
+        const channelApi = api.channelLinkApi()
+
+        const res =
+          channelType === 'naver_talk'
+            ? await channelApi.getNaverAutoClose({ brandId })
+            : await channelApi.getKakaoAutoClose({ brandId })
+
         const payload = res?.data ?? res
         // getKakaoAutoClose payload parsed
 
@@ -147,10 +155,14 @@ const AutoTimeoutSettingDialog = ({ isOpen, onClose, channel, brandId }) => {
     }
 
     try {
-      await api.channelLinkApi().setKakaoAutoClose({ brandId, sendData: payload })
-
-      // 저장 성공 처리: 토스트 및 성공 얼럿
-      toastRefresh('카카오톡 상담톡 설정이 변경되었습니다. 새로고침 하시면 변경된 설정으로 사용 가능합니다.')
+      const channelApi = api.channelLinkApi()
+      if (channel?.channelType === 'naver_talk') {
+        await channelApi.setNaverAutoClose({ brandId, sendData: payload })
+        toastRefresh('네이버 톡톡 자동종료 설정이 변경되었습니다. 새로고침 하시면 변경된 설정으로 사용 가능합니다.')
+      } else {
+        await channelApi.setKakaoAutoClose({ brandId, sendData: payload })
+        toastRefresh('카카오톡 상담톡 설정이 변경되었습니다. 새로고침 하시면 변경된 설정으로 사용 가능합니다.')
+      }
       setIsSaveSuccessAlertOpen(true)
     } catch (err) {
       // failure ignored for now

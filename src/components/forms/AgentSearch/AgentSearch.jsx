@@ -20,15 +20,15 @@ const AGENT_STATUS_OPTIONS = [
  * API 응답 항목 예시: { id, name, loginId, approvalStatus: { code, desc }, workingStatus, callWorkingStatus, ticketAgentId, email, ... }
  * - id: 상담사 ID (고유, key/선택값으로 사용)
  * - name: 표시명, 없으면 loginId 사용
+ * - email: 이메일 (optionDisplayFormat === 'nameWithEmail' 시 드롭다운 표기에 사용)
  */
 const normalizeAgentOption = agent => {
   if (!agent || typeof agent !== 'object') return null
   const id = agent.id ?? agent.agentId ?? agent.agent_id
   if (id == null) return null
-  return {
-    id,
-    name: agent.name ?? agent.agentName ?? agent.agent_name ?? agent.loginId ?? '-'
-  }
+  const name = agent.name ?? agent.agentName ?? agent.agent_name ?? agent.loginId ?? '-'
+  const email = agent.email ?? agent.emailAddress ?? ''
+  return { id, name, email: typeof email === 'string' ? email.trim() : '' }
 }
 
 // value(콤마 구분 id 문자열) → 선택 옵션 배열로 파싱 (태그검색과 동일)
@@ -46,9 +46,21 @@ const parseValueToSelected = (value, options) => {
 const EMPTY_SELECTED = []
 
 /**
+ * 드롭다운 옵션 표기 방식
+ * - 'nameOnly': 이름만 표시 (기본)
+ * - 'nameWithEmail': 이름 (이메일) 형식 표시, 예: 홍길동 (xxx@xxx.xxx)
+ */
+const OPTION_DISPLAY_FORMAT = {
+  NAME_ONLY: 'nameOnly',
+  NAME_WITH_EMAIL: 'nameWithEmail'
+}
+
+/**
  * AgentSearch - 담당자 검색 (라벨 + [셀렉트(옵션) | 자동완성])
- * - 멀티 선택, 리스트 앞 체크박스, 칩 표시는 태그검색(TagSearch)과 동일
- * - value: 콤마 구분 상담사 id 문자열(예: '193,803'), onChange: (idsString) => void
+ * - multiple=true: 멀티 선택, 리스트 체크박스 + 칩 표시. value: 콤마 구분 id 문자열
+ * - multiple=false: 싱글 선택, 체크박스 없음. value: 단일 id 문자열
+ * - optionDisplayFormat: 'nameOnly' | 'nameWithEmail' — 드롭다운 옵션 표기 방식 (기본 nameOnly)
+ * - onChange: (payload) => void, payload[agentIdKey] = id 문자열
  */
 const AgentSearch = ({
   brandId,
@@ -60,17 +72,19 @@ const AgentSearch = ({
   label = '담당자',
   placeholder = '상담사를 선택 또는 검색하세요.',
   disabled = false,
-  useStatusSelect = true
+  useStatusSelect = true,
+  multiple = true,
+  optionDisplayFormat = OPTION_DISPLAY_FORMAT.NAME_ONLY
 }) => {
   const [agentList, setAgentList] = useState([])
   const [loading, setLoading] = useState(false)
   const [selectedItems, setSelectedItems] = useState([])
 
-  // useStatusSelect=false면 셀렉트 미표시, API는 기본값 statuses=ENABLE,DISABLE 로 호출
+  // statusValue가 명시되면 해당 값만 사용. useStatusSelect=false면 셀렉트 미표시, statusValue 없을 때만 기본 ENABLE,DISABLE
   const statusesParam = useMemo(() => {
-    if (!useStatusSelect) return 'ENABLE,DISABLE'
     if (statusValue === 'ENABLE') return 'ENABLE'
     if (statusValue === 'DISABLE') return 'DISABLE'
+    if (!useStatusSelect) return 'ENABLE,DISABLE'
     return 'ENABLE,DISABLE'
   }, [useStatusSelect, statusValue])
 
@@ -109,8 +123,9 @@ const AgentSearch = ({
       if (!allOptions.some(item => String(item?.id) === String(opt?.id))) allOptions.push(opt)
     })
     const parsed = parseValueToSelected(agentIdValue, allOptions)
-    return parsed.length === 0 ? EMPTY_SELECTED : parsed
-  }, [agentIdValue, agentList, selectedItems])
+    if (multiple) return parsed.length === 0 ? EMPTY_SELECTED : parsed
+    return parsed.length > 0 ? parsed[0] : null
+  }, [agentIdValue, agentList, selectedItems, multiple])
 
   useEffect(() => {
     if (!agentIdValue || agentIdValue === '') setSelectedItems([])
@@ -125,14 +140,24 @@ const AgentSearch = ({
 
   const handleAgentChange = useCallback(
     (_, v) => {
-      setSelectedItems(v)
-      const idsString = v.map(item => item?.id).filter(id => id != null).join(',')
+      const items = multiple ? (Array.isArray(v) ? v : []) : v != null ? [v] : []
+      setSelectedItems(items)
+      const idsString = items.map(item => item?.id).filter(id => id != null).join(',')
       onChange?.({ [agentIdKey]: idsString })
     },
-    [onChange, agentIdKey]
+    [onChange, agentIdKey, multiple]
   )
 
-  const getOptionLabel = opt => (opt?.name ?? '')
+  const getOptionLabel = useCallback(
+    opt => {
+      const name = opt?.name ?? ''
+      if (optionDisplayFormat === OPTION_DISPLAY_FORMAT.NAME_WITH_EMAIL && opt?.email) {
+        return `${name} (${opt.email})`
+      }
+      return name
+    },
+    [optionDisplayFormat]
+  )
 
   const isDisabled = disabled || !brandId
 
@@ -160,68 +185,72 @@ const AgentSearch = ({
         )}
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <CustomAutocomplete
-            multiple
+            multiple={multiple}
             options={agentList}
             value={selectedValues}
             onChange={handleAgentChange}
             getOptionLabel={getOptionLabel}
             isOptionEqualToValue={(opt, val) => String(opt?.id) === String(val?.id)}
-            disableCloseOnSelect
+            disableCloseOnSelect={multiple}
             filterOptions={opts => opts}
             loading={loading}
             disabled={isDisabled}
             placeholder={placeholder}
-            renderTags={(tagValue, getTagProps) => {
-              if (tagValue.length === 0) return null
-              const [first, ...rest] = tagValue
-              const { key, ...chipProps } = getTagProps({ index: 0 })
-              return (
-                <Box
-                  component='span'
-                  sx={{
-                    display: 'inline-flex',
-                    gap: 0.5,
-                    alignItems: 'center',
-                    maxWidth: 'calc(100% - 80px)',
-                    minWidth: 0
-                  }}
-                >
-                  <Chip
-                    key={key}
-                    label={getOptionLabel(first)}
-                    size='small'
-                    {...chipProps}
-                    sx={{
-                      fontWeight: 500,
-                      maxWidth: rest.length > 0 ? '180px' : '100%',
-                      minWidth: 0,
-                      flexShrink: 1,
-                      '& .MuiChip-label': {
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap'
-                      }
-                    }}
-                  />
-                  {rest.length > 0 && (
-                    <Box
-                      component='span'
-                      sx={{
-                        px: 0.75,
-                        py: 0.25,
-                        typography: 'body2',
-                        fontWeight: 500,
-                        color: 'text.secondary',
-                        flexShrink: 0,
-                        whiteSpace: 'nowrap'
-                      }}
-                    >
-                      +{rest.length}
-                    </Box>
-                  )}
-                </Box>
-              )
-            }}
+            renderTags={
+              multiple
+                ? (tagValue, getTagProps) => {
+                    if (tagValue.length === 0) return null
+                    const [first, ...rest] = tagValue
+                    const { key, ...chipProps } = getTagProps({ index: 0 })
+                    return (
+                      <Box
+                        component='span'
+                        sx={{
+                          display: 'inline-flex',
+                          gap: 0.5,
+                          alignItems: 'center',
+                          maxWidth: 'calc(100% - 80px)',
+                          minWidth: 0
+                        }}
+                      >
+                        <Chip
+                          key={key}
+                          label={getOptionLabel(first)}
+                          size='small'
+                          {...chipProps}
+                          sx={{
+                            fontWeight: 500,
+                            maxWidth: rest.length > 0 ? '180px' : '100%',
+                            minWidth: 0,
+                            flexShrink: 1,
+                            '& .MuiChip-label': {
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap'
+                            }
+                          }}
+                        />
+                        {rest.length > 0 && (
+                          <Box
+                            component='span'
+                            sx={{
+                              px: 0.75,
+                              py: 0.25,
+                              typography: 'body2',
+                              fontWeight: 500,
+                              color: 'text.secondary',
+                              flexShrink: 0,
+                              whiteSpace: 'nowrap'
+                            }}
+                          >
+                            +{rest.length}
+                          </Box>
+                        )}
+                      </Box>
+                    )
+                  }
+                : undefined
+            }
             renderOption={(props, option, { selected }) => {
               const { key, ...restProps } = props
               return (
@@ -233,15 +262,17 @@ const AgentSearch = ({
                     backgroundColor: selected ? 'rgba(234, 57, 67, 0.08)' : undefined
                   }}
                 >
-                  <Checkbox
-                    checked={selected}
-                    sx={{ color: 'primary.main', '&.Mui-checked': { color: 'primary.main' } }}
-                    size='small'
-                  />
+                  {multiple && (
+                    <Checkbox
+                      checked={selected}
+                      sx={{ color: 'primary.main', '&.Mui-checked': { color: 'primary.main' } }}
+                      size='small'
+                    />
+                  )}
                   <Box
                     component='span'
                     sx={{
-                      ml: 0.5,
+                      ...(multiple ? { ml: 0.5 } : {}),
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
@@ -268,5 +299,5 @@ const AgentSearch = ({
   )
 }
 
-export { AgentSearch }
+export { AgentSearch, OPTION_DISPLAY_FORMAT }
 export default AgentSearch

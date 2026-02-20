@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { useSelector } from 'react-redux'
+import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
 
 import Grid from '@mui/material/Grid2'
@@ -14,6 +15,7 @@ import { createTableColumns } from '../_components/tableColumns'
 import { getInitialDateRange } from '../_components/utils'
 
 export default function MyTicketsPage() {
+  const router = useRouter()
   const [tableData, setTableData] = useState([])
   const [totalCount, setTotalCount] = useState(0)
   const [searchData, setSearchData] = useState({})
@@ -291,19 +293,23 @@ export default function MyTicketsPage() {
     // TODO: 티켓 상세 페이지로 이동 또는 모달 열기
   }, [])
 
-  // table 콜백 이벤트 핸들러
-  const handleButtonEvent = useCallback((event, data) => {
-    console.log('버튼 콜백 이벤트:', data)
-
-    if (data.id === 'deleteRow') {
-      if (data.selected.length > 0) {
-      } else {
+  // table 콜백 이벤트 핸들러 (addRow: CounselType과 동일하게 등록 페이지로 이동)
+  const handleButtonEvent = useCallback(
+    (event, data) => {
+      if (data.id === 'addRow') {
+        router.push('/consultation-desk/tickets/register')
+      } else if (data.id === 'deleteRow') {
+        if (data.selected.length > 0) {
+          // TODO: 삭제 처리
+        }
+      } else if (data.id === 'applyAll') {
+        // TODO: 일괄적용
+      } else if (data.id === 'mergeTickets') {
+        // TODO: 병합
       }
-    } else if (data.id === 'addRow') {
-    } else if (data.id === 'applyAll') {
-    } else if (data.id === 'mergeTickets') {
-    }
-  }, [])
+    },
+    [router]
+  )
 
   return (
     <Grid container rowSpacing={6}>

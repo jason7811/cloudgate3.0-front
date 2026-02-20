@@ -11,6 +11,20 @@ const api = {
       params.brandIds = ''
     }
     return authRequest.get('/api/apps/v2/tickets', { params })
+  },
+
+  /**
+   * 브랜드별 고객 목록 조회 (대량 조회 시 응답 지연 가능하여 timeout 30초 적용)
+   * @param {{ brandId: string|number }} data - brandId 경로 파라미터
+   * @param {{ size?: number }} [params] - size 쿼리 (기본 9999999)
+   */
+  getCustomersByBrand(data, params = {}) {
+    const brandId = data?.brandId ?? data
+    const query = { size: params.size ?? 9999999 }
+    return authRequest.get(`/gateway/ticket/brand/${brandId}/customers`, {
+      params: query,
+      timeout: 30000
+    })
   }
 }
 

@@ -1,15 +1,17 @@
 'use client'
 
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
 export const RIGHT_MENU_VIEW = Object.freeze({
   CUSTOMER_INFO: 'CUSTOMER_INFO', // 고객 정보
   ORDER_INFO: 'ORDER_INFO', // 주문 정보
   PRODUCT_SEARCH: 'PRODUCT_SEARCH', // 상품 검색
+  PRODUCT_DETAIL: 'PRODUCT_DETAIL', // 상품 상세
   AI_FAQ_ASSISTANT: 'AI_FAQ_ASSISTANT', // AI FAQ 어시스턴트
   COUNSEL_TEMPLATE: 'COUNSEL_TEMPLATE', // 상담 템플릿
   PERSONAL_TEMPLATE: 'PERSONAL_TEMPLATE', // 개인 템플릿
-  COUNSEL_HISTORY: 'COUNSEL_HISTORY' // 상담 내역
+  COUNSEL_HISTORY: 'COUNSEL_HISTORY', // 상담 내역
+  COUNSEL_NOTE: 'COUNSEL_NOTE' // 상담 기록 입력
 })
 
 const RightMenuControllerContext = createContext(null)
@@ -34,10 +36,18 @@ export function RightMenuControllerProvider({
   const [customerExtraInfoSelectedByRoom, setCustomerExtraInfoSelectedByRoom] = useState({})
   // 템플릿 메시지 이벤트 (채팅방별로 보관)
   const [templateMessageByRoom, setTemplateMessageByRoom] = useState({})
+  // FAQ 어시스턴트 검색 모드 (인풋 필드 아이콘 on/off, 메시지별 돋보기 노출)
+  const [faqSearchMode, setFaqSearchMode] = useState(false)
 
   const roomKey = useMemo(() => {
     // chatRoomId가 없을 때도 UI 상태를 유지할 수 있게 별도 키 사용
     return chatRoomId == null ? '__NO_CHAT_ROOM__' : String(chatRoomId)
+  }, [chatRoomId])
+
+  // ChatSection에서 선택된 채팅방이 바뀌면 오른쪽 메뉴는 고객 정보로 초기화
+  useEffect(() => {
+    setSelectedView(RIGHT_MENU_VIEW.CUSTOMER_INFO)
+    setPayload(null)
   }, [chatRoomId])
 
   const customerExtraInfoSelected = useMemo(() => {
@@ -125,6 +135,10 @@ export function RightMenuControllerProvider({
     })
   }, [roomKey])
 
+  const toggleFaqSearchMode = useCallback(() => {
+    setFaqSearchMode(prev => !prev)
+  }, [])
+
   const value = useMemo(() => {
     return {
       chatRoomId,
@@ -144,7 +158,11 @@ export function RightMenuControllerProvider({
       // template message
       templateMessage,
       setTemplateMessage,
-      clearTemplateMessage
+      clearTemplateMessage,
+      // FAQ search mode (message list magnifying glass)
+      faqSearchMode,
+      setFaqSearchMode,
+      toggleFaqSearchMode
     }
   }, [
     chatRoomId,
@@ -162,7 +180,10 @@ export function RightMenuControllerProvider({
     setCustomerExtraInfoSelectedForRoom,
     templateMessage,
     setTemplateMessage,
-    clearTemplateMessage
+    clearTemplateMessage,
+    faqSearchMode,
+    setFaqSearchMode,
+    toggleFaqSearchMode
   ])
 
   return <RightMenuControllerContext.Provider value={value}>{children}</RightMenuControllerContext.Provider>
@@ -193,7 +214,10 @@ export function useRightMenuController() {
       setCustomerExtraInfoSelectedForRoom: noop,
       templateMessage: null,
       setTemplateMessage: noop,
-      clearTemplateMessage: noop
+      clearTemplateMessage: noop,
+      faqSearchMode: false,
+      setFaqSearchMode: noop,
+      toggleFaqSearchMode: noop
     }
   }, [])
 

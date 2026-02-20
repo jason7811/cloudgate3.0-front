@@ -7,10 +7,12 @@ import {
   CustomerInfoView,
   OrderInfoView,
   ProductSearchView,
+  ProductDetailView,
   AiFaqAssistantView,
   CounselTemplateView,
   PersonalTemplateView,
-  CounselHistoryView
+  CounselHistoryView,
+  CounselNoteView
 } from './view'
 
 function RightMenu() {
@@ -24,6 +26,8 @@ function RightMenu() {
         return '주문 정보'
       case RIGHT_MENU_VIEW.PRODUCT_SEARCH:
         return '상품 검색'
+      case RIGHT_MENU_VIEW.PRODUCT_DETAIL:
+        return '상품 정보'
       case RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT:
         return 'AI FAQ 어시스턴트'
       case RIGHT_MENU_VIEW.COUNSEL_TEMPLATE:
@@ -32,6 +36,8 @@ function RightMenu() {
         return '개인 템플릿'
       case RIGHT_MENU_VIEW.COUNSEL_HISTORY:
         return '상담 내역'
+      case RIGHT_MENU_VIEW.COUNSEL_NOTE:
+        return '상담 기록 입력'
       default:
         return '고객 정보'
     }
@@ -45,6 +51,8 @@ function RightMenu() {
         return <OrderInfoView />
       case RIGHT_MENU_VIEW.PRODUCT_SEARCH:
         return <ProductSearchView />
+      case RIGHT_MENU_VIEW.PRODUCT_DETAIL:
+        return <ProductDetailView />
       case RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT:
         return <AiFaqAssistantView />
       case RIGHT_MENU_VIEW.COUNSEL_TEMPLATE:
@@ -53,6 +61,8 @@ function RightMenu() {
         return <PersonalTemplateView />
       case RIGHT_MENU_VIEW.COUNSEL_HISTORY:
         return <CounselHistoryView />
+      case RIGHT_MENU_VIEW.COUNSEL_NOTE:
+        return <CounselNoteView />
       default:
         return <CustomerInfoView />
     }
@@ -60,7 +70,7 @@ function RightMenu() {
 
   return (
     <Card sx={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      <Box sx={{ p: 4, flexShrink: 0 }}>
+      <Box sx={{ p: '17px', pl: '24px', pr: 3, flexShrink: 0 }}>
         <Typography variant='h6'>{title}</Typography>
       </Box>
       <Box sx={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>{content}</Box>

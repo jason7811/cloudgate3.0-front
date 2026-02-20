@@ -43,6 +43,7 @@ const LeftMenu = ({
   onClosedChatRoomHandled,
   onChatRoomClosedFromCard,
   onChatRoomHoldToggledFromCard,
+  onOpenTransferDialog,
   holdToggleEvent,
   onHoldToggleHandled,
   takeOverPayload,
@@ -339,6 +340,7 @@ const LeftMenu = ({
                                   }}
                                   onChatRoomClosed={onChatRoomClosedFromCard}
                                   onHoldToggled={onChatRoomHoldToggledFromCard}
+                                  onOpenTransferDialog={onOpenTransferDialog}
                                 />
                               )
                             })}

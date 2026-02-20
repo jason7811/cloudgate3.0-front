@@ -44,6 +44,7 @@ export function mapChatToListItem(chat) {
     // 아바타: 브랜드 아이콘 > 없음
     avatarUrl: brand?.brandIcon || undefined,
 
+    brandId: brand?.id ?? undefined,
     brandName: brand?.name ?? '-',
 
     customerName: customer?.name,
@@ -64,6 +65,7 @@ export function mapChatToListItem(chat) {
     statusLabel: mapStatusToLabel(status),
 
     agentName: agent?.name || undefined,
+    agentId: agent?.id ?? undefined,
 
     // 이관 탭: (from) = beforeAgent.name, (to) = afterAgent.name (ChatCard에서 data.beforeAgent/data.afterAgent 사용)
     beforeAgent: beforeAgent ?? undefined,

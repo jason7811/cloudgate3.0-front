@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSelector } from 'react-redux'
 
 import Box from '@mui/material/Box'
 import Chip from '@mui/material/Chip'
@@ -53,8 +54,10 @@ const ChatNavbar = ({
   selectedFromTabValue = null,
   selectedRightMenuView,
   onRightMenuItemClick,
-  onChatRoomClosed
+  onChatRoomClosed,
+  onAssignAgentSuccess
 }) => {
+  const currentAgentId = useSelector(state => state.userInfo?.info?.agentId)
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const dropdownAnchorRef = useRef(null)
   const nameTextRef = useRef(null)
@@ -82,14 +85,25 @@ const ChatNavbar = ({
   const customerPhone = formatPhoneNumber(customer.phoneNumber ?? '')
   const channelName = roomDetail?.moduleChannel?.channelName?.code ?? roomDetail?.moduleChannel?.channelName ?? ''
   const channelIcon = hasChatRoom ? getChannelIcon(channelName) || null : null
-  // 후처리 탭에서 TAKE_OVER_ROOM 건을 볼 때는 헤더에 '후처리'로 표시
+  // TAKE_OVER_ROOM일 때: 후처리 탭에서 보거나, 내가 배정/이관 보낸 경우(room.agent !== 나) → 헤더에 '후처리'로 표시
   const rawStatus = roomDetail?.status
-  const isTakeOverInSummaryTab = rawStatus === 'TAKE_OVER_ROOM' && selectedFromTabValue === 'SUMMARY_WAITING'
-  const displayStatus = isTakeOverInSummaryTab ? 'SUMMARY_WAITING' : rawStatus
+  const isTakeOverRoom = rawStatus === 'TAKE_OVER_ROOM'
+  const roomAgentId = roomDetail?.agent?.id
+  const isMyAssignOrTransferAway =
+    roomAgentId != null && currentAgentId != null && Number(roomAgentId) !== Number(currentAgentId)
+  const isTakeOverAsSummary = isTakeOverRoom && (selectedFromTabValue === 'SUMMARY_WAITING' || isMyAssignOrTransferAway)
+  const displayStatus = isTakeOverAsSummary ? 'SUMMARY_WAITING' : rawStatus
   const statusLabel = displayStatus != null ? (mapStatusToLabel(displayStatus) ?? displayStatus) : ''
   const statusColor = (displayStatus != null && STATUS_COLOR_MAP[displayStatus]) || 'text.secondary'
   const consultTime = formatConsultTime(roomDetail?.createDate ?? roomDetail?.requestTime ?? '')
   const displayName = customerName || userKey || '-'
+  // AI FAQ 어시스턴트: 내가 상담중인 건(ACTIVE + room.agent === 나)일 때만 노출
+  const isMyActiveConsult =
+    hasChatRoom &&
+    rawStatus === 'ACTIVE' &&
+    roomAgentId != null &&
+    currentAgentId != null &&
+    Number(roomAgentId) === Number(currentAgentId)
 
   // 고객 이름 오버플로우 체크
   useEffect(() => {
@@ -118,9 +132,10 @@ const ChatNavbar = ({
     }
     setAssignAgentLoading(true)
     setAssignAgentDialogOpen(true)
+    const exceptAgentIds = currentAgentId != null ? Number(currentAgentId) : []
     api
       .chatRoomTab()
-      .getCanAssignAgentList({ brandId, sendData: {} })
+      .getCanAssignAgentList({ brandId, sendData: { exceptAgentIds } })
       .then(res => {
         const raw = res?.data
         const list = raw?.data ?? raw?.content ?? (Array.isArray(raw) ? raw : [])
@@ -294,12 +309,14 @@ const ChatNavbar = ({
                   >
                     상품 검색
                   </MenuItem>
-                  <MenuItem
-                    selected={selectedView === RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT}
-                    onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT)}
-                  >
-                    AI FAQ 어시스턴트
-                  </MenuItem>
+                  {isMyActiveConsult && (
+                    <MenuItem
+                      selected={selectedView === RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT}
+                      onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT)}
+                    >
+                      AI FAQ 어시스턴트
+                    </MenuItem>
+                  )}
                   <MenuItem
                     selected={selectedView === RIGHT_MENU_VIEW.COUNSEL_TEMPLATE}
                     onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.COUNSEL_TEMPLATE)}
@@ -396,11 +413,13 @@ const ChatNavbar = ({
               active={selectedView === RIGHT_MENU_VIEW.PRODUCT_SEARCH}
               onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.PRODUCT_SEARCH)}
             />
-            <ChatNavbarButton
-              icon='tabler-file-ai'
-              active={selectedView === RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT}
-              onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT)}
-            />
+            {isMyActiveConsult && (
+              <ChatNavbarButton
+                icon='tabler-file-ai'
+                active={selectedView === RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT}
+                onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT)}
+              />
+            )}
             <ChatNavbarButton
               icon='tabler-bookmark'
               active={selectedView === RIGHT_MENU_VIEW.COUNSEL_TEMPLATE}
@@ -454,6 +473,9 @@ const ChatNavbar = ({
         onClose={() => setAssignAgentDialogOpen(false)}
         agentList={assignAgentList}
         loading={assignAgentLoading}
+        chatRoomId={chatRoomId}
+        currentAgentId={currentAgentId}
+        onSuccess={onAssignAgentSuccess}
       />
       <AlertTwc
         title={alertMessage?.title}

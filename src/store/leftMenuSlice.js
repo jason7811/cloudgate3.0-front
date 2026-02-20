@@ -186,6 +186,23 @@ const leftMenuSlice = createSlice({
         }
       })
       state.chatListByStatus.all = buildAllFromStatus(state.chatListByStatus)
+    },
+
+    /** NEW_CHAT_MESSAGE 수신 시 해당 방의 마지막 메시지(미리보기)만 갱신 */
+    updateChatRoomLastMessage(state, action) {
+      const { chatRoomId, lastMessageInfo } = action.payload
+      if (chatRoomId == null || !lastMessageInfo || typeof lastMessageInfo !== 'object') return
+      const idStr = String(chatRoomId)
+      Object.keys(state.chatListByStatus || {}).forEach(status => {
+        const list = state.chatListByStatus[status] ?? []
+        const idx = list.findIndex(c => String(getRoomId(c)) === idStr)
+        if (idx !== -1) {
+          const next = [...list]
+          next[idx] = { ...next[idx], lastMessageInfo }
+          state.chatListByStatus[status] = next
+        }
+      })
+      state.chatListByStatus.all = buildAllFromStatus(state.chatListByStatus)
     }
   }
 })
@@ -204,7 +221,8 @@ export const {
   addRoomToStatus,
   removeRoomFromStatus,
   removeRoomFromStatuses,
-  mergeRoomPayload
+  mergeRoomPayload,
+  updateChatRoomLastMessage
 } = leftMenuSlice.actions
 
 export default leftMenuSlice.reducer

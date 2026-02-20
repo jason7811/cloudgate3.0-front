@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography'
 import ChatNavbar from './ui/ChatNavbar'
 import ChatInputField from './ui/ChatInputField'
 import ChatMessageList from './ui/ChatMessageList'
-import { useChatSectionController, getChannelIcon, useRightMenuController } from '../shared'
+import { useChatSectionController, getChannelIcon, useRightMenuController, RIGHT_MENU_VIEW } from '../shared'
 import Button from '@mui/material/Button'
 import api from '@/api/deskApi'
 import { addLocalMessage, removeMessage } from '@/store/chatSlice'
@@ -27,10 +27,13 @@ function ChatSection({
   onStartConsult,
   roomDetailRefreshTrigger,
   onRightMenuItemClick,
-  selectedRightMenuView
+  selectedRightMenuView,
+  onAssignAgentSuccess,
+  onOpenTransferDialog
 }) {
   const dispatch = useDispatch()
-  const { templateMessage, clearTemplateMessage } = useRightMenuController()
+  const { templateMessage, clearTemplateMessage, faqSearchMode, toggleFaqSearchMode, openView } =
+    useRightMenuController()
   const {
     containerRef,
     containerWidth,
@@ -213,6 +216,7 @@ function ChatSection({
             setRoomDetail(prev => (prev ? { ...prev, status: 'SUMMARY_WAITING' } : null))
             onChatRoomClosedFromParent?.()
           }}
+          onAssignAgentSuccess={onAssignAgentSuccess}
         />
       </Box>
       <Box
@@ -227,7 +231,9 @@ function ChatSection({
           p: '16px'
         }}
       >
-        {/* <ChatSummaryBox /> */}
+        <Box sx={{ flexShrink: 0, mb: 4 }}>
+          <ChatSummaryBox />
+        </Box>
         {messagesLoading ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 4 }}>
             <Typography variant='body2' color='text.secondary'>
@@ -247,6 +253,9 @@ function ChatSection({
             onRetryMessage={handleRetryMessage}
             onDeleteMessage={handleDeleteMessage}
             brandInfo={brandInfo}
+            fallbackChannelName={effectiveChannelName}
+            isFaqSearchMode={faqSearchMode}
+            onFaqMessageSelect={msg => openView(RIGHT_MENU_VIEW.AI_FAQ_ASSISTANT, { message: msg })}
           />
         )}
       </Box>
@@ -295,7 +304,12 @@ function ChatSection({
                 </Box>
               ) : isSummaryWaitingView ? (
                 <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                  <Button variant='contained' color='primary' onClick={() => {}} sx={{ width: '100%' }}>
+                  <Button
+                    variant='contained'
+                    color='primary'
+                    onClick={() => openView?.(RIGHT_MENU_VIEW.COUNSEL_NOTE)}
+                    sx={{ width: '100%' }}
+                  >
                     상담 기록 입력
                   </Button>
                 </Box>
@@ -307,6 +321,7 @@ function ChatSection({
                   status={effectiveStatus}
                   agentId={agentId}
                   onTransferSuccess={handleTransferSuccess}
+                  onOpenTransferDialog={onOpenTransferDialog}
                   onHoldSuccess={() => {
                     handleHoldSuccess()
                     onChatRoomHoldToggledFromParent?.(chatRoomId)
@@ -314,6 +329,8 @@ function ChatSection({
                   onSendFailed={handleSendFailed}
                   templateMessage={templateMessage}
                   onTemplateMessageApplied={clearTemplateMessage}
+                  isFaqSearchMode={faqSearchMode}
+                  onFaqSearchModeToggle={toggleFaqSearchMode}
                 />
               )}
             </Box>

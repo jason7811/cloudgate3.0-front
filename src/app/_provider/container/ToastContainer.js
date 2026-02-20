@@ -10,7 +10,7 @@ const ToastContainer = ({ children }) => {
     <Box
       sx={{
         '& > div': {
-          top: '96px !important',
+          top: '16px !important',
           right: '24px !important',
           zIndex: isMobile ? `${theme.zIndex.drawer - 1} !important` : `${theme.zIndex.drawer + 1} !important`
         },

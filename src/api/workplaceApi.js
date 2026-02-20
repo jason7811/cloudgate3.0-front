@@ -1,9 +1,18 @@
+import { patch } from '@mui/material'
 import { authRequest, noAuthRequest, authMultiPartRequest } from './baseApi'
 
 /**
  * API 클라이언트
  *  */
 const api = {
+  // 검색 공통 (상담사 목록 등)
+  search() {
+    return {
+      getAgents: data =>
+        authRequest.get(`/api/v3/brands/${data.brandId}/agents`, { params: data.sendData })
+    }
+  },
+
   // 상담 분석 - 티켓 분석 - 티켓 대시보드
   ticketDashboard() {
     return {
@@ -22,8 +31,7 @@ const api = {
           ...(data.sendData && { params: data.sendData })
         }),
       // 검색: talkBrandId 등 쿼리로 task-type 검색
-      searchTaskTypes: data =>
-        authRequest.get('/gateway/v3/tickets/task-types', { params: data.sendData }),
+      searchTaskTypes: data => authRequest.get('/gateway/v3/tickets/task-types', { params: data.sendData }),
       getTags: data => authRequest.get(`/gateway/v3/tickets/brands/${data.brandId}/tags`, { params: data.sendData })
     }
   },
@@ -160,14 +168,14 @@ const api = {
   securityManagement() {
     return {
       getWorkplaceSecurityOption: data =>
-        authRequest.get(`/api/v1/work-places/${data.workplaceId}/work-places-security`, { params: data.sendData }),
+        authRequest.get(`/api/v1/work-places/${data.workplaceId}/work-places-security`),
       patchWorkplaceSecurityOption: data =>
         authRequest.patch(`/api/v1/work-places-infos/${data.workplaceId}`, data.sendData),
       patchWorkplaceWhiteIpOption: data =>
         authRequest.patch(`/api/v1/service/work-places/${data.workplaceId}/white-ip`, data.sendData),
       getQRAccountList: data =>
         authRequest.get(`/api/v1/work-places/${data.workplaceId}/accounts`, { params: data.sendData }),
-      patchQRReset: data => authRequest.patch(`/api/v1/accounts/${data.accountId}/otp-reset`, data.sendData)
+      patchQRReset: data => authRequest.patch(`/api/v1/accounts/${data.accountId}/otp-reset`)
     }
   }
 }

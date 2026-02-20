@@ -340,6 +340,7 @@ export default function ChatConsultationDeskPage() {
                   selectedFromTabValue={selectedFromTabValue}
                   onStartConsult={handleConfirmStartConsult}
                   roomDetailRefreshTrigger={roomDetailRefreshTrigger}
+                  onAssignAgentSuccess={() => setRoomDetailRefreshTrigger(t => t + 1)}
                 />
               </Grid>
 

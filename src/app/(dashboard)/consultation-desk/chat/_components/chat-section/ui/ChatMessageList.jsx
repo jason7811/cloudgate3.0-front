@@ -141,6 +141,7 @@ const mapAlertBarMessageToStatus = message => {
       const stripBold = s => (typeof s === 'string' ? s.replace(/<\/?b>/gi, '').trim() : '')
       let fromName
       let toName
+      let isAssign = false // 배정(true) vs 이관(false)
       if (message.content) {
         try {
           const parsed = typeof message.content === 'string' ? JSON.parse(message.content) : message.content
@@ -151,18 +152,25 @@ const mapAlertBarMessageToStatus = message => {
         } catch {
           // ignore
         }
-        // content에 fromName/toName 없으면 텍스트에서 추출 시도 (<b> 태그 제거 후)
-        if ((!fromName || !toName) && text) {
-          const textWithoutB = text.replace(/<\/?b>/gi, '')
-          const match = textWithoutB.match(/(.+?)님이\s*(.+?)에게\s*이관했습니다/)
-          if (match) {
-            fromName = fromName || match[1].trim()
-            toName = toName || match[2].trim()
+        const textWithoutB = (text || '').replace(/<\/?b>/gi, '')
+        // content에 fromName/toName 없으면 텍스트에서 추출: "OO님이 OO에게 배정했습니다." / "OO님이 OO에게 이관했습니다."
+        if ((!fromName || !toName) && textWithoutB) {
+          const assignMatch = textWithoutB.match(/(.+?)님이\s*(.+?)에게\s*배정했습니다/)
+          const transferMatch = textWithoutB.match(/(.+?)님이\s*(.+?)에게\s*이관했습니다/)
+          if (assignMatch) {
+            isAssign = true
+            fromName = fromName || assignMatch[1].trim()
+            toName = toName || assignMatch[2].trim()
+          } else if (transferMatch) {
+            fromName = fromName || transferMatch[1].trim()
+            toName = toName || transferMatch[2].trim()
           }
+        } else if (textWithoutB.includes('배정했습니다')) {
+          isAssign = true
         }
       }
       return {
-        type: STATUS_MESSAGE_TYPES.CONSULT_TRANSFER,
+        type: isAssign ? STATUS_MESSAGE_TYPES.CONSULT_ASSIGN : STATUS_MESSAGE_TYPES.CONSULT_TRANSFER,
         fromName: fromName || undefined,
         toName: toName || undefined,
         date: dateOnly

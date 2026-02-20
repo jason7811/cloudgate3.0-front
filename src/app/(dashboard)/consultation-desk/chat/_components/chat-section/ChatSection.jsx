@@ -27,7 +27,8 @@ function ChatSection({
   onStartConsult,
   roomDetailRefreshTrigger,
   onRightMenuItemClick,
-  selectedRightMenuView
+  selectedRightMenuView,
+  onAssignAgentSuccess
 }) {
   const dispatch = useDispatch()
   const { templateMessage, clearTemplateMessage, faqSearchMode, toggleFaqSearchMode, openView } =
@@ -214,6 +215,7 @@ function ChatSection({
             setRoomDetail(prev => (prev ? { ...prev, status: 'SUMMARY_WAITING' } : null))
             onChatRoomClosedFromParent?.()
           }}
+          onAssignAgentSuccess={onAssignAgentSuccess}
         />
       </Box>
       <Box

@@ -161,7 +161,6 @@ const api = {
     return {
       getWorkplaceSecurityOption: data =>
         authRequest.get(`/api/v1/work-places/${data.workplaceId}/work-places-security`),
-      patchAutoLogoutOption: data => authRequest.patch(`/api/v1/work-places-infos/${data.workplaceId}`, data.sendData),
       patchWorkplaceSecurityOption: data =>
         authRequest.patch(`/api/v1/work-places-infos/${data.workplaceId}`, data.sendData),
       patchWorkplaceWhiteIpOption: data =>

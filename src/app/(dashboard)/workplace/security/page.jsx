@@ -113,15 +113,12 @@ export default function SecurityPage() {
   const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert()
 
   const handleSaveAutoLogout = useCallback(async () => {
-    console.log('handleSaveAutoLogout invoked')
     const workplaceId = initialWorkplaceId || workplaceIdFromStore
     if (!workplaceId) {
-      console.log('workplaceId not found (initial nor store); aborting save')
       return
     }
 
     const expireTimeNum = Number(applyTimeHour)
-
     const payload = {
       expireTime: Number.isFinite(expireTimeNum) ? expireTimeNum : null,
       otpType: null,
@@ -130,13 +127,11 @@ export default function SecurityPage() {
     }
 
     try {
-      console.log('handleSaveAutoLogout: workplaceId=', workplaceId, 'payload=', payload)
-      await workplaceApi.securityManagement().patchAutoLogoutOption({ workplaceId, sendData: payload })
-      console.log('Auto logout setting saved', payload)
+      await workplaceApi.securityManagement().patchWorkplaceSecurityOption({ workplaceId, sendData: payload })
       showAlert?.({ title: '저장 완료', message: '보안 설정 변경 내용이 저장되었습니다.' })
     } catch (err) {
       console.log('Failed to save auto logout', err)
-      showAlert?.({ title: '저장 실패', message: '보안 설정 저장 중 오류가 발생했습니다.' })
+      // showAlert?.({ title: '저장 실패', message: '보안 설정 저장 중 오류가 발생했습니다.' })
     }
   }, [applyTimeHour, workplaceIdFromStore, initialWorkplaceId, showAlert])
 
@@ -144,7 +139,6 @@ export default function SecurityPage() {
   const handleSaveWhiteIp = async () => {
     const workplaceId = initialWorkplaceId || workplaceIdFromStore
     if (!workplaceId) {
-      console.log('workplaceId not found; cannot save white IPs')
       return
     }
 
@@ -170,17 +164,60 @@ export default function SecurityPage() {
     }
   }
 
-  // Capture the first workplaceId value we receive and keep it for future
-  // load/save operations. This prevents transient store clears from
-  // preventing API calls.
+  // Save handler for 개인정보 마스킹 설정
+  const handleSaveMasking = async () => {
+    const workplaceId = initialWorkplaceId || workplaceIdFromStore
+    if (!workplaceId) {
+      return
+    }
+
+    const useMasking = personalMaskingConfig === 'true'
+    const payload = {
+      expireTime: null,
+      otpType: null,
+      usesPrivacyMasking: useMasking,
+      usesExcelPassword: null
+    }
+
+    try {
+      await workplaceApi.securityManagement().patchWorkplaceSecurityOption({ workplaceId, sendData: payload })
+      showAlert?.({ title: '저장 완료', message: '개인정보 마스킹 설정이 저장되었습니다.' })
+    } catch (err) {
+      console.log('Failed to save privacy masking option', err)
+      showAlert?.({ title: '저장 실패', message: '개인정보 마스킹 설정 저장 중 오류가 발생했습니다.' })
+    }
+  }
+
+  // Save handler for 엑셀 파일 다운로드 비밀번호 설정
+  const handleSaveExcelPassword = async () => {
+    const workplaceId = initialWorkplaceId || workplaceIdFromStore
+    if (!workplaceId) {
+      return
+    }
+
+    const useExcel = excelDownloadConfig === 'true'
+    const payload = {
+      expireTime: null,
+      otpType: null,
+      usesPrivacyMasking: null,
+      usesExcelPassword: useExcel
+    }
+
+    try {
+      await workplaceApi.securityManagement().patchWorkplaceSecurityOption({ workplaceId, sendData: payload })
+      showAlert?.({ title: '저장 완료', message: '엑셀 파일 다운로드 비밀번호 설정이 저장되었습니다.' })
+    } catch (err) {
+      console.log('Failed to save excel password option', err)
+      showAlert?.({ title: '저장 실패', message: '엑셀 파일 다운로드 비밀번호 설정 저장 중 오류가 발생했습니다.' })
+    }
+  }
+
   useEffect(() => {
     if (workplaceIdFromStore && !initialWorkplaceId) {
       setInitialWorkplaceId(workplaceIdFromStore)
     }
   }, [workplaceIdFromStore, initialWorkplaceId])
 
-  // If we haven't captured an initial workplaceId from Redux, try localStorage / window
-  // as a non-dispatch fallback so the page can still load when the store is transiently empty.
   useEffect(() => {
     if (initialWorkplaceId) return
     if (typeof window === 'undefined') return
@@ -206,8 +243,6 @@ export default function SecurityPage() {
       }
     }
   }, [initialWorkplaceId])
-
-  // Alert 훅 (이미 상단에 선언됨)
 
   // ============================================
   // API 로딩 및 응답 매핑
@@ -631,7 +666,7 @@ export default function SecurityPage() {
                 <Button
                   variant='contained'
                   color='primary'
-                  onClick={handleSaved}
+                  onClick={handleSaveMasking}
                   disabled={!(initialWorkplaceId || workplaceIdFromStore)}
                 >
                   저장
@@ -673,7 +708,12 @@ export default function SecurityPage() {
                 </RadioGroup>
               </Grid>
               <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 6 }}>
-                <Button variant='contained' color='primary' onClick={handleSaved}>
+                <Button
+                  variant='contained'
+                  color='primary'
+                  onClick={handleSaveExcelPassword}
+                  disabled={!(initialWorkplaceId || workplaceIdFromStore)}
+                >
                   저장
                 </Button>
               </Box>

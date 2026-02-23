@@ -27,13 +27,22 @@ const UrlInputStyle = ({ children }) => {
 }
 
 const CounselStatusView = forwardRef((props, ref) => {
+  const { initialData = {} } = props
+
   const [selectedNav, setSelectedNav] = useState(0)
 
-  const [messages, setMessages] = useState({
-    start: KAKAO_MESSAGE_CONFIG.defaultStartMessage
+  const [messages, setMessages] = useState(() => {
+    // initialData.messages expected to be an object keyed by nav values (start, unavailable, ...)
+    if (initialData.messages && typeof initialData.messages === 'object') return initialData.messages
+
+    return {
+      start: KAKAO_MESSAGE_CONFIG.defaultStartMessage
+    }
   })
 
-  const [buttons, setButtons] = useState({})
+  const [buttons, setButtons] = useState(() => {
+    return initialData.buttons && typeof initialData.buttons === 'object' ? initialData.buttons : {}
+  })
 
   // 부모 컴포넌트에서 데이터 접근을 위한 ref 노출
   useImperativeHandle(ref, () => ({
@@ -284,7 +293,7 @@ const CounselStatusView = forwardRef((props, ref) => {
   }
 
   return (
-    <BaseCard sx={{ minHeight: '494px', width: '100%' }}>
+    <BaseCard fullWidth sx={{ minHeight: '494px' }}>
       <Grid container direction='row' sx={{ width: '100%' }}>
         {/* 왼쪽 섹션: ProgressNavBox */}
         <Grid size='auto' borderRight={1} borderColor='divider'>

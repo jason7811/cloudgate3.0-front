@@ -64,7 +64,8 @@ export const KAKAO_COUNSEL_LINK_STATUS = {
   LINKED: 'LINKED', // 연동 완료
   PENDING: 'PENDING', // 승인 요청 중
   REJECTED: 'REJECTED', // 반려
-  NEEDS_LINK: 'NEEDS_LINK' // 연동 필요
+  NEEDS_LINK: 'NEEDS_LINK', // 연동 필요
+  CANCEL: 'CANCEL' // 취소
 }
 
 // * 카카오톡 상담톡 자동 메시지 탭

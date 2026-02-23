@@ -1,33 +1,37 @@
-import React, { useState, useMemo, useRef } from 'react'
+'use client'
 
+// React Imports
+import React, { useState, useMemo, useRef, useEffect } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 
+// MUI Imports
 import { useTheme } from '@mui/material/styles'
-
 import Grid from '@mui/material/Grid2'
-
 import Box from '@mui/material/Box'
-
 import Typography from '@mui/material/Typography'
-
 import Button from '@mui/material/Button'
-
 import InputAdornment from '@mui/material/InputAdornment'
 
-import TabBox from '@/components/navigation/TabBox/TabBox'
-
+// Core Components Imports
+import { getChannelData } from '@/app/(dashboard)/brand/channel/_components/mockData'
 import { BaseCard, BaseCardContent } from '@/@brand/components'
+import { CONTENT_WIDTH, FULL_WIDTH } from '@/@brand/config/sizeConfig'
+import InfoBox from '@/@brand/components/InfoBox'
 import CustomTextField from '@/@core/components/mui/TextField'
+
+// API
+import api from '@/api/brandApi'
+
+// Custom Components Imports
 import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
 import InfoTooltip from '@/components/display/InfoTooltip/InfoTooltip'
-import { CHAT_MESSAGE_CONFIG, KAKAO_MESSAGE_CONFIG, KAKAO_COUNSEL_LINK_STATUS } from '../shared/const'
-import { getChannelData } from '@/app/(dashboard)/brand/channel/_components/mockData'
-
-import CounselStatusView from './CounselStatusView'
-import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
-import InfoBox from '@/@brand/components/InfoBox'
 import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 import { useAlert } from '@/components/dialog/AlertTwc/useAlert'
+import TabBox from '@/components/navigation/TabBox/TabBox'
+
+// local imports
+import { CHAT_MESSAGE_CONFIG, KAKAO_MESSAGE_CONFIG, KAKAO_COUNSEL_LINK_STATUS } from '../shared/const'
+import CounselStatusView from './CounselStatusView'
 
 const AUTO_MESSAGE_TAB_LIST = [
   {
@@ -51,6 +55,8 @@ const MessageInput = ({
   const handleChange = e => {
     const newValue = e.target.value
 
+    console.log('자동 메시지 - newValue e.target :', e.target)
+
     // 최대 길이 제한
     if (maxLength && newValue.length <= maxLength) {
       onChange?.(e)
@@ -72,7 +78,7 @@ const MessageInput = ({
         </Typography>
         <InfoTooltip content={tooltipContent} />
       </Box>
-      <Box sx={{ position: 'relative', width: '864px' }}>
+      <Box sx={{ position: 'relative', width: '100%', pb: '40px' }}>
         <CustomTextField
           value={value}
           onChange={handleChange}
@@ -90,7 +96,17 @@ const MessageInput = ({
             }
           }}
         />
-        {maxLength && <TextCountLabel value={currentLength} limit={maxLength} />}
+
+        {maxLength && (
+          <Box sx={{ position: 'absolute', left: 2, bottom: 18 }}>
+            <TextCountLabel
+              value={currentLength}
+              limit={maxLength}
+              sx={{ justifyContent: 'flex-start', mt: 0 }}
+              typoType='caption'
+            />
+          </Box>
+        )}
       </Box>
     </Grid>
   )
@@ -103,10 +119,14 @@ function AutoMessage() {
   const brandId = searchParams.get('brandId') || 'daegu' // 기본값 설정
   const [activeTab, setActiveTab] = useState('chat message')
   const [messageValues, setMessageValues] = useState({})
+  const [savingIndex, setSavingIndex] = useState(null)
   const [kakaoMessageName, setKakaoMessageName] = useState('')
   const counselStatusViewRef = useRef(null)
   const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert()
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
+  const [kakaoChannelInfo, setKakaoChannelInfo] = useState(null)
+  const [kakaoSenderKey, setKakaoSenderKey] = useState(null)
+  const [kakaoAutoMessages, setKakaoAutoMessages] = useState([])
 
   // ============================================
   // 카카오톡 상담톡 연동 상태 확인
@@ -120,16 +140,51 @@ function AutoMessage() {
   const channelStatus = kakaoCounselChannel?.status // 'pending', 'rejected'
 
   // 연동 상태 체크
-  // 1. 연동 완료: isLinked === true
-  // 2. 승인 요청 중: isLinked === false && status === 'pending'
-  // 3. 반려: isLinked === false && status === 'rejected'
-  // 4. 연동 필요: isLinked === false && status 없음
+  // 우선순위: 실제 API에서 받은 kakaoChannelInfo가 있으면 그 값을 사용해서 상태를 판별합니다.
+  // - 연동 완료: channelStatusType.code === 'APPROVAL' && channelStatus.code === 'ENABLE' -> LINKED
+  // - 승인 요청 중: WAITING_APPROVAL -> PENDING
+  // - 반려: REJECT / REJECTED -> REJECTED
+  // - 취소: CANCEL -> CANCEL
+  // 없으면 기존(모의) 데이터(isLinked/status)를 사용합니다.
   const linkStatus = useMemo(() => {
+    // 1) 실제 서버 응답 우선 사용
+    if (kakaoChannelInfo) {
+      const typeCode = kakaoChannelInfo?.channelStatusType?.code
+        ? String(kakaoChannelInfo.channelStatusType.code).toUpperCase()
+        : null
+      const statusCode = kakaoChannelInfo?.channelStatus?.code
+        ? String(kakaoChannelInfo.channelStatus.code).toUpperCase()
+        : null
+
+      // linked: both APPROVAL and ENABLE
+      if (typeCode === 'APPROVAL' && statusCode === 'ENABLE') {
+        return KAKAO_COUNSEL_LINK_STATUS.LINKED
+      }
+
+      // pending
+      if (typeCode === 'WAITING_APPROVAL' || statusCode === 'WAITING_APPROVAL') {
+        return KAKAO_COUNSEL_LINK_STATUS.PENDING
+      }
+
+      // rejected
+      if (typeCode === 'REJECT' || typeCode === 'REJECTED' || statusCode === 'REJECT' || statusCode === 'REJECTED') {
+        return KAKAO_COUNSEL_LINK_STATUS.REJECTED
+      }
+
+      // cancel
+      if (typeCode === 'CANCEL' || statusCode === 'CANCEL') {
+        return KAKAO_COUNSEL_LINK_STATUS.CANCEL
+      }
+
+      // 기타: 연동 필요
+      return KAKAO_COUNSEL_LINK_STATUS.NEEDS_LINK
+    }
+
+    // 2) fallback: 기존 모의 데이터 사용
     if (isKakaoCounselLinked) {
       return KAKAO_COUNSEL_LINK_STATUS.LINKED // 연동 완료
     }
 
-    //* 검수 요청이라는 상태가 별도로 존재하는데, 이 상태를 어떤 식으로 받아와야 할지 모르겠어서 우선 pending으로 처리했습니다...
     if (channelStatus === 'pending') {
       return KAKAO_COUNSEL_LINK_STATUS.PENDING // 승인 요청 중
     }
@@ -139,11 +194,13 @@ function AutoMessage() {
     }
 
     return KAKAO_COUNSEL_LINK_STATUS.NEEDS_LINK // 연동 필요
-  }, [isKakaoCounselLinked, channelStatus])
+  }, [kakaoChannelInfo, isKakaoCounselLinked, channelStatus])
 
   // 카카오톡 상담톡 자동 메시지 데이터
-  const senderProfile =
-    kakaoCounselChannel?.kakaoCounselChannelId && kakaoCounselChannel?.kakaoCounselChannelProfileKey
+  // 발신 프로필: 우선 API에서 받은 kakaoChannelInfo.dataJson을 사용하고, 없으면 mock에서 폴백
+  const senderProfile = kakaoChannelInfo?.dataJson?.plusFriendId
+    ? `${kakaoChannelInfo.dataJson.plusFriendId} (${kakaoChannelInfo.dataJson.senderKey || kakaoSenderKey || ''})`
+    : kakaoCounselChannel?.kakaoCounselChannelId && kakaoCounselChannel?.kakaoCounselChannelProfileKey
       ? `${kakaoCounselChannel.kakaoCounselChannelId}(${kakaoCounselChannel.kakaoCounselChannelProfileKey})`
       : ''
 
@@ -188,6 +245,14 @@ function AutoMessage() {
 
     return 'pending' // 연동 필요 (기본값)
   }, [linkStatus])
+
+  // kakaoChannelInfo가 로드되면 메시지명(kakaoMessageName)을 dataJson.plusFriendName으로 채웁니다.
+  useEffect(() => {
+    if (kakaoChannelInfo && (!kakaoMessageName || kakaoMessageName.trim() === '')) {
+      const name = kakaoChannelInfo.dataJson?.plusFriendName || ''
+      setKakaoMessageName(name)
+    }
+  }, [kakaoChannelInfo])
 
   // 승인 상태 텍스트 및 색상
   const getApprovalStatusText = () => {
@@ -250,6 +315,234 @@ function AutoMessage() {
     // 저장 로직
     console.log('저장:', messageValues)
   }
+
+  const AUTO_MESSAGE_TYPES = [
+    'GREETING_MESSAGE',
+    'CONNECTION_MESSAGE',
+    'WAITING_MESSAGE',
+    'OVERTIME_MESSAGE',
+    'END_MESSAGE'
+  ]
+
+  const handleFieldSave = async index => {
+    const contents = (messageValues[index] || '').trim()
+    if (!contents) {
+      showAlert({ title: '', message: '메시지를 입력하세요.' })
+      return
+    }
+
+    const autoMessageType = AUTO_MESSAGE_TYPES[index]
+    if (!autoMessageType) return
+
+    setSavingIndex(index)
+    try {
+      const payload = { channel: 'KAKAO_TALK', autoMessageType, contents }
+
+      await api.chatConsultManageApi().addAutoMessage({ brandId, sendData: payload })
+      showAlert({ title: '', message: '저장되었습니다.' })
+      // 최신값으로 다시 로드
+      const res = await api.chatConsultManageApi().getAutoMessage({ sendData: { brandId } })
+      const list = (res && res.data && res.data.data) || (res && res.data) || []
+      const newValues = {}
+      if (Array.isArray(list)) {
+        list.forEach(item => {
+          const idx = AUTO_MESSAGE_TYPES.indexOf(item.autoMessageType)
+          if (idx !== -1) newValues[idx] = item.contents || ''
+        })
+      }
+
+      setMessageValues(prev => ({ ...prev, ...newValues }))
+    } catch (err) {
+      console.log('Failed to save auto message', err)
+      // showAlert({ title: '', message: '저장 중 오류가 발생했습니다.' })
+    } finally {
+      setSavingIndex(null)
+    }
+  }
+
+  // 초기 로드: API에서 자동메시지 목록을 받아 각 입력 필드에 매핑해서 채웁니다.
+  useEffect(() => {
+    if (!brandId) return
+
+    const mapping = {
+      GREETING_MESSAGE: 0, // 상담 인사말
+      CONNECTION_MESSAGE: 1, // 상담 연결 메시지
+      WAITING_MESSAGE: 2, // 상담 대기 메시지
+      OVERTIME_MESSAGE: 3, // 근무 시간 외 안내 메시지
+      END_MESSAGE: 4 // 상담 종료 메시지
+    }
+
+    api
+      .chatConsultManageApi()
+      .getAutoMessage({ sendData: { brandId } })
+      .then(res => {
+        const list = (res && res.data && res.data.data) || (res && res.data) || []
+
+        const initialValues = {}
+        if (Array.isArray(list)) {
+          list.forEach(item => {
+            const idx = mapping[item.autoMessageType]
+            if (idx !== undefined) {
+              initialValues[idx] = item.contents || ''
+            }
+          })
+        }
+
+        // 채워진 값으로 상태 초기화 (기존 값과 병합)
+        setMessageValues(prev => ({ ...initialValues, ...prev }))
+      })
+      .catch(err => {
+        console.log('getAutoMessage failed', err)
+      })
+  }, [brandId])
+
+  // 카카오 탭 선택 시 연동 정보와 발신자키로 카카오 자동메시지 조회
+  useEffect(() => {
+    if (activeTab !== 'kakao message' || !brandId) return
+
+    // reset
+    setKakaoChannelInfo(null)
+    setKakaoSenderKey(null)
+    setKakaoAutoMessages([])
+
+    api
+      .chatConsultManageApi()
+      .getKakaoChannelInfo({ sendData: { brandId, channelNames: 'KAKAO_TALK' } })
+      .then(res => {
+        const data = (res && res.data && res.data.data) || (res && res.data) || res
+        const info = Array.isArray(data) ? data[0] : data
+        if (!info) return
+        setKakaoChannelInfo(info)
+
+        // senderKey: try dataJson.senderKey or parse data string
+        const senderKey =
+          info?.dataJson?.senderKey ||
+          (() => {
+            try {
+              if (info.data) {
+                return JSON.parse(info.data).senderKey
+              }
+            } catch (e) {
+              return null
+            }
+          })()
+
+        if (senderKey) {
+          setKakaoSenderKey(senderKey)
+          return api.chatConsultManageApi().getKakaoAutoMessage({ sendData: { senderKey } })
+        }
+      })
+      .then(res2 => {
+        if (!res2) return
+        const list = (res2 && res2.data && res2.data.data) || (res2 && res2.data) || []
+        setKakaoAutoMessages(Array.isArray(list) ? list : [])
+      })
+      .catch(err => {
+        console.log('Failed to load kakao channel or auto messages', err)
+      })
+  }, [activeTab, brandId])
+
+  // 카카오 자동메시지(또는 기본값) -> CounselStatusView에 전달할 초기 데이터 생성
+  const initialCounselData = useMemo(() => {
+    // nav value mapping for system message codes
+    const codeToNav = {
+      ST: 'start',
+      S1: 'unavailable',
+      S2: 'absent',
+      S3: 'no-response',
+      S4: 'waiting',
+      ED: 'end',
+      ER: 'response-error'
+    }
+
+    // build default messages/buttons from vue2-style kakaoTalkSystemMsgData
+    const defaultSystemMessages = {
+      ST: {
+        content: KAKAO_MESSAGE_CONFIG.defaultStartMessage,
+        defaultMsg: KAKAO_MESSAGE_CONFIG.defaultStartMessage
+      },
+      S1: {
+        content: '상담원 연결이 지연되고 있습니다.\n잠시 후 다시 이용해 주세요. (훌쩍)',
+        defaultMsg: '상담원 연결이 지연되고 있습니다.\n잠시 후 다시 이용해 주세요. (훌쩍)'
+      },
+      S2: {
+        content: '지금은 상담 가능 시간이 아닙니다. (깜짝)',
+        defaultMsg: '지금은 상담 가능 시간이 아닙니다. (깜짝)'
+      },
+      S3: {
+        content: '일정 시간 동안 고객님의 응답이 없어 채팅을 종료합니다. (우와)',
+        defaultMsg: '일정 시간 동안 고객님의 응답이 없어 채팅을 종료합니다. (우와)'
+      },
+      S4: {
+        content: '상담원 연결 대기 중입니다.\n잠시만 기다려 주세요. (제발)',
+        defaultMsg: '상담원 연결 대기 중입니다.\n잠시만 기다려 주세요. (제발)'
+      },
+      ED: {
+        content: '고객의 요청에 의해 채팅이 종료되었습니다.\n다시 대화를 시작하려면 메시지를 입력해주세요. (쑥스)',
+        defaultMsg: '고객의 요청에 의해 채팅이 종료되었습니다.\n다시 대화를 시작하려면 메시지를 입력해주세요. (쑥스)'
+      },
+      ER: {
+        content:
+          '현재 연결이 원활하지 않습니다.\n보내신 메시지는 상담원에게 전달되지 않았으니 잠시 후 다시 채팅을 요청해주세요. (헉)',
+        defaultMsg:
+          '현재 연결이 원활하지 않습니다.\n보내신 메시지는 상담원에게 전달되지 않았으니 잠시 후 다시 채팅을 요청해주세요. (헉)'
+      }
+    }
+
+    const defaultMessages = {}
+    const defaultButtons = {}
+    // nav -> system code mapping
+    const navToCode = {
+      start: 'ST',
+      unavailable: 'S1',
+      absent: 'S2',
+      'no-response': 'S3',
+      waiting: 'S4',
+      end: 'ED',
+      'response-error': 'ER'
+    }
+
+    KAKAO_MESSAGE_CONFIG.statusMenuList.forEach(item => {
+      const code = navToCode[item.value]
+      defaultMessages[item.value] = code ? defaultSystemMessages[code].content : ''
+      defaultButtons[item.value] = []
+    })
+
+    // if kakaoAutoMessages exist from API, map them to messages/buttons
+    if (Array.isArray(kakaoAutoMessages) && kakaoAutoMessages.length > 0) {
+      const msgs = { ...defaultMessages }
+      const btns = { ...defaultButtons }
+
+      kakaoAutoMessages.forEach(item => {
+        const systemCode = item?.systemMessageType?.code || item?.systemMessageType || item?.code
+        const nav = codeToNav[systemCode]
+        if (nav) {
+          msgs[nav] = item.content || item.defaultMsg || msgs[nav] || ''
+          btns[nav] = item.buttons || []
+        }
+      })
+
+      // include metadata
+      const sysStatus = kakaoChannelInfo
+        ? { code: kakaoChannelInfo.channelStatus?.code || '', desc: kakaoChannelInfo.channelStatusType?.desc || '' }
+        : { code: '', desc: '' }
+
+      return {
+        name: kakaoChannelInfo?.dataJson?.plusFriendName || '',
+        systemMessageStatus: sysStatus,
+        messages: msgs,
+        buttons: btns
+      }
+    }
+
+    // no API data -> use defaults
+    return {
+      name: kakaoChannelInfo?.dataJson?.plusFriendName || '',
+      systemMessageStatus: { code: '', desc: '' },
+      messages: defaultMessages,
+      buttons: defaultButtons
+    }
+  }, [kakaoAutoMessages, kakaoChannelInfo])
 
   // 카카오톡 상담톡 자동 메시지 검증 함수 (에러가 있으면 에러 팝업 띄우고 false 반환, 통과하면 true 반환)
   const validateKakaoMessage = () => {
@@ -380,16 +673,27 @@ function AutoMessage() {
             </Box>
             <Grid size={12} border={1} borderColor='customColors.inputBorder' borderRadius='6px' sx={{ p: 6 }}>
               {CHAT_MESSAGE_CONFIG.inputs.map((input, index) => (
-                <MessageInput
-                  key={index}
-                  name={input.name}
-                  required={input.required}
-                  placeholder={input.placeholder}
-                  maxLength={input.maxLength}
-                  value={messageValues[index] || ''}
-                  onChange={e => handleMessageChange(index, e)}
-                  tooltipContent={input.tooltipContent}
-                />
+                <Box key={index} sx={{ position: 'relative', mb: 2 }}>
+                  <MessageInput
+                    name={input.name}
+                    required={input.required}
+                    placeholder={input.placeholder}
+                    maxLength={input.maxLength}
+                    value={messageValues[index] || ''}
+                    onChange={e => handleMessageChange(index, e)}
+                    tooltipContent={input.tooltipContent}
+                  />
+                  <Box sx={{ position: 'absolute', right: 0, bottom: 4, zIndex: 2 }}>
+                    <Button
+                      variant='contained'
+                      size='small'
+                      onClick={() => handleFieldSave(index)}
+                      disabled={savingIndex === index || !(messageValues[index] || '').trim()}
+                    >
+                      저장
+                    </Button>
+                  </Box>
+                </Box>
               ))}
             </Grid>
           </Grid>
@@ -432,6 +736,7 @@ function AutoMessage() {
               <Typography variant='h6'>{KAKAO_MESSAGE_CONFIG.title}</Typography>
               <Typography variant='body2'>{KAKAO_MESSAGE_CONFIG.description}</Typography>
             </Box>
+            {/* 카카오 채널 연동 정보는 발신 프로필 및 메시지명 필드로 표시합니다. */}
             <CustomTextField
               fullWidth
               labelText='발신 프로필'
@@ -515,7 +820,7 @@ function AutoMessage() {
   return (
     <Grid container direction='column' spacing={6}>
       <Grid size={12}>
-        <BaseCard>
+        <BaseCard fullWidth>
           <TabBox
             tabList={AUTO_MESSAGE_TAB_LIST}
             callbackEvent={handleTabChange}
@@ -528,20 +833,20 @@ function AutoMessage() {
           </Grid>
         </BaseCard>
       </Grid>
-      {activeTab === 'chat message' && (
-        <Grid sx={{ width: CONTENT_WIDTH }}>
+      {/* {activeTab === 'chat message' && (
+        <Grid>
           <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
             <Button variant='contained' color='primary' onClick={handleSave} disabled={isSaveDisabled}>
               저장
             </Button>
           </Box>
         </Grid>
-      )}
+      )} */}
       {activeTab === 'kakao message' && (
-        <Grid container direction='column' spacing={6} sx={{ width: CONTENT_WIDTH }}>
+        <Grid container direction='column' spacing={6} sx={{ width: FULL_WIDTH }}>
           {linkStatus !== KAKAO_COUNSEL_LINK_STATUS.NEEDS_LINK && (
             <>
-              <CounselStatusView ref={counselStatusViewRef} />
+              <CounselStatusView ref={counselStatusViewRef} initialData={initialCounselData} />
               <InfoBox
                 title={KAKAO_MESSAGE_CONFIG.infoBoxContent[0].title}
                 content={KAKAO_MESSAGE_CONFIG.infoBoxContent[0].content}

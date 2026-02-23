@@ -62,8 +62,8 @@ function CounselDistribution() {
   // 카테고리 선택 핸들러
   const handleCategorySelect = category => {
     setSelectedCategory(category)
-    if (category.data.uuid === 'start-message') {
-      setStartMessage(category.startMessage || '')
+    if (category?.data?.uuid === 'start-message') {
+      setStartMessage(category?.data?.startMessage || '')
     }
   }
 

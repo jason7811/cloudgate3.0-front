@@ -6,11 +6,11 @@ import Checkbox from '@mui/material/Checkbox'
 import Chip from '@mui/material/Chip'
 import CustomTextField from '@/@core/components/mui/TextField'
 import CustomAutocomplete from '@/@core/components/mui/Autocomplete'
-import workplaceApi from '@/api/workplaceApi'
+import searchFilterApi from '@/api/searchFilterApi'
 
 /**
  * TagSearch - 태그 검색 Multi Autocomplete
- * API: workplaceApi.ticketDashboard().getTags (GET /gateway/v3/tickets/brands/{brandId}/tags?keyword=...)
+ * API: searchFilterApi.search().getTags (GET /gateway/v3/tickets/brands/{brandId}/tags?keyword=...)
  * value: 콤마 구분 id 문자열(예: '1,2,3') 또는 [{ id, text }, ...], onChange: (idsString) => void (콤마 구분 id 문자열)
  */
 const parseValueToSelected = (value, options) => {
@@ -65,7 +65,7 @@ const TagSearch = ({
       }
       setLoading(true)
       try {
-        const res = await workplaceApi.ticketDashboard().getTags({
+        const res = await searchFilterApi.search().getTags({
           brandId: brandIds,
           sendData: { keyword: keyword.trim() }
         })

@@ -113,7 +113,7 @@ function AutoMessage() {
   // !TODO: 실제 서버에서 내려주는 카카오톡 상담톡 연동 상태값 받아온 뒤, 승인 상태에 따른 버튼 표시 처리 필요
   // ============================================
   const channelData = getChannelData(brandId)
-  const kakaoCounselChannel = channelData.find(channel => channel.channelType === 'kakao_counsel')
+  const kakaoCounselChannel = channelData.find(channel => channel.channelType === 'kakao_talk')
 
   // 연동 상태값 받아와서 저장
   const isKakaoCounselLinked = kakaoCounselChannel?.isLinked || false // true, false

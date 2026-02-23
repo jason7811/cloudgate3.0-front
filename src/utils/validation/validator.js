@@ -130,12 +130,12 @@ export const VALIDATION_SCHEMAS = {
     businessRegistrationNumber: COMMON_FIELDS.businessRegistrationNumber
   }),
 
-  // 카카오 상담톡 연동 폼
+  // 카카오톡 상담톡 연동 폼
   kakaoCounsel: yup.object().shape({
     kakaoCounselChannelId: COMMON_FIELDS.searchId
   }),
 
-  // 카카오 알림톡 연동 폼
+  // 카카오톡 알림톡 연동 폼
   kakaoAlarm: yup.object().shape({
     kakaoAlarmChannelId: COMMON_FIELDS.searchId,
     kakaoAlarmChannelPhoneNumber: COMMON_FIELDS.phone

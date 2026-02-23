@@ -48,11 +48,13 @@ export default function AuthProvider({ children }) {
 
           if (!hasUserInfo) {
             let accountData = null
+            let agentIdFromToken = null
             try {
               const decoded = jwtDecode(token)
               const details =
                 typeof decoded?.details === 'string' ? JSON.parse(decoded.details || '{}') : decoded?.details || {}
               const accountId = details.accountId
+              agentIdFromToken = details.agentId != null ? details.agentId : undefined
 
               if (accountId) {
                 const res = await baseApi.authRequest.get(`/api/v1/accounts/${accountId}`)
@@ -62,7 +64,14 @@ export default function AuthProvider({ children }) {
             } catch (e) {
               console.warn('AuthProvider: getAccount 실패 ->', e?.message ?? e)
             }
-            if (accountData) dispatch(userInfo(accountData))
+            if (accountData) {
+              dispatch(
+                userInfo({
+                  ...accountData,
+                  agentId: agentIdFromToken ?? accountData.agentId ?? null
+                })
+              )
+            }
           }
         } catch (e) {
           console.error('AuthProvider initialization error:', e)

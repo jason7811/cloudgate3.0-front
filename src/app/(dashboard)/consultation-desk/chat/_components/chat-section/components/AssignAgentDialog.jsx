@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
@@ -13,6 +14,7 @@ import CustomTextField from '@/@core/components/mui/TextField'
 import NoContentCard from '@/components/cards/NoContentCard/NoContentCard'
 import AgentListRow from './AgentListRow'
 import { normalizeAgent } from '../../shared'
+import api from '@/api/deskApi'
 
 const MEMO_MAX_LENGTH = 1000
 
@@ -21,17 +23,43 @@ const defaultValues = {
   memo: ''
 }
 
-const AssignAgentDialog = ({ open, onClose, agentList = [], loading = false }) => {
+const AssignAgentDialog = ({
+  open,
+  onClose,
+  agentList = [],
+  loading = false,
+  chatRoomId,
+  currentAgentId,
+  onSuccess
+}) => {
+  const [submitLoading, setSubmitLoading] = useState(false)
   const { control, handleSubmit, reset } = useForm({
     defaultValues
   })
   const list = Array.isArray(agentList) ? agentList.map(normalizeAgent) : []
 
-  const onSubmit = data => {
-    // TODO: 상담사 배정 API 연동
-    console.log(data)
-    reset(defaultValues)
-    onClose()
+  const onSubmit = async data => {
+    if (chatRoomId == null || currentAgentId == null) return
+    const nextAgentId = data.agentId != null ? Number(data.agentId) : null
+    if (!nextAgentId) return
+    setSubmitLoading(true)
+    try {
+      await api.chatRoomTab().postAssignAgent({
+        sendData: {
+          agentId: Number(currentAgentId),
+          chatRoomId: Number(chatRoomId),
+          nextAgentId,
+          takeOverMemo: String(data.memo ?? '').trim()
+        }
+      })
+      reset(defaultValues)
+      onClose()
+      // 룸 상세 재조회는 소켓(CHAT_ROOM_STATUS_UPDATE) 수신 시 onCurrentRoomStatusUpdate로만 수행 (중복 요청 방지)
+    } catch (err) {
+      console.error('담당자 배정 실패:', err)
+    } finally {
+      setSubmitLoading(false)
+    }
   }
 
   const handleClose = () => {
@@ -158,11 +186,18 @@ const AssignAgentDialog = ({ open, onClose, agentList = [], loading = false }) =
             </Box>
           </Grid>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4, mt: 6 }}>
-            <Button type='button' variant='tonal' color='secondary' onClick={handleClose} sx={{ width: '100%' }}>
+            <Button
+              type='button'
+              variant='tonal'
+              color='secondary'
+              onClick={handleClose}
+              sx={{ width: '100%' }}
+              disabled={submitLoading}
+            >
               취소
             </Button>
-            <Button type='submit' variant='contained' color='primary' sx={{ width: '100%' }}>
-              배정하기
+            <Button type='submit' variant='contained' color='primary' sx={{ width: '100%' }} disabled={submitLoading}>
+              {submitLoading ? '배정 중…' : '배정하기'}
             </Button>
           </Box>
         </DialogContent>

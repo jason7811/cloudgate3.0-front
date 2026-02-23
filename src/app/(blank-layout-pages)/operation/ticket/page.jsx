@@ -5,7 +5,7 @@ import { Suspense, useEffect, useState } from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import CustomTextField from '@core/components/mui/TextField'
-import { getSttinfoselect } from '@/api/himart/offlineApi'
+import { getSttinfoselect, getSalesProductInfo } from '@/api/himart/offlineApi'
 import Chip from '@mui/material/Chip'
 
 /**
@@ -66,18 +66,22 @@ const BaseInfoItemGroup = ({ label, value, contentColor = 'text.secondary' }) =>
 
 const VIEW = {
   VOICE_TEXT: 'voice-text', // 음성 텍스트 변환 내역
-  PURCHASE: 'purchase' // 구매 내역 상세 조회
+  PURCHASE: 'purchase', // 구매 내역 상세 조회
+  SALES_TALK: 'salesTalk' // 세일즈톡 (AI 키워드/내용)
 }
 
 function TicketContent() {
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
   const callId = searchParams.get('callId')
+  const prdId = searchParams.get('prdId')
   const hideCancel = searchParams.get('hideCancel') === 'true'
   const view = searchParams.get('view') || VIEW.VOICE_TEXT
 
   const [voiceTextContent, setVoiceTextContent] = useState('')
   const [voiceTextLoading, setVoiceTextLoading] = useState(false)
+  const [salesTalkLoading, setSalesTalkLoading] = useState(false)
+  const [salesTalkData, setSalesTalkData] = useState(null)
 
   useEffect(() => {
     if (view !== VIEW.VOICE_TEXT || !callId) return
@@ -99,6 +103,83 @@ function TicketContent() {
       cancelled = true
     }
   }, [callId, view])
+
+  useEffect(() => {
+    if (view !== VIEW.SALES_TALK || !prdId) return
+    let cancelled = false
+    setSalesTalkLoading(true)
+    setSalesTalkData(null)
+    getSalesProductInfo(String(prdId))
+      .then(res => {
+        if (cancelled) return
+        const data = res?.data
+        setSalesTalkData(Array.isArray(data) && data.length > 0 ? data[0] : null)
+      })
+      .catch(() => {
+        if (!cancelled) setSalesTalkData(null)
+      })
+      .finally(() => {
+        if (!cancelled) setSalesTalkLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [view, prdId])
+
+  // type: salesTalk — prdId만 있으면 됨 (brandId/callId 불필요)
+  if (view === VIEW.SALES_TALK) {
+    if (!prdId) {
+      return (
+        <Box sx={{ p: 4 }}>
+          <Typography color='text.secondary'>상품 ID(prdId)가 필요합니다.</Typography>
+        </Box>
+      )
+    }
+    if (salesTalkLoading) {
+      return (
+        <Box sx={{ p: 4 }}>
+          <Typography color='text.secondary'>로딩 중...</Typography>
+        </Box>
+      )
+    }
+    const item = salesTalkData
+    return (
+      <Box sx={{ p: 4 }}>
+        <Box sx={{ pb: 3 }}>
+          <Typography variant='body1Medium' color='text.primary'>
+            Sales Talk
+          </Typography>
+        </Box>
+        {item ? (
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <Box>
+              <Typography variant='subtitle2' color='text.secondary' sx={{ mb: 1 }}>
+                AI 키워드
+              </Typography>
+              <Typography variant='body2' color='text.primary'>
+                {item.AI_KEY_WORD ?? '-'}
+              </Typography>
+            </Box>
+            <Box>
+              <Typography variant='subtitle2' color='text.secondary' sx={{ mb: 1 }}>
+                AI 내용
+              </Typography>
+              <Typography
+                variant='body2'
+                color='text.primary'
+                component='pre'
+                sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
+              >
+                {item.AI_CNTT ?? '-'}
+              </Typography>
+            </Box>
+          </Box>
+        ) : (
+          <Typography color='text.secondary'>데이터가 없습니다.</Typography>
+        )}
+      </Box>
+    )
+  }
 
   if (!brandId || !callId) {
     return (

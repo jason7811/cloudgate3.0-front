@@ -35,6 +35,7 @@ function CounselNotice() {
   const [hasSearched, setHasSearched] = useState(false) // 검색 실행 여부
   const [page, setPage] = useState(1)
   const [rowsPerPage, setRowsPerPage] = useState(getStoredRowsPerPage)
+  const [totalCount, setTotalCount] = useState(0)
   // 검색 필터 리스트 정의
   const searchList = useMemo(
     () => [
@@ -67,10 +68,12 @@ function CounselNotice() {
       .then(res => {
         console.log('CounselNotice: 설문조사 목록 검색 res ->', res)
         const payload = res?.data?.data ?? res?.data ?? res
+        const total = res?.data?.total ?? res?.data?.totalCount ?? (Array.isArray(payload) ? payload.length : 0)
 
         if (payload) {
-          setTableData(payload)
-          setFilteredData(payload)
+          setTableData(Array.isArray(payload) ? payload : [])
+          setFilteredData(Array.isArray(payload) ? payload : [])
+          setTotalCount(typeof total === 'number' ? total : (Array.isArray(payload) ? payload.length : 0))
           setHasSearched(false)
         }
       })
@@ -139,16 +142,11 @@ function CounselNotice() {
     setDeleteSuccessAlertOpen(false)
   }
 
-  const handleChangePage = (event, newPage) => {
-    // console.log('페이지 변경:', newPage)
+  // CustomTable가 페이지/행수 변경 시 알려주면 부모는 그 값으로 API만 호출 (테이블은 CustomTable이 제어)
+  const handlePageStateChange = useCallback((newPage, newRowsPerPage) => {
     setPage(newPage)
-  }
-
-  const handleChangeRowsPerPage = event => {
-    // console.log('페이지네이션 행 수:', event.target.value)
-    setRowsPerPage(parseInt(event.target.value, 10))
-    setPage(1)
-  }
+    setRowsPerPage(newRowsPerPage)
+  }, [])
 
   // 검색 실행 핸들러
   const handleSearch = useCallback(
@@ -274,11 +272,9 @@ function CounselNotice() {
             buttonList={[{ id: 'deleteRow' }, { id: 'addRow' }]}
             onRowClick={handleRowClick}
             onButtonEvent={handleButtonEvent}
-            isActionActive={isDialogOpen} // 모달 열림 여부 체크 (해당 상태에 따라서 테이블 셀 배경 색상 적용/해제)
-            page={page}
-            rowsPerPage={rowsPerPage}
-            onPageChange={handleChangePage}
-            onRowsPerPageChange={handleChangeRowsPerPage}
+            isActionActive={isDialogOpen}
+            totalCount={totalCount}
+            onPageStateChange={handlePageStateChange}
             emptyMessage={
               hasSearched && filteredData.length === 0
                 ? '검색 결과가 없습니다.\n다른 키워드로 검색해보세요.'

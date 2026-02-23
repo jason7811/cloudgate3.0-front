@@ -2,7 +2,7 @@
  * 채널 연동 목록 Mock 데이터 (브랜드별)
  *
  * 채널별 상태 체계:
- * 1. 웹챗/챗봇: 기본 연동됨, isEnabled로 사용/사용안함 관리 (default: false)
+ * 1. 웹챗/챗봇: 기본 연동됨, isWebchatEnable로 사용/사용안함 관리 (default: false)
  * 2. 메시지: isLinked로 연동 전/연동 완료 관리, status로 연동 요청 중(pending)/반려(rejected) 관리
  * 3. 카카오톡 상담톡: isLinked로 연동 전/연동 완료 관리
  * 4. 카카오톡 알림톡: status로 연동 전/연동 요청 중(pending)/반려(rejected)/연동 완료 관리
@@ -20,16 +20,16 @@ const channelDataByBrand = {
   6737: [
     {
       id: 1,
-      channelType: 'webchat', // 웹챗/챗봇
+      channelType: 'web_chat', // 웹챗/챗봇
       icon: '/images/icon/webchat_icon.svg',
       title: '웹챗/챗봇',
       isLinked: true, // 기본적으로 연동되어 있음
-      isEnabled: false, // default: 사용 안 함
+      isWebchatEnable: false, // default: 사용 안 함
       linkedDate: '2024-01-25'
     },
     {
       id: 2,
-      channelType: 'message',
+      channelType: 'sms',
       icon: '/images/icon/message_icon.svg',
       title: '문자 메시지',
       isLinked: false,
@@ -53,7 +53,7 @@ const channelDataByBrand = {
     },
     {
       id: 4,
-      channelType: 'kakao_alarm',
+      channelType: 'kakao_instant_message',
       icon: '/images/icon/kakao_alarm_icon.svg',
       title: '카카오 알림톡',
       isLinked: true,
@@ -64,7 +64,7 @@ const channelDataByBrand = {
     },
     {
       id: 5,
-      channelType: 'kakao_counsel',
+      channelType: 'kakao_talk',
       icon: '/images/icon/kakao_counsel_icon.svg',
       title: '카카오 상담톡',
       isLinked: true,
@@ -74,7 +74,7 @@ const channelDataByBrand = {
   6736: [
     {
       id: 1,
-      channelType: 'kakao_counsel',
+      channelType: 'kakao_talk',
       icon: '/images/icon/kakao_counsel_icon.svg',
       title: '카카오 상담톡',
       isLinked: false,
@@ -103,23 +103,23 @@ const channelDataByBrand = {
     },
     {
       id: 3,
-      channelType: 'webchat',
+      channelType: 'web_chat',
       icon: '/images/icon/webchat_icon.svg',
       title: '웹챗/챗봇',
       isLinked: true,
-      isEnabled: true, // 서울 지점은 사용 중
+      isWebchatEnable: true, // 서울 지점은 사용 중
       linkedDate: '2024-01-25'
     },
     {
       id: 4,
-      channelType: 'message',
+      channelType: 'sms',
       icon: '/images/icon/message_icon.svg',
       title: '메시지',
       isLinked: false
     },
     {
       id: 5,
-      channelType: 'kakao_alarm',
+      channelType: 'kakao_instant_message',
       icon: '/images/icon/kakao_alarm_icon.svg',
       title: '카카오 알림톡',
       isLinked: false

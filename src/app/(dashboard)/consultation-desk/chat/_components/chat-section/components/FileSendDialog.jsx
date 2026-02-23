@@ -374,7 +374,7 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId, channelNa
     if (tabValue === 'template' && selectedTemplate && chatRoomId != null && agentId != null) {
       setSending(true)
       try {
-        await api.chatRoomTab().postSendImageChatMessage({
+        const res = await api.chatRoomTab().postSendImageChatMessage({
           sendData: {
             agentId: Number(agentId),
             chatRoomId: Number(chatRoomId),
@@ -383,8 +383,15 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId, channelNa
             url: selectedTemplate.image
           }
         })
-        resetDialogState()
-        onClose()
+        const code = res?.data?.code
+        if (code != null && code < 0) {
+          showAlert({
+            message: res?.data?.message ?? '이미지 전송에 실패했습니다.'
+          })
+        } else {
+          resetDialogState()
+          onClose()
+        }
       } catch (err) {
         console.error(err)
       } finally {
@@ -408,9 +415,17 @@ export const FileSendDialog = ({ isOpen, onClose, brandId, chatRoomId, channelNa
         formData.append('agentId', String(agentId))
         formData.append('chatRoomId', String(chatRoomId))
         formData.append('loginId', String(loginId))
-        await api.chatRoomTab().postSendMultiFile({ sendData: formData })
-        resetDialogState()
-        onClose()
+        const res = await api.chatRoomTab().postSendMultiFile({ sendData: formData })
+        const code = res?.data?.code
+        if (code != null && code < 0) {
+          showAlert({
+            title: '전송 실패',
+            message: res?.data?.message ?? '파일 전송에 실패했습니다.'
+          })
+        } else {
+          resetDialogState()
+          onClose()
+        }
       } catch (err) {
         console.error(err)
         showAlert({

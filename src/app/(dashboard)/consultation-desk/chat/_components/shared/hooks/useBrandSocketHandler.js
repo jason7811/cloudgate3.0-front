@@ -2,7 +2,8 @@
 
 import { useCallback } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { setChatRoomClosed, addNewMessageFromSocket } from '@/store/chatSlice'
+import { setChatRoomClosed, addNewMessageFromSocket, addNewMessageRoom } from '@/store/chatSlice'
+import { updateChatRoomLastMessage } from '@/store/leftMenuSlice'
 import { getRoomId } from '../utils/listUtils'
 
 /**
@@ -16,7 +17,9 @@ export function useBrandSocketHandler({
   setWaitingChats,
   setAllTabRefreshTrigger,
   allTabRefreshTimeoutRef,
-  selectedChatRoomId
+  selectedChatRoomId,
+  /** 현재 표시 중인 방의 상태가 소켓으로 바뀌었을 때(예: 보류→상담중) Navbar 등 roomDetail 반영용 갱신 트리거 */
+  onCurrentRoomStatusUpdate
 }) {
   const dispatch = useDispatch()
   const agentId = useSelector(state => state.userInfo?.info?.agentId)
@@ -104,14 +107,21 @@ export function useBrandSocketHandler({
       if (changeType === 'NEW_CHAT_MESSAGE') {
         if (!data?.lastMessageInfo || data.lastMessageInfo.messageType === 'BROWSER_EXIT') return
         const msg = data.lastMessageInfo
+        const roomId = data.chatRoomId
+        const lastMessageInfo = {
+          ...msg,
+          createDate: msg.createDate ?? data.createDate ?? new Date().toISOString()
+        }
         dispatch(
           addNewMessageFromSocket({
-            messageData: {
-              chatRoomId: data.chatRoomId,
-              lastMessageInfo: { ...msg, createDate: msg.createDate ?? data.createDate ?? new Date().toISOString() }
-            }
+            messageData: { chatRoomId: roomId, lastMessageInfo }
           })
         )
+        if (roomId != null && String(roomId) !== String(selectedChatRoomId)) {
+          dispatch(addNewMessageRoom(roomId))
+        }
+        // 좌측 카드 마지막 메시지(미리보기) 갱신
+        dispatch(updateChatRoomLastMessage({ chatRoomId: roomId, lastMessageInfo }))
         return
       }
 
@@ -144,6 +154,11 @@ export function useBrandSocketHandler({
         const newStatus = payload?.status ?? data?.status
         const isMyAgent = payload?.agentId == null || payload?.agentId === agentId
         const roomAgentId = room?.agent?.id ?? payload?.agentId
+
+        // 현재 표시 중인 방이면 roomDetail 갱신 트리거 (보류 자동 해제 등 → ChatNavbar 상태 반영)
+        if (roomId != null && String(roomId) === String(selectedChatRoomId) && typeof onCurrentRoomStatusUpdate === 'function') {
+          onCurrentRoomStatusUpdate()
+        }
 
         if (room && roomId != null) {
           // TAKE_OVER_ROOM: 보낸 사람(A) → TRANSFER, 그 외 → SUMMARY_WAITING (후처리로 보이도록)
@@ -200,21 +215,23 @@ export function useBrandSocketHandler({
       if (changeType === 'NEW_CHAT_MESSAGE_BULK') {
         const items = Array.isArray(data) ? data : (data?.data ?? [])
         items.forEach(item => {
-          const lastMessageInfo = item?.lastMessageInfo ?? item
+          const lastMessageInfoRaw = item?.lastMessageInfo ?? item
           const chatRoomId = item?.chatRoomId ?? data?.chatRoomId
-          if (lastMessageInfo?.id && chatRoomId && lastMessageInfo.messageType !== 'BROWSER_EXIT') {
+          if (lastMessageInfoRaw?.id && chatRoomId && lastMessageInfoRaw.messageType !== 'BROWSER_EXIT') {
+            const lastMessageInfo = {
+              ...lastMessageInfoRaw,
+              createDate:
+                lastMessageInfoRaw.createDate ?? item.createDate ?? data?.createDate ?? new Date().toISOString()
+            }
             dispatch(
               addNewMessageFromSocket({
-                messageData: {
-                  chatRoomId,
-                  lastMessageInfo: {
-                    ...lastMessageInfo,
-                    createDate:
-                      lastMessageInfo.createDate ?? item.createDate ?? data?.createDate ?? new Date().toISOString()
-                  }
-                }
+                messageData: { chatRoomId, lastMessageInfo }
               })
             )
+            if (String(chatRoomId) !== String(selectedChatRoomId)) {
+              dispatch(addNewMessageRoom(chatRoomId))
+            }
+            dispatch(updateChatRoomLastMessage({ chatRoomId, lastMessageInfo }))
           }
         })
         return
@@ -247,6 +264,12 @@ export function useBrandSocketHandler({
       }
       if (changeType === 'CHAT_ROOM_STATUS_UPDATE_BULK') {
         const list = Array.isArray(data) ? data : (data?.data ?? [])
+        const affectsCurrentRoom = list.some(
+          item => String(getRoomId(item?.chatRoom ?? item)) === String(selectedChatRoomId)
+        )
+        if (affectsCurrentRoom && typeof onCurrentRoomStatusUpdate === 'function') {
+          onCurrentRoomStatusUpdate()
+        }
         list.forEach(item => {
           const room = item?.chatRoom ?? item
           const roomId = getRoomId(room)
@@ -281,7 +304,8 @@ export function useBrandSocketHandler({
       leftMenuDelta,
       setWaitingChats,
       setAllTabRefreshTrigger,
-      scheduleAllTabRefresh
+      scheduleAllTabRefresh,
+      onCurrentRoomStatusUpdate
     ]
   )
 

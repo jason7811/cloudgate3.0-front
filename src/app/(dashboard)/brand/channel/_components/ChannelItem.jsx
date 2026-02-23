@@ -16,8 +16,9 @@ const ChannelItem = ({
   linkedDate,
   isLinked = false,
   status = 'none', // 'none' | 'pending' | 'rejected'
-  channelType, // 'webchat' | 'message' | 'kakao_counsel' | 'kakao_alarm' | 'naver_talk'
-  isEnabled, // 웹챗/챗봇용: 사용/사용 안 함
+  channelType, // 'web_chat' | 'sms' | 'kakao_talk' | 'kakao_instant_message' | 'naver_talk'
+  isWebchatEnable, // 웹챗/챗봇용: 사용/사용 안 함
+  rawData = null, // formatChannelList에서 넘어오는 dataJson 객체
 
   onLinkClick,
   onDetailClick,
@@ -28,14 +29,16 @@ const ChannelItem = ({
   // 상태 텍스트
   const getStatusText = () => {
     // 웹챗/챗봇: 사용 중 / 사용 안 함 상태 표시
-    if (channelType === 'webchat' && isLinked && isEnabled === false) {
-      return '(사용 안 함)'
-    } else if (channelType === 'webchat' && isLinked && isEnabled === true) {
-      return '(사용 중)'
+    if (channelType === 'web_chat' && isLinked && !isWebchatEnable) {
+      // console.log('web_chat && isLinked && isWebchatEnable === false 사용안함')
+      return '(사용안함)'
+    } else if (channelType === 'web_chat' && isLinked && isWebchatEnable) {
+      // console.log('web_chat && isLinked && isWebchatEnable === true 사용')
+      return '(사용)'
     }
 
     // 메시지, 카카오 알림톡: 연동 요청 중, 반려 상태 표시
-    if ((channelType === 'message' || channelType === 'kakao_alarm') && !isLinked) {
+    if ((channelType === 'sms' || channelType === 'kakao_instant_message') && !isLinked) {
       if (status === 'pending') return '(연동 요청 중)'
       if (status === 'rejected') return '(반려)'
     }
@@ -61,7 +64,7 @@ const ChannelItem = ({
   // 연동 완료 상태의 버튼들 렌더링
   const renderLinkedButtons = () => {
     // 카카오 상담톡: 자동 종료 설정 + 상세
-    if (channelType === 'kakao_counsel') {
+    if (channelType === 'kakao_talk' || channelType === 'naver_talk') {
       return (
         <>
           <Button variant='outlined' color='primary' size='small' onClick={onAutoCloseClick}>
@@ -69,6 +72,16 @@ const ChannelItem = ({
           </Button>
           <Button variant='tonal' color='primary' size='small' onClick={onDetailClick} sx={{ minWidth: 'unset' }}>
             상세
+          </Button>
+        </>
+      )
+    }
+
+    if (channelType === 'web_chat') {
+      return (
+        <>
+          <Button variant='outlined' color='primary' size='small' onClick={onDetailClick}>
+            자동 종료 설정
           </Button>
         </>
       )
@@ -110,11 +123,12 @@ const ChannelItem = ({
               </Typography>
             )}
           </Box>
-          {isLinked && linkedDate && (
+          {/* 연동 완료된 채널인 경우에만 연동일을 표시합니다. */}
+          {isLinked && linkedDate ? (
             <Typography variant='body2' color='text.secondary'>
               연동일: {linkedDate}
             </Typography>
-          )}
+          ) : null}
         </Box>
       </Box>
 

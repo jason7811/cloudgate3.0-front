@@ -51,10 +51,7 @@ const InputChatCard = ({ chatData, onClick }) => {
   )
 
   // Rating 기반 Alert 설정 (shared getRatingAlert)
-  const { hasAlert, alertColor } = useMemo(
-    () => getRatingAlert(data?.ratingAverage),
-    [data?.ratingAverage]
-  )
+  const { hasAlert, alertColor } = useMemo(() => getRatingAlert(data?.ratingAverage), [data?.ratingAverage])
 
   // 날짜/시간 포맷팅
   const { dateStr, timeStr } = useMemo(() => {

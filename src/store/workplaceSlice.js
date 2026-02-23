@@ -7,14 +7,6 @@ const initialState = {
     brandInfos: [],
     menus: {},
     workplace: {}
-  },
-  userDetails: {
-    workPlaceId: '',
-    loginId: '',
-    name: '',
-    email: '',
-    accountsType: '',
-    accountId: null
   }
 }
 
@@ -53,9 +45,6 @@ const workplaceSlice = createSlice({
     setAgentAuthority(state, action) {
       state.authority = action.payload
     },
-    setUserDetails(state, action) {
-      state.userDetails = action.payload
-    },
     setBrandInfoByIdAndKey(state, action) {
       const { key, brandId, value } = action.payload
       const idx = state.authority.brandInfos.findIndex(brand => brand.id === brandId)
@@ -71,6 +60,6 @@ const workplaceSlice = createSlice({
   }
 })
 
-export const { setAgentAuthority, setUserDetails, setBrandInfoByIdAndKey } = workplaceSlice.actions
+export const { setAgentAuthority, setBrandInfoByIdAndKey } = workplaceSlice.actions
 
 export default workplaceSlice.reducer

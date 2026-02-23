@@ -1,7 +1,31 @@
 'use client'
 
+/**
+ * CustomTextField - MUI TextField 기반 커스텀 텍스트 필드
+ *
+ * @ 지원 Props (커스텀)
+ * -----------------------------------------------------------------------
+ * @param {string} [labelText] - 라벨 문구. 지정 시 label 대신 사용하며, required·maxLength와 연동됨.
+ * @param {boolean} [required=false] - 필수 여부. labelText 사용 시 라벨 옆에 빨간 별표(*) 표시.
+ * @param {number} [maxLength] - 최대 글자 수. labelText 사용 시 라벨 옆에 "현재/최대" 표시(TextCountLabel). 지정 시 onChange에서 자동으로 입력값을 maxLength까지로 잘라 전달하며, inputProps.maxLength도 설정함.
+ * @param {React.ReactNode} [action] - 입력 오른쪽에 배치할 버튼 등. 있으면 인풋과 같은 줄에 배치되는 레이아웃으로 렌더링.
+ * @param {string} [labelFontSize] - 라벨 폰트 크기 (theme 등과 연동 시 사용).
+ * -----------------------------------------------------------------------
+ * @ MUI TextField 그대로 전달되는 Props (rest)
+ * - value, onChange, placeholder, disabled, fullWidth, error, helperText
+ * - size: 'small' | 'medium' | 'large' (기본 'small')
+ * - slotProps, inputRef, InputProps, inputProps, SelectProps (select 시), children (select 옵션)
+ * - label: labelText 미사용 시에만 적용
+ * - variant: 내부에서 'filled' 고정
+ * -----------------------------------------------------------------------
+ * @ 사용 예
+ * - 라벨 + 필수 + 글자 수: labelText='제목', required, maxLength={80}, value, onChange
+ * - 라벨 + 버튼: labelText='검색', action={<Button>검색</Button>}
+ * - MUI 기본: label='이름', placeholder='입력하세요'
+ */
+
 // React Imports
-import { forwardRef } from 'react'
+import { forwardRef, useCallback } from 'react'
 
 // MUI Imports
 import { styled, useTheme } from '@mui/material/styles'
@@ -269,6 +293,22 @@ const CustomTextField = forwardRef((props, ref) => {
 
   const theme = useTheme()
 
+  // maxLength가 있으면 onChange에서 입력값을 최대 길이로 제한
+  const handleChange = useCallback(
+    e => {
+      if (maxLength != null && e?.target?.value != null && typeof e.target.value === 'string') {
+        e.target.value = e.target.value.slice(0, maxLength)
+      }
+      rest.onChange?.(e)
+    },
+    [maxLength, rest.onChange]
+  )
+
+  const mergedInputProps =
+    maxLength != null ? { ...rest.inputProps, maxLength } : rest.inputProps
+
+  const restWithLimit = { ...rest, onChange: handleChange, inputProps: mergedInputProps }
+
   // labelText가 있으면 label에 required 표시와 TextCountLabel을 함께 표시 (SurveyRegister 방식)
   const customLabel =
     labelText !== undefined ? (
@@ -310,7 +350,7 @@ const CustomTextField = forwardRef((props, ref) => {
           <TextFieldStyled
             size={size}
             inputRef={ref}
-            {...rest}
+            {...restWithLimit}
             label={undefined}
             value={value}
             variant='filled'
@@ -350,7 +390,7 @@ const CustomTextField = forwardRef((props, ref) => {
     <TextFieldStyled
       size={size}
       inputRef={ref}
-      {...rest}
+      {...restWithLimit}
       label={customLabel}
       value={value}
       variant='filled'

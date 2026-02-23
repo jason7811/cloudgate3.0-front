@@ -166,6 +166,7 @@ const CategorySelect = ({
   // --- "신규 추가" 선택 시 처리 (같은 값 재선택 = 추가 폼, 다른 값 = 하위 초기화)
   const handleCategoryChange = useCallback(
     (type, value, newValue) => {
+      console.log('최하위 카테고리 handleCategoryChange', type, value, newValue)
       if (value === newValue) {
         setCategoryType(type)
         setValue(type, '', { shouldValidate: false })
@@ -237,6 +238,9 @@ const CategorySelect = ({
     if (!newCategoryInput.trim()) return
     // TODO: 실제 중복 체크 API
     console.log('중복 체크', newCategoryInput, categoryType)
+
+    // checkAIFaqDuplicate
+
     setIsDuplicateChecked(true)
   }, [newCategoryInput, categoryType])
 

@@ -144,7 +144,7 @@ export function useChatSectionController({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatRoomId])
 
-  // — Effect: pick 직후 상세 1회 재조회 (roomDetailRefreshTrigger) —
+  // — Effect: 상세 재조회 (배정 성공 / 보류 해제 / 낙관적 수락 후 등 roomDetailRefreshTrigger 시) —
   useEffect(() => {
     if (!chatRoomId || !roomDetailRefreshTrigger) return
     const controller = new AbortController()
@@ -154,7 +154,7 @@ export function useChatSectionController({
       .then(res => {
         if (controller.signal.aborted) return
         const detail = getDetailFromRes(res)
-        setRoomDetail(detail ? { ...detail, status: 'ACTIVE' } : detail)
+        setRoomDetail(detail)
         onOptimisticChatStartApplied?.()
       })
       .catch(() => {

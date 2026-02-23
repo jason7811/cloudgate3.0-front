@@ -21,7 +21,16 @@ import Dialog from '@mui/material/Dialog'
 const FOCUS_DELAY_MS = 100 // 포커스 이동 후 콜백 지연 (aria-hidden 경고 방지)
 
 const AlertTwc = props => {
-  const { title, message, isOpen, useCancel, setButton, callbackAlertEvent, confirmDisabled } = props
+  const {
+    title,
+    message,
+    isOpen,
+    useCancel,
+    setButton,
+    callbackAlertEvent,
+    confirmDisabled,
+    changePosition = false
+  } = props
 
   // aria-hidden 경고 방지 로직 추가
   // -> 포커스를 body로 옮긴 뒤 지연 후 콜백 실행
@@ -75,7 +84,7 @@ const AlertTwc = props => {
       {/* 다이얼로그 액션 버튼 */}
       <DialogActions>
         {/* 취소 버튼 (옵션) */}
-        {useCancel && (
+        {useCancel && !changePosition && (
           <Button name='cancel' variant='tonal' color='secondary' onClick={buttonClickHandler}>
             취소
           </Button>
@@ -90,6 +99,12 @@ const AlertTwc = props => {
         >
           {setButton?.name || '확인'}
         </Button>
+        {/* 취소 버튼 (옵션) && 위치 변경 (옵션) */}
+        {useCancel && changePosition && (
+          <Button name='cancel' variant='tonal' color='secondary' onClick={buttonClickHandler}>
+            취소
+          </Button>
+        )}
       </DialogActions>
     </Dialog>
   )

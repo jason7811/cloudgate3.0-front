@@ -48,12 +48,12 @@ function ChannelPageContent() {
 
         setEnableChannelList(enableFormatted) // 연동완료
         setDisableChannelList(disableFormatted) // 연동전
-        setEmailChannelList(adapted.emailChannelList)
+        // setEmailChannelList(adapted.emailChannelList)
       } catch (error) {
         // 운영 안정성: 실패 시 초기화
         setEnableChannelList([])
         setDisableChannelList([])
-        setEmailChannelList([])
+        // setEmailChannelList([])
       }
     }
 
@@ -99,11 +99,9 @@ function ChannelPageContent() {
     }
   }
 
-  // channel 객체를 받아 웹챗 관련 3개 설정을 병렬 조회하고 webChatConfig를 업데이트
   const fetchWebChatSettings = async channel => {
     if (!channel || !brandId) return
 
-    // 시작: loading true
     setWebChatConfig(prev => ({ ...prev, loading: true }))
 
     try {
@@ -123,7 +121,6 @@ function ChannelPageContent() {
         autoClose: autoCloseData
       })
     } catch (err) {
-      // 최후 보루: loading false 및 null 값들로 초기화
       setWebChatConfig({
         loading: false,
         settings: null,
@@ -132,8 +129,7 @@ function ChannelPageContent() {
     }
   }
 
-  // 채널 상세(공통) 조회: 연동 전(new) 상태면 API 호출하지 않고 채널 자체를 사용,
-  // 그 외(연동 요청중 / 반려 / 승인 등)는 API로 상세정보 조회
+  // 채널 상세(공통) 조회: 연동 전(new) 상태면 API 호출하지 않고 그 외(연동 요청중 / 반려 / 승인 등)는 API로 상세정보 조회
   // 카카오톡 상담톡/ 카카오톡 알림톡/ SMS/ 네이버톡톡 등에 사용
   const fetchLinkedChannelSettings = async channel => {
     if (!channel) return channel
@@ -210,7 +206,7 @@ function ChannelPageContent() {
     // 처리 가능한 채널 타입 목록
     if (
       channel.channelType === 'web_chat' ||
-      channel.channelType === 'sms' ||
+      // channel.channelType === 'sms' ||
       channel.channelType === 'kakao_talk' ||
       channel.channelType === 'kakao_instant_message' ||
       channel.channelType === 'naver_talk'
@@ -263,12 +259,12 @@ function ChannelPageContent() {
 
         setEnableChannelList(enableFormatted)
         setDisableChannelList(disableFormatted)
-        setEmailChannelList(adapted.emailChannelList)
+        // setEmailChannelList(adapted.emailChannelList)
       } catch (error) {
         // 실패 시 초기화
         setEnableChannelList([])
         setDisableChannelList([])
-        setEmailChannelList([])
+        // setEmailChannelList([])
       }
     } else if (payload.action === 'save' && payload.step === 0) {
       // 채널 연동 상태 저장
@@ -284,18 +280,14 @@ function ChannelPageContent() {
 
         const apiList = res?.data || []
         const adapted = adaptChannelList(apiList)
-
         const enableFormatted = formatChannelList(adapted.enableList)
-
-        // console.log('adapted enable', adapted.enableList)
-        // console.log('formatted enable', enableFormatted)
 
         setEnableChannelList(enableFormatted)
       } catch (error) {
         // 운영 안정성: 실패 시 초기화
         setEnableChannelList([])
         setDisableChannelList([])
-        setEmailChannelList([])
+        // setEmailChannelList([])
       }
     } else if (payload.action === 'save' && payload.step === 2) {
       // 상담자동종료 설정 저장 후 처리 (추가 동작 필요 시 여기에 작성)

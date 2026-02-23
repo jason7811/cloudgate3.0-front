@@ -16,8 +16,8 @@ const CHANNEL_URL_MAP = {
   // SCENARIO: '/channel/scenario',
   KAKAO_TALK: '/channel/kakao-counsel',
   KAKAO_INSTANT_MESSAGE: '/channel/kakao-alarm',
-  NAVER_TALK: '/channel/naver-talk',
-  SMS: '/channel/message'
+  NAVER_TALK: '/channel/naver-talk'
+  // SMS: '/channel/message',
   // MAIL: '/channel/mail',
   // CALL: '/channel/call'
 }
@@ -57,8 +57,7 @@ export const formatChannelList = apiList => {
 
       title: item.channelName?.desc || '',
 
-      // isLinked는 승인(APPROVAL) 상태일 때만 true로 처리합니다.
-      // (WAITING_APPROVAL / REJECT 등은 연동 전으로 보여야 하므로 false)
+      // isLinked는 승인(APPROVAL) 상태일 때만 true로 처리
       isLinked: STATUS_MAP[channelApproval] === 'linked',
 
       isWebchatEnable: STATUS_MAP[channelApproval] === 'linked' && dataJson?.use ? true : false, // 웹챗/챗봇 전용: 사용/사용 안함

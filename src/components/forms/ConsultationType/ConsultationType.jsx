@@ -43,6 +43,7 @@ const mapTaskTypeData = (item, parentId) => ({
  * @param {string} [label] - 라벨 텍스트
  * @param {object} [cascadeOptions] - 캐스케이드 fallback 옵션
  * @param {'cascade'|'search'} [defaultMode] - 초기 모드
+ * @param {boolean} [showModeToggle=true] - 캐스케이드/검색 전환 토글 버튼 표시 여부. false면 캐스케이드만 사용
  * @param {boolean} [disabled] - 비활성화 여부
  *
  * [캐스케이드] getTaskTypes API로 3단 선택. 마지막 선택값(taskTypeId) 전달
@@ -57,10 +58,11 @@ const ConsultationType = ({
   label = '상담 유형',
   cascadeOptions,
   defaultMode = 'cascade',
+  showModeToggle = true,
   disabled = false
 }) => {
   const theme = useTheme()
-  const [mode, setMode] = useState(defaultMode)
+  const [mode, setMode] = useState(showModeToggle ? defaultMode : 'cascade')
   const [searchInputValue, setSearchInputValue] = useState('')
   const [cascadeValue, setCascadeValue] = useState(() => parseCascadeValue(defaultValueCascade))
 
@@ -365,16 +367,18 @@ const ConsultationType = ({
             />
           </Box>
         )}
-        <Button
-          color='secondary'
-          variant='outlined'
-          size='small'
-          onClick={toggleMode}
-          sx={{ minWidth: '40px', width: '38px', height: '38px', p: 0, borderRadius: '6px', flexShrink: 0 }}
-          disabled={disabled}
-        >
-          <i className='tabler-arrows-left-right' style={{ fontSize: '16px', color: 'var(--mui-palette-secondary-main)' }} />
-        </Button>
+        {showModeToggle && (
+          <Button
+            color='secondary'
+            variant='outlined'
+            size='small'
+            onClick={toggleMode}
+            sx={{ minWidth: '40px', width: '38px', height: '38px', p: 0, borderRadius: '6px', flexShrink: 0 }}
+            disabled={disabled}
+          >
+            <i className='tabler-arrows-left-right' style={{ fontSize: '16px', color: 'var(--mui-palette-secondary-main)' }} />
+          </Button>
+        )}
       </Box>
     </Box>
   )

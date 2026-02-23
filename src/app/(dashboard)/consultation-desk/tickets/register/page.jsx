@@ -3,12 +3,17 @@
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useSelector } from 'react-redux'
 
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Grid from '@mui/material/Grid2'
 import { BaseCard, BaseCardContent } from '@/@brand/components'
 import CustomAutocomplete from '@/@core/components/mui/Autocomplete'
 import CustomTextField from '@/@core/components/mui/TextField'
+import { TiptapEditorField } from '@/components/inputs/TextEditor'
 import { AgentSearch } from '@/components/forms/AgentSearch'
+import { ConsultationType } from '@/components/forms/ConsultationType'
+import { SelectTwc } from '@/components/forms/SelectTwc'
+import { TagInput } from '@/components/inputs/TagInput'
 import ticketApi from '@/api/ticketApi'
 
 /**
@@ -18,6 +23,45 @@ import ticketApi from '@/api/ticketApi'
  */
 const PHONE_OPTIONS_DISPLAY_LIMIT = 500
 
+/** 문의채널 SelectTwc용 listData: 메모, 톡, 챗봇, 메시지 */
+const CHANNEL_LIST_DATA = {
+  id: 'channel',
+  label: '문의채널',
+  placeholder: '문의채널을 선택하세요.',
+  data: [
+    { id: 'MEMO', name: '메모' },
+    { id: 'TALK', name: '톡' },
+    { id: 'CHAT_BOT', name: '챗봇' },
+    { id: 'MESSAGE', name: '메시지' }
+  ]
+}
+
+/** 티켓 상태 SelectTwc용 listData: 활성, 보류, 비활성, 해결 */
+const TICKET_STATUS_LIST_DATA = {
+  id: 'status',
+  label: '티켓 상태',
+  placeholder: '티켓 상태를 선택하세요.',
+  data: [
+    { id: '활성', name: '활성' },
+    { id: '보류', name: '보류' },
+    { id: '비활성', name: '비활성' },
+    { id: '해결', name: '해결' }
+  ]
+}
+
+/** 우선순위 SelectTwc용 listData: 낮음, 보통, 높음, 긴급 */
+const PRIORITY_LIST_DATA = {
+  id: 'priority',
+  label: '우선순위',
+  placeholder: '우선순위를 선택하세요.',
+  data: [
+    { id: '낮음', name: '낮음' },
+    { id: '보통', name: '보통' },
+    { id: '높음', name: '높음' },
+    { id: '긴급', name: '긴급' }
+  ]
+}
+
 /**
  * 티켓 등록 페이지 (addRow 버튼 이동 대상)
  */
@@ -26,11 +70,55 @@ export default function TicketRegisterPage() {
   const brandOptions = useMemo(() => brandInfos.map(b => ({ id: b.id, name: b.name })), [brandInfos])
 
   const [brandValue, setBrandValue] = useState(null)
+  const [channelValue, setChannelValue] = useState('')
+  const [statusValue, setStatusValue] = useState('활성')
+  const [priorityValue, setPriorityValue] = useState('보통')
   const [titleValue, setTitleValue] = useState('')
+  const [memoValue, setMemoValue] = useState('')
   const [phoneValue, setPhoneValue] = useState(null)
   const [phoneOptions, setPhoneOptions] = useState([])
   const [phoneInputValue, setPhoneInputValue] = useState('')
   const [agentIds, setAgentIds] = useState('')
+  const [consultationTypeValue, setConsultationTypeValue] = useState('')
+  const [tags, setTags] = useState([])
+  const [channelEvents, setChannelEvents] = useState([])
+  const [ticketEventValue, setTicketEventValue] = useState('')
+  const [contentValue, setContentValue] = useState('')
+
+  // 문의채널 선택 시 해당 채널 티켓 이벤트 목록 API 호출 (channelName = CHANNEL_LIST_DATA.id)
+  useEffect(() => {
+    if (!channelValue) {
+      setChannelEvents([])
+      setTicketEventValue('')
+      return
+    }
+    setTicketEventValue('')
+    ticketApi
+      .getTicketEvents({ channelName: channelValue })
+      .then(res => {
+        const body = res?.data ?? {}
+        const list = Array.isArray(body?.data) ? body.data : []
+        setChannelEvents(list)
+      })
+      .catch(err => {
+        console.error('티켓 이벤트 목록 조회 실패', err)
+        setChannelEvents([])
+      })
+  }, [channelValue])
+
+  // 티켓사건 셀렉트용 listData: API 파라미터(channelValue)와 channelName이 일치하는 항목만, id=type, name=description
+  const ticketEventListData = useMemo(
+    () => ({
+      id: 'ticketEvent',
+      label: '티켓사건',
+      placeholder: '티켓사건을 선택하세요.',
+      data:
+        channelEvents
+          ?.filter(item => item?.channelName === channelValue)
+          ?.map(item => ({ id: item.type, name: item.description })) ?? []
+    }),
+    [channelEvents, channelValue]
+  )
 
   // 지점 선택 시 해당 브랜드 고객 목록 API 호출 (최대 1000건만 요청해 화면 멈춤 방지)
   useEffect(() => {
@@ -72,7 +160,7 @@ export default function TicketRegisterPage() {
       <Grid size={12}>
         <BaseCard>
           <BaseCardContent>
-            <Grid container direction='column' rowSpacing={4}>
+            <Grid container rowSpacing={4} columnSpacing={4}>
               {/* 지점명 (필수) */}
               <Grid size={12}>
                 <CustomAutocomplete
@@ -155,6 +243,91 @@ export default function TicketRegisterPage() {
                   maxLength={80}
                   value={titleValue}
                   onChange={e => setTitleValue(e.target.value ?? '')}
+                />
+              </Grid>
+
+              {/* 티켓 상태 (기본값: 활성) */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <SelectTwc
+                  listData={TICKET_STATUS_LIST_DATA}
+                  value={statusValue}
+                  isDisabled={!brandValue?.id}
+                  callbackData={payload => setStatusValue(payload?.status ?? '활성')}
+                />
+              </Grid>
+
+              {/* 우선순위 (기본값: 보통) */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <SelectTwc
+                  listData={PRIORITY_LIST_DATA}
+                  value={priorityValue}
+                  isDisabled={!brandValue?.id}
+                  callbackData={payload => setPriorityValue(payload?.priority ?? '보통')}
+                />
+              </Grid>
+
+              {/* 상담유형 */}
+              <Grid size={12}>
+                <ConsultationType
+                  value={consultationTypeValue}
+                  onChange={setConsultationTypeValue}
+                  brandIds={brandValue?.id}
+                  label='상담유형'
+                  defaultMode='cascade'
+                  showModeToggle={false}
+                  disabled={!brandValue?.id}
+                />
+              </Grid>
+
+              {/* 태그 */}
+              <Grid size={12}>
+                <TagInput value={tags} onChange={setTags} />
+              </Grid>
+
+              {/* 메모 */}
+              <Grid size={12}>
+                <CustomTextField
+                  size='small'
+                  fullWidth
+                  labelText='메모'
+                  placeholder='메모 내용이 들어갑니다.'
+                  disabled={!brandValue?.id}
+                  maxLength={5000}
+                  multiline
+                  rows={4}
+                  value={memoValue}
+                  onChange={e => setMemoValue(e.target.value ?? '')}
+                />
+              </Grid>
+
+              {/* 문의채널 (필수) */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <SelectTwc
+                  listData={CHANNEL_LIST_DATA}
+                  value={channelValue}
+                  required
+                  isDisabled={!brandValue?.id}
+                  callbackData={payload => setChannelValue(payload?.channel ?? '')}
+                />
+              </Grid>
+
+              {/* 티켓사건 (필수, 문의채널 선택 시 해당 채널 이벤트 목록) */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                <SelectTwc
+                  listData={ticketEventListData}
+                  value={ticketEventValue}
+                  required
+                  isDisabled={!brandValue?.id || !channelValue}
+                  callbackData={payload => setTicketEventValue(payload?.ticketEvent ?? '')}
+                />
+              </Grid>
+
+              {/* 티켓 사건 */}
+              <Grid size={12}>
+                <TiptapEditorField
+                  label='티켓 사건'
+                  value={contentValue}
+                  onChange={html => setContentValue(html ?? '')}
                 />
               </Grid>
             </Grid>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState } from 'react'
 import Grid from '@mui/material/Grid2'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
@@ -9,10 +9,10 @@ import Switch from '@mui/material/Switch'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import RadioGroup from '@mui/material/RadioGroup'
 import Radio from '@mui/material/Radio'
-import { Chip } from '@mui/material'
 import { BaseCard, BaseCardContent } from '@/@brand/components'
 import CustomTextField from '@/@core/components/mui/TextField'
 import FileUploadBox from '@/components/inputs/FileUploader/FileUploadBox'
+import { TagInput } from '@/components/inputs/TagInput'
 import { CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
 import TitleHeader from '@/components/navigation/TitleHeader/TitleHeader'
 import { DROPZONE_CONFIG_TEMPLATE_IMAGE } from '@/utils/dropzone/dropzoneConfigs'
@@ -21,18 +21,13 @@ import { useAlert } from '@/components/dialog/AlertTwc'
 import TemplatePreviewDialog from '../shared/TemplatePreviewDialog'
 
 function TemplateRegisterPage() {
-  const tagInputRef = useRef(null) // 태그 input ref 추가
-  const measureRef = useRef(null) // 텍스트 너비 측정용 ref
-  const isProcessingRef = useRef(false) // Enter 처리 중 플래그
   const { showAlert } = useAlert()
 
   const [templateName, setTemplateName] = useState('')
   const [templateContent, setTemplateContent] = useState('')
   const [displayStatus, setDisplayStatus] = useState(true)
   const [imageTemplate, setImageTemplate] = useState('N') // 이미지 템플릿 사용 여부
-  const [tags, setTags] = useState([]) // 태그 배열로 변경
-  const [tagInput, setTagInput] = useState('') // 태그 입력 필드
-  const [inputWidth, setInputWidth] = useState(60) // 입력 필드 너비
+  const [tags, setTags] = useState([])
   const [previewOpen, setPreviewOpen] = useState(false) // 미리보기 모달 열기 여부
 
   // 이미지 업로드 관련
@@ -40,50 +35,6 @@ function TemplateRegisterPage() {
     config: DROPZONE_CONFIG_TEMPLATE_IMAGE,
     showAlert
   })
-
-  // 입력 너비 자동 조정
-  useEffect(() => {
-    if (measureRef.current) {
-      const width = measureRef.current.offsetWidth
-      setInputWidth(Math.max(60, width + 16)) // 최소 60px, 여유 16px (한글 조합 대비)
-    }
-  }, [tagInput])
-
-  // 태그 삭제 핸들러
-  const handleDeleteTag = tagToDelete => {
-    setTags(tags.filter(tag => tag !== tagToDelete))
-  }
-
-  // 태그 입력 변경 핸들러
-  const handleTagInputChange = e => {
-    if (!isProcessingRef.current) {
-      setTagInput(e.target.value)
-    }
-  }
-
-  // Enter 키 핸들러
-  const handleKeyDown = e => {
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      e.stopPropagation()
-      isProcessingRef.current = true
-
-      const trimmedTag = tagInput.trim()
-      if (trimmedTag && !tags.includes(trimmedTag) && tags.length < 20) {
-        setTags(prev => [...prev, trimmedTag])
-      }
-
-      setTagInput('')
-
-      // 처리 완료 후 플래그 해제
-      setTimeout(() => {
-        isProcessingRef.current = false
-        if (tagInputRef.current) {
-          tagInputRef.current.focus()
-        }
-      }, 0)
-    }
-  }
 
   const handleImageTemplateChange = value => {
     setImageTemplate(value)
@@ -199,71 +150,7 @@ function TemplateRegisterPage() {
 
               {/* 태그 */}
               <Grid size={12}>
-                <Typography color='text.primary' variant='InputLabel' sx={{ mb: 1 }}>
-                  태그
-                </Typography>
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'center', position: 'relative' }}>
-                  {/* 숨겨진 텍스트 너비 측정용 span */}
-                  <span
-                    ref={measureRef}
-                    style={{
-                      position: 'absolute',
-                      visibility: 'hidden',
-                      whiteSpace: 'pre',
-                      fontSize: '13px',
-                      fontFamily: 'inherit'
-                    }}
-                  >
-                    {tagInput || '태그 입력'}
-                  </span>
-                  {/* 태그 입력 필드 (outlined) */}
-                  <Chip
-                    label={
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <input
-                          ref={tagInputRef}
-                          value={tagInput}
-                          onChange={handleTagInputChange}
-                          onKeyDown={handleKeyDown}
-                          placeholder='태그 입력'
-                          maxLength={20}
-                          style={{
-                            border: 'none',
-                            outline: 'none',
-                            background: 'transparent',
-                            fontSize: '13px',
-                            color: 'inherit',
-                            width: `${inputWidth}px`,
-                            minWidth: '65px'
-                          }}
-                        />
-                        <i
-                          className='tabler-edit'
-                          style={{ fontSize: '16px', color: 'var(--mui-palette-text-secondary)' }}
-                        />
-                      </Box>
-                    }
-                    variant='outlined'
-                    sx={{
-                      height: '24px',
-                      width: 'fit-content',
-                      minWidth: '100px',
-                      '& .MuiChip-label': {
-                        padding: '0 8px'
-                      }
-                    }}
-                  />
-                  {/* 생성된 태그들 (tonal) */}
-                  {tags.map((tag, index) => (
-                    <Chip
-                      key={index}
-                      label={tag}
-                      variant='tonal'
-                      sx={{ height: '24px' }}
-                      onDelete={() => handleDeleteTag(tag)}
-                    />
-                  ))}
-                </Box>
+                <TagInput value={tags} onChange={setTags} />
               </Grid>
 
               {/* 사용 여부 */}

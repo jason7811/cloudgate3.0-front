@@ -15,10 +15,10 @@ import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import { useForm } from 'react-hook-form'
 import SMSTemplateDialog from './_components/SMSTemplateDialog'
-import SMSSendMessageView from './_components/SMSSendMessageView'
+import SMSSendMessageView from './_components/view/SMSSendMessageView'
 import FileUploadWithChip from '@/components/inputs/FileUploadWithChip/FileUploadWithChip'
 import UserCustomChip from '@/app/(dashboard)/brand/chat-counsel/_components/shared/UserCustomChip'
-import KakaoSendMessageView from './_components/KakaoSendMessageView'
+import KakaoSendMessageView from './_components/view/KakaoSendMessageView'
 import KakaoTemplateDialog from './_components/KakaoTemplateDialog'
 
 const TabIcon = ({ icon, iconSrc, label, isSelected, onClick }) => {

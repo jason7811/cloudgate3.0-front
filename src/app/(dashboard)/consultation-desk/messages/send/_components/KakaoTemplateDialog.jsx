@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import Box from '@mui/material/Box'
@@ -9,21 +9,9 @@ import Radio from '@mui/material/Radio'
 import RadioGroup from '@mui/material/RadioGroup'
 import Button from '@mui/material/Button'
 import DialogActions from '@mui/material/DialogActions'
-import Paper from '@mui/material/Paper'
 import CustomDialogTitle from '@/components/dialog/BaseDialog/CustomDialogTitle'
-import CustomTextField from '@core/components/mui/TextField'
 import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
-
-/** content에서 <%변수명%> 구간을 파싱해 [{ type: 'text'|'placeholder', value }] 반환 */
-const parseContentWithPlaceholders = content => {
-  if (!content) return []
-  const parts = content.split(/(<%[^%]+%>)/g)
-  return parts.map(part => {
-    const match = part.match(/^<%(.+)%>$/)
-    if (match) return { type: 'placeholder', value: match[1].trim() }
-    return { type: 'text', value: part }
-  })
-}
+import ContentWithPlaceholders from './view/KakaoContentWithPlaceholders'
 
 /** 카카오 알림톡 템플릿 목데이터 (buttons, imageList, imgUrl: null 가능) */
 const MOCK_TEMPLATES = [
@@ -76,14 +64,6 @@ const MOCK_TEMPLATES = [
     imgUrl: null
   },
   {
-    id: 1841,
-    name: '쿠폰 발급',
-    content: '고객님께 <%할인율%> 할인 쿠폰이 발급되었습니다. \n마이페이지에서 확인 후 사용해 주세요.',
-    buttons: null,
-    imageList: null,
-    imgUrl: null
-  },
-  {
     id: 1842,
     name: '캐치콘 이벤트',
     content: '고객님께 <%할인%> 할인 쿠폰이 발급되었습니다. \n마이페이지에서 확인 후 사용해 주세요.',
@@ -92,97 +72,6 @@ const MOCK_TEMPLATES = [
     imgUrl: null
   }
 ]
-
-/** segments를 \n 기준으로 줄 단위로 나눔. 반환: lines[][{ type, value }] */
-const segmentsToLines = segments => {
-  const lines = []
-  let currentLine = []
-  for (const seg of segments) {
-    if (seg.type === 'placeholder') {
-      currentLine.push(seg)
-      continue
-    }
-    const parts = seg.value.split('\n')
-    parts.forEach((part, i) => {
-      if (i > 0) {
-        lines.push(currentLine)
-        currentLine = []
-      }
-      if (part.length > 0) currentLine.push({ type: 'text', value: part })
-    })
-  }
-  if (currentLine.length > 0) lines.push(currentLine)
-  return lines
-}
-
-/** 텍스트 너비를 측정해 그만큼만 가로 길이를 주는 변수 필드 (TemplateEditView 태그 입력 방식 참고) */
-const MeasureVariableField = ({ value }) => {
-  const measureRef = useRef(null)
-  const [inputWidth, setInputWidth] = useState(40)
-
-  useEffect(() => {
-    if (measureRef.current) {
-      const width = measureRef.current.offsetWidth
-      setInputWidth(Math.max(40, width + 30))
-    }
-  }, [value])
-
-  return (
-    <Box component='span' sx={{ display: 'inline-flex', alignItems: 'center', position: 'relative', flexShrink: 0 }}>
-      <Box
-        component='span'
-        ref={measureRef}
-        sx={{
-          position: 'absolute',
-          visibility: 'hidden',
-          whiteSpace: 'pre',
-          fontSize: '14px',
-          fontFamily: 'inherit'
-        }}
-      >
-        {value || ' '}
-      </Box>
-      <CustomTextField
-        variant='outlined'
-        value={value}
-        size='small'
-        sx={{
-          width: `${inputWidth}px`,
-          minWidth: 0,
-          '& .MuiInputBase-root': { fontSize: '14px' }
-        }}
-        inputProps={{
-          readOnly: true
-        }}
-      />
-    </Box>
-  )
-}
-
-/** content를 파싱해 일반 텍스트와 <%변수%> 구간을 렌더링. 변수는 측정 너비의 CustomTextField로 표시. \n 전까지는 한 줄에 나열 */
-const ContentWithPlaceholders = ({ content, sx }) => {
-  const segments = parseContentWithPlaceholders(content)
-  if (!segments.length) return null
-  const lines = segmentsToLines(segments)
-
-  return (
-    <Box sx={{ ...sx, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-      {lines.map((line, lineIdx) => (
-        <Box key={lineIdx} sx={{ display: 'flex', flexWrap: 'nowrap', alignItems: 'baseline', gap: 1, minWidth: 0 }}>
-          {line.map((seg, i) =>
-            seg.type === 'text' ? (
-              <Typography key={i} component='span' variant='body2' color='text.primary' sx={{ whiteSpace: 'nowrap' }}>
-                {seg.value}
-              </Typography>
-            ) : (
-              <MeasureVariableField key={i} value={seg.value} />
-            )
-          )}
-        </Box>
-      ))}
-    </Box>
-  )
-}
 
 const TemplateCard = ({ template, selected, onSelect }) => {
   return (
@@ -204,7 +93,7 @@ const TemplateCard = ({ template, selected, onSelect }) => {
         boxSizing: 'border-box'
       }}
     >
-      <div className='mb-2'>
+      <Box sx={{ mb: 2 }}>
         <Typography
           variant='h6'
           fontWeight={600}
@@ -216,7 +105,7 @@ const TemplateCard = ({ template, selected, onSelect }) => {
           {template.name}
         </Typography>
         <TextCountLabel value={template.content.length} limit={1000} justifyContent='center' />
-      </div>
+      </Box>
       {template.imgUrl && (
         <Box
           component='img'
@@ -269,14 +158,14 @@ const TemplateCard = ({ template, selected, onSelect }) => {
           </Button>
         </Box>
       </Box>
-      <div className='flex justify-center items-center my-1'>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', my: 1 }}>
         <Radio
           checked={selected}
           onChange={() => onSelect(template)}
           onClick={e => e.stopPropagation()}
-          sx={{ mt: 1, p: 0, alignSelf: 'center' }}
+          sx={{ mt: 1, p: 0 }}
         />
-      </div>
+      </Box>
     </Box>
   )
 }

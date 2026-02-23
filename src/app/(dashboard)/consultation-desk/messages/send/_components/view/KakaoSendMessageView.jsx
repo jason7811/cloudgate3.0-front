@@ -1,9 +1,17 @@
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Button from '@mui/material/Button'
-import CustomTextField from '@/@core/components/mui/TextField'
+import ContentWithPlaceholders from './KakaoContentWithPlaceholders'
 
-const KakaoSendMessageView = ({ onOpenTemplate }) => {
+const DEFAULT_MESSAGE_CONTENT = `안녕하세요.
+더화이트커뮤니케이션입니다.
+
+<%이름%> 님의 상담이 접수되었으며,
+<%날짜%> 에 연락 드리겠습니다.`
+
+const KakaoSendMessageView = ({ onOpenTemplate, content }) => {
+  const messageContent = content ?? DEFAULT_MESSAGE_CONTENT
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, p: 6, pl: 0 }}>
       <Typography variant='InputLabel'>발송 메시지</Typography>
@@ -35,40 +43,35 @@ const KakaoSendMessageView = ({ onOpenTemplate }) => {
               gap: 3
             }}
           >
-            <div className='flex flex-col gap-2 align-center justify-center bg-[#FFE91A] py-[10px] px-[20px]'>
-              <Typography variant='body1Medium' style={{ fontWeight: 700 }}>
+            <Box sx={{ flexShrink: 0, bgcolor: '#FFE91A', py: 1.25, px: 2.5 }}>
+              <Typography variant='body1Medium' fontWeight={700}>
                 알림톡 도착
               </Typography>
-            </div>
-            <div className='flex flex-col gap-1 px-[20px]'>
-              <Typography variant='body1' color='text.primary'>
-                안녕하세요. <br />
-                더화이트커뮤니케이션입니다.
-              </Typography>
-              <div className='flex flex-row items-center gap-1'>
-                <CustomTextField placeholder='이름' sx={{ width: '94px' }} bgColor='white' />
-                <Typography variant='body1' color='text.primary'>
-                  님의 상담이 접수되었으며,
-                </Typography>
-              </div>
-              <div className='flex flex-row items-center gap-1'>
-                <CustomTextField placeholder='YYYY.MM.DD' sx={{ width: '138px' }} />
-                <Typography variant='body1' color='text.primary'>
-                  에 연락 드리겠습니다.{' '}
-                </Typography>
-              </div>
-            </div>
-            <div className='px-[20px]'>
-              <Button variant='tonal' color='secondary' fullWidth sx={{ pointerEvents: 'none', cursor: 'default' }}>
-                더화이트커뮤니케이션(주)
-              </Button>
-            </div>
+            </Box>
+            <Box
+              sx={{ flex: 1, minHeight: 0, overflow: 'auto', p: 2.5, display: 'flex', flexDirection: 'column', gap: 4 }}
+            >
+              <ContentWithPlaceholders content={messageContent} />
+              <Box sx={{ flexShrink: 0 }}>
+                <Button
+                  variant='tonal'
+                  color='secondary'
+                  fullWidth
+                  size='small'
+                  sx={{ pointerEvents: 'none', cursor: 'default' }}
+                >
+                  더화이트커뮤니케이션(주)
+                </Button>
+              </Box>
+            </Box>
           </Box>
-          <div className='flex flex-col gap-4 align-center justify-center'>
+          <Box
+            sx={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center', justifyContent: 'center' }}
+          >
             <Button variant='contained' color='primary' fullWidth>
               보내기
             </Button>
-            <div className='flex align-center justify-center gap-2'>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
               <Button
                 variant='tonal'
                 color='primary'
@@ -78,8 +81,8 @@ const KakaoSendMessageView = ({ onOpenTemplate }) => {
               >
                 템플릿 선택
               </Button>
-            </div>
-          </div>
+            </Box>
+          </Box>
         </Box>
       </Box>
     </Box>

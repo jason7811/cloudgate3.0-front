@@ -197,7 +197,7 @@ const TemplateCard = ({ template, selected, onSelect }) => {
   )
 }
 
-export default function SMSTemplateDialog({ open, onClose }) {
+export default function SMSTemplateDialog({ open, onClose, onConfirm }) {
   const [templates, setTemplates] = useState([])
   const [selectedId, setSelectedId] = useState(null)
 
@@ -208,6 +208,12 @@ export default function SMSTemplateDialog({ open, onClose }) {
 
   const handleSelect = template => {
     setSelectedId(template.id)
+  }
+
+  const handleConfirm = () => {
+    const selected = templates.find(t => t.id === selectedId)
+    if (selected && onConfirm) onConfirm(selected)
+    onClose()
   }
 
   return (
@@ -224,7 +230,7 @@ export default function SMSTemplateDialog({ open, onClose }) {
         <Button variant='tonal' color='secondary' onClick={onClose}>
           취소
         </Button>
-        <Button variant='contained' color='primary' onClick={onClose}>
+        <Button variant='contained' color='primary' onClick={handleConfirm} disabled={selectedId == null}>
           선택
         </Button>
       </DialogActions>

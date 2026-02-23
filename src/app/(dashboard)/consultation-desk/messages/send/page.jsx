@@ -110,6 +110,7 @@ export default function MessageSendPage() {
   const [smsTemplateOpen, setSmsTemplateOpen] = useState(false)
   const [kakaoTemplateOpen, setKakaoTemplateOpen] = useState(false)
   const [attachedImages, setAttachedImages] = useState([])
+  const [kakaoMessageContent, setKakaoMessageContent] = useState('')
   const [uploadedFile, setUploadedFile] = useState(null)
   const fileInputRef = useRef(null)
   const excelFileInputRef = useRef(null)
@@ -134,11 +135,10 @@ export default function MessageSendPage() {
   const removeAttachedImage = id => {
     setAttachedImages(prev => {
       const item = prev.find(p => p.id === id)
-      if (item?.preview) URL.revokeObjectURL(item.preview)
+      if (item?.preview && item.preview.startsWith('blob:')) URL.revokeObjectURL(item.preview)
       return prev.filter(p => p.id !== id)
     })
   }
-
   const handleFileChange = e => {
     const file = e.target.files?.[0]
     if (file) setUploadedFile(file)
@@ -146,7 +146,7 @@ export default function MessageSendPage() {
   }
   const handleRemoveFile = () => setUploadedFile(null)
 
-  const { control, watch } = useForm({
+  const { control, watch, setValue } = useForm({
     defaultValues: {
       message: ''
     }
@@ -358,12 +358,44 @@ export default function MessageSendPage() {
                 onOpenTemplate={handleOpenSmsTemplate}
               />
             )}
-            {selectedTab === TAB_VALUES.KAKAO && <KakaoSendMessageView onOpenTemplate={handleOpenKakaoTemplate} />}
+            {selectedTab === TAB_VALUES.KAKAO && (
+              <KakaoSendMessageView
+                content={kakaoMessageContent}
+                onOpenTemplate={handleOpenKakaoTemplate}
+              />
+            )}
           </Grid>
         </Grid>
       </BaseCard>
-      <SMSTemplateDialog open={smsTemplateOpen} onClose={() => setSmsTemplateOpen(false)} />
-      <KakaoTemplateDialog open={kakaoTemplateOpen} onClose={() => setKakaoTemplateOpen(false)} />
+      <SMSTemplateDialog
+        open={smsTemplateOpen}
+        onClose={() => setSmsTemplateOpen(false)}
+        onConfirm={template => {
+          if (!template) return
+          setValue('message', template.content)
+          if (template.image?.length) {
+            // 이미지가 있는 템플릿 선택 시 기존 첨부 이미지는 비우고 템플릿 이미지로 교체
+            const newItems = template.image.map((url, i) => ({
+              id: `template-${Date.now()}-${i}`,
+              preview: url,
+              file: null
+            }))
+            setAttachedImages(prev => {
+              prev.forEach(item => {
+                if (item.preview && item.preview.startsWith('blob:')) URL.revokeObjectURL(item.preview)
+              })
+              return newItems
+            })
+          }
+        }}
+      />
+      <KakaoTemplateDialog
+        open={kakaoTemplateOpen}
+        onClose={() => setKakaoTemplateOpen(false)}
+        onConfirm={template => {
+          if (template) setKakaoMessageContent(template.content)
+        }}
+      />
     </Box>
   )
 }

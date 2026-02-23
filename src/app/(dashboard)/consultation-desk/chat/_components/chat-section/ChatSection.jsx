@@ -285,10 +285,14 @@ function ChatSection({
             }
             return null
           }
-          // 나머지 탭: 기존 로직. 후처리 탭에서 TAKE_OVER_ROOM 건도 메시지 입력 막고 '상담 기록 입력'만 표시
+          // 나머지 탭: 후처리 탭 또는 내가 이관/배정 보낸 경우(TAKE_OVER_ROOM + room.agent !== 나) → 입력창 숨기고 '상담 기록 입력'만 표시
+          const roomAgentId = roomDetail?.agent?.id
+          const isMyAssignOrTransferAway =
+            roomAgentId != null && agentId != null && Number(roomAgentId) !== Number(agentId)
           const isSummaryWaitingView =
             effectiveStatus === 'SUMMARY_WAITING' ||
-            (roomDetail?.status === 'TAKE_OVER_ROOM' && selectedFromTabValue === 'SUMMARY_WAITING')
+            (roomDetail?.status === 'TAKE_OVER_ROOM' &&
+              (selectedFromTabValue === 'SUMMARY_WAITING' || isMyAssignOrTransferAway))
           return (
             <Box sx={{ flexShrink: 0, p: 4, pt: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               {isWaitingRoom || selectedFromTabValue === 'ASSIGN' ? (

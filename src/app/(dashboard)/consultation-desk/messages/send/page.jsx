@@ -19,6 +19,7 @@ import SMSSendMessageView from './_components/SMSSendMessageView'
 import FileUploadWithChip from '@/components/inputs/FileUploadWithChip/FileUploadWithChip'
 import UserCustomChip from '@/app/(dashboard)/brand/chat-counsel/_components/shared/UserCustomChip'
 import KakaoSendMessageView from './_components/KakaoSendMessageView'
+import KakaoTemplateDialog from './_components/KakaoTemplateDialog'
 
 const TabIcon = ({ icon, iconSrc, label, isSelected, onClick }) => {
   return (
@@ -106,13 +107,14 @@ export default function MessageSendPage() {
   const [recipients, setRecipients] = useState('')
   const [isAgree, setIsAgree] = useState(false)
   const handleTabClick = value => () => setSelectedTab(value)
-  const [open, setOpen] = useState(false)
+  const [smsTemplateOpen, setSmsTemplateOpen] = useState(false)
+  const [kakaoTemplateOpen, setKakaoTemplateOpen] = useState(false)
   const [attachedImages, setAttachedImages] = useState([])
   const [uploadedFile, setUploadedFile] = useState(null)
   const fileInputRef = useRef(null)
   const excelFileInputRef = useRef(null)
-  const handleOpen = () => setOpen(true)
-  const handleClose = () => setOpen(false)
+  const handleOpenSmsTemplate = () => setSmsTemplateOpen(true)
+  const handleOpenKakaoTemplate = () => setKakaoTemplateOpen(true)
   const handleBranchNameChange = value => setBranchName(value)
 
   const handleImageAttachClick = () => {
@@ -353,14 +355,15 @@ export default function MessageSendPage() {
                 messageLabel={messageLabel}
                 byteLength={byteLength}
                 messageLimit={messageLimit}
-                onOpenTemplate={handleOpen}
+                onOpenTemplate={handleOpenSmsTemplate}
               />
             )}
-            {selectedTab === TAB_VALUES.KAKAO && <KakaoSendMessageView onOpenTemplate={handleOpen} />}
+            {selectedTab === TAB_VALUES.KAKAO && <KakaoSendMessageView onOpenTemplate={handleOpenKakaoTemplate} />}
           </Grid>
         </Grid>
       </BaseCard>
-      <SMSTemplateDialog open={open} onClose={handleClose} />
+      <SMSTemplateDialog open={smsTemplateOpen} onClose={() => setSmsTemplateOpen(false)} />
+      <KakaoTemplateDialog open={kakaoTemplateOpen} onClose={() => setKakaoTemplateOpen(false)} />
     </Box>
   )
 }

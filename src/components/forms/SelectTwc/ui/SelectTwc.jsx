@@ -68,6 +68,9 @@ const SelectTwc = props => {
         },
         MenuProps: {
           disableAutoFocusItem: true, // 자동 포커스 비활성화
+          PaperProps: {
+            sx: { maxHeight: 280 }
+          },
           ...menuProps // 추가 MenuProps 병합
         }
       }}

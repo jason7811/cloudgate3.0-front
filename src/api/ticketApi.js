@@ -25,6 +25,17 @@ const api = {
       params: query,
       timeout: 30000
     })
+  },
+
+  /**
+   * 티켓 이벤트 목록 조회 (page, size 고정)
+   * @param {{ channelName?: string }} [data] - channelName (기본 'TALK')
+   */
+  getTicketEvents(data = {}) {
+    const channelName = data?.channelName ?? 'TALK'
+    return authRequest.get('/gateway/ticket/event', {
+      params: { channelName, page: 1, size: 100 }
+    })
   }
 }
 

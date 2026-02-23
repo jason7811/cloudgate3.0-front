@@ -2,6 +2,7 @@
 export { default as EditorToolbar } from './EditorToolbar'
 export { default as ImageUploadPopover } from './ImageUploadPopover'
 export { default as LinkPopover } from './LinkPopover'
+export { default as TiptapEditorField } from './TiptapEditorField'
 
 // Hooks (named exports)
 export { useNoticeEditor } from './useEditor'

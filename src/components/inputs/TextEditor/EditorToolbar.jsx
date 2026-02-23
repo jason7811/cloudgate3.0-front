@@ -51,7 +51,6 @@ const NoticeEditorToolbar = ({ editor, onImageClick, onLinkClick, linkButtonRef 
     editor,
     selector: ctx => ({ isLink: ctx.editor.isActive('link') })
   })
-
   const isLinkActive = editorState.isLink
 
   return (

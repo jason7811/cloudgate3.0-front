@@ -17,7 +17,7 @@ const STATUS_DESC_OVERRIDE = {
   CONFIRM: '신청 완료'
 }
 
-const EXCLUDE_CHANNEL_CODES = new Set(['CALL', 'KT_CALL', 'FACEBOOK_TALK', 'DATA_INSIGHT', 'MAIL', 'SCENARIO'])
+const EXCLUDE_CHANNEL_CODES = new Set(['CALL', 'KT_CALL', 'FACEBOOK_TALK', 'DATA_INSIGHT', 'MAIL', 'SCENARIO', 'SMS'])
 
 export const adaptChannelList = (apiList = [], urlList = null) => {
   let emailChannelList = []

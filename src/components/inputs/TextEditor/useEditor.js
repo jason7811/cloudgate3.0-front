@@ -21,11 +21,12 @@ export const useNoticeEditor = (initialContent = '', onContentUpdate) => {
     }
   })
 
-  // 초기 내용 설정
+  // 초기/외부 value 변경 시 에디터 내용 동기화 (빈 문자열 포함)
   useEffect(() => {
-    if (editor && initialContent && contentRef.current !== initialContent) {
-      editor.commands.setContent(initialContent)
-      contentRef.current = initialContent
+    const content = initialContent ?? ''
+    if (editor != null && contentRef.current !== content) {
+      editor.commands.setContent(content)
+      contentRef.current = content
     }
   }, [editor, initialContent])
 

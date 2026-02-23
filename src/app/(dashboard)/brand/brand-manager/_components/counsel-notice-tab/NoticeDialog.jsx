@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'next/navigation'
 
 /* MUI Imports */
@@ -14,24 +14,12 @@ import Switch from '@mui/material/Switch'
 import FormGroup from '@mui/material/FormGroup'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Typography from '@mui/material/Typography'
-import Divider from '@mui/material/Divider'
-
-/* Tiptap Imports */
-import { EditorContent, useEditorState } from '@tiptap/react'
 
 /* brand API Imports */
 import api from '@/api/brandApi'
 
 import { useAlert } from '@/components/dialog/AlertTwc'
-import {
-  useNoticeEditor,
-  EditorToolbar,
-  ImageUploadPopover,
-  LinkPopover,
-  editorContainerStyles,
-  editorToolbarStyles,
-  editorContentStyles
-} from '@/components/inputs/TextEditor'
+import { TiptapEditorField } from '@/components/inputs/TextEditor'
 
 /* Core Components Imports */
 import CustomTextField from '@core/components/mui/TextField'
@@ -66,15 +54,6 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
     message: isCreateMode ? '상담 공지사항이 등록되었습니다.' : '상담 공지사항이 수정되었습니다.'
   })
 
-  const [linkPopoverOpen, setLinkPopoverOpen] = useState(false)
-  const imageUploadRef = useRef(null)
-  const linkButtonRef = useRef(null)
-
-  // 에디터 훅 사용
-  const { editor } = useNoticeEditor(formData.content, html => {
-    setFormData(prev => ({ ...prev, content: html }))
-  })
-
   const searchParams = useSearchParams()
   const brandId = searchParams.get('brandId')
 
@@ -91,10 +70,6 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
         isExposed: true // 시스템 공지사항에 노출 기본값 on
       })
 
-      // 에디터도 초기화
-      if (editor) {
-        editor.commands.setContent('')
-      }
     } else if (data) {
       // 수정 모드: 기존 데이터로 초기화
       setFormData({
@@ -106,30 +81,7 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
         isExposed: data.isExposed || false
       })
     }
-  }, [data, isCreateMode, editor])
-
-  // 이미지 업로드 핸들러
-  const handleOpenImagePopover = () => imageUploadRef.current?.openFileDialog()
-
-  const handleInsertImage = useCallback(
-    imageSrc => {
-      if (imageSrc && editor) {
-        editor.chain().focus().setImage({ src: imageSrc }).run()
-      }
-    },
-    [editor]
-  )
-
-  // 링크 토글 핸들러
-  const handleToggleLink = useCallback(() => {
-    if (!editor) return
-
-    if (editor.isActive('link')) {
-      editor.chain().focus().extendMarkRange('link').unsetLink().run()
-    } else {
-      setLinkPopoverOpen(true)
-    }
-  }, [editor])
+  }, [data, isCreateMode])
 
   // 폼 핸들러
   const handleChange = field => event => {
@@ -137,23 +89,6 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
 
     setFormData(prev => ({ ...prev, [field]: value }))
   }
-
-  // 에디터 클릭 핸들러
-  const handleEditorMouseDown = useCallback(
-    event => {
-      console.log('에디터 클릭 event ==>', event)
-      if (!editor) return
-      const isInsideEditor = event.target.closest('.ProseMirror')
-
-      console.log('에디터 클릭 isInsideEditor ==>', isInsideEditor)
-
-      if (!isInsideEditor) {
-        event.preventDefault()
-        editor.chain().focus('end').run()
-      }
-    },
-    [editor]
-  )
 
   // 저장/닫기 핸들러
   const handleSave = () => {
@@ -244,24 +179,12 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
     }
   }
 
-  // 필수값 검증: 제목과 내용이 모두 채워져야 함
-  // 에디터 내용이 비어있는지 확인 (빈 태그나 공백만 있는 경우 제외)
-  const editorText = useEditorState({
-    editor,
-    selector: ctx => {
-      if (!ctx.editor) return ''
-
-      try {
-        return ctx.editor.getText().trim()
-      } catch {
-        return ''
-      }
-    }
-  })
-
-  const isFormValid = formData.title.trim() !== '' && (editorText || '').trim() !== ''
-
-  if (!editor) return null
+  // 필수값 검증: 제목과 내용이 모두 채워져야 함 (내용은 HTML에서 텍스트만 추출해 검사)
+  const contentText = (formData.content ?? '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  const isFormValid = formData.title.trim() !== '' && contentText !== ''
 
   return (
     <Dialog
@@ -316,25 +239,12 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
           />
 
           {/* 내용 */}
-          <Box>
-            <Typography variant='body1Medium' color='text.primary' sx={{ mb: 1 }}>
-              내용 <span style={{ color: 'var(--mui-palette-error-main)' }}>*</span>
-            </Typography>
-            <Box sx={editorContainerStyles}>
-              <Box sx={editorToolbarStyles}>
-                <EditorToolbar
-                  editor={editor}
-                  onImageClick={handleOpenImagePopover}
-                  onLinkClick={handleToggleLink}
-                  linkButtonRef={linkButtonRef}
-                />
-                <Divider sx={{ mx: 4 }} />
-              </Box>
-              <Box sx={editorContentStyles} onMouseDown={handleEditorMouseDown}>
-                <EditorContent editor={editor} />
-              </Box>
-            </Box>
-          </Box>
+          <TiptapEditorField
+            label='내용'
+            required
+            value={formData.content}
+            onChange={html => setFormData(prev => ({ ...prev, content: html ?? '' }))}
+          />
 
           {/* 공지사항에 노출 */}
           <FormGroup>
@@ -364,13 +274,6 @@ const NoticeDialog = ({ open, onClose, data, mode = 'edit' }) => {
         message={successAlert.alertMessage?.message}
         isOpen={successAlert.alertOpen}
         callbackAlertEvent={handleAlertClose}
-      />
-      <ImageUploadPopover ref={imageUploadRef} onInsert={handleInsertImage} />
-      <LinkPopover
-        open={linkPopoverOpen}
-        anchorEl={linkButtonRef.current}
-        onClose={() => setLinkPopoverOpen(false)}
-        editor={editor}
       />
     </Dialog>
   )

@@ -69,7 +69,7 @@ const SelectTwc = props => {
         MenuProps: {
           disableAutoFocusItem: true, // 자동 포커스 비활성화
           PaperProps: {
-            style: { maxHeight: 48 * 6 } // 한 번에 최대 6개 항목 표시 (MenuItem 기본 높이 48px)
+            sx: { maxHeight: 280 }
           },
           ...menuProps // 추가 MenuProps 병합
         }

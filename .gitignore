@@ -15,6 +15,16 @@
 # production
 /build
 
+# environment
+.env
+.env.local
+.env.development
+.env.development.local
+.env.staging
+.env.production
+.env.production.local
+.env*.local
+
 # misc
 .DS_Store
 *.pem

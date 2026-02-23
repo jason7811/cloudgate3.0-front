@@ -188,6 +188,7 @@ function AiServiceEditPageContent() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [selectedFaq, setSelectedFaq] = useState(null)
   const [selectedIds, setSelectedIds] = useState([])
+  const [regSuccessDialogOpen, setRegSuccessDialogOpen] = useState(false)
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false)
   const [deleteSuccessAlertOpen, setDeleteSuccessAlertOpen] = useState(false)
   const [editSuccessAlertOpen, setEditSuccessAlertOpen] = useState(false)
@@ -297,7 +298,7 @@ function AiServiceEditPageContent() {
   // FAQ 저장 핸들러
   const handleFaqSave = useCallback(
     data => {
-      // console.log('자식 컴포넌트에서 넘어온 데이터 data : ', data)
+      console.log('자식 컴포넌트에서 넘어온 데이터 data : ', data)
       // console.log('자식 컴포넌트에 전달한 선택 FAQ selectedFaq : ', selectedFaq)
 
       // return
@@ -349,7 +350,7 @@ function AiServiceEditPageContent() {
         }
       } else {
         // 등록
-        console.log('FAQ 등록', data)
+        // console.log('FAQ 등록', data)
 
         try {
           const categoryId = resolveCategoryId(data)
@@ -376,7 +377,7 @@ function AiServiceEditPageContent() {
             .createAIFaq(assistantId, Data)
             .then(res => {
               setSelectedIds([])
-              setDeleteSuccessAlertOpen(true)
+              setRegSuccessDialogOpen(true)
               setReloadKey(prev => prev + 1)
             })
             .catch(err => console.log('FAQ 등록 실패:', err))
@@ -390,6 +391,11 @@ function AiServiceEditPageContent() {
     },
     [selectedFaq, handleDialogClose]
   )
+
+  // 등록 성공 알림 닫기 핸들러
+  const handleRegSuccessDialogClose = useCallback(() => {
+    setRegSuccessDialogOpen(false)
+  }, [])
 
   // 삭제 성공 알림 닫기 핸들러
   const handleEditSuccessAlertClose = useCallback(() => {
@@ -405,8 +411,6 @@ function AiServiceEditPageContent() {
       cellAlign: 'center',
       width: '230px',
       render: (value, row) => {
-        // console.log('12341234category data돌면서 현재것 value : ', value)
-        // console.log('12341234category row : ', row)
         const categories = row?.categories || []
         const categoryPath = getMakeCategoryPath(categories)
         return (
@@ -564,6 +568,11 @@ function AiServiceEditPageContent() {
             isReadOnly={isActive}
             channel={selectedFaq}
             brandId={brandId}
+          />
+          <AlertTwc
+            message='등록되었습니다.'
+            isOpen={regSuccessDialogOpen}
+            callbackAlertEvent={handleRegSuccessDialogClose}
           />
           <AlertTwc
             message='정말로 삭제하시겠습니까?'

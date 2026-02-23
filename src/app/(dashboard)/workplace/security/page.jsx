@@ -596,10 +596,9 @@ export default function SecurityPage() {
 
                       <Box>
                         <Button
-                          variant='outlined'
+                          variant='tonal'
                           color='primary'
                           onClick={() => setIpList(prev => [...prev, { ip: '', label: '' }])}
-                          sx={{ textTransform: 'none', backgroundColor: '#E9263029' }}
                         >
                           접속 IP 추가
                         </Button>

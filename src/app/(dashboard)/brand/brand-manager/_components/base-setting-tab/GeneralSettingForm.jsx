@@ -34,14 +34,13 @@ const GeneralSettingForm = ({ baseData }) => {
 
   const [uploadedFile, setUploadedFile] = useState(null)
   const [uploadedFileUrl, setUploadedFileUrl] = useState(null)
-  const fileInputRef = useRef(null)
-
   // const [profileImage, setProfileImage] = useState(null)
   const [profileImageFile, setProfileImageFile] = useState(null) // File
   const [profileImageUrl, setProfileImageUrl] = useState('') // string
-  const profileImageInputRef = useRef(null)
   const [originalSettingData, setOriginalSettingData] = useState({})
 
+  const fileInputRef = useRef(null)
+  const profileImageInputRef = useRef(null)
   const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert()
 
   const {
@@ -165,9 +164,32 @@ const GeneralSettingForm = ({ baseData }) => {
     }
   }
 
-  const handleSave = () => {
-    // console.log('저장 e.target.value ->', e)
+  const handleDuplicateCheck = () => {
+    const Data = {
+      ticketSymbol: ticketSymbol
+    }
+    api
+      .brandManagement()
+      .checkDuplicateTid(Data)
+      .then(res => {
+        try {
+          if (res.data.code === 0) {
+            // this.$alertMsg('사용 가능한 티켓 ID입니다.')
+            console.log('사용 가능한 티켓 ID입니다.')
+          } else {
+            // this.$alertMsg(data.message)
+            console.log(res.data.message)
+          }
+        } catch (e) {
+          console.log(e)
+        }
+      })
+      .catch(err => {
+        console.log('CounselNotice 항목 삭제 error ->', err)
+      })
+  }
 
+  const handleSave = () => {
     const Data = {
       brandId: brandId,
       sendData: {
@@ -197,7 +219,7 @@ const GeneralSettingForm = ({ baseData }) => {
         }
       })
       .catch(err => {
-        console.error('CounselNotice 항목 삭제 error ->', err)
+        console.log('CounselNotice 항목 삭제 error ->', err)
       })
   }
 
@@ -252,6 +274,7 @@ const GeneralSettingForm = ({ baseData }) => {
               variant='outlined'
               color='secondary'
               disabled={!ticketSymbol.trim()}
+              onClick={handleDuplicateCheck}
               sx={{ whiteSpace: 'nowrap', px: 5, height: 'fit-content', alignSelf: 'flex-end' }}
             >
               중복체크

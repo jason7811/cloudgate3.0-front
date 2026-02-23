@@ -7,23 +7,24 @@ const api = {
   // 지점관리 (브랜드관리) - 기본 설정, 상담 공지사항
   brandManagement() {
     return {
-      // 브랜드 생성
+      // 브랜드 생성 OK
       createBrand: data => authRequest.post(`api/v1/work-places/${data.workplaceId}/brands`, data.sendData),
-      // 브랜드 삭제 전 상담방 체크
+      // 브랜드 삭제 전 상담방 체크 OK
       checkActiveChatRoom: data => authRequest.get('/api/v2/chat-rooms/live', { params: data.sendData }),
-      // 브랜드 삭제
+      // 브랜드 삭제 OK
       deleteBrand: data => authRequest.delete(`/api/v3/brands/${data.brandId}`),
 
       // 브랜드 기본값 조회 OK
       getBrandSettings: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/basic-setting`),
-
       // 기본 설정값 저장(패치) OK
       saveBrandSettings: data => authRequest.patch(`/api/v3/brands/${data.brandId}`, { params: data.sendData }),
+      // 티켓 ID 중복체크 OK
+      checkDuplicateTid: data => authRequest.get(`/api/ticketBrand/symbol/${data.ticketSymbol}`),
 
       // 파일 업로드
       fileUpload: data => authMultiPartRequest.post('/api/external/fileUpload', { params: data.formData }),
 
-      // 상담 운영 일정 저장
+      // 상담 운영 일정 저장 OK
       saveConsultationSchedule: data =>
         authRequest.patch(`/api/v1/service/brands/${data.brandId}/working-schedules`, data.sendData),
 
@@ -36,7 +37,7 @@ const api = {
       // 휴일/근무일 일정 수정 OK
       updateWorkdayManagement: data =>
         authRequest.patch(`/api/v2/schedule-managements/${data.scheduleId}`, data.sendData),
-      // 휴일/근무일 일정 삭제
+      // 휴일/근무일 일정 삭제 OK
       deleteWorkdayManagement: data => authRequest.delete(`/api/v2/schedule-managements`, { params: data.sendData }),
 
       // 상담 대기 안내 설정 저장 OK
@@ -62,56 +63,61 @@ const api = {
   // 채널연동
   channelLinkApi() {
     return {
-      // 전체 연동 현황 조회
-      getIntegrationOverview: data => authRequest.get('/api/channel/integrations', { params: data.sendData }),
+      // 전체 연동 현황 조회 OK
+      getAllChannelInfo: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/module-channels`),
 
-      // 웹챗/챗봇 - 사용 설정 조회/저장
-      getWebchatSettings: data => authRequest.get(`/api/channel/webchat/${data.brandId}/settings`),
-      saveWebchatSettings: data =>
-        authRequest.post(`/api/channel/webchat/${data.brandId}/settings`, { params: data.sendData }),
+      // 채널 연동 생성
+      createChannelLink: data => authRequest.post(`/api/v3/brands/${data.brandId}/module-channels`, data.sendData),
 
-      // 웹챗/챗봇 - 디자인 설정 조회/저장
-      getWebchatDesign: data => authRequest.get(`/api/channel/webchat/${data.brandId}/design`),
-      saveWebchatDesign: data =>
-        authRequest.post(`/api/channel/webchat/${data.brandId}/design`, { params: data.sendData }),
+      // 채널 연동 삭제
+      deleteChannelLink: data => authRequest.delete(`/api/v3/module-channels/${data.moduleChannelId}`),
 
-      // 웹챗/챗봇 - 상담 자동종료 설정 조회/저장
-      getWebchatAutoClose: data => authRequest.get(`/api/channel/webchat/${data.brandId}/auto-close`),
-      saveWebchatAutoClose: data =>
-        authRequest.post(`/api/channel/webchat/${data.brandId}/auto-close`, { params: data.sendData }),
+      // 채널 연동 상세 조회
+      getLinkedChannelStatus: data => authRequest.get(`/api/v3/module-channels/${data.channelId}`),
 
-      // 웹챗/챗봇 - 푸시 알람 설정 조회/저장/수정
-      getWebchatPushSettings: data => authRequest.get(`/api/channel/webchat/${data.brandId}/push`),
+      // 웹쳇/챗봇 - 설정 조회/ 저장/ 자동종료 조회/ 저장/ 푸시설정 조회/ 생성/ 수정
+      getWebchatSettings: data => authRequest.get(`/api/v3/module-channels/${data.channelId}`),
+      saveWebchatSettings: data => authRequest.patch(`/api/v3/brands/${data.brandId}/web-chat`, data.sendData),
+      getWebchatAutoClose: data => authRequest.get(`/api/brand/webChatAutoClose/fetch/${data.brandId}`),
+      setWebchatAutoClose: data =>
+        authRequest.patch(`/api/v3/brands/${data.brandId}/webchat-auto-close`, data.sendData),
+      getWebchatPushSettings: data => authRequest.get(`/api/v3/brands/${data.brandId}/push-setting`),
       saveWebchatPushSettings: data =>
-        authRequest.post(`/api/channel/webchat/${data.brandId}/push`, { params: data.sendData }),
+        authMultiPartRequest.post(`/api/v3/brands/${data.brandId}/push-setting`, data.sendData),
       updateWebchatPushSettings: data =>
-        authRequest.patch(`/api/channel/webchat/${data.brandId}/push`, { params: data.sendData }),
-
-      // 웹챗/챗봇 - 커스텀 파라미터 조회/저장
-      getWebchatCustomParams: data => authRequest.get(`/api/channel/webchat/${data.brandId}/custom-params`),
-      saveWebchatCustomParams: data =>
-        authRequest.post(`/api/channel/webchat/${data.brandId}/custom-params`, { params: data.sendData }),
+        authMultiPartRequest.patch(`/api/v3/brands/${data.brandId}/push-setting`, data.sendData),
 
       // 카카오톡 상담톡 - 카테고리 조회 / 연동 신청 / 연동해제
-      getKakaoCategories: data => authRequest.get(`/api/channel/kakao/${data.brandId}/categories`),
-      requestKakaoConnect: data =>
-        authRequest.post(`/api/channel/kakao/${data.brandId}/connect`, { params: data.sendData }),
-      requestKakaoDisconnect: data =>
-        authRequest.post(`/api/channel/kakao/${data.brandId}/disconnect`, { params: data.sendData }),
+      getKakaoCategories: data => authRequest.get(`/api/v1/kakao-talk-center/categories`, { params: data.sendData }),
+      requestTokenSend: data => authRequest.get(`/api/v1/kakao-talk-center/token`, { params: data.sendData }),
+      // (requestKakaoConnect removed) 사용처는 `createChannelLink`로 대체합니다.
+      // checkActiveChatRoom 확인후 카카오톡 연동해제 (requestKakaoDisconnect removed) 사용처는 `deleteChannelLink`로 대체합니다.
+      // 카카오톡 상담톡 - 자동종료 설정 조회/저장
+      getKakaoAutoClose: data =>
+        authRequest.get(`/api/v3/brands/${data.brandId}/brand-custom-option-map`, {
+          params: { definitionName: 'KAKAO_TALK_AUTO_CLOSE' }
+        }),
+      setKakaoAutoClose: data =>
+        authRequest.post(`/api/v3/brands/${data.brandId}/kakao-talk-auto-close`, data.sendData),
 
-      // 카카오 알림톡 - 연동 신청 / 연동해제
-      requestKakaoAlarmConnect: data =>
-        authRequest.post(`/api/channel/kakao/${data.brandId}/alarm/connect`, { params: data.sendData }),
-      requestKakaoAlarmDisconnect: data =>
-        authRequest.post(`/api/channel/kakao/${data.brandId}/alarm/disconnect`, { params: data.sendData }),
+      // 카카오톡 알림톡 - 연동 신청 / 연동해제
+      // (requestKakaoAlarmConnect removed) 사용처는 `createChannelLink`로 대체합니다.
+      // (requestKakaoAlarmDisconnect removed) 사용처는 `deleteChannelLink`로 대체합니다.
 
       // 네이버톡톡 - 중복체크 / 연동 신청 / 연동해제
       checkNaverDuplicate: data =>
-        authRequest.get(`/api/channel/naver/${data.brandId}/duplicate-check`, { params: data.sendData }),
-      requestNaverConnect: data =>
-        authRequest.post(`/api/channel/naver/${data.brandId}/connect`, { params: data.sendData }),
-      requestNaverDisconnect: data =>
-        authRequest.post(`/api/channel/naver/${data.brandId}/disconnect`, { params: data.sendData }),
+        authRequest.get(`/api/v1/service/brands/${data.brandId}/naver-talk-id/duplication`, {
+          params: data.sendData
+        }),
+      // (requestNaverConnect removed) 사용처는 `createChannelLink`로 대체합니다.
+      // (requestNaverDisconnect removed) 사용처는 `deleteChannelLink`로 대체합니다.
+      // 네이버 톡톡 - 자동종료 조회/저장 (카카오와 분리)
+      getNaverAutoClose: data =>
+        authRequest.get(`/api/v3/brands/${data.brandId}/brand-custom-option-map`, {
+          params: { definitionName: 'NAVER_TALK_AUTO_CLOSE' }
+        }),
+      setNaverAutoClose: data =>
+        authRequest.post(`/api/v3/brands/${data.brandId}/naver-talk-auto-close`, data.sendData),
 
       // 페이스북 메신저 - 연동 신청 / 연동해제
       requestFacebookConnect: data =>
@@ -125,11 +131,12 @@ const api = {
       connectEmail: data => authRequest.post('/api/channel/email/connect', { params: data.sendData }),
       disconnectEmail: data => authRequest.post('/api/channel/email/disconnect', { params: data.sendData }),
 
-      // SMS - 연동 신청 / 연동해제
+      // SMS - 연동 신청 / 연동해제/ 파일업로드/ 연동상태 조회
       requestSmsConnect: data =>
         authRequest.post(`/api/channel/sms/${data.brandId}/connect`, { params: data.sendData }),
       requestSmsDisconnect: data =>
         authRequest.post(`/api/channel/sms/${data.brandId}/disconnect`, { params: data.sendData }),
+      uploadSmsFile: data => authMultiPartRequest.post(`/api/external/fileUpload/sms-channel`, data.sendData),
 
       // 콜 설정 - 연동 신청 / KT 콜 내선번호 조회
       requestCallConnect: data =>
@@ -232,32 +239,16 @@ const api = {
   // 설문조사관리 - 설문조사등록, 설문조사설정, 설문조사 진행상태
   surveyManageApi() {
     return {
-      // 설문조사 설정 불러오기
+      // 설문조사 설정 불러오기 / 설정 저장/ 진행상태 리스트 조회/ 설문진행 상태 조회/ 상태 업데이트/ 상세 조회/  등록/ 수정/ 파일업로드
       getSurveySettings: data =>
         authRequest.get(`/api/v1/service/brands/${data.brandId}/survey-settings`, { params: data.sendData }),
-
-      // 설문조사 설정 저장하기
       saveSurveySettings: data => authRequest.post(`/api/brand/customOption/survey/update`, data.sendData),
-
-      // 설문조사 진행상태 리스트 불러오기
       getSurveyProgressList: data => authRequest.get(`/api/survey/fetchSurveyListPaging`, { params: data.sendData }),
-
-      // 설문조사 설문진행 상태인지 체크
       getCheckReserved: data => authRequest.get(`/api/survey/checkReserved`, { params: data.sendData }),
-
-      // 상태 업데이트
       postUpdateSurveyState: data => authRequest.post(`/api/survey/updateSurveyState`, data.sendData),
-
-      // 설문조사 상세 조회
       getFetchSurvey: data => authRequest.get(`/api/survey/fetch`, { params: data.sendData }),
-
-      // 설문조사 등록
       postCreateSurvey: data => authRequest.post(`/api/survey/create/${data.brandId}`, data.sendData),
-
-      // 설문조사 수정
       postUpdateSurvey: data => authRequest.post(`/api/survey/update/${data.brandId}`, data.sendData),
-
-      // 설문조사 등록 시 파일 업로드
       fileUpload: data => authMultiPartRequest.post(`/api/external/fileUpload`, data.sendData),
 
       // 브랜드의 설문조사 관련 옵션 조회 (설문조사 설정 불러오기 아닌 다른 거 사용하는 이유: vue 프로젝트 코드 동일하게 하고자)
@@ -269,25 +260,19 @@ const api = {
   // AI FAQ 어시스턴트
   faqAssistantApi() {
     return {
-      // AI 어시스턴트 - 설정값 조회
+      // AI 어시스턴트 - 설정값 조회 / FQA 상세 조회/ 신규등록/ 삭제/ 셈플 엑셀 다운로드/ 설정 저장
       getAIFaqSettings: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/assistance-settings`),
-      // AI 어시스턴트 - FAQ 상세 항목 조회
       getAIFaqDetails: data =>
         authRequest.get(`/api/v1/assistance/${data.assistantId}/assistance-faqs`, { params: data.sendData }),
-      // AI 어시스턴트 신규 등록
       createAIFaqAssistant: (brandId, formData) =>
         authMultiPartRequest.post(`/api/v3/brands/${brandId}/assistance/bulk`, formData),
-      // AI 어시스턴트 삭제
       deleteAIFaqAssistants: data => authRequest.delete(`/api/v1/assistance/${data.assistantId}`),
-      // AI 어시스턴트 - 셈플엑셀 파일 다운로드
       sampleFaqDownload: () => authMultiPartRequest.get('api/v1/assistance/assistance-faq/excel-sample'),
-      // AI 어시스턴트 - 어시스턴트 설정 저장
       saveAIAssistantSettings: (customOptionId, data) =>
         authRequest.patch(`/api/v1/brand-custom-options/${customOptionId}`, data),
 
-      // AI FAQ 어시스턴트 - 어시스턴트명 저장
+      // AI FAQ 어시스턴트 - 어시스턴트명 저장 / 질문 카데고리 조회/ FAQ 삭제/ FAQ 수정/ FAQ 생성/ 카테고리 중복 체크
       saveAIAssistantName: data => authRequest.patch(`/api/v1/assistance/${data.assistantId}`, data.sendData),
-      // AI FAQ 어시스턴트 - 질문유형조회
       getAIFaqCategories: ({ brandId, majorId, middleId }) =>
         authRequest.get(`/api/v3/brands/${brandId}/faq-categories`, {
           params: {
@@ -295,23 +280,18 @@ const api = {
             ...(middleId !== undefined && { middleId: Number(middleId) })
           }
         }),
-      // AI FAQ 어시스턴트 - FAQ 삭제
       deleteAIFaq: data => authRequest.delete(`/api/v1/assistance-faq`, { params: data.sendData }),
-      // AI FAQ 어시스턴트 - FAQ 수정
       editAIFaq: data => authRequest.post(`/api/v1/assistance-faq/${data.categoryId}`, data.sendData),
-      // AI FAQ 어시스턴트 - FAQ 생성
-      createAIFaq: (assistantId, data) =>
-        authRequest.post(`/api/v1/assistance/${assistantId}/assistance-faq`, { params: data }),
+      createAIFaq: (assistantId, data) => authRequest.post(`/api/v1/assistance/${assistantId}/assistance-faq`, data),
+      checkAIFaqDuplicate: data =>
+        authRequest.get(`/v3/brands/${data.brandId}/faq-categories/duplication`, { params: data.sendData }),
+
       // AI FAQ 어시스턴트 - 셈플엑셀 파일 다운로드
-      sampleFaqCategoryDownload: assistantId =>
-        authRequest.get(`/api/v1/assistance/${assistantId}/assistance-faqs/excel`),
+      sampleFaqCategoryDownload: () => authRequest.get(`/v3/brands/6550/faq-categories/duplication`),
 
       // AI FAQ 어시스턴트 - 카테고리 중복 조회 체크
       checkAIFaqCategoryDuplicate: data =>
         authRequest.get(`/api/v3/brands/${data.brandId}/faq-categories/duplication`, { params: data.sendData }),
-
-      createAIFaqCategory: data => authRequest.post(`/api/ai/faq/categories'`, { params: data.sendData }),
-      deleteAIFaqCategories: data => authRequest.delete(`/api/ai/faq/categories`, { params: data.sendData }),
 
       // AI 챗봇 설정 조회/저장
       getAIChatbotSettings: data => authRequest.get(`/api/ai/chatbot/${data.brandId}/settings`),

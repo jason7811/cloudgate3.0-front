@@ -12,7 +12,7 @@ const nextConfig = {
     NEXT_PUBLIC_BUILD_ID: 'build-' + Date.now()
   },
   // false: /onlineapi/* 요청이 .../list, .../summary 로 전달되어 백엔드 404 방지 (true면 Next가 / 붙여 리다이렉트)
-  trailingSlash: false,
+  trailingSlash: true,
   reactStrictMode: false,
   output: 'export',
   images: {
@@ -36,7 +36,7 @@ const nextConfig = {
   async rewrites() {
     if (process.env.NODE_ENV === 'development') {
       const prefix = process.env.BASEPATH || ''
-      const withPrefix = (path) => (prefix ? `${prefix.replace(/\/$/, '')}${path}` : path)
+      const withPrefix = path => (prefix ? `${prefix.replace(/\/$/, '')}${path}` : path)
       return [
         {
           source: withPrefix('/aichatapi/:path*'),

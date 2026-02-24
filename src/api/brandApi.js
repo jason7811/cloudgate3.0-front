@@ -1,3 +1,4 @@
+import { ca } from 'date-fns/locale'
 import { authRequest, noAuthRequest, authMultiPartRequest } from './baseApi'
 
 /**
@@ -168,11 +169,24 @@ const api = {
       // 상담 버튼 설치 - 지원 채널 조회
       getSupportedChannelsForButton: data => authRequest.get(`/api/chat/buttons/${data.brandId}/supported-channels`),
 
-      // 자동 메시지 - 내용 조회/저장/수정
-      getAutoMessages: data => authRequest.get(`/api/chat/${data.brandId}/auto-messages`),
-      createAutoMessage: data => authRequest.post(`/api/chat/${data.brandId}/auto-messages`, { params: data.sendData }),
-      updateAutoMessage: (data, messageId, params) =>
-        authRequest.patch(`/api/chat/${data.brandId}/auto-messages/${messageId}`, { params: data.sendData }),
+      // 자동 메시지 - 조회
+      getAutoMessage: data => authRequest.get(`/api/brand/autoMessageList`, { params: data.sendData }),
+      // 자동 메시지 - 등록, 수정
+      addAutoMessage: data =>
+        authRequest.post(`/api/brand/addAutoMessage`, data.sendData, { params: { brandId: data.brandId } }),
+      // 자동 메시지 - 카카오톡 상담톡 채널 정보 조회
+      getKakaoChannelInfo: data => authRequest.get(`/api/v2/module-channels`, { params: data.sendData }),
+      // 자동 메시지 - 카카오톡 상담톡 시스템 메시지 조회
+      getKakaoAutoMessage: data =>
+        authRequest.get(`/api/v1/kakao-talk-center/system-messages`, { params: data.sendData }),
+      // 자동 메시지 - 카카오톡 상담톡 시스템 메시지 검수 신청
+      addKakaoAutoMessage: data => authRequest.post(`/api/v1/kakao-talk-center/system-messages`, data.sendData),
+      // 자동 메시지 - 카카오톡 상담톡 시스템 메시지 취소
+      cancelKakaoAutoMessage: data =>
+        authRequest.patch(`/api/v1/kakao-talk-center/system-messages`, null, { params: data.sendData }),
+      // 자동 메시지 - 카카오톡 상담톡 시스템 메시지 삭제
+      deleteKakaoAutoMessage: data =>
+        authRequest.delete(`/api/v1/kakao-talk-center/system-messages/${data.messageId}`, { params: data.sendData }),
 
       // 상담분류 - 설정 카테고리 조회/저장
       getConsultCategories: data => authRequest.get(`/api/v1/service/brands/${data.brandId}/categories`),

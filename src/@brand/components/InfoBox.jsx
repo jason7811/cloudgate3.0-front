@@ -3,13 +3,13 @@ import React from 'react'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 
-import { MAX_CONTENT_WIDTH, MIN_CONTENT_WIDTH } from '@/@brand/config/sizeConfig'
+import { MAX_CONTENT_WIDTH, MIN_CONTENT_WIDTH, FULL_WIDTH } from '@/@brand/config/sizeConfig'
 
 const InfoBox = ({
   children,
   content,
   width,
-  maxWidth = MAX_CONTENT_WIDTH,
+  maxWidth = FULL_WIDTH,
   minWidth = MIN_CONTENT_WIDTH,
   title,
   icon,

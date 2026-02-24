@@ -64,7 +64,8 @@ export const KAKAO_COUNSEL_LINK_STATUS = {
   LINKED: 'LINKED', // 연동 완료
   PENDING: 'PENDING', // 승인 요청 중
   REJECTED: 'REJECTED', // 반려
-  NEEDS_LINK: 'NEEDS_LINK' // 연동 필요
+  NEEDS_LINK: 'NEEDS_LINK', // 연동 필요
+  CANCEL: 'CANCEL' // 취소
 }
 
 // * 카카오톡 상담톡 자동 메시지 탭
@@ -160,7 +161,7 @@ export const KAKAO_MESSAGE_CONFIG = {
     },
     SUCCESS_REQUEST: {
       title: '카카오톡 상담톡 시스템 메시지 검수 요청을 신청합니다.',
-      message: '검수 요청 단계에서는 수정이 불가하며, 수정을 원할 시 검수 요청 취소 후 다시 신청해야 합니다.',
+      message: '검수 요청 단계에서는 수정이 불가하며,\n수정을 원할 시 검수 요청 취소 후 다시 신청해야 합니다.',
       process: ''
     }
   },

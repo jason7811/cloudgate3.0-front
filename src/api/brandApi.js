@@ -180,8 +180,7 @@ const api = {
       getKakaoAutoMessage: data =>
         authRequest.get(`/api/v1/kakao-talk-center/system-messages`, { params: data.sendData }),
       // 자동 메시지 - 카카오톡 상담톡 시스템 메시지 검수 신청
-      addKakaoAutoMessage: data =>
-        authRequest.post(`/api/v1/kakao-talk-center/system-messages`, { params: data.sendData }),
+      addKakaoAutoMessage: data => authRequest.post(`/api/v1/kakao-talk-center/system-messages`, data.sendData),
       // 자동 메시지 - 카카오톡 상담톡 시스템 메시지 취소
       cancelKakaoAutoMessage: data =>
         authRequest.patch(`/api/v1/kakao-talk-center/system-messages`, { params: data.sendData }),

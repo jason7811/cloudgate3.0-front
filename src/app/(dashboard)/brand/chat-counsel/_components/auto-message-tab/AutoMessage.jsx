@@ -224,27 +224,31 @@ function AutoMessage() {
     : formatDate(new Date().toISOString())
 
   // 승인 상태 결정
-  // 연동 상태에 따라 승인 상태 결정
-  // - 연동 완료 → 'approved'
-  // - 승인 요청 중 → 'pending'
-  // - 반려 → 'rejected'
-  // - 연동 필요 → 'pending' (기본값)
-  // 상태값: 'pending' (승인 요청 전), 'reviewing' (검수 요청), 'approved' (승인 완료), 'rejected' (반려)
+  // 우선 getKakaoAutoMessage 응답의 systemMessageStatus.code 값을 사용하여 상태 판단
+  // - 'WAITING' => 승인 요청 전 ('pending')
+  // - 'REQUEST' => 검수 요청 ('reviewing')
+  // 그 외에는 linkStatus 기반으로 판단
   const approvalStatus = useMemo(() => {
-    if (linkStatus === KAKAO_COUNSEL_LINK_STATUS.LINKED) {
-      return 'approved' // 연동 완료
+    // try to read systemMessageStatus.code from the getKakaoAutoMessage response (kakaoAutoMessages could be object)
+    let sysCode = ''
+    if (kakaoAutoMessages && !Array.isArray(kakaoAutoMessages)) {
+      sysCode = kakaoAutoMessages.systemMessageStatus?.code || kakaoAutoMessages.inspectStatus || ''
+    }
+    sysCode = sysCode.toString().toUpperCase()
+
+    if (sysCode) {
+      if (sysCode === 'WAITING') return 'pending'
+      if (sysCode === 'REQUEST') return 'reviewing'
+      if (sysCode === 'APPROVED' || sysCode === 'SUCCESS') return 'approved'
+      if (sysCode === 'REJECT' || sysCode === 'REJECTED') return 'rejected'
     }
 
-    if (linkStatus === KAKAO_COUNSEL_LINK_STATUS.REJECTED) {
-      return 'rejected' // 반려
-    }
+    if (linkStatus === KAKAO_COUNSEL_LINK_STATUS.LINKED) return 'approved'
+    if (linkStatus === KAKAO_COUNSEL_LINK_STATUS.REJECTED) return 'rejected'
+    if (linkStatus === KAKAO_COUNSEL_LINK_STATUS.PENDING) return 'pending'
 
-    if (linkStatus === KAKAO_COUNSEL_LINK_STATUS.PENDING) {
-      return 'pending' // 승인 요청 중
-    }
-
-    return 'pending' // 연동 필요 (기본값)
-  }, [linkStatus])
+    return 'pending'
+  }, [kakaoAutoMessages, kakaoChannelInfo, linkStatus])
 
   // kakaoChannelInfo가 로드되면 메시지명(kakaoMessageName)을 dataJson.plusFriendName으로 채웁니다.
   useEffect(() => {
@@ -434,8 +438,9 @@ function AutoMessage() {
       })
       .then(res2 => {
         if (!res2) return
-        const list = (res2 && res2.data && res2.data.data) || (res2 && res2.data) || []
-        setKakaoAutoMessages(Array.isArray(list) ? list : [])
+        const list = (res2 && res2.data && res2.data.data) || (res2 && res2.data) || res2
+        // store raw response: could be array of messages or an object with messages + metadata
+        setKakaoAutoMessages(list)
       })
       .catch(err => {
         console.log('Failed to load kakao channel or auto messages', err)
@@ -508,12 +513,23 @@ function AutoMessage() {
       defaultButtons[item.value] = []
     })
 
-    // if kakaoAutoMessages exist from API, map them to messages/buttons
-    if (Array.isArray(kakaoAutoMessages) && kakaoAutoMessages.length > 0) {
+    // Normalize API response: it may be an object with metadata or an array of message entries
+    let apiMessages = []
+    let apiMeta = null
+    if (kakaoAutoMessages) {
+      if (Array.isArray(kakaoAutoMessages)) {
+        apiMessages = kakaoAutoMessages
+      } else if (kakaoAutoMessages.messages && Array.isArray(kakaoAutoMessages.messages)) {
+        apiMessages = kakaoAutoMessages.messages
+        apiMeta = kakaoAutoMessages
+      }
+    }
+
+    if (apiMessages.length > 0) {
       const msgs = { ...defaultMessages }
       const btns = { ...defaultButtons }
 
-      kakaoAutoMessages.forEach(item => {
+      apiMessages.forEach(item => {
         const systemCode = item?.systemMessageType?.code || item?.systemMessageType || item?.code
         const nav = codeToNav[systemCode]
         if (nav) {
@@ -522,13 +538,16 @@ function AutoMessage() {
         }
       })
 
-      // include metadata
-      const sysStatus = kakaoChannelInfo
-        ? { code: kakaoChannelInfo.channelStatus?.code || '', desc: kakaoChannelInfo.channelStatusType?.desc || '' }
-        : { code: '', desc: '' }
+      const sysStatus = apiMeta?.systemMessageStatus
+        ? { code: apiMeta.systemMessageStatus.code || '', desc: apiMeta.systemMessageStatus.desc || '' }
+        : kakaoChannelInfo
+          ? { code: kakaoChannelInfo.channelStatus?.code || '', desc: kakaoChannelInfo.channelStatusType?.desc || '' }
+          : { code: '', desc: '' }
+
+      const name = apiMeta?.name || kakaoChannelInfo?.dataJson?.plusFriendName || ''
 
       return {
-        name: kakaoChannelInfo?.dataJson?.plusFriendName || '',
+        name,
         systemMessageStatus: sysStatus,
         messages: msgs,
         buttons: btns
@@ -543,6 +562,18 @@ function AutoMessage() {
       buttons: defaultButtons
     }
   }, [kakaoAutoMessages, kakaoChannelInfo])
+
+  // 현재 시스템 메시지 상태 코드(normalized)
+  const systemMessageCode = useMemo(() => {
+    let code = ''
+    if (initialCounselData && initialCounselData.systemMessageStatus && initialCounselData.systemMessageStatus.code) {
+      code = initialCounselData.systemMessageStatus.code
+    } else if (kakaoAutoMessages && !Array.isArray(kakaoAutoMessages) && kakaoAutoMessages.systemMessageStatus) {
+      code = kakaoAutoMessages.systemMessageStatus.code || kakaoAutoMessages.inspectStatus || ''
+    }
+
+    return String(code || '').toUpperCase()
+  }, [initialCounselData, kakaoAutoMessages])
 
   // 카카오톡 상담톡 자동 메시지 검증 함수 (에러가 있으면 에러 팝업 띄우고 false 반환, 통과하면 true 반환)
   const validateKakaoMessage = () => {
@@ -590,26 +621,11 @@ function AutoMessage() {
         const buttonList = buttons[navValue] || []
 
         return buttonList.some(button => {
-          // 버튼 타입이 선택되지 않았거나, 버튼명이 입력되지 않은 경우
+          // 버튼이 추가된 경우, 버튼 타입과 버튼명은 반드시 있어야 합니다.
           if (!button.buttonType || !button.buttonText) return true
 
-          // 웹 링크나 앱 링크인 경우 링크 URL이 필요한지 체크
-          if (button.buttonType === 'web-link' || button.buttonType === 'app-link') {
-            if (!button.webMobileUrl) return true
-          }
-
-          // 웹 링크인 경우 PC URL 체크
-          if (button.buttonType === 'web-link') {
-            if (!button.pcUrl) return true
-          }
-
-          // 앱 링크인 경우 Android, iOS, Mobile 중 2개 이상 필요
-          if (button.buttonType === 'app-link') {
-            const urlCount = [button.androidUrl, button.iosUrl, button.mobileUrl].filter(Boolean).length
-
-            if (urlCount < 2) return true
-          }
-
+          // 버튼 링크는 선택사항입니다. 링크가 입력되어 있다면 전송 시 포함되며,
+          // 입력되지 않았다고 해서 유효성 오류로 처리하지 않습니다.
           return false
         })
       })
@@ -640,25 +656,118 @@ function AutoMessage() {
   const handleConfirmApply = () => {
     setConfirmDialogOpen(false)
 
-    // 실제 신청 로직 실행
-    console.log('신청하기 실행')
+    // Build request payload from counselStatusView data and current inputs
+    if (!counselStatusViewRef.current) return
 
-    // TODO: 실제 API 호출 등 신청 로직 구현
+    const senderKey = kakaoSenderKey || kakaoChannelInfo?.dataJson?.senderKey || ''
+    const name = kakaoMessageName || ''
 
-    // 버튼이 추가된 경우 정상 팝업 표시
-    if (counselStatusViewRef.current) {
-      const buttons = counselStatusViewRef.current.getButtons()
+    const messagesData = counselStatusViewRef.current.getMessages() || {}
+    const buttonsData = counselStatusViewRef.current.getButtons() || {}
 
-      const hasButtons = Object.keys(buttons).some(navValue => {
-        const buttonList = buttons[navValue] || []
+    // mapping nav value -> messageType code
+    const navToCode = {
+      start: 'ST',
+      unavailable: 'S1',
+      absent: 'S2',
+      'no-response': 'S3',
+      waiting: 'S4',
+      end: 'ED',
+      'response-error': 'ER'
+    }
 
-        return buttonList.length > 0
+    // helper: ensure URL is absolute (add https:// if protocol missing)
+    const normalizeUrl = raw => {
+      if (!raw && raw !== 0) return null
+      const str = String(raw).trim()
+      if (!str) return null
+      // if already has http/https, return as-is
+      if (/^https?:\/\//i.test(str)) return str
+      // otherwise, prepend https://
+      return `https://${str}`
+    }
+
+    const messages = (KAKAO_MESSAGE_CONFIG.statusMenuList || []).map((item, idx) => {
+      const nav = item.value
+      const content = messagesData[nav] || ''
+      const btns = (buttonsData[nav] || []).map((btn, i) => {
+        // map local button types to API linkType codes
+        let linkType = ''
+        switch (btn.buttonType) {
+          case 'web-link':
+            linkType = 'WL'
+            break
+          case 'app-link':
+            linkType = 'AL'
+            break
+          case 'bot-keyword':
+            linkType = 'BK'
+            break
+          case 'message':
+            linkType = 'MD'
+            break
+          default:
+            linkType = 'WL'
+        }
+
+        // Build button object and include all expected keys (use null when empty)
+        // map API linkType codes to Korean descriptions (include AL: 앱링크)
+        const descMap = {
+          WL: '웹링크',
+          AL: '앱링크',
+          MD: '메시지전달',
+          BK: '봇키워드'
+        }
+
+        // accept multiple possible input field names from the view layer
+        const rawPc = btn.pcUrl || btn.linkPc || btn.linkPcUrl || btn.pc || null
+        const rawMobile = btn.webMobileUrl || btn.mobileUrl || btn.linkMobile || btn.mobile || null
+        const rawIos = btn.iosUrl || btn.ios || btn.linkIos || null
+        const rawAndroid = btn.androidUrl || btn.android || btn.linkAndroid || null
+
+        const buttonObj = {
+          systemMessageButtonLinkType: { code: linkType, desc: descMap[linkType] || '' },
+          linkType: linkType,
+          linkName: btn.buttonText || null,
+          linkPc: normalizeUrl(rawPc),
+          linkMobile: normalizeUrl(rawMobile),
+          linkIos: normalizeUrl(rawIos),
+          linkAndroid: normalizeUrl(rawAndroid),
+          ordering: i
+        }
+
+        return buttonObj
       })
 
-      if (hasButtons) {
-        showAlert(KAKAO_MESSAGE_CONFIG.alertMessage.BUTTON_NOT_ENTERED)
+      return {
+        content,
+        buttons: btns,
+        messageType: navToCode[nav] || ''
       }
+    })
+
+    const payload = {
+      senderKey,
+      name,
+      messages
     }
+
+    ;(async () => {
+      try {
+        await api.chatConsultManageApi().addKakaoAutoMessage({ sendData: payload })
+        showAlert(KAKAO_MESSAGE_CONFIG.alertMessage.SUCCESS_REQUEST)
+
+        // refresh kakao auto messages (use senderKey if available)
+        if (senderKey) {
+          const res = await api.chatConsultManageApi().getKakaoAutoMessage({ sendData: { senderKey } })
+          const list = (res && res.data && res.data.data) || (res && res.data) || res
+          setKakaoAutoMessages(list || [])
+        }
+      } catch (err) {
+        console.log('addKakaoAutoMessage failed', err)
+        showAlert({ title: '', message: '신청 중 오류가 발생했습니다.' })
+      }
+    })()
   }
 
   // 탭에 따른 컨텐츠 렌더링
@@ -778,12 +887,12 @@ function AutoMessage() {
                       }
                     }}
                   />
-                  {approvalStatus === 'pending' && (
+                  {systemMessageCode === 'REQUEST' && (
                     <Button variant='outlined' color='secondary' sx={{ whiteSpace: 'nowrap' }}>
                       요청 취소
                     </Button>
                   )}
-                  {approvalStatus === 'rejected' && (
+                  {(systemMessageCode === 'REJECT' || systemMessageCode === 'REJECTED') && (
                     <Button variant='outlined' color='secondary' sx={{ whiteSpace: 'nowrap' }}>
                       메시지 수정
                     </Button>
@@ -802,7 +911,8 @@ function AutoMessage() {
                 />
               </Grid>
             </Grid>
-            {approvalStatus === 'approved' && (
+            {/** 하단 버튼은 오직 '시스템 메시지 삭제'일 때만 노출합니다. 상단에서 요청취소/메시지수정 등의 보조 액션을 표시합니다. */}
+            {(systemMessageCode === 'APPROVE' || systemMessageCode === 'APPROVED') && (
               <Grid size={12} sx={{ display: 'flex', justifyContent: 'flex-start' }}>
                 <Button variant='outlined' color='primary' size='small' onClick={handleSave} disabled={isSaveDisabled}>
                   시스템 메시지 삭제

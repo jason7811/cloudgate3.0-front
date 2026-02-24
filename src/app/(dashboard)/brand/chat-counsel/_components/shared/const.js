@@ -161,7 +161,7 @@ export const KAKAO_MESSAGE_CONFIG = {
     },
     SUCCESS_REQUEST: {
       title: '카카오톡 상담톡 시스템 메시지 검수 요청을 신청합니다.',
-      message: '검수 요청 단계에서는 수정이 불가하며, 수정을 원할 시 검수 요청 취소 후 다시 신청해야 합니다.',
+      message: '검수 요청 단계에서는 수정이 불가하며,\n수정을 원할 시 검수 요청 취소 후 다시 신청해야 합니다.',
       process: ''
     }
   },

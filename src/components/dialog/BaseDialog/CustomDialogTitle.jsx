@@ -14,7 +14,6 @@ const CustomDialogTitle = ({ title, subtitle, titleSx }) => {
       sx={{
         pt: '44px',
         textAlign: 'center',
-        fontSize: '26px',
         ...titleSx
       }}
     >

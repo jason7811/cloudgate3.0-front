@@ -142,7 +142,7 @@ const TemplateCard = ({ template, selected, onSelect }) => {
         transition: 'border-color 0.2s'
       }}
     >
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, flex: 1, minWidth: 0, width: '100%', px: 4 }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: '10px', flex: 1, minWidth: 0, width: '100%', px: 4 }}>
         <Typography variant='h6' fontWeight={600} color='text.primary' textAlign='center'>
           {template.title}
         </Typography>
@@ -164,26 +164,24 @@ const TemplateCard = ({ template, selected, onSelect }) => {
           borderColor='divider'
           py='10px'
           gap='10px'
-          sx={{ display: 'flex', flexDirection: 'column' }}
+          sx={{ display: 'flex', flexDirection: 'column', overflow: 'auto', maxHeight: '162px', height: '162px' }}
         >
-          <Box sx={{ overflow: 'auto', height: '162px' }}>
-            {template.image?.length > 0 && (
-              <Box sx={{ display: 'flex', flexDirection: 'row', gap: '2px', mb: 2 }}>
-                {template.image.map(image => (
-                  <Box
-                    key={image}
-                    component='img'
-                    src={image}
-                    alt={template.title}
-                    sx={{ width: 70, height: 70, objectFit: 'cover', flexShrink: 0 }}
-                  />
-                ))}
-              </Box>
-            )}
-            <Typography variant='body1' color='text.primary' sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-              {template.content}
-            </Typography>
-          </Box>
+          {template.image?.length > 0 && (
+            <Box sx={{ display: 'flex', flexDirection: 'row', gap: '2px', mb: 2 }}>
+              {template.image.map(image => (
+                <Box
+                  key={image}
+                  component='img'
+                  src={image}
+                  alt={template.title}
+                  sx={{ width: 70, height: 70, objectFit: 'cover', flexShrink: 0 }}
+                />
+              ))}
+            </Box>
+          )}
+          <Typography variant='body1' color='text.primary' sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+            {template.content}
+          </Typography>
         </Box>
       </Box>
       <Radio
@@ -226,7 +224,7 @@ export default function SMSTemplateDialog({ open, onClose, onConfirm }) {
           ))}
         </RadioGroup>
       </DialogContent>
-      <DialogActions sx={{ justifyContent: 'center' }}>
+      <DialogActions sx={{ justifyContent: 'center', pb: '44px', mt: 6 }}>
         <Button variant='tonal' color='secondary' onClick={onClose}>
           취소
         </Button>

@@ -190,16 +190,16 @@ export default function KakaoTemplateDialog({ open, onClose, onConfirm }) {
   }
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth PaperProps={{ sx: { maxHeight: 930, width: 836, maxWidth: 836 } }}>
+    <Dialog open={open} onClose={onClose} fullWidth PaperProps={{ sx: { maxHeight: 998, maxWidth: 888 } }}>
       <CustomDialogTitle title='카카오톡 템플릿 선택' />
-      <DialogContent sx={{ overflow: 'auto' }}>
+      <DialogContent sx={{ overflow: 'auto', pb: 0, px: '50px' }}>
         <RadioGroup name='template-radio' sx={{ display: 'flex', flexDirection: 'row', gap: 4 }}>
           {templates.map(t => (
             <TemplateCard key={t.id} template={t} selected={selectedId === t.id} onSelect={handleSelect} />
           ))}
         </RadioGroup>
       </DialogContent>
-      <DialogActions sx={{ justifyContent: 'center' }}>
+      <DialogActions sx={{ justifyContent: 'center', pb: '44px', mt: 6 }}>
         <Button variant='tonal' color='secondary' onClick={onClose}>
           취소
         </Button>

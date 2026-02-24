@@ -28,9 +28,9 @@ const TitleHeaderContent = ({
   tooltipContent,
   additionalData,
   onBackClick,
-  showBackButton = true,
   showGuideChip = true,
-  guideChipLabel = '이용가이드'
+  guideChipLabel = '이용가이드',
+  useBackButton = false
 }) => {
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -57,25 +57,7 @@ const TitleHeaderContent = ({
 
   // 뒤로가기 핸들러
   const handleBackClick = () => {
-    if (onBackClick) {
-      onBackClick()
-
-      return
-    }
-
-    const segments = pathname.split('/').filter(Boolean)
-    const assistantId = searchParams.get('assistantId')
-
-    // 뎁스 4: /brand/ai-service/edit?brandId=n&assistantId=n&tab=ai%20faq
-    if (segments[0] === 'brand' && segments[1] === 'ai-service' && segments[2] === 'edit' && assistantId) {
-      // 뎁스 3로 이동: /brand/ai-service?brandId=n&tab=ai faq
-      router.push(`/brand/ai-service?brandId=${brandId}&tab=ai faq`)
-    }
-
-    // 다른 경우는 브라우저 뒤로가기
-    else {
-      router.back()
-    }
+    router.back()
   }
 
   return (
@@ -87,7 +69,7 @@ const TitleHeaderContent = ({
           subtitle={subtitle}
           tooltipContent={tooltipContent}
           onBackClick={handleBackClick}
-          showBackButton={showBackButton}
+          showBackButton={useBackButton}
         />
       </Grid>
 

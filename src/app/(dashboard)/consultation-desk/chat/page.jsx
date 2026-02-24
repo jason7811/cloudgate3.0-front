@@ -176,6 +176,7 @@ export default function ChatConsultationDeskPage() {
             selectRoom()
             setSelectedFromTabValue('ACTIVE')
             setRoomDetailRefreshTrigger(t => t + 1)
+            setAllTabRefreshTrigger(t => t + 1)
           })
           .catch(() => {})
       } else {

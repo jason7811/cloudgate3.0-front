@@ -497,6 +497,7 @@ function AiServiceEditPageContent() {
           title='AI FAQ 어시스턴트 수정'
           subtitle='어시스턴트의 FAQ를 등록 및 추가하여 관리할 수 있습니다.'
           additionalData={assistant ? { assistantName: assistant.name } : undefined}
+          useBackButton={true}
         />
       </Grid>
 

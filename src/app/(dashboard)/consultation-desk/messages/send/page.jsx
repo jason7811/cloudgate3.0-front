@@ -359,10 +359,7 @@ export default function MessageSendPage() {
               />
             )}
             {selectedTab === TAB_VALUES.KAKAO && (
-              <KakaoSendMessageView
-                content={kakaoMessageContent}
-                onOpenTemplate={handleOpenKakaoTemplate}
-              />
+              <KakaoSendMessageView content={kakaoMessageContent} onOpenTemplate={handleOpenKakaoTemplate} />
             )}
           </Grid>
         </Grid>

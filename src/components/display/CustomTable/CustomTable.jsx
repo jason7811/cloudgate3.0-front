@@ -295,7 +295,9 @@ export default function CustomTable({
   disabled = false,
   isActionActive,
   onPageStateChange,
-  totalCount
+  totalCount,
+  /** row 클릭 시 해당 행 배경색 하이라이트 여부 (기본: true) */
+  highlightSelectedRow = true
 }) {
   const [order, setOrder] = useState('asc')
   const [orderBy, setOrderBy] = useState(null)
@@ -476,15 +478,15 @@ export default function CustomTable({
                     tabIndex={-1}
                     key={row.id}
                     sx={{
-                      cursor: 'pointer',
-                      ...(activeRowId === row.id && {
+                      cursor: onRowClick ? 'pointer' : undefined,
+                      ...(highlightSelectedRow && activeRowId === row.id && {
                         backgroundColor: 'primary.lightOpacity'
                       })
                     }}
                     onClick={event => {
                       // 체크박스 클릭 시에는 행 클릭 이벤트 발생하지 않도록
                       if (event.target.type !== 'checkbox' && !event.target.closest('input[type="checkbox"]')) {
-                        setActiveRowId(row.id)
+                        if (highlightSelectedRow) setActiveRowId(row.id)
                         onRowClick?.(row)
                       }
                     }}

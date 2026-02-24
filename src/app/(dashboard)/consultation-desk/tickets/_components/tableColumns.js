@@ -61,7 +61,11 @@ export const createTableColumns = () => [
     sortKey: 'id',
     render: (value, row) => {
       const taskTypes = row.taskTypes ?? []
-      const typeText = taskTypes.map(t => t?.name ?? t?.desc).filter(Boolean).join(', ') || '-'
+      const typeText =
+        taskTypes
+          .map(t => t?.name ?? t?.desc)
+          .filter(Boolean)
+          .join(', ') || '-'
 
       return (
         <Box>
@@ -168,11 +172,12 @@ export const createTableColumns = () => [
     cellAlign: 'center',
     render: (value, row) => {
       if (!row.tags || row.tags.length === 0) return '-'
-      const label = tag => (typeof tag === 'object' && tag != null ? tag?.name ?? tag?.desc ?? '-' : tag)
+      const label = tag =>
+        typeof tag === 'object' && tag != null ? (tag?.text ?? tag?.name ?? tag?.desc ?? '-') : String(tag ?? '')
       return (
         <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', justifyContent: 'center' }}>
-          {row.tags.map((tag, index) => (
-            <Chip key={index} label={label(tag)} size='small' variant='tonal' />
+          {row.tags.map(tag => (
+            <Chip key={tag?.id ?? tag?.text ?? tag} label={label(tag)} size='small' variant='tonal' />
           ))}
         </Box>
       )

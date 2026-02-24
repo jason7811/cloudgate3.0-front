@@ -21,7 +21,7 @@ export const useMultiSelect = (data = [], value = [], useAll = false) => {
     const filtered = data.filter(opt => selectedValues.includes(String(opt.id)))
     if (isAllSelected) return '전체'
     if (filtered.length >= 2) return `${filtered.length}개 지점`
-    return filtered[0]?.name || '없음'
+    return filtered[0]?.name ?? ''
   }, [data, selectedValues, isAllSelected, useAll])
 
   return {

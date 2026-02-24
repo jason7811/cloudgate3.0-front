@@ -77,6 +77,23 @@ const COMMON_FIELDS = {
   required: (message = '필수 입력 항목입니다.') => yup.string().required(message)
 }
 
+/** 이메일 형식 정규식 (로컬·도메인·TLD 영문·숫자·허용기호만, 한글 등 비허용) */
+const EMAIL_REGEX =
+  /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/
+
+/**
+ * 이메일 유효성 검사 (전역 사용)
+ * @param {string} value - 검사할 값
+ * @param {{ required?: boolean, message?: string }} [options] - required: true면 빈 값 시 에러 메시지 반환, message: 에러 메시지 (기본 '이메일 형식이 올바르지 않습니다.')
+ * @returns {string} 유효하면 '', 아니면 에러 메시지
+ */
+export function validateEmail(value, options = {}) {
+  const { required = false, message = '이메일 형식이 올바르지 않습니다.' } = options
+  const trimmed = (value ?? '').trim()
+  if (!trimmed) return required ? '이메일을 입력해주세요.' : ''
+  return EMAIL_REGEX.test(trimmed) ? '' : message
+}
+
 /**
  * 통합된 검증 스키마들
  */

@@ -36,7 +36,8 @@ const mapTaskTypeData = (item, parentId) => ({
  * 상담유형 - 캐스케이드/검색 모드 전환
  *
  * @param {string} [value] - 선택 값 (검색형에서만 사용)
- * @param {function} onChange - 선택값 변경 콜백
+ * @param {function} onChange - 선택값 변경 콜백 (마지막 선택 id 또는 검색 선택 id)
+ * @param {function} [onCascadeChange] - 캐스케이드 선택 시 대/중/소 id 전달. { taskMajorId, taskMiddleId, taskMinorId } (없는 단계는 null)
  * @param {string} [defaultValueCascade] - 캐스케이드 초기값 (예: 'id1/id2/id3')
  * @param {string} [defaultValueSearch] - 검색 초기값
  * @param {string|string[]|number|number[]} brandIds - API 필수 파라미터
@@ -46,12 +47,13 @@ const mapTaskTypeData = (item, parentId) => ({
  * @param {boolean} [showModeToggle=true] - 캐스케이드/검색 전환 토글 버튼 표시 여부. false면 캐스케이드만 사용
  * @param {boolean} [disabled] - 비활성화 여부
  *
- * [캐스케이드] getTaskTypes API로 3단 선택. 마지막 선택값(taskTypeId) 전달
- * [검색형] searchTaskTypes API로 전체 검색. 클라이언트 필터링, 하이라이트 지원
+ * [캐스케이드] getTaskTypes API로 3단 선택. onChange(leafId), onCascadeChange({ taskMajorId, taskMiddleId, taskMinorId })
+ * [검색형] searchTaskTypes API로 전체 검색. onChange(선택 id), onCascadeChange({ taskMajorId: null, taskMiddleId: null, taskMinorId })
  */
 const ConsultationType = ({
   value = '',
   onChange,
+  onCascadeChange,
   defaultValueCascade = '',
   defaultValueSearch = '',
   brandIds,
@@ -230,12 +232,23 @@ const ConsultationType = ({
       next.level3 = val
     }
     setCascadeValue(next)
-    onChange?.(next.level3 || next.level2 || next.level1 || '')
+    const leaf = next.level3 || next.level2 || next.level1 || ''
+    onChange?.(leaf)
+    onCascadeChange?.({
+      taskMajorId: next.level1 || null,
+      taskMiddleId: next.level2 || null,
+      taskMinorId: next.level3 || null
+    })
   }
 
   const handleSearchChange = (_, opt) => {
     const v = opt ? (typeof opt === 'object' && opt.id != null ? opt.id : opt) : ''
     onChange?.(v)
+    onCascadeChange?.({
+      taskMajorId: null,
+      taskMiddleId: null,
+      taskMinorId: v || null
+    })
   }
 
   const toggleMode = () => {
@@ -243,6 +256,7 @@ const ConsultationType = ({
     onChange?.('')
     setSearchInputValue('')
     setCascadeValue(EMPTY_CASCADE_VALUE)
+    onCascadeChange?.({ taskMajorId: null, taskMiddleId: null, taskMinorId: null })
   }
 
   // 렌더링 헬퍼
@@ -327,7 +341,16 @@ const ConsultationType = ({
 
   return (
     <Box>
-      <FormLabel sx={{ display: 'block', mb: 1, fontSize: 'body2.fontSize', color: 'text.primary' }}>{label}</FormLabel>
+      <FormLabel
+        sx={{
+          display: 'block',
+          mb: 1,
+          fontSize: 'body2.fontSize',
+          color: disabled ? 'action.disabled' : 'text.primary'
+        }}
+      >
+        {label}
+      </FormLabel>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'nowrap' }}>
         {mode === 'cascade' ? (
           <>

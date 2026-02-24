@@ -339,6 +339,7 @@ export default function MyTicketsPage() {
                 emptyMessage='등록된 티켓이 없습니다.'
                 onPageStateChange={handlePageStateChange}
                 totalCount={totalCount}
+                highlightSelectedRow={false}
               />
             </Grid>
           </Grid>

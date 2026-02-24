@@ -12,7 +12,20 @@ const api = {
     }
     return authRequest.get('/api/apps/v2/tickets', { params })
   },
-
+  /**
+   * 티켓 등록 (POST)
+   * @param {object} data - 요청 바디
+   */
+  registerTickets(data) {
+    return authRequest.post('/api/apps/v2/tickets', data ?? {})
+  },
+  /**
+   * 고객정보 등록 (POST)
+   * @param {object} data - 요청 바디
+   */
+  registerCustomer(data) {
+    return authRequest.post('/api/apps/v2/tickets/customer', data ?? {})
+  },
   /**
    * 브랜드별 고객 목록 조회 (대량 조회 시 응답 지연 가능하여 timeout 30초 적용)
    * @param {{ brandId: string|number }} data - brandId 경로 파라미터
@@ -21,21 +34,22 @@ const api = {
   getCustomersByBrand(data, params = {}) {
     const brandId = data?.brandId ?? data
     const query = { size: params.size ?? 9999999 }
-    return authRequest.get(`/gateway/ticket/brand/${brandId}/customers`, {
-      params: query,
-      timeout: 30000
-    })
+    return authRequest.get(`/gateway/ticket/brand/${brandId}/customers`, { params: query, timeout: 30000 })
   },
-
   /**
    * 티켓 이벤트 목록 조회 (page, size 고정)
    * @param {{ channelName?: string }} [data] - channelName (기본 'TALK')
    */
   getTicketEvents(data = {}) {
-    const channelName = data?.channelName ?? 'TALK'
-    return authRequest.get('/gateway/ticket/event', {
-      params: { channelName, page: 1, size: 100 }
-    })
+    const channelName = data?.channelName
+    return authRequest.get('/gateway/ticket/event', { params: { channelName, page: 1, size: 100 } })
+  },
+  /**
+   * 티켓 enum 목록 조회 (data: ticketPriority, ticketStatus, ticketIncomingChannel)
+   * @returns {Promise<{ data: { ticketPriority, ticketStatus, ticketIncomingChannel } }>}
+   */
+  getTicketEnums() {
+    return authRequest.get('/gateway/ticket/enums')
   }
 }
 

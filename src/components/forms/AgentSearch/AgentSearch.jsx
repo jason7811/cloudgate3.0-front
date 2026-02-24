@@ -38,7 +38,8 @@ const parseValueToSelected = (value, options) => {
   }
   if (typeof value === 'string' && value.trim()) {
     const ids = value.split(',').map(s => s.trim()).filter(Boolean)
-    return ids.map(id => options.find(o => String(o?.id) === String(id)) || { id, name: id })
+    // 옵션 목록 미로드 시 fallback: name을 id로 두면 숫자(agentId)가 잠깐 노출되므로 빈 문자열로 둠
+    return ids.map(id => options.find(o => String(o?.id) === String(id)) || { id, name: '' })
   }
   return []
 }

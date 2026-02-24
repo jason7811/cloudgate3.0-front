@@ -48,26 +48,33 @@ const TagInput = ({
     }
   }
 
+  const addTag = () => {
+    isProcessingRef.current = true
+    const trimmedTag = tagInput.trim()
+    if (trimmedTag && !tags.includes(trimmedTag) && tags.length < maxTags) {
+      onChange([...tags, trimmedTag])
+    }
+    setTagInput('')
+    setTimeout(() => {
+      isProcessingRef.current = false
+      if (tagInputRef.current) {
+        tagInputRef.current.focus()
+      }
+    }, 0)
+  }
+
   const handleKeyDown = e => {
     if (e.key === 'Enter') {
       e.preventDefault()
       e.stopPropagation()
-      isProcessingRef.current = true
-
-      const trimmedTag = tagInput.trim()
-      if (trimmedTag && !tags.includes(trimmedTag) && tags.length < maxTags) {
-        onChange([...tags, trimmedTag])
-      }
-
-      setTagInput('')
-
-      setTimeout(() => {
-        isProcessingRef.current = false
-        if (tagInputRef.current) {
-          tagInputRef.current.focus()
-        }
-      }, 0)
+      addTag()
     }
+  }
+
+  const handleIconClick = e => {
+    e.preventDefault()
+    e.stopPropagation()
+    addTag()
   }
 
   return (
@@ -110,7 +117,10 @@ const TagInput = ({
               />
               <i
                 className='tabler-edit'
-                style={{ fontSize: '16px', color: 'var(--mui-palette-text-secondary)' }}
+                style={{ fontSize: '16px', color: 'var(--mui-palette-text-secondary)', cursor: 'pointer' }}
+                onClick={handleIconClick}
+                role='button'
+                aria-label='태그 추가'
               />
             </Box>
           }

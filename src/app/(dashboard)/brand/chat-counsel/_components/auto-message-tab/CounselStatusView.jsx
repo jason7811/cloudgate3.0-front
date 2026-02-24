@@ -27,7 +27,7 @@ const UrlInputStyle = ({ children }) => {
 }
 
 const CounselStatusView = forwardRef((props, ref) => {
-  const { initialData = {} } = props
+  const { initialData = {}, disabled = false } = props
 
   const [selectedNav, setSelectedNav] = useState(0)
 
@@ -104,8 +104,8 @@ const CounselStatusView = forwardRef((props, ref) => {
             variant='tonal'
             color='primary'
             size='small'
-            onClick={() => handleAddButton(navValue)}
-            disabled={currentButtons.length >= 5}
+            onClick={() => !disabled && handleAddButton(navValue)}
+            disabled={disabled || currentButtons.length >= 5}
           >
             버튼 추가
           </Button>
@@ -129,6 +129,7 @@ const CounselStatusView = forwardRef((props, ref) => {
                   }}
                   value={button.buttonType}
                   callbackData={data =>
+                    !disabled &&
                     handleButtonChange(navValue, button.id, 'buttonType', data[`button-type-${button.id}`] || '')
                   }
                 />
@@ -139,6 +140,7 @@ const CounselStatusView = forwardRef((props, ref) => {
                   labelText='버튼명'
                   value={button.buttonText}
                   onChange={e => {
+                    if (disabled) return
                     const value = e.target.value
 
                     if (value.length <= 14) {
@@ -147,6 +149,7 @@ const CounselStatusView = forwardRef((props, ref) => {
                   }}
                   placeholder='14자 이하'
                   maxLength={14}
+                  disabled={disabled}
                 />
               </Box>
               {button.buttonType === 'web-link' && (
@@ -155,8 +158,9 @@ const CounselStatusView = forwardRef((props, ref) => {
                     fullWidth
                     labelText='버튼 링크'
                     value={button.webMobileUrl || ''}
-                    onChange={e => handleButtonChange(navValue, button.id, 'webMobileUrl', e.target.value)}
+                    onChange={e => !disabled && handleButtonChange(navValue, button.id, 'webMobileUrl', e.target.value)}
                     placeholder='Mobile - http://'
+                    disabled={disabled}
                   />
                 </Box>
               )}
@@ -166,12 +170,13 @@ const CounselStatusView = forwardRef((props, ref) => {
                     fullWidth
                     labelText='버튼 링크'
                     value={button.webMobileUrl || ''}
-                    onChange={e => handleButtonChange(navValue, button.id, 'webMobileUrl', e.target.value)}
+                    onChange={e => !disabled && handleButtonChange(navValue, button.id, 'webMobileUrl', e.target.value)}
                     placeholder='Android - http://'
+                    disabled={disabled}
                   />
                 </Box>
               )}
-              <IconButton onClick={() => handleRemoveButton(navValue, button.id)}>
+              <IconButton onClick={() => !disabled && handleRemoveButton(navValue, button.id)} disabled={disabled}>
                 <i className='tabler-trash' />
               </IconButton>
             </Box>
@@ -182,8 +187,9 @@ const CounselStatusView = forwardRef((props, ref) => {
                     <CustomTextField
                       fullWidth
                       value={button.pcUrl || ''}
-                      onChange={e => handleButtonChange(navValue, button.id, 'pcUrl', e.target.value)}
+                      onChange={e => !disabled && handleButtonChange(navValue, button.id, 'pcUrl', e.target.value)}
                       placeholder='PC - http://'
+                      disabled={disabled}
                     />
                   </UrlInputStyle>
                   <UrlInputStyle>
@@ -201,24 +207,27 @@ const CounselStatusView = forwardRef((props, ref) => {
                     <CustomTextField
                       fullWidth
                       value={button.iosUrl || ''}
-                      onChange={e => handleButtonChange(navValue, button.id, 'iosUrl', e.target.value)}
+                      onChange={e => !disabled && handleButtonChange(navValue, button.id, 'iosUrl', e.target.value)}
                       placeholder='iOS - http://'
+                      disabled={disabled}
                     />
                   </UrlInputStyle>
                   <UrlInputStyle>
                     <CustomTextField
                       fullWidth
                       value={button.mobileUrl || ''}
-                      onChange={e => handleButtonChange(navValue, button.id, 'mobileUrl', e.target.value)}
+                      onChange={e => !disabled && handleButtonChange(navValue, button.id, 'mobileUrl', e.target.value)}
                       placeholder='Mobile - http://'
+                      disabled={disabled}
                     />
                   </UrlInputStyle>
                   <UrlInputStyle>
                     <CustomTextField
                       fullWidth
                       value={button.pcUrl || ''}
-                      onChange={e => handleButtonChange(navValue, button.id, 'pcUrl', e.target.value)}
+                      onChange={e => !disabled && handleButtonChange(navValue, button.id, 'pcUrl', e.target.value)}
                       placeholder='PC - http://'
+                      disabled={disabled}
                     />
                   </UrlInputStyle>
                   <UrlInputStyle>
@@ -259,11 +268,15 @@ const CounselStatusView = forwardRef((props, ref) => {
           labelText={`${title} 메시지`}
           maxLength={200}
           value={currentMessage}
-          onChange={e => handleMessageChange(selectedValue, e.target.value)}
+          onChange={e => {
+            if (disabled) return
+            handleMessageChange(selectedValue, e.target.value)
+          }}
           fullWidth
           multiline
           minRows={4}
           maxRows={4}
+          disabled={disabled}
         />
         {renderButtons(selectedValue)}
       </Grid>

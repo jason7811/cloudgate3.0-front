@@ -908,6 +908,7 @@ function AutoMessage() {
                   value={kakaoMessageName}
                   onChange={e => setKakaoMessageName(e.target.value)}
                   placeholder='메시지명을 입력하세요.'
+                  disabled={systemMessageCode === 'REQUEST'}
                 />
               </Grid>
             </Grid>
@@ -943,20 +944,15 @@ function AutoMessage() {
           </Grid>
         </BaseCard>
       </Grid>
-      {/* {activeTab === 'chat message' && (
-        <Grid>
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <Button variant='contained' color='primary' onClick={handleSave} disabled={isSaveDisabled}>
-              저장
-            </Button>
-          </Box>
-        </Grid>
-      )} */}
       {activeTab === 'kakao message' && (
         <Grid container direction='column' spacing={6} sx={{ width: FULL_WIDTH }}>
           {linkStatus !== KAKAO_COUNSEL_LINK_STATUS.NEEDS_LINK && (
             <>
-              <CounselStatusView ref={counselStatusViewRef} initialData={initialCounselData} />
+              <CounselStatusView
+                ref={counselStatusViewRef}
+                initialData={initialCounselData}
+                disabled={systemMessageCode === 'REQUEST'}
+              />
               <InfoBox
                 title={KAKAO_MESSAGE_CONFIG.infoBoxContent[0].title}
                 content={KAKAO_MESSAGE_CONFIG.infoBoxContent[0].content}
@@ -967,7 +963,7 @@ function AutoMessage() {
                   variant='contained'
                   color='primary'
                   onClick={handleKakaoApply}
-                  disabled={!kakaoMessageName || kakaoMessageName.trim() === ''}
+                  disabled={systemMessageCode === 'REQUEST' || !kakaoMessageName || kakaoMessageName.trim() === ''}
                 >
                   신청하기
                 </Button>

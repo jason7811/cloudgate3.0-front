@@ -25,7 +25,6 @@ function ChatSection({
   isWaitingRoom,
   selectedFromTabValue,
   onStartConsult,
-  roomDetailRefreshTrigger,
   onRightMenuItemClick,
   selectedRightMenuView,
   onAssignAgentSuccess,
@@ -50,8 +49,7 @@ function ChatSection({
     chatRoomId,
     optimisticChatStartRoomId,
     holdToggleEvent,
-    onOptimisticChatStartApplied,
-    roomDetailRefreshTrigger
+    onOptimisticChatStartApplied
   })
 
   // roomDetail 변경 시 상위로 전달 (RightMenu에서 operation/ticket 새 창 등에 사용)

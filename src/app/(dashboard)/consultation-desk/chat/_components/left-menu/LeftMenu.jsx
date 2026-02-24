@@ -47,10 +47,7 @@ const LeftMenu = ({
   holdToggleEvent,
   onHoldToggleHandled,
   takeOverPayload,
-  onTakeOverHandled,
-  leftMenuApplyDeltaRef,
-  allTabRefreshTrigger = 0,
-  waitingChats = []
+  onTakeOverHandled
 }) => {
   const {
     mapChatToListItem,
@@ -92,10 +89,7 @@ const LeftMenu = ({
     onClosedChatRoomHandled,
     onHoldToggleHandled,
     takeOverPayload,
-    onTakeOverHandled,
-    leftMenuApplyDeltaRef,
-    allTabRefreshTrigger,
-    waitingChats
+    onTakeOverHandled
   })
 
   // optimisticChatStartRoomId 클리어는 ChatSection에서 처리하지만, LeftMenu는 prop을 받아 유지(동작 동일)

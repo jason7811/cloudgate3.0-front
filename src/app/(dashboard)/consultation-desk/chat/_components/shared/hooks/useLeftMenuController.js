@@ -26,7 +26,6 @@ import {
   STATUS_TAB_ITEMS,
   getListFromRes,
   getTotalFromRes,
-  buildAllFromStatus,
   createPlaceholderAgent,
   moveChatBetweenStatuses,
   getAllTabStatusesFromFilter,
@@ -43,10 +42,9 @@ import {
   appendChatListForStatus,
   setHasMoreForStatus,
   setPageForStatus,
-  mergeRoomPayload
-} from '@/store/leftMenuSlice'
-import { clearNewMessageRoom } from '@/store/chatSlice'
-import { useLeftMenuDelta } from './useLeftMenuDelta'
+  mergeRoomPayload,
+  clearNewMessageRoom
+} from '@/store/chatSlice'
 
 /**
  * LeftMenu 상태 처리(목록 fetch/abort, 페이지네이션, 낙관적 업데이트, 카운트/필터)를 공유.
@@ -58,32 +56,21 @@ export function useLeftMenuController({
   onClosedChatRoomHandled,
   onHoldToggleHandled,
   takeOverPayload,
-  onTakeOverHandled,
-  allTabRefreshTrigger = 0,
-  leftMenuApplyDeltaRef = null,
-  waitingChats = []
+  onTakeOverHandled
 }) {
   const dispatch = useDispatch()
   const agentId = useSelector(state => state.userInfo?.info?.agentId)
-  // Redux: 탭별 목록·총개수·페이지·더보기
-  const chatListByStatus = useSelector(state => state.leftMenu?.chatListByStatus ?? INITIAL_CHAT_LIST_BY_STATUS)
+  const chatListByStatus = useSelector(state => state.chat?.chatListByStatus ?? INITIAL_CHAT_LIST_BY_STATUS)
   const totalElementsByStatus = useSelector(
-    state => state.leftMenu?.totalElementsByStatus ?? INITIAL_TOTAL_ELEMENTS_BY_STATUS
+    state => state.chat?.totalElementsByStatus ?? INITIAL_TOTAL_ELEMENTS_BY_STATUS
   )
-  const pageByStatus = useSelector(state => state.leftMenu?.pageByStatus ?? INITIAL_PAGE_BY_STATUS)
-  const hasMoreByStatus = useSelector(state => state.leftMenu?.hasMoreByStatus ?? INITIAL_HAS_MORE_BY_STATUS)
+  const pageByStatus = useSelector(state => state.chat?.pageByStatus ?? INITIAL_PAGE_BY_STATUS)
+  const hasMoreByStatus = useSelector(state => state.chat?.hasMoreByStatus ?? INITIAL_HAS_MORE_BY_STATUS)
   const newMessageRoomIds = useSelector(state => state.chat?.newMessageRoomIds ?? {})
+  const waitingChats = useSelector(state => state.chat?.waitingChatRooms ?? [])
+  const allTabRefreshVersion = useSelector(state => state.chat?.allTabRefreshVersion ?? 0)
 
-  // — State: 로컬 (목록 외) —
   const [brandSelectValue, setBrandSelectValue] = useState([])
-
-  // 델타 업데이트 함수 제공 (Redux 디스패치)
-  const deltaRef = useLeftMenuDelta()
-  useEffect(() => {
-    if (leftMenuApplyDeltaRef) {
-      leftMenuApplyDeltaRef.current = deltaRef.current
-    }
-  }, [leftMenuApplyDeltaRef, deltaRef])
   const [loadingByStatus, setLoadingByStatus] = useState({})
   const [errorByStatus, setErrorByStatus] = useState({})
   const [loadingMoreByStatus, setLoadingMoreByStatus] = useState(INITIAL_LOADING_MORE_BY_STATUS)
@@ -102,8 +89,6 @@ export function useLeftMenuController({
   const [filterSelectValue, setFilterSelectValue] = useState(() => FILTER_MENU_OPTIONS.map(option => String(option.id)))
   const [newMessageStatus, setNewMessageStatus] = useState({})
 
-  // 낙관적 업데이트 effect가 chatListByStatus 변경 시 재실행되며 무한 루프되는 것 방지 (트리거당 1회만 처리)
-  const lastHandledOptimisticRoomRef = useRef(null)
   const lastHandledClosedRoomRef = useRef(null)
   const lastHandledTakeOverRoomRef = useRef(null)
 
@@ -212,7 +197,7 @@ export function useLeftMenuController({
     runFetches()
     return () => abortController.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brandIds.join(','), allTabRefreshTrigger, dispatch])
+  }, [brandIds.join(','), allTabRefreshVersion, dispatch])
 
   // — Effect: 전체 탭용 for-operation API (날짜·필터·검색 변경 시 재호출) —
   useEffect(() => {
@@ -264,7 +249,7 @@ export function useLeftMenuController({
 
   // — Effect: 대기 채팅방 소켓 이벤트 시 전체 탭만 리페치 —
   useEffect(() => {
-    if (brandIds.length === 0 || allTabRefreshTrigger <= 0) return
+    if (brandIds.length === 0 || allTabRefreshVersion <= 0) return
     const brandIdsStr = brandIds.join(',')
     const abortController = new AbortController()
     const statuses = getAllTabStatusesFromFilter(filterSelectValue)
@@ -300,7 +285,7 @@ export function useLeftMenuController({
       })
     return () => abortController.abort()
   }, [
-    allTabRefreshTrigger,
+    allTabRefreshVersion,
     brandIds.join(','),
     filterSelectValue,
     searchFilterSelectValue,
@@ -310,54 +295,7 @@ export function useLeftMenuController({
     dispatch
   ])
 
-  // — Effect: Navbar/상담 시작 → WAITING → ACTIVE 낙관적 업데이트 (API 목록 또는 소켓 대기열) —
-  useEffect(() => {
-    if (!optimisticChatStartRoomId) {
-      lastHandledOptimisticRoomRef.current = null
-      return
-    }
-    const chatRoomId = optimisticChatStartRoomId
-    if (lastHandledOptimisticRoomRef.current === chatRoomId) return
-    lastHandledOptimisticRoomRef.current = chatRoomId
-    const result = moveChatBetweenStatuses(chatListByStatus, {
-      fromStatus: 'WAITING',
-      toStatus: 'ACTIVE',
-      chatRoomId,
-      transform: chat => ({
-        ...chat,
-        status: 'ACTIVE',
-        agent: createPlaceholderAgent(),
-        startTime: new Date().toISOString()
-      })
-    })
-    if (result) {
-      dispatch(replaceChatListByStatus(result.chatListByStatus))
-      dispatch(adjustTotalsForMoveAction({ fromStatus: result.fromStatus, toStatus: result.toStatus }))
-    } else {
-      const fromSocket = (waitingChats ?? []).find(w => String(getRoomId(w)) === String(chatRoomId))
-      if (fromSocket) {
-        const activeList = chatListByStatus.ACTIVE ?? []
-        const transformed = {
-          ...fromSocket,
-          status: 'ACTIVE',
-          agent: createPlaceholderAgent(),
-          startTime: new Date().toISOString()
-        }
-        const nextList = {
-          ...chatListByStatus,
-          ACTIVE: [...activeList, transformed],
-          all: buildAllFromStatus({ ...chatListByStatus, ACTIVE: [...activeList, transformed] })
-        }
-        dispatch(replaceChatListByStatus(nextList))
-        dispatch(
-          mergeTotalElementsSlice({
-            WAITING: Math.max(0, (totalElementsByStatus.WAITING ?? 0) - 1),
-            ACTIVE: (totalElementsByStatus.ACTIVE ?? 0) + 1
-          })
-        )
-      }
-    }
-  }, [optimisticChatStartRoomId, waitingChats, chatListByStatus, totalElementsByStatus, dispatch])
+  // pick(상담 시작) 낙관 업데이트는 Redux pickRoomToActive에서 처리 (page에서 디스패치)
 
   // — Effect: 상담 종료 → ACTIVE → SUMMARY_WAITING 낙관적 업데이트 —
   useEffect(() => {

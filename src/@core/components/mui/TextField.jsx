@@ -36,7 +36,9 @@ import FormHelperText from '@mui/material/FormHelperText'
 // Components
 import TextCountLabel from '@/components/display/TextCountLabel/TextCountLabel'
 
-const TextFieldStyled = styled(TextField)(({ theme }) => ({
+const TextFieldStyled = styled(TextField, {
+  shouldForwardProp: prop => prop !== 'bgColor'
+})(({ theme, bgColor }) => ({
   '& .MuiInputLabel-root': {
     transform: 'none',
     width: 'fit-content',
@@ -58,7 +60,7 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
     }
   },
   '& .MuiInputBase-root': {
-    backgroundColor: 'transparent !important',
+    backgroundColor: bgColor ? bgColor : 'transparent !important',
     border: `1px solid var(--mui-palette-customColors-inputBorder)`,
     '&:not(.Mui-focused):not(.Mui-disabled):not(.Mui-error):hover': {
       borderColor: 'var(--mui-palette-action-active)'
@@ -215,7 +217,7 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
     }
   },
   '& .MuiSelect-select:focus, & .MuiNativeSelect-select:focus': {
-    backgroundColor: 'transparent'
+    backgroundColor: bgColor ? bgColor : 'transparent'
   },
 
   // For Autocomplete
@@ -288,6 +290,7 @@ const CustomTextField = forwardRef((props, ref) => {
     helperText,
     error,
     fullWidth,
+    bgColor,
     ...rest
   } = props
 
@@ -357,6 +360,7 @@ const CustomTextField = forwardRef((props, ref) => {
             fullWidth
             error={error}
             helperText={undefined}
+            bgColor={bgColor}
             slotProps={{
               ...slotProps,
               inputLabel: { ...slotProps?.inputLabel, shrink: true }
@@ -397,6 +401,7 @@ const CustomTextField = forwardRef((props, ref) => {
       fullWidth={fullWidth}
       error={error}
       helperText={helperText}
+      bgColor={bgColor}
       slotProps={{
         ...slotProps,
         inputLabel: { ...slotProps?.inputLabel, shrink: true }

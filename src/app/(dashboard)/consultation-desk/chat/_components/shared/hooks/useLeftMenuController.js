@@ -212,7 +212,7 @@ export function useLeftMenuController({
     runFetches()
     return () => abortController.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brandIds.join(','), dispatch])
+  }, [brandIds.join(','), allTabRefreshTrigger, dispatch])
 
   // — Effect: 전체 탭용 for-operation API (날짜·필터·검색 변경 시 재호출) —
   useEffect(() => {
@@ -465,18 +465,16 @@ export function useLeftMenuController({
     setSearchFilterSelectValue('name')
   }, [statusTabValue])
 
-  // — Derived: 탭 카운트. 소켓 델타(ASSIGN 등)와 API가 겹칠 때 total 중복을 막기 위해 실제 목록 길이 사용 —
+  // — Derived: 탭 카운트. Redux totalElementsByStatus 사용 —
   const statusCounts = useMemo(
     () =>
       Object.fromEntries(
         Object.keys(INITIAL_HAS_MORE_BY_STATUS).map(key => [
           key,
-          key === 'all'
-            ? (totalElementsByStatus[key] ?? (chatListByStatus[key] ?? []).length)
-            : (chatListByStatusMerged[key] ?? []).length
+          typeof totalElementsByStatus[key] === 'number' ? totalElementsByStatus[key] : 0
         ])
       ),
-    [totalElementsByStatus, chatListByStatus, chatListByStatusMerged]
+    [totalElementsByStatus]
   )
 
   // 소켓 NEW_CHAT_MESSAGE(Redux) + API/클릭(로컬) 병합. 소켓이 true면 한 번이라도 카드 클릭했어도 새 메시지 도착 시 뱃지 표시되도록 Redux를 나중에 덮어씀.

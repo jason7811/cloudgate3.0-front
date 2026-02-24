@@ -124,6 +124,8 @@ function AutoMessage() {
   const counselStatusViewRef = useRef(null)
   const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert()
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
+  const [isEditingAfterReject, setIsEditingAfterReject] = useState(false)
   const [kakaoChannelInfo, setKakaoChannelInfo] = useState(null)
   const [kakaoSenderKey, setKakaoSenderKey] = useState(null)
   const [kakaoAutoMessages, setKakaoAutoMessages] = useState([])
@@ -446,6 +448,11 @@ function AutoMessage() {
         console.log('Failed to load kakao channel or auto messages', err)
       })
   }, [activeTab, brandId])
+
+  // reset edit-after-reject flag when messages or tab changes
+  useEffect(() => {
+    setIsEditingAfterReject(false)
+  }, [activeTab, kakaoAutoMessages])
 
   // 카카오 자동메시지(또는 기본값) -> CounselStatusView에 전달할 초기 데이터 생성
   const initialCounselData = useMemo(() => {
@@ -888,12 +895,22 @@ function AutoMessage() {
                     }}
                   />
                   {systemMessageCode === 'REQUEST' && (
-                    <Button variant='outlined' color='secondary' sx={{ whiteSpace: 'nowrap' }}>
+                    <Button
+                      variant='outlined'
+                      color='secondary'
+                      sx={{ whiteSpace: 'nowrap' }}
+                      onClick={() => setCancelDialogOpen(true)}
+                    >
                       요청 취소
                     </Button>
                   )}
                   {(systemMessageCode === 'REJECT' || systemMessageCode === 'REJECTED') && (
-                    <Button variant='outlined' color='secondary' sx={{ whiteSpace: 'nowrap' }}>
+                    <Button
+                      variant='outlined'
+                      color='secondary'
+                      sx={{ whiteSpace: 'nowrap' }}
+                      onClick={() => setIsEditingAfterReject(true)}
+                    >
                       메시지 수정
                     </Button>
                   )}
@@ -908,7 +925,10 @@ function AutoMessage() {
                   value={kakaoMessageName}
                   onChange={e => setKakaoMessageName(e.target.value)}
                   placeholder='메시지명을 입력하세요.'
-                  disabled={systemMessageCode === 'REQUEST'}
+                  disabled={
+                    systemMessageCode === 'REQUEST' ||
+                    ((systemMessageCode === 'REJECT' || systemMessageCode === 'REJECTED') && !isEditingAfterReject)
+                  }
                 />
               </Grid>
             </Grid>
@@ -951,7 +971,10 @@ function AutoMessage() {
               <CounselStatusView
                 ref={counselStatusViewRef}
                 initialData={initialCounselData}
-                disabled={systemMessageCode === 'REQUEST'}
+                disabled={
+                  systemMessageCode === 'REQUEST' ||
+                  ((systemMessageCode === 'REJECT' || systemMessageCode === 'REJECTED') && !isEditingAfterReject)
+                }
               />
               <InfoBox
                 title={KAKAO_MESSAGE_CONFIG.infoBoxContent[0].title}
@@ -963,7 +986,12 @@ function AutoMessage() {
                   variant='contained'
                   color='primary'
                   onClick={handleKakaoApply}
-                  disabled={systemMessageCode === 'REQUEST' || !kakaoMessageName || kakaoMessageName.trim() === ''}
+                  disabled={
+                    systemMessageCode === 'REQUEST' ||
+                    ((systemMessageCode === 'REJECT' || systemMessageCode === 'REJECTED') && !isEditingAfterReject) ||
+                    !kakaoMessageName ||
+                    kakaoMessageName.trim() === ''
+                  }
                 >
                   신청하기
                 </Button>
@@ -998,6 +1026,44 @@ function AutoMessage() {
           callbackAlertEvent={closeAlert}
         />
       )}
+      {/* 검수 취소 확인 다이얼로그 */}
+      <AlertTwc
+        title={'카카오톡 상담톡 시스템 메시지 검수 요청을 취소합니다.'}
+        message={'입력 메시지가 초기화되며,\n카카오톡 상담톡 기본 메시지로 자동 설정됩니다.'}
+        isOpen={cancelDialogOpen}
+        useCancel={true}
+        setButton={{ name: '확인', color: 'primary' }}
+        callbackAlertEvent={buttonName => {
+          if (buttonName === 'ok') {
+            ;(async () => {
+              try {
+                const senderKey = kakaoSenderKey || kakaoChannelInfo?.dataJson?.senderKey || ''
+                if (!senderKey) {
+                  showAlert({ title: '', message: '발신자키가 없습니다.' })
+                  setCancelDialogOpen(false)
+                  return
+                }
+
+                await api.chatConsultManageApi().cancelKakaoAutoMessage({ sendData: { senderKey } })
+                showAlert({ title: '', message: '검수 요청이 취소되었습니다.' })
+
+                // refresh kakao auto messages
+                const res = await api.chatConsultManageApi().getKakaoAutoMessage({ sendData: { senderKey } })
+                const list = (res && res.data && res.data.data) || (res && res.data) || res
+                setKakaoAutoMessages(list || [])
+                setIsEditingAfterReject(false)
+              } catch (err) {
+                console.error('cancelKakaoAutoMessage failed', err)
+                showAlert({ title: '', message: '취소 중 오류가 발생했습니다.' })
+              } finally {
+                setCancelDialogOpen(false)
+              }
+            })()
+          } else {
+            setCancelDialogOpen(false)
+          }
+        }}
+      />
     </Grid>
   )
 }

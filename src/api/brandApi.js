@@ -183,7 +183,7 @@ const api = {
       addKakaoAutoMessage: data => authRequest.post(`/api/v1/kakao-talk-center/system-messages`, data.sendData),
       // 자동 메시지 - 카카오톡 상담톡 시스템 메시지 취소
       cancelKakaoAutoMessage: data =>
-        authRequest.patch(`/api/v1/kakao-talk-center/system-messages`, { params: data.sendData }),
+        authRequest.patch(`/api/v1/kakao-talk-center/system-messages`, null, { params: data.sendData }),
       // 자동 메시지 - 카카오톡 상담톡 시스템 메시지 삭제
       deleteKakaoAutoMessage: data =>
         authRequest.delete(`/api/v1/kakao-talk-center/system-messages/${data.messageId}`, { params: data.sendData }),

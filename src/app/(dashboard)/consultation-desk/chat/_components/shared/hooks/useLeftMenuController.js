@@ -68,7 +68,9 @@ export function useLeftMenuController({
   const hasMoreByStatus = useSelector(state => state.chat?.hasMoreByStatus ?? INITIAL_HAS_MORE_BY_STATUS)
   const newMessageRoomIds = useSelector(state => state.chat?.newMessageRoomIds ?? {})
   const waitingChats = useSelector(state => state.chat?.waitingChatRooms ?? [])
-  const allTabRefreshVersion = useSelector(state => state.chat?.allTabRefreshVersion ?? 0)
+  const socketBeforeAgentByChatRoomId = useSelector(
+    state => state.chat?.socketBeforeAgentByChatRoomId ?? {}
+  )
 
   const [brandSelectValue, setBrandSelectValue] = useState([])
   const [loadingByStatus, setLoadingByStatus] = useState({})
@@ -197,7 +199,7 @@ export function useLeftMenuController({
     runFetches()
     return () => abortController.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brandIds.join(','), allTabRefreshVersion, dispatch])
+  }, [brandIds.join(','), dispatch])
 
   // — Effect: 전체 탭용 for-operation API (날짜·필터·검색 변경 시 재호출) —
   useEffect(() => {
@@ -247,9 +249,9 @@ export function useLeftMenuController({
     dispatch
   ])
 
-  // — Effect: 대기 채팅방 소켓 이벤트 시 전체 탭만 리페치 —
+  // — Effect: 전체 탭(all) 조회 (브랜드·필터·검색·날짜 변경 시) —
   useEffect(() => {
-    if (brandIds.length === 0 || allTabRefreshVersion <= 0) return
+    if (brandIds.length === 0) return
     const brandIdsStr = brandIds.join(',')
     const abortController = new AbortController()
     const statuses = getAllTabStatusesFromFilter(filterSelectValue)
@@ -285,7 +287,6 @@ export function useLeftMenuController({
       })
     return () => abortController.abort()
   }, [
-    allTabRefreshVersion,
     brandIds.join(','),
     filterSelectValue,
     searchFilterSelectValue,
@@ -318,11 +319,11 @@ export function useLeftMenuController({
     onClosedChatRoomHandled?.()
   }, [closedChatRoomId, onClosedChatRoomHandled, chatListByStatus, dispatch])
 
-  // — Effect: 상담 이관 성공 → ACTIVE/HOLD → SUMMARY_WAITING + Summary API 재호출 (afterAgent는 이관 다이얼로그에서만 세팅) —
+  // — Effect: 상담 이관 성공 → ACTIVE/HOLD → TRANSFER 낙관 업데이트 (배정과 동일하게 탭만 갱신, API 호출 없음) —
   useEffect(() => {
     const chatRoomId = takeOverPayload?.chatRoomId
-    if (!chatRoomId || brandIds.length === 0) {
-      if (!chatRoomId) lastHandledTakeOverRoomRef.current = null
+    if (!chatRoomId) {
+      lastHandledTakeOverRoomRef.current = null
       return
     }
     if (lastHandledTakeOverRoomRef.current === chatRoomId) return
@@ -332,51 +333,36 @@ export function useLeftMenuController({
     const extra = { ...(afterAgent && { afterAgent }), ...(takeOverMemo != null && { takeOverMemo }) }
     const activeResult = moveChatBetweenStatuses(chatListByStatus, {
       fromStatus: 'ACTIVE',
-      toStatus: 'SUMMARY_WAITING',
+      toStatus: 'TRANSFER',
       chatRoomId,
-      transform: chat => ({ ...chat, status: 'SUMMARY_WAITING', ...extra })
+      transform: chat => ({ ...chat, status: 'TRANSFER', ...extra })
     })
     const moveResult =
       activeResult ||
       moveChatBetweenStatuses(chatListByStatus, {
         fromStatus: 'HOLD',
-        toStatus: 'SUMMARY_WAITING',
+        toStatus: 'TRANSFER',
         chatRoomId,
-        transform: chat => ({ ...chat, status: 'SUMMARY_WAITING', ...extra })
+        transform: chat => ({ ...chat, status: 'TRANSFER', ...extra })
       })
     if (moveResult) {
       dispatch(replaceChatListByStatus(moveResult.chatListByStatus))
       dispatch(adjustTotalsForMoveAction({ fromStatus: moveResult.fromStatus, toStatus: moveResult.toStatus }))
+      if (Object.keys(extra).length > 0) {
+        dispatch(
+          mergeRoomPayload({
+            chatRoomId,
+            payload: extra,
+            statuses: ['TRANSFER']
+          })
+        )
+      }
     }
-    const brandIdsStr = brandIds.join(',')
-    api
-      .chatRoomList()
-      .getSummaryChatRoomListByStatus({
-        sendData: { brandIds: brandIdsStr, page: 1, size: PAGE_SIZE, status: 'WAIT' }
-      })
-      .then(res => {
-        const list = getListFromRes(res, true)
-        const normalizedList = list.map(item => ({ ...item, status: 'SUMMARY_WAITING' }))
-        const total = getTotalFromRes(res, normalizedList.length)
-        dispatch(setStatusListAndTotal({ status: 'SUMMARY_WAITING', list: normalizedList, total }))
-        // API 응답에는 afterAgent가 없으므로, 이관 다이얼로그에서 세팅한 afterAgent/takeOverMemo를 해당 room에만 병합
-        if (Object.keys(extra).length > 0) {
-          dispatch(
-            mergeRoomPayload({
-              chatRoomId,
-              payload: extra,
-              statuses: ['SUMMARY_WAITING', 'TRANSFER']
-            })
-          )
-        }
-      })
-      .catch(() => {})
-      .finally(() => onTakeOverHandled?.())
+    onTakeOverHandled?.()
   }, [
     takeOverPayload?.chatRoomId,
     takeOverPayload?.afterAgent,
     takeOverPayload?.takeOverMemo,
-    brandIds.join(','),
     onTakeOverHandled,
     chatListByStatus,
     dispatch
@@ -618,6 +604,8 @@ export function useLeftMenuController({
   // — Return (WAITING 실시간 반영을 위해 병합 목록 노출, createDate 기준 정렬된 목록 전달) —
   return {
     mapChatToListItem,
+    getRoomId,
+    socketBeforeAgentByChatRoomId,
     performSearch,
     formatDateToYYYYMMDD,
     brandSelectValue,

@@ -51,6 +51,8 @@ const LeftMenu = ({
 }) => {
   const {
     mapChatToListItem,
+    getRoomId,
+    socketBeforeAgentByChatRoomId,
     performSearch,
     formatDateToYYYYMMDD,
     brandSelectValue,
@@ -315,7 +317,14 @@ const LeftMenu = ({
                         ) : (
                           <>
                             {listForTab.map((chat, index) => {
-                              const chatListItem = mapChatToListItem(chat)
+                              const roomId = getRoomId(chat)
+                              const socketBeforeAgent =
+                                roomId != null ? socketBeforeAgentByChatRoomId[String(roomId)] : undefined
+                              const chatWithSocketBeforeAgent =
+                                socketBeforeAgent != null
+                                  ? { ...chat, beforeAgent: socketBeforeAgent }
+                                  : chat
+                              const chatListItem = mapChatToListItem(chatWithSocketBeforeAgent)
                               const updatedChatListItem = {
                                 ...chatListItem,
                                 hasNewMessage: newMessageStatus[chatListItem.id] === true

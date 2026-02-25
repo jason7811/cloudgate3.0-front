@@ -57,17 +57,19 @@ const ChatCard = ({ data, isSelected, onClick, onChatRoomClosed, onHoldToggled, 
   const currentId = currentAgentId != null ? String(currentAgentId) : null
   const isMyActiveConsult = status === '상담중' && currentId != null && String(cardData.agentId ?? '') === currentId
   const hasTransferAgents = cardData.beforeAgent || cardData.afterAgent
-  const isTransferType = (status === '이관' || status === '후처리') && hasTransferAgents
+  const isTransferType = hasTransferAgents
   const isTakeOverReceived = isTransferType && currentId && String(cardData.takeOverToAgentId) === currentId
   const isTakeOverSent = isTransferType && currentId && String(cardData.takeOverFromAgentId) === currentId
 
-  const consultantLabel = isTakeOverReceived ? '(From)' : isTakeOverSent ? '(To)' : '(상담사)'
-  const consultant =
-    (isTakeOverReceived && (cardData.beforeAgent?.name ?? cardData.takeOverFromName)) ||
-    (isTakeOverSent && (cardData.afterAgent?.name ?? cardData.takeOverToName)) ||
-    cardData.agentName ||
-    cardData.consultant ||
-    ''
+  // beforeAgent/afterAgent 둘 중 하나만 존재. 있으면 (From)/(To)로 표시, 둘 다 없을 때만 (상담사)
+  const hasBefore = Boolean(cardData.beforeAgent)
+  const hasAfter = Boolean(cardData.afterAgent)
+  const consultantLabel = hasAfter ? '(To)' : hasBefore ? '(From)' : '(상담사)'
+  const consultant = hasAfter
+    ? (cardData.afterAgent?.name ?? cardData.takeOverToName ?? '')
+    : hasBefore
+      ? (cardData.beforeAgent?.name ?? cardData.takeOverFromName ?? '')
+      : cardData.agentName || cardData.consultant || ''
 
   const hasNotification = cardData.hasNewMessage || cardData.hasNotification || false
   const { hasAlert, alertColor } = getRatingAlert(cardData.ratingAverage)

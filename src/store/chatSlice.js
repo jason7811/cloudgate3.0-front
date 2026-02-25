@@ -41,7 +41,8 @@ const initialState = {
   totalElementsByStatus: { ...INITIAL_TOTAL_ELEMENTS_BY_STATUS },
   pageByStatus: { ...INITIAL_PAGE_BY_STATUS },
   hasMoreByStatus: { ...INITIAL_HAS_MORE_BY_STATUS },
-  allTabRefreshVersion: 0
+  /** 소켓 TAKE_OVER_CHAT_ROOM 수신 시 저장하는 beforeAgent (chatRoomId → beforeAgent). 목록 표시 시 병합 */
+  socketBeforeAgentByChatRoomId: {}
 }
 
 const chatSlice = createSlice({
@@ -354,9 +355,17 @@ const chatSlice = createSlice({
       })
       state.chatListByStatus.all = buildAllFromStatus(state.chatListByStatus)
     },
-    /** 전체 탭 리페치 트리거 (소켓 대기열 증감 시 useLeftMenuController가 구독) */
-    incrementAllTabRefreshVersion(state) {
-      state.allTabRefreshVersion = (state.allTabRefreshVersion ?? 0) + 1
+    /** 소켓 TAKE_OVER_CHAT_ROOM 수신 시 beforeAgent 저장 (이관 받은 건 From 표시용) */
+    setSocketBeforeAgent(state, action) {
+      const { chatRoomId, beforeAgent } = action.payload ?? {}
+      if (chatRoomId == null) return
+      if (!state.socketBeforeAgentByChatRoomId) state.socketBeforeAgentByChatRoomId = {}
+      const idStr = String(chatRoomId)
+      if (beforeAgent && typeof beforeAgent === 'object') {
+        state.socketBeforeAgentByChatRoomId[idStr] = beforeAgent
+      } else {
+        delete state.socketBeforeAgentByChatRoomId[idStr]
+      }
     }
   }
 })
@@ -397,7 +406,7 @@ export const {
   removeRoomFromStatuses,
   mergeRoomPayload,
   updateChatRoomLastMessage,
-  incrementAllTabRefreshVersion
+  setSocketBeforeAgent
 } = chatSlice.actions
 
 export default chatSlice.reducer

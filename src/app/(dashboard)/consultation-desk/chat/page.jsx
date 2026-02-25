@@ -25,7 +25,6 @@ import {
   setWorkPlaceId,
   setWaitingChatRooms,
   pickRoomToActive,
-  incrementAllTabRefreshVersion,
   incrementCurrentRoomDetailVersion
 } from '@/store/chatSlice'
 import { subscribe, unsubscribe } from '@/socket'
@@ -115,7 +114,7 @@ export default function ChatConsultationDeskPage() {
   useEffect(() => {
     api
       .waitingQue()
-      .getWaitingStatus({ sendData: {} })
+      .getWaitingStatus({ sendData: { statuses: 'WAITING' } })
       .then(res => {
         const raw = res?.data
         const list =
@@ -155,7 +154,6 @@ export default function ChatConsultationDeskPage() {
             selectRoom()
             setSelectedFromTabValue('ACTIVE')
             dispatch(incrementCurrentRoomDetailVersion())
-            dispatch(incrementAllTabRefreshVersion())
           })
           .catch(() => {})
       } else {

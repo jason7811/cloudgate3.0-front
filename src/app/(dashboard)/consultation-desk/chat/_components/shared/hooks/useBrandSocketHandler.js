@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useRef } from 'react'
+import { useCallback } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   setChatRoomClosed,
@@ -12,8 +12,8 @@ import {
   addRoomToStatus,
   removeRoomFromStatuses,
   updateChatRoomLastMessage,
-  incrementAllTabRefreshVersion,
-  incrementCurrentRoomDetailVersion
+  incrementCurrentRoomDetailVersion,
+  setSocketBeforeAgent
 } from '@/store/chatSlice'
 import { getRoomId } from '../utils/listUtils'
 
@@ -24,15 +24,6 @@ export function useBrandSocketHandler() {
   const dispatch = useDispatch()
   const agentId = useSelector(state => state.userInfo?.info?.agentId)
   const selectedChatRoomId = useSelector(state => state.chat?.displayingChatRoomId)
-  const allTabRefreshTimeoutRef = useRef(null)
-
-  const scheduleAllTabRefresh = useCallback(() => {
-    if (allTabRefreshTimeoutRef.current) clearTimeout(allTabRefreshTimeoutRef.current)
-    allTabRefreshTimeoutRef.current = setTimeout(() => {
-      allTabRefreshTimeoutRef.current = null
-      dispatch(incrementAllTabRefreshVersion())
-    }, 400)
-  }, [dispatch])
 
   const handleBrandMessage = useCallback(
     body => {
@@ -47,14 +38,12 @@ export function useBrandSocketHandler() {
         const room = data?.chatRoom ?? data
         const roomId = getRoomId(room)
         if (roomId != null) dispatch(addWaitingRoom(room))
-        scheduleAllTabRefresh()
         return
       }
 
       if (changeType === 'REMOVE_WAIT_CHAT_ROOM') {
         const roomId = getRoomId(data?.chatRoom ?? data ?? data)
         if (roomId != null) dispatch(removeWaitingRoom(roomId))
-        dispatch(incrementAllTabRefreshVersion())
         return
       }
       if (changeType === 'REMOVE_ASSIGN_CHAT_ROOM') {
@@ -72,11 +61,17 @@ export function useBrandSocketHandler() {
       }
       if (changeType === 'TAKE_OVER_CHAT_ROOM') {
         if (body.agentId != null && body.agentId !== agentId) return
-        const room = data?.chatRoom ?? data
-        const roomId = getRoomId(room)
+        const dataRoom = data?.chatRoom ?? data
+        const roomId = getRoomId(dataRoom)
         if (roomId != null) {
           dispatch(removeRoomFromStatuses({ chatRoomId: roomId, statuses: ['SUMMARY_WAITING', 'TRANSFER'] }))
-          dispatch(addRoomToStatus({ room: { ...room, afterAgent: null }, status: 'TAKE_OVER_ROOM' }))
+          const beforeAgent = data?.beforeAgent ?? dataRoom?.beforeAgent
+          // 소켓에서 받은 beforeAgent를 전용 상태에 저장 → LeftMenu 목록 표시 시 (From) 표시용으로 사용
+          if (beforeAgent && typeof beforeAgent === 'object') {
+            dispatch(setSocketBeforeAgent({ chatRoomId: roomId, beforeAgent }))
+          }
+          const room = { ...dataRoom, afterAgent: null, beforeAgent: beforeAgent ?? undefined }
+          dispatch(addRoomToStatus({ room, status: 'TAKE_OVER_ROOM' }))
         }
         return
       }
@@ -119,14 +114,7 @@ export function useBrandSocketHandler() {
           dispatch(
             removeRoomFromStatuses({
               chatRoomId: roomId,
-              statuses: [
-                'ASSIGN',
-                'ACTIVE',
-                'HOLD',
-                'TAKE_OVER_ROOM',
-                'TRANSFER',
-                'SUMMARY_WAITING'
-              ]
+              statuses: ['ASSIGN', 'ACTIVE', 'HOLD', 'TAKE_OVER_ROOM', 'TRANSFER', 'SUMMARY_WAITING']
             })
           )
         }
@@ -150,15 +138,7 @@ export function useBrandSocketHandler() {
             dispatch(
               removeRoomFromStatuses({
                 chatRoomId: roomId,
-                statuses: [
-                  'ASSIGN',
-                  'ACTIVE',
-                  'HOLD',
-                  'TAKE_OVER_ROOM',
-                  'TRANSFER',
-                  'SUMMARY_WAITING',
-                  'WAITING'
-                ]
+                statuses: ['ASSIGN', 'ACTIVE', 'HOLD', 'TAKE_OVER_ROOM', 'TRANSFER', 'SUMMARY_WAITING', 'WAITING']
               })
             )
             if (roomAgentId != null && String(roomAgentId) === String(agentId)) {
@@ -177,15 +157,7 @@ export function useBrandSocketHandler() {
             dispatch(
               removeRoomFromStatuses({
                 chatRoomId: roomId,
-                statuses: [
-                  'ASSIGN',
-                  'ACTIVE',
-                  'HOLD',
-                  'TAKE_OVER_ROOM',
-                  'TRANSFER',
-                  'SUMMARY_WAITING',
-                  'WAITING'
-                ]
+                statuses: ['ASSIGN', 'ACTIVE', 'HOLD', 'TAKE_OVER_ROOM', 'TRANSFER', 'SUMMARY_WAITING', 'WAITING']
               })
             )
             dispatch(addRoomToStatus({ room: { ...room, status: newStatus }, status: newStatus }))
@@ -193,15 +165,7 @@ export function useBrandSocketHandler() {
             dispatch(
               removeRoomFromStatuses({
                 chatRoomId: roomId,
-                statuses: [
-                  'ASSIGN',
-                  'ACTIVE',
-                  'HOLD',
-                  'TAKE_OVER_ROOM',
-                  'TRANSFER',
-                  'SUMMARY_WAITING',
-                  'WAITING'
-                ]
+                statuses: ['ASSIGN', 'ACTIVE', 'HOLD', 'TAKE_OVER_ROOM', 'TRANSFER', 'SUMMARY_WAITING', 'WAITING']
               })
             )
             dispatch(addRoomToStatus({ room: { ...room, status: newStatus }, status: newStatus }))
@@ -249,7 +213,6 @@ export function useBrandSocketHandler() {
         const list = Array.isArray(data) ? data : (data?.data ?? [])
         const ids = list.map(r => String(getRoomId(r))).filter(Boolean)
         if (ids.length > 0) dispatch(removeWaitingRooms(ids))
-        dispatch(incrementAllTabRefreshVersion())
         return
       }
       if (changeType === 'CHAT_ROOM_STATUS_UPDATE_BULK') {
@@ -267,14 +230,7 @@ export function useBrandSocketHandler() {
           dispatch(
             removeRoomFromStatuses({
               chatRoomId: roomId,
-              statuses: [
-                'ASSIGN',
-                'ACTIVE',
-                'HOLD',
-                'TAKE_OVER_ROOM',
-                'TRANSFER',
-                'SUMMARY_WAITING'
-              ]
+              statuses: ['ASSIGN', 'ACTIVE', 'HOLD', 'TAKE_OVER_ROOM', 'TRANSFER', 'SUMMARY_WAITING']
             })
           )
           if (newStatus === 'TAKE_OVER_ROOM') {
@@ -289,7 +245,7 @@ export function useBrandSocketHandler() {
         })
       }
     },
-    [agentId, selectedChatRoomId, dispatch, scheduleAllTabRefresh]
+    [agentId, selectedChatRoomId, dispatch]
   )
 
   return handleBrandMessage

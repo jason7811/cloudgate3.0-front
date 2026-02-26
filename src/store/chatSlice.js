@@ -31,8 +31,6 @@ const initialState = {
   isChatRoomClosed: false,
   activeChatRooms: [],
   waitingChatRooms: [],
-  typing: null,
-  inferredKeys: null,
   newMessageRoomIds: {},
   currentRoomDetailVersion: 0,
 
@@ -128,10 +126,6 @@ const chatSlice = createSlice({
     setActiveChatRooms(state, action) {
       state.activeChatRooms = action.payload ?? []
     },
-    /** AI 추론 결과 키 (COMPLETE_AI_INFERENCE 등) */
-    setInferredKeys(state, action) {
-      state.inferredKeys = action.payload ?? null
-    },
     /** NEW_CHAT_MESSAGE 수신 시 해당 방 새 메시지 뱃지 on (좌측 카드용) */
     addNewMessageRoom(state, action) {
       const id = action.payload != null ? String(action.payload) : null
@@ -190,7 +184,9 @@ const chatSlice = createSlice({
       const hadInWaitingList = (state.chatListByStatus?.WAITING ?? []).some(c => String(getRoomId(c)) === idStr)
       room = { ...room, status: 'ACTIVE', agent: createPlaceholderAgent(), startTime: new Date().toISOString() }
       state.waitingChatRooms = (state.waitingChatRooms ?? []).filter(c => String(getRoomId(c)) !== idStr)
-      state.chatListByStatus.WAITING = (state.chatListByStatus?.WAITING ?? []).filter(c => String(getRoomId(c)) !== idStr)
+      state.chatListByStatus.WAITING = (state.chatListByStatus?.WAITING ?? []).filter(
+        c => String(getRoomId(c)) !== idStr
+      )
       const activeList = state.chatListByStatus?.ACTIVE ?? []
       if (!activeList.some(c => String(getRoomId(c)) === idStr)) {
         state.chatListByStatus.ACTIVE = [...activeList, room]
@@ -388,7 +384,6 @@ export const {
   removeWaitingRooms,
   addLocalMessage,
   removeMessage,
-  setInferredKeys,
   addNewMessageRoom,
   clearNewMessageRoom,
   incrementCurrentRoomDetailVersion,

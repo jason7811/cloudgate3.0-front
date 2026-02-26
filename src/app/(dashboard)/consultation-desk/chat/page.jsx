@@ -12,8 +12,7 @@ import { commonLayoutClasses } from '@layouts/utils/layoutClasses'
 import api from '@/api/deskApi'
 import {
   RightMenuControllerProvider,
-  useChatEvents,
-  useRightMenuController
+  useChatEvents
 } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
 import TransferCounselDialog from '@/app/(dashboard)/consultation-desk/chat/_components/chat-section/components/TransferCounselDialog'
 import { useBrandSocketHandler } from '@/app/(dashboard)/consultation-desk/chat/_components/shared/hooks/useBrandSocketHandler'
@@ -29,37 +28,12 @@ import {
 } from '@/store/chatSlice'
 import { subscribe, unsubscribe } from '@/socket'
 
-/** Provider 내부에서만 사용. openView 호출로 RightMenu와 Navbar 선택 상태 동기화 */
-function ChatSectionWithRightMenuController({ chatRoomId, ...rest }) {
-  const { openView, selectedView } = useRightMenuController()
-
-  const handleRightMenuItemClick = useCallback(
-    (view, payload) => {
-      if (!view) return
-      const data = payload ?? { chatRoomId }
-      openView?.(view, data)
-      console.log('[RightMenu] 선택 메뉴: ', { selectedMenu: view })
-      console.log('[RightMenu] data: ', data)
-    },
-    [openView, chatRoomId]
-  )
-
-  return (
-    <ChatSection
-      {...rest}
-      chatRoomId={chatRoomId}
-      onRightMenuItemClick={handleRightMenuItemClick}
-      selectedRightMenuView={selectedView}
-    />
-  )
-}
-
 export default function ChatConsultationDeskPage() {
   const dispatch = useDispatch()
   const agentId = useSelector(state => state.userInfo?.info?.agentId)
   const workPlaceId = useSelector(state => state.workplaceSlice?.authority?.workplace?.id)
   const waitingChats = useSelector(state => state.chat?.waitingChatRooms ?? [])
-
+  const selectedChatRoomId = useSelector(state => state.chat?.displayingChatRoomId)
   const [rightMenuWidth, setRightMenuWidth] = useState(425)
   const [roomDetail, setRoomDetail] = useState(null)
   const isResizing = useRef(false)
@@ -73,11 +47,9 @@ export default function ChatConsultationDeskPage() {
   // 이벤트 관리
   const {
     optimisticChatStartRoomId,
-    selectedChatRoomId,
     closedChatRoomId,
     holdToggleEvent,
     setOptimisticChatStartRoomId,
-    setSelectedChatRoomId,
     setClosedChatRoomId,
     handleHoldToggled,
     handleHoldToggleHandled,
@@ -85,11 +57,6 @@ export default function ChatConsultationDeskPage() {
   } = useChatEvents()
   const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert()
 
-  // Redux 동기화
-  useEffect(() => {
-    dispatch(setDisplayingChatRoomId(selectedChatRoomId))
-    dispatch(setCurrentChatRoomId(selectedChatRoomId))
-  }, [selectedChatRoomId, dispatch])
   useEffect(() => {
     dispatch(setAgentId(agentId ?? null))
   }, [agentId, dispatch])
@@ -125,17 +92,22 @@ export default function ChatConsultationDeskPage() {
   }, [dispatch])
 
   //* LeftMenu에서 채팅 카드 클릭 시 선택 + 탭 값 저장
-  const handleSelectChatRoom = useCallback((chatRoomId, tabValue) => {
-    setSelectedChatRoomId(chatRoomId)
-    setSelectedFromTabValue(tabValue ?? null)
-  }, [])
+  const handleSelectChatRoom = useCallback(
+    (chatRoomId, tabValue) => {
+      dispatch(setDisplayingChatRoomId(chatRoomId))
+      dispatch(setCurrentChatRoomId(chatRoomId))
+      setSelectedFromTabValue(tabValue ?? null)
+    },
+    [dispatch]
+  )
 
   //* 상담 시작하기 버튼 클릭 / Navbar 대기열 카드 클릭: pickChatRoom 호출 후 상담중으로 전환
   const handleConfirmStartConsult = useCallback(
     chatRoomId => {
       const selectRoom = () => {
         setOptimisticChatStartRoomId(chatRoomId)
-        setSelectedChatRoomId(chatRoomId)
+        dispatch(setDisplayingChatRoomId(chatRoomId))
+        dispatch(setCurrentChatRoomId(chatRoomId))
       }
       if (agentId != null && chatRoomId != null) {
         api
@@ -148,8 +120,6 @@ export default function ChatConsultationDeskPage() {
               showAlert({ message: body?.message ?? '' })
               return
             }
-            dispatch(setDisplayingChatRoomId(chatRoomId))
-            dispatch(setCurrentChatRoomId(chatRoomId))
             dispatch(pickRoomToActive(chatRoomId))
             selectRoom()
             setSelectedFromTabValue('ACTIVE')
@@ -160,7 +130,7 @@ export default function ChatConsultationDeskPage() {
         selectRoom()
       }
     },
-    [agentId, showAlert, dispatch]
+    [agentId, showAlert, dispatch, setOptimisticChatStartRoomId]
   )
 
   //* Navbar 대기열 카드 클릭: pick(상담 시작) 실행 (handleConfirmStartConsult와 동일 흐름)
@@ -304,7 +274,7 @@ export default function ChatConsultationDeskPage() {
               }}
             >
               <Grid sx={{ flexGrow: 1, minWidth: `${CHATSECTION_MIN_WIDTH}px`, width: `${CHATSECTION_MIN_WIDTH}px` }}>
-                <ChatSectionWithRightMenuController
+                <ChatSection
                   chatRoomId={selectedChatRoomId}
                   onRoomDetailChange={setRoomDetail}
                   optimisticChatStartRoomId={optimisticChatStartRoomId}

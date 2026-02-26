@@ -9,7 +9,7 @@
  * 채팅방 객체에서 ID 추출 (중복 제거용 공통 함수)
  */
 export function getRoomId(room) {
-  return room?.chatRoomId ?? room?.id ?? room?.chatRoom?.chatRoomId ?? room?.chatRoom?.id
+  return room?.chatRoomId
 }
 
 export function formatDate(date) {

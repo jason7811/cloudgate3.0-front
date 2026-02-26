@@ -8,8 +8,6 @@ import {
   formatDateToYYYYMMDD,
   getDefaultDateRange,
   performSearch,
-  filterByDateRange,
-  filterByStatusFilter,
   FILTER_MENU_OPTIONS,
   FILTER_ID_TO_STATUS,
   MAIN_API_STATUS,
@@ -95,6 +93,8 @@ export function useLeftMenuController({
   const isFilterMenuOpen = Boolean(filterMenuAnchorEl)
   const [filterSelectValue, setFilterSelectValue] = useState(() => FILTER_MENU_OPTIONS.map(option => String(option.id)))
   const [newMessageStatus, setNewMessageStatus] = useState({})
+  /** 키워드 검색 시 전체 탭 API 응답만 보관 (Redux는 변경하지 않음) */
+  const [allTabSearchResult, setAllTabSearchResult] = useState(null)
 
   const lastHandledClosedRoomRef = useRef(null)
   const lastHandledTakeOverRoomRef = useRef(null)
@@ -206,59 +206,12 @@ export function useLeftMenuController({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brandIds.join(','), dispatch])
 
-  // — Effect: 전체 탭용 for-operation API (날짜·필터·검색 변경 시 재호출) —
-  useEffect(() => {
-    if (brandIds.length === 0) return
-    const brandIdsStr = brandIds.join(',')
-    const abortController = new AbortController()
-    setLoadingByStatus(prev => ({ ...prev, all: true }))
-    const statuses = getAllTabStatusesFromFilter(filterSelectValue)
-    const searchType = SEARCH_TYPE_MAP[searchFilterSelectValue] ?? 'NAME'
-    api
-      .chatRoomList()
-      .getChatRoomListByStatus({
-        sendData: {
-          brandIds: brandIdsStr,
-          statuses,
-          searchType,
-          keyword: searchValue ?? '',
-          startDate: formatDateToYYYYMMDD(startDateRange),
-          endDate: formatDateToYYYYMMDD(endDateRange),
-          page: 1,
-          size: ALL_TAB_PAGE_SIZE,
-          isAll: true,
-          isPage: true
-        }
-      })
-      .then(res => {
-        if (abortController.signal.aborted) return
-        const list = getListFromRes(res)
-        const total = getTotalFromRes(res, list.length)
-        dispatch(setAllTabResults({ list, total }))
-      })
-      .catch(err => {
-        if (!abortController.signal.aborted) setErrorByStatus(prev => ({ ...prev, all: err }))
-      })
-      .finally(() => {
-        if (!abortController.signal.aborted) setLoadingByStatus(prev => ({ ...prev, all: false }))
-      })
-    return () => abortController.abort()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    brandIds.join(','),
-    formatDateToYYYYMMDD(startDateRange),
-    formatDateToYYYYMMDD(endDateRange),
-    Array.isArray(filterSelectValue) ? filterSelectValue.join(',') : '',
-    searchFilterSelectValue,
-    searchValue ?? '',
-    dispatch
-  ])
-
   // — Effect: 전체 탭(all) 조회 (브랜드·필터·검색·날짜 변경 시) —
   useEffect(() => {
     if (brandIds.length === 0) return
     const brandIdsStr = brandIds.join(',')
     const abortController = new AbortController()
+    const isSearchRequest = !!searchValue?.trim()
     const statuses = getAllTabStatusesFromFilter(filterSelectValue)
     const searchType = SEARCH_TYPE_MAP[searchFilterSelectValue] ?? 'NAME'
     setLoadingByStatus(prev => ({ ...prev, all: true }))
@@ -282,7 +235,12 @@ export function useLeftMenuController({
         if (abortController.signal.aborted) return
         const list = getListFromRes(res)
         const total = getTotalFromRes(res, list.length)
-        dispatch(setAllTabResults({ list, total }))
+        if (isSearchRequest) {
+          setAllTabSearchResult({ list, total })
+        } else {
+          dispatch(setAllTabResults({ list, total }))
+          setAllTabSearchResult(null)
+        }
       })
       .catch(err => {
         if (!abortController.signal.aborted) setErrorByStatus(prev => ({ ...prev, all: err }))
@@ -449,22 +407,6 @@ export function useLeftMenuController({
     [statusCounts]
   )
 
-  const applyAllTabFilters = useCallback(
-    (data, options = {}) => {
-      const { includeSearch = false } = options
-      let result = data
-      if (startDateRange && endDateRange) {
-        result = filterByDateRange(result, startDateRange, endDateRange)
-      }
-      result = filterByStatusFilter(result, filterSelectValue, FILTER_MENU_OPTIONS, FILTER_ID_TO_STATUS)
-      if (includeSearch && searchValue?.trim()) {
-        result = performSearch(result, searchFilterSelectValue, searchValue)
-      }
-      return result
-    },
-    [startDateRange, endDateRange, filterSelectValue, searchValue, searchFilterSelectValue]
-  )
-
   /** createDate(마지막 메시지/요청 시간) 기준 내림차순 정렬 - 최신이 위로 */
   const sortByCreateDateDesc = useCallback(arr => {
     if (!Array.isArray(arr) || arr.length === 0) return arr
@@ -485,11 +427,23 @@ export function useLeftMenuController({
   }, [chatListByStatusMerged, sortByCreateDateDesc])
 
   const filteredChatList = useMemo(() => {
+    if (statusTabValue === 'all' && searchValue?.trim()) {
+      const list = allTabSearchResult?.list ?? []
+      return sortByCreateDateDesc(list)
+    }
     const list = sortedChatListByStatus[statusTabValue] ?? []
-    if (statusTabValue === 'all') return applyAllTabFilters(list, { includeSearch: true })
+    if (statusTabValue === 'all') return list
     if (searchValue?.trim()) return performSearch(list, searchFilterSelectValue, searchValue)
     return list
-  }, [sortedChatListByStatus, statusTabValue, applyAllTabFilters, searchValue, searchFilterSelectValue])
+  }, [
+    statusTabValue,
+    searchValue,
+    allTabSearchResult,
+    sortedChatListByStatus,
+    sortByCreateDateDesc,
+    performSearch,
+    searchFilterSelectValue
+  ])
 
   const statusTabList = useMemo(
     () =>
@@ -648,6 +602,7 @@ export function useLeftMenuController({
     loadingMoreByStatus,
     filteredChatList,
     statusTabList,
+    allTabSearchResult,
     searchInputRef,
     setStatusTabValue,
     setIsDatePickerOpen,

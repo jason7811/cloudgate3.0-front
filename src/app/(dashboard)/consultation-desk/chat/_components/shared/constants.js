@@ -1,6 +1,6 @@
 // 검색 필터 선택 옵션
 export const SEARCH_FILTER_OPTIONS = [
-  { id: 'userKey', name: '유저키' },
+  // { id: 'userKey', name: '유저키' },
   { id: 'name', name: '이름' },
   { id: 'content', name: '상담 내용' },
   { id: 'counselor', name: '상담사' },
@@ -37,11 +37,11 @@ export const ALL_TAB_PAGE_SIZE = 20
 
 /** 검색 필터 id → API searchType */
 export const SEARCH_TYPE_MAP = {
-  userKey: 'USER_KEY',
+  // userKey: 'USER_KEY',
   name: 'NAME',
   content: 'CONTENT',
-  counselor: 'COUNSELOR',
-  contact: 'CONTACT'
+  counselor: 'AGENT',
+  contact: 'PHONE'
 }
 
 /**

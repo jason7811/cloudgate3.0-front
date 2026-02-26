@@ -74,6 +74,7 @@ const LeftMenu = ({
     loadingMoreByStatus,
     filteredChatList,
     statusTabList,
+    allTabSearchResult,
     searchInputRef,
     setStatusTabValue,
     setIsDatePickerOpen,
@@ -301,6 +302,18 @@ const LeftMenu = ({
                         }
                       }}
                     >
+                      {' '}
+                      {tab.value === 'all' && searchValue?.trim() && (
+                        <Box sx={{ pl: 6, pt: '14px' }}>
+                          <Typography variant='h6' color='text.primary'>
+                            검색 결과 (
+                            <span style={{ color: 'var(--mui-palette-primary-main)' }}>
+                              {allTabSearchResult?.total ?? 0}
+                            </span>
+                            )
+                          </Typography>
+                        </Box>
+                      )}
                       <Box sx={{ display: 'flex', flexDirection: 'column', py: '10px', px: '12px' }}>
                         {tabLoading ? (
                           <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 4 }}>
@@ -321,9 +334,7 @@ const LeftMenu = ({
                               const socketBeforeAgent =
                                 roomId != null ? socketBeforeAgentByChatRoomId[String(roomId)] : undefined
                               const chatWithSocketBeforeAgent =
-                                socketBeforeAgent != null
-                                  ? { ...chat, beforeAgent: socketBeforeAgent }
-                                  : chat
+                                socketBeforeAgent != null ? { ...chat, beforeAgent: socketBeforeAgent } : chat
                               const chatListItem = mapChatToListItem(chatWithSocketBeforeAgent)
                               const updatedChatListItem = {
                                 ...chatListItem,

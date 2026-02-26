@@ -27,6 +27,7 @@ import {
   incrementCurrentRoomDetailVersion
 } from '@/store/chatSlice'
 import { subscribe, unsubscribe } from '@/socket'
+import { logTransferPayloadSet } from '@/app/(dashboard)/consultation-desk/chat/_components/shared/utils/transferTabDebug'
 
 export default function ChatConsultationDeskPage() {
   const dispatch = useDispatch()
@@ -298,7 +299,11 @@ export default function ChatConsultationDeskPage() {
                   )}
                   selectedFromTabValue={selectedFromTabValue}
                   onStartConsult={handleConfirmStartConsult}
-                  onAssignAgentSuccess={() => dispatch(incrementCurrentRoomDetailVersion())}
+                  onAssignAgentSuccess={(chatRoomId, _afterAgent, _memo) => {
+                    if (chatRoomId == null || String(chatRoomId) === String(selectedChatRoomId)) {
+                      dispatch(incrementCurrentRoomDetailVersion())
+                    }
+                  }}
                   onOpenTransferDialog={() => {
                     setTransferDialogPayload(null)
                     setTransferDialogOpen(true)
@@ -334,6 +339,7 @@ export default function ChatConsultationDeskPage() {
         brandId={transferDialogPayload?.brandId ?? roomDetail?.brand?.id}
         agentId={transferDialogPayload?.agentId ?? agentId}
         onTransferSuccess={(chatRoomId, afterAgent, takeOverMemo) => {
+          logTransferPayloadSet(chatRoomId, afterAgent, takeOverMemo)
           setTakeOverPayload({
             chatRoomId,
             afterAgent: afterAgent ?? null,

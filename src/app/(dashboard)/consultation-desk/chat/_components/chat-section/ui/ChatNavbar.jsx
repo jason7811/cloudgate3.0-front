@@ -105,6 +105,12 @@ const ChatNavbar = ({
     currentAgentId != null &&
     Number(roomAgentId) === Number(currentAgentId)
 
+  const isMyChatRoom =
+    hasChatRoom && roomAgentId != null && currentAgentId != null && Number(roomAgentId) === Number(currentAgentId)
+
+  // 후처리(SUMMARY_WAITING) 상태면 담당자 배정 버튼 숨김
+  const isSummaryWaiting = displayStatus === 'SUMMARY_WAITING'
+
   // 고객 이름 오버플로우 체크
   useEffect(() => {
     if (!hasChatRoom) {
@@ -336,7 +342,9 @@ const ChatNavbar = ({
                     상담 내역
                   </MenuItem>
                   <Divider variant='middle' flexItem sx={{ alignSelf: 'center', height: 'auto', mx: 4 }} />
-                  <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
+                  {!isSummaryWaiting && (
+                    <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
+                  )}
                   <MenuItem onClick={counselEndHandler}>상담 종료</MenuItem>
                 </div>
               ) : (
@@ -462,7 +470,9 @@ const ChatNavbar = ({
               anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
               transformOrigin={{ vertical: 'top', horizontal: 'right' }}
             >
-              <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
+              {!isSummaryWaiting && (
+                <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
+              )}
               <MenuItem onClick={counselEndHandler}>상담 종료</MenuItem>
             </Menu>
           </>

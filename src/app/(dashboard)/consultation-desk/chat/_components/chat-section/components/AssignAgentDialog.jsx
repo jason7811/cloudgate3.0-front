@@ -52,8 +52,12 @@ const AssignAgentDialog = ({
           takeOverMemo: String(data.memo ?? '').trim()
         }
       })
+      const takeOverMemo = String(data.memo ?? '').trim()
+      const assignedAgent = list.find(a => String(a.agentId) === String(data.agentId) || String(a.id) === String(data.agentId))
+      const afterAgent = assignedAgent ? { id: assignedAgent.agentId ?? assignedAgent.id, name: assignedAgent.name } : null
       reset(defaultValues)
       onClose()
+      onSuccess?.(chatRoomId, afterAgent, takeOverMemo)
       // 룸 상세 재조회는 소켓(CHAT_ROOM_STATUS_UPDATE) 수신 시 onCurrentRoomStatusUpdate로만 수행 (중복 요청 방지)
     } catch (err) {
       console.error('담당자 배정 실패:', err)

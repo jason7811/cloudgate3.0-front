@@ -29,7 +29,8 @@ import {
   createPlaceholderAgent,
   moveChatBetweenStatuses,
   getAllTabStatusesFromFilter,
-  getRoomId
+  getRoomId,
+  TRANSFER_FROM_STATUS_CANDIDATES
 } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
 import {
   resetLeftMenuLists,
@@ -45,6 +46,10 @@ import {
   mergeRoomPayload,
   clearNewMessageRoom
 } from '@/store/chatSlice'
+import {
+  logTransferEffectStart,
+  logTransferEffectResult
+} from '@/app/(dashboard)/consultation-desk/chat/_components/shared/utils/transferTabDebug'
 
 /**
  * LeftMenu 상태 처리(목록 fetch/abort, 페이지네이션, 낙관적 업데이트, 카운트/필터)를 공유.
@@ -319,41 +324,57 @@ export function useLeftMenuController({
     onClosedChatRoomHandled?.()
   }, [closedChatRoomId, onClosedChatRoomHandled, chatListByStatus, dispatch])
 
-  // — Effect: 상담 이관 성공 → ACTIVE/HOLD → TRANSFER 낙관 업데이트 (배정과 동일하게 탭만 갱신, API 호출 없음) —
+  // — Effect: 상담 이관 성공 → ACTIVE/HOLD 등 → 후처리(SUMMARY_WAITING) 낙관 업데이트 —
   useEffect(() => {
     const chatRoomId = takeOverPayload?.chatRoomId
     if (!chatRoomId) {
       lastHandledTakeOverRoomRef.current = null
       return
     }
-    if (lastHandledTakeOverRoomRef.current === chatRoomId) return
-    lastHandledTakeOverRoomRef.current = chatRoomId
+    const idStr = String(chatRoomId)
+    const skipByRef =
+      lastHandledTakeOverRoomRef.current !== null && String(lastHandledTakeOverRoomRef.current) === idStr
+    if (skipByRef) {
+      logTransferEffectStart(chatRoomId, 'lastHandledTakeOverRoomRef와 동일하여 스킵')
+      onTakeOverHandled?.()
+      return
+    }
+    logTransferEffectStart(chatRoomId, null)
+
+    const getRid = c => c?.chatRoomId ?? c?.id ?? c?.chatRoom?.id
+    const activeList = chatListByStatus.ACTIVE ?? []
+    const holdList = chatListByStatus.HOLD ?? []
+    const activeIds = activeList.map(getRid)
+    const holdIds = holdList.map(getRid)
+
     const afterAgent = takeOverPayload?.afterAgent ?? null
     const takeOverMemo = takeOverPayload?.takeOverMemo ?? null
     const extra = { ...(afterAgent && { afterAgent }), ...(takeOverMemo != null && { takeOverMemo }) }
-    const activeResult = moveChatBetweenStatuses(chatListByStatus, {
-      fromStatus: 'ACTIVE',
-      toStatus: 'TRANSFER',
-      chatRoomId,
-      transform: chat => ({ ...chat, status: 'TRANSFER', ...extra })
-    })
-    const moveResult =
-      activeResult ||
-      moveChatBetweenStatuses(chatListByStatus, {
-        fromStatus: 'HOLD',
-        toStatus: 'TRANSFER',
+
+    let moveResult = null
+    for (const fromStatus of TRANSFER_FROM_STATUS_CANDIDATES) {
+      if (fromStatus === 'TRANSFER' || fromStatus === 'SUMMARY_WAITING') continue
+      moveResult = moveChatBetweenStatuses(chatListByStatus, {
+        fromStatus,
+        toStatus: 'SUMMARY_WAITING',
         chatRoomId,
-        transform: chat => ({ ...chat, status: 'TRANSFER', ...extra })
+        transform: chat => ({ ...chat, status: 'SUMMARY_WAITING', ...extra })
       })
+      if (moveResult) break
+    }
+
+    logTransferEffectResult(moveResult, moveResult?.fromStatus, activeIds, holdIds)
+
     if (moveResult) {
+      lastHandledTakeOverRoomRef.current = chatRoomId
       dispatch(replaceChatListByStatus(moveResult.chatListByStatus))
-      dispatch(adjustTotalsForMoveAction({ fromStatus: moveResult.fromStatus, toStatus: moveResult.toStatus }))
+      dispatch(adjustTotalsForMoveAction({ fromStatus: moveResult.fromStatus, toStatus: 'SUMMARY_WAITING' }))
       if (Object.keys(extra).length > 0) {
         dispatch(
           mergeRoomPayload({
             chatRoomId,
             payload: extra,
-            statuses: ['TRANSFER']
+            statuses: ['SUMMARY_WAITING']
           })
         )
       }

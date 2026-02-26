@@ -341,11 +341,13 @@ const ChatNavbar = ({
                   >
                     상담 내역
                   </MenuItem>
-                  <Divider variant='middle' flexItem sx={{ alignSelf: 'center', height: 'auto', mx: 4 }} />
                   {!isSummaryWaiting && (
-                    <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
+                    <>
+                      <Divider variant='middle' flexItem sx={{ alignSelf: 'center', height: 'auto', mx: 4 }} />
+                      <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
+                      <MenuItem onClick={counselEndHandler}>상담 종료</MenuItem>
+                    </>
                   )}
-                  <MenuItem onClick={counselEndHandler}>상담 종료</MenuItem>
                 </div>
               ) : (
                 <div>
@@ -443,38 +445,41 @@ const ChatNavbar = ({
               active={selectedView === RIGHT_MENU_VIEW.COUNSEL_HISTORY}
               onClick={() => handleRightMenuClick(RIGHT_MENU_VIEW.COUNSEL_HISTORY)}
             />
-            <Divider orientation='vertical' variant='middle' flexItem />
-            <IconButton
-              ref={dropdownAnchorRef}
-              sx={{
-                padding: '7px !important',
-                backgroundColor: dropdownOpen ? 'primary.lighterOpacity' : 'transparent',
-                '&:hover': {
-                  backgroundColor: dropdownOpen ? 'primary.lighterOpacity' : 'action.hover'
-                }
-              }}
-              onClick={() => setDropdownOpen(prev => !prev)}
-            >
-              <i
-                className='tabler-dots-vertical'
-                style={{
-                  fontSize: '20px',
-                  color: dropdownOpen ? 'var(--mui-palette-primary-main)' : 'var(--mui-palette-secondary-main)'
-                }}
-              />
-            </IconButton>
-            <Menu
-              anchorEl={dropdownAnchorRef.current}
-              open={dropdownOpen}
-              onClose={() => setDropdownOpen(false)}
-              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-              transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-            >
-              {!isSummaryWaiting && (
-                <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
-              )}
-              <MenuItem onClick={counselEndHandler}>상담 종료</MenuItem>
-            </Menu>
+            {!isSummaryWaiting && (
+              <>
+                <Divider orientation='vertical' variant='middle' flexItem />
+                <IconButton
+                  ref={dropdownAnchorRef}
+                  sx={{
+                    padding: '7px !important',
+                    backgroundColor: dropdownOpen ? 'primary.lighterOpacity' : 'transparent',
+                    '&:hover': {
+                      backgroundColor: dropdownOpen ? 'primary.lighterOpacity' : 'action.hover'
+                    }
+                  }}
+                  onClick={() => setDropdownOpen(prev => !prev)}
+                >
+                  <i
+                    className='tabler-dots-vertical'
+                    style={{
+                      fontSize: '20px',
+                      color: dropdownOpen ? 'var(--mui-palette-primary-main)' : 'var(--mui-palette-secondary-main)'
+                    }}
+                  />
+                </IconButton>
+
+                <Menu
+                  anchorEl={dropdownAnchorRef.current}
+                  open={dropdownOpen}
+                  onClose={() => setDropdownOpen(false)}
+                  anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                  transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                >
+                  <MenuItem onClick={assignAgentHandler}>담당자 배정</MenuItem>
+                  <MenuItem onClick={counselEndHandler}>상담 종료</MenuItem>
+                </Menu>
+              </>
+            )}
           </>
         )}
       </Box>

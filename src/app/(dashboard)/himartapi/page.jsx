@@ -225,15 +225,18 @@ export default function HimartapiPage() {
         setRes([newResult])
       }
     } catch (err) {
-      console.error(`=== ${name} 실패 ===`)
-      console.error('에러:', err)
-      setError({ apiName: name, message: err.message })
+      const userMessage = err?.userMessage || err?.message || '요청 처리 중 오류가 발생했습니다.'
+      const debug = err?.__debug ?? null
+
+      console.warn(`=== ${name} 실패 ===`, userMessage, debug ? { __debug: debug } : '')
+      setError({ apiName: name, message: userMessage, debug })
 
       const newError = {
         id: Date.now(),
         apiName: name,
         apiId: id,
-        error: err.message,
+        error: userMessage,
+        debug,
         params: { ...pv[id] },
         timestamp: new Date().toLocaleString('ko-KR'),
         success: false

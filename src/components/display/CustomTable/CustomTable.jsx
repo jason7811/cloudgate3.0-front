@@ -297,13 +297,23 @@ export default function CustomTable({
   onPageStateChange,
   totalCount,
   /** row 클릭 시 해당 행 배경색 하이라이트 여부 (기본: true) */
-  highlightSelectedRow = true
+  highlightSelectedRow = true,
+  /** URL/히스토리 복원 시 테이블 페이지 초기값 (뒤로가기 시 유지용) */
+  initialPage,
+  /** URL/히스토리 복원 시 페이지당 행 수 초기값 */
+  initialRowsPerPage
 }) {
   const [order, setOrder] = useState('asc')
   const [orderBy, setOrderBy] = useState(null)
   const [selected, setSelected] = useState([])
-  const [internalPage, setInternalPage] = useState(1)
-  const [internalRowsPerPage, setInternalRowsPerPage] = useState(getStoredRowsPerPage)
+  const [internalPage, setInternalPage] = useState(() => {
+    const p = Number(initialPage)
+    return Number.isFinite(p) && p >= 1 ? p : 1
+  })
+  const [internalRowsPerPage, setInternalRowsPerPage] = useState(() => {
+    const r = Number(initialRowsPerPage)
+    return Number.isFinite(r) && r >= 1 ? r : getStoredRowsPerPage()
+  })
   const [activeRowId, setActiveRowId] = useState(null)
 
   // 페이지네이션은 CustomTable 내부에서만 제어. 부모는 onPageStateChange로 필요 시 값만 읽어서 사용

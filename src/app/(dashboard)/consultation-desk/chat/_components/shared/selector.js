@@ -49,7 +49,7 @@ export function mapChatToListItem(chat) {
 
     customerName: customer?.name,
 
-    categoryName: category?.displayName || '분류 없음',
+    categoryName: category?.categoryKey || '분류 없음',
 
     previewText: lastMessageInfo?.content || category?.categoryDescription || '메시지가 없습니다.',
     lastMessageType: lastMessageInfo?.messageType,

@@ -47,13 +47,12 @@ const LeftMenu = ({
   holdToggleEvent,
   onHoldToggleHandled,
   takeOverPayload,
-  onTakeOverHandled,
-  leftMenuApplyDeltaRef,
-  allTabRefreshTrigger = 0,
-  waitingChats = []
+  onTakeOverHandled
 }) => {
   const {
     mapChatToListItem,
+    getRoomId,
+    socketBeforeAgentByChatRoomId,
     performSearch,
     formatDateToYYYYMMDD,
     brandSelectValue,
@@ -75,6 +74,7 @@ const LeftMenu = ({
     loadingMoreByStatus,
     filteredChatList,
     statusTabList,
+    allTabSearchResult,
     searchInputRef,
     setStatusTabValue,
     setIsDatePickerOpen,
@@ -92,10 +92,7 @@ const LeftMenu = ({
     onClosedChatRoomHandled,
     onHoldToggleHandled,
     takeOverPayload,
-    onTakeOverHandled,
-    leftMenuApplyDeltaRef,
-    allTabRefreshTrigger,
-    waitingChats
+    onTakeOverHandled
   })
 
   // optimisticChatStartRoomId 클리어는 ChatSection에서 처리하지만, LeftMenu는 prop을 받아 유지(동작 동일)
@@ -305,6 +302,18 @@ const LeftMenu = ({
                         }
                       }}
                     >
+                      {' '}
+                      {tab.value === 'all' && searchValue?.trim() && (
+                        <Box sx={{ pl: 6, pt: '14px' }}>
+                          <Typography variant='h6' color='text.primary'>
+                            검색 결과 (
+                            <span style={{ color: 'var(--mui-palette-primary-main)' }}>
+                              {allTabSearchResult?.total ?? 0}
+                            </span>
+                            )
+                          </Typography>
+                        </Box>
+                      )}
                       <Box sx={{ display: 'flex', flexDirection: 'column', py: '10px', px: '12px' }}>
                         {tabLoading ? (
                           <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 4 }}>
@@ -321,7 +330,12 @@ const LeftMenu = ({
                         ) : (
                           <>
                             {listForTab.map((chat, index) => {
-                              const chatListItem = mapChatToListItem(chat)
+                              const roomId = getRoomId(chat)
+                              const socketBeforeAgent =
+                                roomId != null ? socketBeforeAgentByChatRoomId[String(roomId)] : undefined
+                              const chatWithSocketBeforeAgent =
+                                socketBeforeAgent != null ? { ...chat, beforeAgent: socketBeforeAgent } : chat
+                              const chatListItem = mapChatToListItem(chatWithSocketBeforeAgent)
                               const updatedChatListItem = {
                                 ...chatListItem,
                                 hasNewMessage: newMessageStatus[chatListItem.id] === true

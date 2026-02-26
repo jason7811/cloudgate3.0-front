@@ -12,71 +12,45 @@ import { commonLayoutClasses } from '@layouts/utils/layoutClasses'
 import api from '@/api/deskApi'
 import {
   RightMenuControllerProvider,
-  useChatEvents,
-  useRightMenuController
+  useChatEvents
 } from '@/app/(dashboard)/consultation-desk/chat/_components/shared'
 import TransferCounselDialog from '@/app/(dashboard)/consultation-desk/chat/_components/chat-section/components/TransferCounselDialog'
 import { useBrandSocketHandler } from '@/app/(dashboard)/consultation-desk/chat/_components/shared/hooks/useBrandSocketHandler'
 import { AlertTwc, useAlert } from '@/components/dialog/AlertTwc'
-import { setDisplayingChatRoomId, setCurrentChatRoomId, setAgentId, setWorkPlaceId } from '@/store/chatSlice'
+import {
+  setDisplayingChatRoomId,
+  setCurrentChatRoomId,
+  setAgentId,
+  setWorkPlaceId,
+  setWaitingChatRooms,
+  pickRoomToActive,
+  incrementCurrentRoomDetailVersion
+} from '@/store/chatSlice'
 import { subscribe, unsubscribe } from '@/socket'
-
-/** Provider 내부에서만 사용. openView 호출로 RightMenu와 Navbar 선택 상태 동기화 */
-function ChatSectionWithRightMenuController({ chatRoomId, ...rest }) {
-  const { openView, selectedView } = useRightMenuController()
-
-  const handleRightMenuItemClick = useCallback(
-    (view, payload) => {
-      if (!view) return
-      const data = payload ?? { chatRoomId }
-      openView?.(view, data)
-      console.log('[RightMenu] 선택 메뉴: ', { selectedMenu: view })
-      console.log('[RightMenu] data: ', data)
-    },
-    [openView, chatRoomId]
-  )
-
-  return (
-    <ChatSection
-      {...rest}
-      chatRoomId={chatRoomId}
-      onRightMenuItemClick={handleRightMenuItemClick}
-      selectedRightMenuView={selectedView}
-    />
-  )
-}
+import { logTransferPayloadSet } from '@/app/(dashboard)/consultation-desk/chat/_components/shared/utils/transferTabDebug'
 
 export default function ChatConsultationDeskPage() {
   const dispatch = useDispatch()
   const agentId = useSelector(state => state.userInfo?.info?.agentId)
   const workPlaceId = useSelector(state => state.workplaceSlice?.authority?.workplace?.id)
-
-  // UI 상태
+  const waitingChats = useSelector(state => state.chat?.waitingChatRooms ?? [])
+  const selectedChatRoomId = useSelector(state => state.chat?.displayingChatRoomId)
   const [rightMenuWidth, setRightMenuWidth] = useState(425)
   const [roomDetail, setRoomDetail] = useState(null)
   const isResizing = useRef(false)
   const contentBoxRef = useRef(null)
-
-  // 채팅 관련 상태
-  const [waitingChats, setWaitingChats] = useState([])
-  const [allTabRefreshTrigger, setAllTabRefreshTrigger] = useState(0)
-  const allTabRefreshTimeoutRef = useRef(null)
-  const [roomDetailRefreshTrigger, setRoomDetailRefreshTrigger] = useState(0)
   const [selectedFromTabValue, setSelectedFromTabValue] = useState(null)
   const [takeOverPayload, setTakeOverPayload] = useState(null)
   const [transferDialogOpen, setTransferDialogOpen] = useState(false)
   const [transferDialogPayload, setTransferDialogPayload] = useState(null)
-  const leftMenuApplyDeltaRef = useRef(null)
   const subscriptionKeyRef = useRef(null)
 
   // 이벤트 관리
   const {
     optimisticChatStartRoomId,
-    selectedChatRoomId,
     closedChatRoomId,
     holdToggleEvent,
     setOptimisticChatStartRoomId,
-    setSelectedChatRoomId,
     setClosedChatRoomId,
     handleHoldToggled,
     handleHoldToggleHandled,
@@ -84,11 +58,6 @@ export default function ChatConsultationDeskPage() {
   } = useChatEvents()
   const { alertOpen, alertMessage, showAlert, closeAlert } = useAlert()
 
-  // Redux 동기화
-  useEffect(() => {
-    dispatch(setDisplayingChatRoomId(selectedChatRoomId))
-    dispatch(setCurrentChatRoomId(selectedChatRoomId))
-  }, [selectedChatRoomId, dispatch])
   useEffect(() => {
     dispatch(setAgentId(agentId ?? null))
   }, [agentId, dispatch])
@@ -96,16 +65,7 @@ export default function ChatConsultationDeskPage() {
     dispatch(setWorkPlaceId(workPlaceId || null))
   }, [workPlaceId, dispatch])
 
-  // 브랜드 구독 소켓 핸들러 (현재 방 상태 변경 시 ChatNavbar용 roomDetail 갱신 트리거 전달)
-  const handleBrandMessage = useBrandSocketHandler({
-    leftMenuDelta: leftMenuApplyDeltaRef.current,
-    waitingChats,
-    setWaitingChats,
-    setAllTabRefreshTrigger,
-    allTabRefreshTimeoutRef,
-    selectedChatRoomId,
-    onCurrentRoomStatusUpdate: () => setRoomDetailRefreshTrigger(t => t + 1)
-  })
+  const handleBrandMessage = useBrandSocketHandler()
 
   useEffect(() => {
     if (!workPlaceId) return
@@ -118,46 +78,37 @@ export default function ChatConsultationDeskPage() {
     }
   }, [workPlaceId, handleBrandMessage])
 
-  useEffect(() => {
-    return () => {
-      if (allTabRefreshTimeoutRef.current) clearTimeout(allTabRefreshTimeoutRef.current)
-    }
-  }, [])
-
-  // Navbar용 대기중 채팅 리스트: getWaitingStatus API로 별도 조회 (LeftMenu 전체 탭과 분리)
+  // 대기열 초기 로드 → Redux
   useEffect(() => {
     api
       .waitingQue()
-      .getWaitingStatus({ sendData: {} })
+      .getWaitingStatus({ sendData: { statuses: 'WAITING' } })
       .then(res => {
-        // waiting-status 응답: { code, message, data: { totalPages, chatRooms: [...], ... } }
         const raw = res?.data
         const list =
           raw?.data?.chatRooms ?? raw?.data ?? raw?.content ?? raw?.chatRooms ?? (Array.isArray(raw) ? raw : [])
-        const arr = Array.isArray(list) ? list : []
-        setWaitingChats(arr)
+        dispatch(setWaitingChatRooms(Array.isArray(list) ? list : []))
       })
-      .catch(() => setWaitingChats([]))
-  }, [])
-
-  //* Navbar 대기열 클릭: 채팅만 선택하고 ChatSection에 보여줌 (pick은 하지 않음)
-  const handleWaitingChatSelect = useCallback(chatRoomId => {
-    setSelectedChatRoomId(chatRoomId)
-    setSelectedFromTabValue('WAITING')
-  }, [])
+      .catch(() => dispatch(setWaitingChatRooms([])))
+  }, [dispatch])
 
   //* LeftMenu에서 채팅 카드 클릭 시 선택 + 탭 값 저장
-  const handleSelectChatRoom = useCallback((chatRoomId, tabValue) => {
-    setSelectedChatRoomId(chatRoomId)
-    setSelectedFromTabValue(tabValue ?? null)
-  }, [])
+  const handleSelectChatRoom = useCallback(
+    (chatRoomId, tabValue) => {
+      dispatch(setDisplayingChatRoomId(chatRoomId))
+      dispatch(setCurrentChatRoomId(chatRoomId))
+      setSelectedFromTabValue(tabValue ?? null)
+    },
+    [dispatch]
+  )
 
-  //* 상담 시작하기 버튼 클릭: pickChatRoom 호출 후 상담중으로 전환
+  //* 상담 시작하기 버튼 클릭 / Navbar 대기열 카드 클릭: pickChatRoom 호출 후 상담중으로 전환
   const handleConfirmStartConsult = useCallback(
     chatRoomId => {
       const selectRoom = () => {
         setOptimisticChatStartRoomId(chatRoomId)
-        setSelectedChatRoomId(chatRoomId)
+        dispatch(setDisplayingChatRoomId(chatRoomId))
+        dispatch(setCurrentChatRoomId(chatRoomId))
       }
       if (agentId != null && chatRoomId != null) {
         api
@@ -170,20 +121,25 @@ export default function ChatConsultationDeskPage() {
               showAlert({ message: body?.message ?? '' })
               return
             }
-            setWaitingChats(prev =>
-              prev.filter(c => c.chatRoomId != null && String(c.chatRoomId) !== String(chatRoomId))
-            )
+            dispatch(pickRoomToActive(chatRoomId))
             selectRoom()
             setSelectedFromTabValue('ACTIVE')
-            setRoomDetailRefreshTrigger(t => t + 1)
-            setAllTabRefreshTrigger(t => t + 1)
+            dispatch(incrementCurrentRoomDetailVersion())
           })
           .catch(() => {})
       } else {
         selectRoom()
       }
     },
-    [agentId, showAlert]
+    [agentId, showAlert, dispatch, setOptimisticChatStartRoomId]
+  )
+
+  //* Navbar 대기열 카드 클릭: pick(상담 시작) 실행 (handleConfirmStartConsult와 동일 흐름)
+  const handleWaitingChatSelect = useCallback(
+    chatRoomId => {
+      handleConfirmStartConsult(chatRoomId)
+    },
+    [handleConfirmStartConsult]
   )
 
   //* RightMenu 메뉴 클릭 시 선택 + 탭 값 저장
@@ -304,9 +260,6 @@ export default function ChatConsultationDeskPage() {
                 onHoldToggleHandled={handleHoldToggleHandled}
                 takeOverPayload={takeOverPayload}
                 onTakeOverHandled={() => setTakeOverPayload(null)}
-                leftMenuApplyDeltaRef={leftMenuApplyDeltaRef}
-                allTabRefreshTrigger={allTabRefreshTrigger}
-                waitingChats={waitingChats}
               />
             </Grid>
 
@@ -322,7 +275,7 @@ export default function ChatConsultationDeskPage() {
               }}
             >
               <Grid sx={{ flexGrow: 1, minWidth: `${CHATSECTION_MIN_WIDTH}px`, width: `${CHATSECTION_MIN_WIDTH}px` }}>
-                <ChatSectionWithRightMenuController
+                <ChatSection
                   chatRoomId={selectedChatRoomId}
                   onRoomDetailChange={setRoomDetail}
                   optimisticChatStartRoomId={optimisticChatStartRoomId}
@@ -337,9 +290,8 @@ export default function ChatConsultationDeskPage() {
                       afterAgent: afterAgent ?? null,
                       takeOverMemo: takeOverMemo ?? null
                     })
-                    // 이관 후 상세 재조회 (ChatNavbar 상태 업데이트용)
                     if (String(chatRoomId) === String(selectedChatRoomId)) {
-                      setRoomDetailRefreshTrigger(t => t + 1)
+                      dispatch(incrementCurrentRoomDetailVersion())
                     }
                   }}
                   isWaitingRoom={waitingChats.some(
@@ -347,8 +299,11 @@ export default function ChatConsultationDeskPage() {
                   )}
                   selectedFromTabValue={selectedFromTabValue}
                   onStartConsult={handleConfirmStartConsult}
-                  roomDetailRefreshTrigger={roomDetailRefreshTrigger}
-                  onAssignAgentSuccess={() => setRoomDetailRefreshTrigger(t => t + 1)}
+                  onAssignAgentSuccess={(chatRoomId, _afterAgent, _memo) => {
+                    if (chatRoomId == null || String(chatRoomId) === String(selectedChatRoomId)) {
+                      dispatch(incrementCurrentRoomDetailVersion())
+                    }
+                  }}
                   onOpenTransferDialog={() => {
                     setTransferDialogPayload(null)
                     setTransferDialogOpen(true)
@@ -384,13 +339,14 @@ export default function ChatConsultationDeskPage() {
         brandId={transferDialogPayload?.brandId ?? roomDetail?.brand?.id}
         agentId={transferDialogPayload?.agentId ?? agentId}
         onTransferSuccess={(chatRoomId, afterAgent, takeOverMemo) => {
+          logTransferPayloadSet(chatRoomId, afterAgent, takeOverMemo)
           setTakeOverPayload({
             chatRoomId,
             afterAgent: afterAgent ?? null,
             takeOverMemo: takeOverMemo ?? null
           })
           if (String(chatRoomId) === String(selectedChatRoomId)) {
-            setRoomDetailRefreshTrigger(t => t + 1)
+            dispatch(incrementCurrentRoomDetailVersion())
           }
           setTransferDialogOpen(false)
           setTransferDialogPayload(null)

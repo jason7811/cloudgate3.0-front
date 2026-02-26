@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
 // MUI Imports
 import Popper from '@mui/material/Popper'
@@ -14,6 +14,7 @@ import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
 import Divider from '@mui/material/Divider'
+import { useSelector } from 'react-redux'
 
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
@@ -22,6 +23,23 @@ const WaitingDropdown = ({ waitingChats = [] }) => {
   // States
   const [open, setOpen] = useState(false)
   const [selectedMenu, setSelectedMenu] = useState('all') // 'all', 'talk', 'mail'
+  const brandInfosFromStore = useSelector(state => state.workplaceSlice?.authority?.brandInfos ?? [])
+
+  // 브랜드 배열 → moduleChannels → { code, desc } 리스트 (사용 중인 모듈 채널, code 기준 중복 제거)
+  const channelList = useMemo(() => {
+    if (!Array.isArray(brandInfosFromStore)) return []
+    const byCode = new Map()
+    brandInfosFromStore.forEach(brand => {
+      const channels = brand?.moduleChannels ?? []
+      channels.forEach(mc => {
+        const code = mc?.channelName?.code
+        const desc = mc?.channelName?.desc
+        if (code && !byCode.has(code)) byCode.set(code, { code, desc: desc ?? code })
+      })
+    })
+    return Array.from(byCode.values())
+  }, [brandInfosFromStore])
+  console.log(channelList)
 
   const anchorRef = useRef(null)
   const theme = useTheme()
@@ -32,9 +50,9 @@ const WaitingDropdown = ({ waitingChats = [] }) => {
 
   // 톡 상담 대기중 (categoryType이 'TALK'인 것들)
   const talkWaitingCount = waitingChats.filter(chat => chat.category?.categoryType === 'TALK').length
-  const webChatCount = waitingChats.filter(chat => chat.moduleChannel?.channelName.code === 'WEB_CHAT').length
-  const naverTalkCount = waitingChats.filter(chat => chat.moduleChannel?.channelName.code === 'NAVER_TALK').length
-  const kakaoTalkCount = waitingChats.filter(chat => chat.moduleChannel?.channelName.code === 'KAKAO_TALK').length
+  // 채널별 대기 수 (channelList 기준)
+  const getWaitingCountByChannel = code =>
+    waitingChats.filter(chat => chat.moduleChannel?.channelName?.code === code).length
 
   // 통합된 드롭다운 핸들러 (타입: 'open' | 'close')
   const handleDropdown = (type, event) => {
@@ -226,9 +244,9 @@ const WaitingDropdown = ({ waitingChats = [] }) => {
                       <Box
                         sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '5px', py: 1 }}
                       >
-                        <ChannelItem label='웹챗' count={webChatCount} />
-                        <ChannelItem label='네이버톡톡' count={naverTalkCount} />
-                        <ChannelItem label='카카오톡 상담톡' count={kakaoTalkCount} />
+                        {channelList.map(({ code, desc }) => (
+                          <ChannelItem key={code} label={desc} count={getWaitingCountByChannel(code)} />
+                        ))}
                       </Box>
                     </MenuItemContent>
                   </MenuItemWrapper>

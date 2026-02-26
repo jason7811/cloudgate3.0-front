@@ -1,5 +1,6 @@
 'use client'
 
+import Box from '@mui/material/Box'
 import MenuItem from '@mui/material/MenuItem'
 import Checkbox from '@mui/material/Checkbox'
 import ListItemText from '@mui/material/ListItemText'
@@ -49,9 +50,12 @@ const BrandSelectCustom = props => {
         onChange: handleChange,
         displayEmpty: true,
         renderValue: selected => {
-          // selected가 빈 배열이거나 displayText가 없으면 "없음" 표시
           if (!selected || selected.length === 0 || !displayText || displayText.trim() === '') {
-            return '없음'
+            return (
+              <Box component='span' sx={{ color: 'text.disabled' }}>
+                상담 지점 선택
+              </Box>
+            )
           }
           return displayText
         },

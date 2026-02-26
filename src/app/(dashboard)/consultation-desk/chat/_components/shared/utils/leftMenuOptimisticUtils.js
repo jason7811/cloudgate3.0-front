@@ -7,6 +7,9 @@ import { FILTER_MENU_OPTIONS, FILTER_ID_TO_STATUS, ALL_TAB_STATUSES } from '../c
 /** all 배열 생성 순서 (단일 출처). TRANSFER=이관 보낸, TAKE_OVER_ROOM=이관 받은 */
 export const LIST_ORDER = ['ASSIGN', 'ACTIVE', 'HOLD', 'SUMMARY_WAITING', 'COMPLETED', 'TAKE_OVER_ROOM', 'TRANSFER', 'WAITING']
 
+/** 이관 시 "현재 방"을 찾을 수 있는 출발 탭 후보 (ACTIVE/HOLD 우선, 그다음 나머지) */
+export const TRANSFER_FROM_STATUS_CANDIDATES = ['ACTIVE', 'HOLD', 'ASSIGN', 'WAITING', 'SUMMARY_WAITING', 'COMPLETED', 'TAKE_OVER_ROOM']
+
 export const buildAllFromStatus = byStatus => LIST_ORDER.flatMap(k => byStatus[k] ?? [])
 
 /** 상담 수락 시 넣는 placeholder agent */
@@ -25,6 +28,13 @@ export const createPlaceholderAgent = () => ({
 })
 
 /**
+ * 목록 항목에서 채팅방 ID 추출 (API가 chatRoomId 또는 id로 줄 수 있음)
+ */
+function getRoomIdFromItem(c) {
+  return c?.chatRoomId ?? c?.id ?? c?.chatRoom?.id
+}
+
+/**
  * 채팅 한 건을 fromStatus → toStatus로 옮긴 새 chatListByStatus 반환.
  * @param {Object} prev - 이전 chatListByStatus
  * @param {{ fromStatus: string, toStatus: string, chatRoomId: string|number, transform?: (c: object) => object }} opts
@@ -32,10 +42,17 @@ export const createPlaceholderAgent = () => ({
  */
 export function moveChatBetweenStatuses(prev, { fromStatus, toStatus, chatRoomId, transform = c => c }) {
   const fromList = prev[fromStatus] ?? []
-  const chat = fromList.find(c => c.chatRoomId != null && String(c.chatRoomId) === String(chatRoomId))
+  const targetIdStr = String(chatRoomId)
+  const chat = fromList.find(c => {
+    const rid = getRoomIdFromItem(c)
+    return rid != null && String(rid) === targetIdStr
+  })
   if (!chat) return null
 
-  const newFrom = fromList.filter(c => c.chatRoomId == null || String(c.chatRoomId) !== String(chatRoomId))
+  const newFrom = fromList.filter(c => {
+    const rid = getRoomIdFromItem(c)
+    return rid == null || String(rid) !== targetIdStr
+  })
   const toList = prev[toStatus] ?? []
   const newTo = [...toList, transform(chat)]
   const next = { ...prev, [fromStatus]: newFrom, [toStatus]: newTo }

@@ -25,15 +25,21 @@ function ChatSection({
   isWaitingRoom,
   selectedFromTabValue,
   onStartConsult,
-  roomDetailRefreshTrigger,
-  onRightMenuItemClick,
-  selectedRightMenuView,
   onAssignAgentSuccess,
   onOpenTransferDialog
 }) {
   const dispatch = useDispatch()
-  const { templateMessage, clearTemplateMessage, faqSearchMode, toggleFaqSearchMode, openView } =
+  const { templateMessage, clearTemplateMessage, faqSearchMode, toggleFaqSearchMode, openView, selectedView } =
     useRightMenuController()
+
+  /** 오른쪽 메뉴 클릭: Context openView 호출 (Navbar와 RightMenu 패널 동기화) */
+  const handleRightMenuItemClick = useCallback(
+    (view, payload) => {
+      if (!view) return
+      openView?.(view, payload ?? { chatRoomId })
+    },
+    [openView, chatRoomId]
+  )
   const {
     containerRef,
     containerWidth,
@@ -50,8 +56,7 @@ function ChatSection({
     chatRoomId,
     optimisticChatStartRoomId,
     holdToggleEvent,
-    onOptimisticChatStartApplied,
-    roomDetailRefreshTrigger
+    onOptimisticChatStartApplied
   })
 
   // roomDetail 변경 시 상위로 전달 (RightMenu에서 operation/ticket 새 창 등에 사용)
@@ -210,8 +215,8 @@ function ChatSection({
           hasChatRoom={Boolean(chatRoomId)}
           chatRoomId={chatRoomId}
           selectedFromTabValue={selectedFromTabValue}
-          selectedRightMenuView={selectedRightMenuView}
-          onRightMenuItemClick={onRightMenuItemClick}
+          selectedRightMenuView={selectedView}
+          onRightMenuItemClick={handleRightMenuItemClick}
           onChatRoomClosed={() => {
             setRoomDetail(prev => (prev ? { ...prev, status: 'SUMMARY_WAITING' } : null))
             onChatRoomClosedFromParent?.()

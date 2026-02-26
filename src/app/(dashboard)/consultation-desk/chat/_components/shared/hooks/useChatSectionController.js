@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import api from '@/api/deskApi'
-import { addChatMessages } from '@/store/chatSlice'
+import { addChatMessages, setCurrentRoomDetail } from '@/store/chatSlice'
 import { getListFromRes, getDetailFromRes, getBanWordsFromRes } from '../utils/apiResponseUtils'
 
 const MESSAGE_LIST_PARAMS = { page: 1, size: 100, ascending: false }
@@ -15,26 +15,27 @@ export function useChatSectionController({
   chatRoomId,
   optimisticChatStartRoomId,
   holdToggleEvent,
-  onOptimisticChatStartApplied,
-  roomDetailRefreshTrigger
+  onOptimisticChatStartApplied
 }) {
   const dispatch = useDispatch()
   const reduxCurrentChat = useSelector(state => state.chat?.currentChat)
+  const displayingChatRoomId = useSelector(state => state.chat?.displayingChatRoomId)
+  const currentRoomDetailFromRedux = useSelector(state => state.chat?.currentRoomDetail)
+  const currentRoomDetailVersion = useSelector(state => state.chat?.currentRoomDetailVersion ?? 0)
 
-  // — State: UI —
+  /** 표시 중인 방과 일치할 때만 Redux currentRoomDetail 사용 */
+  const roomDetail = useMemo(() => {
+    if (chatRoomId == null || displayingChatRoomId == null) return null
+    return String(chatRoomId) === String(displayingChatRoomId) ? currentRoomDetailFromRedux ?? null : null
+  }, [chatRoomId, displayingChatRoomId, currentRoomDetailFromRedux])
+
   const containerRef = useRef(null)
   const [containerWidth, setContainerWidth] = useState(0)
-
-  // — State: 메시지 (API 로드용, Redux와 병합해 표시) —
   const [messages, setMessages] = useState([])
   const [messagesLoading, setMessagesLoading] = useState(false)
   const [messagesError, setMessagesError] = useState(null)
-
-  // — State: 방 상세·금칙어 —
-  const [roomDetail, setRoomDetail] = useState(null)
   const [banWords, setBanWords] = useState([])
 
-  // — Derived: 낙관적 수락·유효 상태·채널명 —
   const isOptimisticRoom = useMemo(() => {
     if (optimisticChatStartRoomId == null || chatRoomId == null) return false
     return String(chatRoomId) === String(optimisticChatStartRoomId)
@@ -50,20 +51,25 @@ export function useChatSectionController({
     return roomDetail?.moduleChannel?.channelName?.code ?? roomDetail?.moduleChannel?.channelName ?? ''
   }, [roomDetail])
 
-  // — API: 상세 재조회 (보류/재개 후 Navbar 반영용) —
   const refreshRoomDetail = useCallback(
     async ({ applyOptimistic = false } = {}) => {
       if (!chatRoomId) return null
       const res = await api.chatRoomTab().getChatRoomDetail({ chatRoomId, sendData: {} })
       const detail = getDetailFromRes(res)
-      if (applyOptimistic && isOptimisticRoom && detail) {
-        setRoomDetail({ ...detail, status: 'ACTIVE' })
-      } else {
-        setRoomDetail(detail)
-      }
+      const toSet = applyOptimistic && isOptimisticRoom && detail ? { ...detail, status: 'ACTIVE' } : detail
+      dispatch(setCurrentRoomDetail(toSet))
       return detail
     },
-    [chatRoomId, isOptimisticRoom]
+    [chatRoomId, isOptimisticRoom, dispatch]
+  )
+
+  /** Redux currentRoomDetail 갱신 (상위에서 닫기 등으로 status만 바꿀 때 사용) */
+  const setRoomDetail = useCallback(
+    valueOrFn => {
+      const next = typeof valueOrFn === 'function' ? valueOrFn(currentRoomDetailFromRedux) : valueOrFn
+      dispatch(setCurrentRoomDetail(next))
+    },
+    [dispatch, currentRoomDetailFromRedux]
   )
 
   // — Effect: chatRoomId 변경 시 메시지 목록 —
@@ -117,12 +123,9 @@ export function useChatSectionController({
     return () => controller.abort()
   }, [chatRoomId])
 
-  // — Effect: chatRoomId 변경 시 방 상세 초기 조회 —
+  // — Effect: chatRoomId 변경 시 방 상세 초기 조회 → Redux 반영 —
   useEffect(() => {
-    if (!chatRoomId) {
-      setRoomDetail(null)
-      return
-    }
+    if (!chatRoomId) return
     const controller = new AbortController()
     api
       .chatRoomTab()
@@ -130,23 +133,20 @@ export function useChatSectionController({
       .then(res => {
         if (controller.signal.aborted) return
         const detail = getDetailFromRes(res)
-        if (isOptimisticRoom) {
-          setRoomDetail(detail ? { ...detail, status: 'ACTIVE' } : null)
-          onOptimisticChatStartApplied?.()
-        } else {
-          setRoomDetail(detail)
-        }
+        const toSet = isOptimisticRoom && detail ? { ...detail, status: 'ACTIVE' } : detail
+        dispatch(setCurrentRoomDetail(toSet))
+        if (isOptimisticRoom) onOptimisticChatStartApplied?.()
       })
       .catch(() => {
-        if (!controller.signal.aborted) setRoomDetail(null)
+        if (!controller.signal.aborted) dispatch(setCurrentRoomDetail(null))
       })
     return () => controller.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatRoomId])
 
-  // — Effect: 상세 재조회 (배정 성공 / 보류 해제 / 낙관적 수락 후 등 roomDetailRefreshTrigger 시) —
+  // — Effect: 상세 재조회 (Redux currentRoomDetailVersion 증가 시) —
   useEffect(() => {
-    if (!chatRoomId || !roomDetailRefreshTrigger) return
+    if (!chatRoomId || currentRoomDetailVersion <= 0) return
     const controller = new AbortController()
     api
       .chatRoomTab()
@@ -154,17 +154,17 @@ export function useChatSectionController({
       .then(res => {
         if (controller.signal.aborted) return
         const detail = getDetailFromRes(res)
-        setRoomDetail(detail)
+        dispatch(setCurrentRoomDetail(detail))
         onOptimisticChatStartApplied?.()
       })
       .catch(() => {
-        if (!controller.signal.aborted) setRoomDetail(null)
+        if (!controller.signal.aborted) dispatch(setCurrentRoomDetail(null))
       })
     return () => controller.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomDetailRefreshTrigger])
+  }, [currentRoomDetailVersion])
 
-  // — Effect: 왼쪽 카드에서 보류/재개 시 현재 방이면 상세 재조회 —
+  // — Effect: 보류/재개 시 현재 방 상세 재조회 → Redux 반영 —
   useEffect(() => {
     const toggledId = holdToggleEvent?.id
     if (!chatRoomId || !toggledId || String(toggledId) !== String(chatRoomId)) return
@@ -175,11 +175,11 @@ export function useChatSectionController({
       .then(res => {
         if (controller.signal.aborted) return
         const detail = getDetailFromRes(res)
-        if (detail) setRoomDetail(detail)
+        if (detail) dispatch(setCurrentRoomDetail(detail))
       })
       .catch(() => {})
     return () => controller.abort()
-  }, [holdToggleEvent?.seq, chatRoomId])
+  }, [holdToggleEvent?.seq, chatRoomId, dispatch])
 
   // — Effect: 채팅 영역 가로 사이즈 (Navbar 버튼 개수용) —
   useEffect(() => {

@@ -68,6 +68,17 @@ const ConsultationType = ({
   const [searchInputValue, setSearchInputValue] = useState('')
   const [cascadeValue, setCascadeValue] = useState(() => parseCascadeValue(defaultValueCascade))
 
+  // 외부에서 대·중·소 초기값이 바뀌면 캐스케이드 표시 동기화 (상세 조회 등). 형식: 'taskMajorId/taskMiddleId/taskMinorId'
+  useEffect(() => {
+    const next = parseCascadeValue(defaultValueCascade)
+    setCascadeValue(prev => {
+      const nextStr = [next.level1, next.level2, next.level3].filter(Boolean).join('/')
+      const prevStr = [prev.level1, prev.level2, prev.level3].filter(Boolean).join('/')
+      if (nextStr === prevStr) return prev
+      return next
+    })
+  }, [defaultValueCascade])
+
   // 캐시 ref
   const searchDataBrandId = useRef(null)
   const cascadeDataCache = useRef({ level1Key: null, level2Key: null, level3Key: null })

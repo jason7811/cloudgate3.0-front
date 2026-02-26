@@ -13,6 +13,22 @@ const api = {
     return authRequest.get('/api/apps/v2/tickets', { params })
   },
   /**
+   * 티켓 단건 조회 (상세)
+   * @param {{ id: string|number }} data - 티켓 ID (경로 파라미터)
+   */
+  getTicket(data) {
+    const id = data?.id ?? data
+    return authRequest.get(`/api/apps/v2/tickets/${id}`)
+  },
+  /**
+   * 티켓 상세 조회 (displayId 기준)
+   * @param {{ displayId: string }} data - 티켓 displayId (쿼리 파라미터, 예: TWC_CG_34891)
+   */
+  getTicketDetails(data) {
+    const displayId = data?.displayId ?? data
+    return authRequest.get('/gateway/v3/tickets/details', { params: { displayId } })
+  },
+  /**
    * 티켓 등록 (POST)
    * @param {object} data - 요청 바디
    */

@@ -65,6 +65,41 @@ const PRIORITY_LIST_DATA = {
 }
 
 /**
+ * ---------------------------------------------------------------------------
+ * 본 페이지에서 사용하는 API 목록 (용도 · 파라미터)
+ * ---------------------------------------------------------------------------
+ *
+ * 1. ticketApi.getTicketEnums()
+ *    - 용도: 문의채널 셀렉트 옵션 조회. 응답 data.ticketIncomingChannel을 문의채널 목록으로 사용.
+ *    - 파라미터: 없음
+ *    - 호출 시점: 페이지 마운트 시 1회 (useEffect [])
+ *
+ * 2. ticketApi.getTicketEvents(data)
+ *    - 용도: 선택한 문의채널에 해당하는 티켓 이벤트(티켓사건) 목록 조회. 티켓사건 셀렉트 옵션 및 선택 시 사건 내용 적용에 사용.
+ *    - 파라미터: { channelName?: string } — 문의채널 코드 (미전달 시 기본 'TALK'). 서버에 page=1, size=100 고정 전달.
+ *    - 호출 시점: channelValue(문의채널) 변경 시
+ *
+ * 3. ticketApi.getCustomersByBrand(data [, params])
+ *    - 용도: 선택한 지점(브랜드) 소속 고객 목록 조회. 전화번호(고객) Autocomplete 옵션으로 사용. 고객 등록 성공 후 목록 갱신에도 사용.
+ *    - 파라미터: data — { brandId: string|number } (필수). params — { size?: number } (선택, 기본 9999999)
+ *    - 호출 시점: brandValue.id(지점) 변경 시, registerCustomer 성공 후 목록 재조회
+ *
+ * 4. ticketApi.registerCustomer(data)
+ *    - 용도: 신규 고객 등록 (고객 등록 다이얼로그에서 확인 시).
+ *    - 파라미터 (body): { brandId, email, name, phoneNumber } — brandId: 지점 ID, email/name/phoneNumber: 고객 정보
+ *    - 호출 시점: 고객 등록 다이얼로그에서 유효성 통과 후 확인 클릭 시
+ *
+ * 5. ticketApi.registerTickets(data)
+ *    - 용도: 신규 티켓 등록 (저장 버튼 클릭 시).
+ *    - 파라미터 (body): getRegisterTicketsPayload() 반환값. 주요 필드 — talkBrandId, customerId, talkAgentId, subject,
+ *      taskMajorId, taskMiddleId, taskMinorId, ticketStatus, ticketPriority, tags, memo, eventCode, incidentContent,
+ *      modifyBy, cgCategoryId, channelId, counselCgBrandId, customerRemarks, summaryCustomData
+ *    - 호출 시점: 저장 버튼 클릭 시 (필수값: 지점, 제목, 문의채널, 티켓사건 입력 시에만 활성화)
+ *
+ * ---------------------------------------------------------------------------
+ */
+
+/**
  * 티켓 등록 페이지 (addRow 버튼 이동 대상)
  */
 export default function TicketRegisterPage() {

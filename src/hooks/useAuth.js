@@ -140,6 +140,15 @@ export const useAuth = () => {
         } catch (_) {}
       }
 
+      // 티켓 목록·상세 복원용 sessionStorage 제거 (다음 로그인 시 깨끗한 상태)
+      try {
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.removeItem('ticketList_returningToList')
+          sessionStorage.removeItem('ticketList_page_all')
+          sessionStorage.removeItem('ticketList_page_my')
+        }
+      } catch (_) {}
+
       // case 1 : 토큰 에러로 인한 로그아웃
       if (type === 'tokenError') {
         dispatch(authState('expired'))

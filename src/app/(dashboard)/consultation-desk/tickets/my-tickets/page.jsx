@@ -14,15 +14,24 @@ import ticketApi from '@/api/ticketApi'
 import { createTableColumns } from '../_components/tableColumns'
 import { getInitialDateRange } from '../_components/utils'
 
+// detail 복귀 시 테이블 페이지 복원용 sessionStorage 키
+const STORAGE_RETURNING_TO = 'ticketList_returningToList'
+const STORAGE_PAGE_MY = 'ticketList_page_my'
+
 export default function MyTicketsPage() {
   const router = useRouter()
+  const rowsPerPage = getStoredRowsPerPage()
+
   const [tableData, setTableData] = useState([])
   const [totalCount, setTotalCount] = useState(0)
   const [searchData, setSearchData] = useState({})
   const [searchKey, setSearchKey] = useState(0)
+  const [restorePage, setRestorePage] = useState(null)
   const hasSearchedRef = useRef(false)
   const searchDataRef = useRef(searchData)
   searchDataRef.current = searchData
+
+  const initialPage = restorePage ?? 1
 
   // API agentIds = userInfo.info.agentId
   const userInfo = useSelector(state => state.userInfo?.info)
@@ -187,10 +196,37 @@ export default function MyTicketsPage() {
     return payload
   }, [searchList])
 
-  // 페이지 접속 시 초기 검색 실행 (검색 버튼을 누른 것과 동일)
+  // 마운트 시 1회: B(detail)에서 복귀 시에만 sessionStorage 플래그가 있음 → 저장된 페이지로, 없으면 1페이지
   useEffect(() => {
-    handleSearch(initialSearchPayload)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- 마운트 시 1회만 실행
+    const agentId = userInfo?.agent?.id
+    if (agentId == null || agentId === '') {
+      setTableData([])
+      toast.error('담당자(에이전트) 정보가 없어 나에게 할당된 티켓을 조회할 수 없습니다.')
+      return
+    }
+
+    let pageToLoad = 1
+    if (typeof window !== 'undefined' && sessionStorage.getItem(STORAGE_RETURNING_TO) === 'my') {
+      sessionStorage.removeItem(STORAGE_RETURNING_TO)
+      const stored = parseInt(sessionStorage.getItem(STORAGE_PAGE_MY) || '1', 10)
+      pageToLoad = Number.isFinite(stored) && stored >= 1 ? stored : 1
+      setRestorePage(pageToLoad)
+    } else {
+      setRestorePage(null)
+    }
+
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem(STORAGE_PAGE_MY, String(pageToLoad))
+    }
+    hasSearchedRef.current = true
+    setSearchData(initialSearchPayload)
+    setSearchKey(k => k + 1)
+    fetchTickets(pageToLoad, rowsPerPage, initialSearchPayload)
+
+    return () => {
+      if (typeof window !== 'undefined') sessionStorage.removeItem(STORAGE_RETURNING_TO)
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- 마운트 시 1회만
 
   // table button list 정의
   const buttonList = useMemo(() => {
@@ -243,7 +279,7 @@ export default function MyTicketsPage() {
 
   /**
    * 검색 실행 핸들러 (SearchFilterBoxNew 검색 버튼 클릭 시 호출)
-   * - page는 1로, size는 CustomTable에서 사용 중인 rowsPerPage를 사용한다.
+   * - page는 1로, size는 CustomTable에서 사용 중인 rowsPerPage 사용.
    */
   const handleSearch = useCallback(
     filters => {
@@ -258,14 +294,18 @@ export default function MyTicketsPage() {
         return
       }
 
-      fetchTickets(1, getStoredRowsPerPage(), filters || {})
+      const size = getStoredRowsPerPage()
+      fetchTickets(1, size, filters || {})
     },
     [userInfo?.agent?.id, fetchTickets]
   )
 
-  /** CustomTable에서 페이지/행 수 변경 시 알려준 값을 받아 API 재호출 */
+  /** CustomTable에서 페이지/행 수 변경 시 API 재호출 + 현재 페이지 저장 (detail 복귀 시 복원용) */
   const handlePageStateChange = useCallback(
     (newPage, newRowsPerPage) => {
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem(STORAGE_PAGE_MY, String(newPage))
+      }
       if (hasSearchedRef.current) {
         fetchTickets(newPage, newRowsPerPage, searchDataRef.current)
       }
@@ -286,12 +326,19 @@ export default function MyTicketsPage() {
     }
   }, [])
 
-  // 테이블 행 클릭 핸들러
-  const handleRowClick = useCallback(row => {
-    console.log('행 클릭:', row)
-
-    // TODO: 티켓 상세 페이지로 이동 또는 모달 열기
-  }, [])
+  // 테이블 행 클릭 핸들러 → 티켓 상세 페이지로 이동 (fromList=my 이면 상세에서 뒤로가기 시 이 목록·페이지 복원)
+  const handleRowClick = useCallback(
+    row => {
+      const dispId = row?.dispId
+      if (dispId != null) {
+        const dispIdParam = String(dispId).replace(/#/g, '')
+        router.push(
+          `/consultation-desk/tickets/detail?id=${encodeURIComponent(dispIdParam)}&fromList=my`
+        )
+      }
+    },
+    [router]
+  )
 
   // table 콜백 이벤트 핸들러 (addRow: CounselType과 동일하게 등록 페이지로 이동)
   const handleButtonEvent = useCallback(
@@ -329,7 +376,7 @@ export default function MyTicketsPage() {
           <Grid container spacing={4}>
             <Grid size={12}>
               <CustomTable
-                key={searchKey}
+                key={`${searchKey}-${initialPage}`}
                 title='티켓 목록'
                 data={tableData}
                 headCells={headCells}
@@ -340,6 +387,8 @@ export default function MyTicketsPage() {
                 onPageStateChange={handlePageStateChange}
                 totalCount={totalCount}
                 highlightSelectedRow={false}
+                initialPage={initialPage}
+                initialRowsPerPage={rowsPerPage}
               />
             </Grid>
           </Grid>

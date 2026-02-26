@@ -13,15 +13,24 @@ import ticketApi from '@/api/ticketApi'
 import { createTableColumns } from '../_components/tableColumns'
 import { getInitialDateRange } from '../_components/utils'
 
+// detail 복귀 시 테이블 페이지 복원용 sessionStorage 키
+const STORAGE_RETURNING_TO = 'ticketList_returningToList'
+const STORAGE_PAGE_ALL = 'ticketList_page_all'
+
 export default function AllTicketsPage() {
   const router = useRouter()
+  const rowsPerPage = getStoredRowsPerPage()
+
   const [tableData, setTableData] = useState([])
   const [totalCount, setTotalCount] = useState(0)
   const [searchData, setSearchData] = useState({})
   const [searchKey, setSearchKey] = useState(0)
+  const [restorePage, setRestorePage] = useState(null)
   const hasSearchedRef = useRef(false)
   const searchDataRef = useRef(searchData)
   searchDataRef.current = searchData
+
+  const initialPage = restorePage ?? 1
 
   // Redux workplace 정보 (테이블/기타 로직에서 필요 시 사용)
   const authority = useSelector(state => state.workplaceSlice?.authority)
@@ -197,10 +206,30 @@ export default function AllTicketsPage() {
     return payload
   }, [searchList])
 
-  // 페이지 접속 시 초기 검색 실행
+  // 마운트 시 1회: B(detail)에서 복귀 시에만 sessionStorage 플래그가 있음 → 저장된 페이지로, 없으면 1페이지
   useEffect(() => {
-    handleSearch(initialSearchPayload)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- 마운트 시 1회만 실행
+    let pageToLoad = 1
+    if (typeof window !== 'undefined' && sessionStorage.getItem(STORAGE_RETURNING_TO) === 'all') {
+      sessionStorage.removeItem(STORAGE_RETURNING_TO)
+      const stored = parseInt(sessionStorage.getItem(STORAGE_PAGE_ALL) || '1', 10)
+      pageToLoad = Number.isFinite(stored) && stored >= 1 ? stored : 1
+      setRestorePage(pageToLoad)
+    } else {
+      setRestorePage(null)
+    }
+
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem(STORAGE_PAGE_ALL, String(pageToLoad))
+    }
+    hasSearchedRef.current = true
+    setSearchData(initialSearchPayload)
+    setSearchKey(k => k + 1)
+    fetchTickets(pageToLoad, rowsPerPage, initialSearchPayload)
+
+    return () => {
+      if (typeof window !== 'undefined') sessionStorage.removeItem(STORAGE_RETURNING_TO)
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- 마운트 시 1회만
 
   // table button list 정의
   const buttonList = useMemo(() => {
@@ -239,20 +268,24 @@ export default function AllTicketsPage() {
       })
   }, [])
 
-  /** 검색 실행 핸들러 */
+  /** 검색 실행 핸들러 (페이지 1로 초기화) */
   const handleSearch = useCallback(
     filters => {
       setSearchData(filters || {})
       hasSearchedRef.current = true
       setSearchKey(k => k + 1)
-      fetchTickets(1, getStoredRowsPerPage(), filters || {})
+      const size = getStoredRowsPerPage()
+      fetchTickets(1, size, filters || {})
     },
     [fetchTickets]
   )
 
-  /** CustomTable에서 페이지/행 수 변경 시 API 재호출 */
+  /** CustomTable에서 페이지/행 수 변경 시 API 재호출 + 현재 페이지 저장 (detail 복귀 시 복원용) */
   const handlePageStateChange = useCallback(
     (newPage, newRowsPerPage) => {
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem(STORAGE_PAGE_ALL, String(newPage))
+      }
       if (hasSearchedRef.current) {
         fetchTickets(newPage, newRowsPerPage, searchDataRef.current)
       }
@@ -273,12 +306,19 @@ export default function AllTicketsPage() {
     }
   }, [])
 
-  // 테이블 행 클릭 핸들러
-  const handleRowClick = useCallback(row => {
-    console.log('행 클릭:', row)
-
-    // TODO: 티켓 상세 페이지로 이동 또는 모달 열기
-  }, [])
+  // 테이블 행 클릭 핸들러 → 티켓 상세 페이지로 이동 (fromList=all 이면 상세에서 뒤로가기 시 이 목록·페이지 복원)
+  const handleRowClick = useCallback(
+    row => {
+      const dispId = row?.dispId
+      if (dispId != null) {
+        const dispIdParam = String(dispId).replace(/#/g, '')
+        router.push(
+          `/consultation-desk/tickets/detail?id=${encodeURIComponent(dispIdParam)}&fromList=all`
+        )
+      }
+    },
+    [router]
+  )
 
   // table 콜백 이벤트 핸들러 (addRow: CounselType과 동일하게 등록 페이지로 이동)
   const handleButtonEvent = useCallback(
@@ -316,7 +356,7 @@ export default function AllTicketsPage() {
           <Grid container spacing={4}>
             <Grid size={12}>
               <CustomTable
-                key={searchKey}
+                key={`${searchKey}-${initialPage}`}
                 title='티켓 목록'
                 data={tableData}
                 headCells={headCells}
@@ -326,6 +366,8 @@ export default function AllTicketsPage() {
                 emptyMessage='등록된 티켓이 없습니다.'
                 onPageStateChange={handlePageStateChange}
                 totalCount={totalCount}
+                initialPage={initialPage}
+                initialRowsPerPage={rowsPerPage}
               />
             </Grid>
           </Grid>

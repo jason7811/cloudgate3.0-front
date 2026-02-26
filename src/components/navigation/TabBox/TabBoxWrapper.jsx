@@ -18,8 +18,9 @@ import { TabBox } from '@/components/navigation/TabBox'
  * @param {string} props.basePath - 기본 경로 (예: '/brand')
  * @param {string} props.paramKey - URL 파라미터 키 (예: 'brandId')
  * @param {Function} props.findParentTab - 부모 탭을 찾는 함수 (선택사항)
+ * @param {Function} props.getActiveTabOverride - (pathname, searchParams) => tabValue | null. 상세 등 pathname에 탭이 없을 때 활성 탭 지정 (선택사항)
  */
-const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
+const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab, getActiveTabOverride }) => {
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -30,6 +31,11 @@ const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
 
   // 현재 경로에서 활성 탭 추출
   const getActiveTabFromPath = () => {
+    if (typeof getActiveTabOverride === 'function') {
+      const override = getActiveTabOverride(pathname, searchParams)
+      if (override != null && override !== '') return override
+    }
+
     // 쿼리 파라미터에서 탭 확인
     if (tabParam) {
       // 쿼리 파라미터로 전달된 탭이 children에 있는지 확인
@@ -74,7 +80,7 @@ const TabBoxWrapper = ({ tabData, basePath, paramKey, findParentTab }) => {
   useEffect(() => {
     setActiveTab(getActiveTabFromPath())
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname, tabParam, tabData])
+  }, [pathname, tabParam, tabData, getActiveTabOverride])
 
   const handleTabBoxCallback = event => {
     const { data } = event

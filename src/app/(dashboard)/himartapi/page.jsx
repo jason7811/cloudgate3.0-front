@@ -30,6 +30,7 @@ import {
   getSalesProductInfo,
   getSttinfoselect,
   getOrderList,
+  getProductDetail,
   getChatSummary
 } from '@/api/himart'
 
@@ -96,19 +97,71 @@ const ONLINE_API_CONFIGS = [
     apiFunction: getOrderList,
     params: [
       { key: 'mbrNo', label: 'mbrNo (EC회원번호)', defaultValue: 'EC0006018100', placeholder: '예: EC0006018100' },
-      { key: 'hisisCustId', label: 'hisisCustId (하이시스고객ID)', defaultValue: '117610041', placeholder: '예: 117610041' },
+      {
+        key: 'hisisCustId',
+        label: 'hisisCustId (하이시스고객ID)',
+        defaultValue: '117610041',
+        placeholder: '예: 117610041'
+      },
       { key: 'strtDt', label: 'strtDt (조회시작일자)', defaultValue: '20250901', placeholder: 'YYYYMMDD' },
       { key: 'endDt', label: 'endDt (조회종료일자)', defaultValue: '20250920', placeholder: 'YYYYMMDD' },
       { key: 'cnclPsbOrd', label: 'cnclPsbOrd (주문취소가능주문)', defaultValue: 'Y', placeholder: 'Y/N' },
       { key: 'rtnExchPsbOrd', label: 'rtnExchPsbOrd (교환/환불가능주문)', defaultValue: 'N', placeholder: 'Y/N' },
-      { key: 'dlvInfoChgPsbOrd', label: 'dlvInfoChgPsbOrd (배송정보변경가능주문)', defaultValue: 'Y', placeholder: 'Y/N' },
+      {
+        key: 'dlvInfoChgPsbOrd',
+        label: 'dlvInfoChgPsbOrd (배송정보변경가능주문)',
+        defaultValue: 'Y',
+        placeholder: 'Y/N'
+      },
       { key: 'cnclReqOrd', label: 'cnclReqOrd (취소요청주문)', defaultValue: 'N', placeholder: 'Y/N' },
-      { key: 'ordClmNo', label: 'ordClmNo (온라인주문번호)', defaultValue: '202509157321', placeholder: '예: 202509157321', group: 'reqOrdList', groupLabel: 'reqOrdList' },
-      { key: 'ordClmDtlSn', label: 'ordClmDtlSn (온라인주문순번)', defaultValue: '1', placeholder: '예: 1', group: 'reqOrdList', groupLabel: 'reqOrdList' },
-      { key: 'brchId', label: 'brchId (지점코드)', defaultValue: 'A6123E', placeholder: '예: A6123E', group: 'reqOrdList', groupLabel: 'reqOrdList' },
-      { key: 'srDt', label: 'srDt (판매접수일자)', defaultValue: '20250915', placeholder: 'YYYYMMDD', group: 'reqOrdList', groupLabel: 'reqOrdList' },
-      { key: 'srNo', label: 'srNo (판매접수번호)', defaultValue: '0007', placeholder: '예: 0007', group: 'reqOrdList', groupLabel: 'reqOrdList' },
-      { key: 'srBkdnSeq', label: 'srBkdnSeq (판매접수순번)', defaultValue: '01', placeholder: '예: 01', group: 'reqOrdList', groupLabel: 'reqOrdList' }
+      {
+        key: 'ordClmNo',
+        label: 'ordClmNo (온라인주문번호)',
+        defaultValue: '202509157321',
+        placeholder: '예: 202509157321',
+        group: 'reqOrdList',
+        groupLabel: 'reqOrdList'
+      },
+      {
+        key: 'ordClmDtlSn',
+        label: 'ordClmDtlSn (온라인주문순번)',
+        defaultValue: '1',
+        placeholder: '예: 1',
+        group: 'reqOrdList',
+        groupLabel: 'reqOrdList'
+      },
+      {
+        key: 'brchId',
+        label: 'brchId (지점코드)',
+        defaultValue: 'A6123E',
+        placeholder: '예: A6123E',
+        group: 'reqOrdList',
+        groupLabel: 'reqOrdList'
+      },
+      {
+        key: 'srDt',
+        label: 'srDt (판매접수일자)',
+        defaultValue: '20250915',
+        placeholder: 'YYYYMMDD',
+        group: 'reqOrdList',
+        groupLabel: 'reqOrdList'
+      },
+      {
+        key: 'srNo',
+        label: 'srNo (판매접수번호)',
+        defaultValue: '0007',
+        placeholder: '예: 0007',
+        group: 'reqOrdList',
+        groupLabel: 'reqOrdList'
+      },
+      {
+        key: 'srBkdnSeq',
+        label: 'srBkdnSeq (판매접수순번)',
+        defaultValue: '01',
+        placeholder: '예: 01',
+        group: 'reqOrdList',
+        groupLabel: 'reqOrdList'
+      }
     ],
     category: 'LIST'
   },
@@ -126,6 +179,14 @@ const ONLINE_API_CONFIGS = [
         placeholder: '예: DZdLo8ZHL-wrYF4ib8XFQ0TCgmAxyciF_hVA9gsyGV0'
       }
     ],
+    category: 'LIST'
+  },
+  {
+    id: 'productDetail',
+    name: '상품 상세 조회',
+    description: 'GET /v1/product/detail - 상품 상세 정보를 조회합니다',
+    apiFunction: getProductDetail,
+    params: [{ key: 'goodsNo', label: 'goodsNo (상품번호)', defaultValue: '', placeholder: '예: 0000138610' }],
     category: 'LIST'
   }
 ]
@@ -196,9 +257,36 @@ export default function HimartapiPage() {
       let params = apiConfig.params.map(param => pv[id][param.key])
       // 구매내역조회: reqOrdList 6개 필드(ordClmNo, ordClmDtlSn, brchId, srDt, srNo, srBkdnSeq)에서 조합
       if (id === 'orderList') {
-        const [mbrNo, hisisCustId, strtDt, endDt, cnclPsbOrd, rtnExchPsbOrd, dlvInfoChgPsbOrd, cnclReqOrd, ordClmNo, ordClmDtlSn, brchId, srDt, srNo, srBkdnSeq] = params
+        const [
+          mbrNo,
+          hisisCustId,
+          strtDt,
+          endDt,
+          cnclPsbOrd,
+          rtnExchPsbOrd,
+          dlvInfoChgPsbOrd,
+          cnclReqOrd,
+          ordClmNo,
+          ordClmDtlSn,
+          brchId,
+          srDt,
+          srNo,
+          srBkdnSeq
+        ] = params
         const reqOrdListJson = JSON.stringify([{ ordClmNo, ordClmDtlSn, brchId, srDt, srNo, srBkdnSeq }])
-        params = [mbrNo, hisisCustId, strtDt, endDt, cnclPsbOrd, rtnExchPsbOrd, dlvInfoChgPsbOrd, cnclReqOrd, ordClmNo, ordClmDtlSn, reqOrdListJson]
+        params = [
+          mbrNo,
+          hisisCustId,
+          strtDt,
+          endDt,
+          cnclPsbOrd,
+          rtnExchPsbOrd,
+          dlvInfoChgPsbOrd,
+          cnclReqOrd,
+          ordClmNo,
+          ordClmDtlSn,
+          reqOrdListJson
+        ]
       }
       const startTime = Date.now()
       const data = await apiFunction(...params)
@@ -414,9 +502,7 @@ export default function HimartapiPage() {
 
               {apiConfigs.length === 0 ? (
                 <Alert severity='info'>
-                  {tabValue === 'online'
-                    ? '온라인API가 추가되면 여기에 표시됩니다.'
-                    : '오프라인API가 없습니다.'}
+                  {tabValue === 'online' ? '온라인API가 추가되면 여기에 표시됩니다.' : '오프라인API가 없습니다.'}
                 </Alert>
               ) : (
                 Object.entries(groupedConfigs).map(([category, configs]) => (
@@ -431,9 +517,7 @@ export default function HimartapiPage() {
                         <Accordion
                           key={config.id}
                           expanded={expandedApi === config.id}
-                          onChange={(e, isExpanded) =>
-                            setExpandedApi(isExpanded ? config.id : null)
-                          }
+                          onChange={(e, isExpanded) => setExpandedApi(isExpanded ? config.id : null)}
                           sx={{ mb: 1 }}
                         >
                           <AccordionSummary>
@@ -441,9 +525,7 @@ export default function HimartapiPage() {
                               <Typography variant='body1' sx={{ flexGrow: 1 }}>
                                 {config.name}
                               </Typography>
-                              {apiLoading[loadingKey] && (
-                                <Chip label='로딩중' size='small' color='primary' />
-                              )}
+                              {apiLoading[loadingKey] && <Chip label='로딩중' size='small' color='primary' />}
                             </Box>
                           </AccordionSummary>
                           <AccordionDetails>
@@ -493,7 +575,11 @@ export default function HimartapiPage() {
                                         bgcolor: 'action.hover'
                                       }}
                                     >
-                                      <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 1.5 }}>
+                                      <Typography
+                                        variant='caption'
+                                        color='text.secondary'
+                                        sx={{ display: 'block', mb: 1.5 }}
+                                      >
                                         {seg.label}
                                       </Typography>
                                       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
@@ -583,10 +669,7 @@ export default function HimartapiPage() {
                               {result.duration && ` · ${result.duration}ms`}
                             </Typography>
                           </Box>
-                          <IconButton
-                            size='small'
-                            onClick={() => handleDeleteResult(tabValue, result.id)}
-                          >
+                          <IconButton size='small' onClick={() => handleDeleteResult(tabValue, result.id)}>
                             <i className='tabler-x' />
                           </IconButton>
                         </Box>

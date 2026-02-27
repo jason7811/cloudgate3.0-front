@@ -27,6 +27,7 @@ export {
   putOnlineApi,
   deleteOnlineApi,
   getOrderList,
+  getProductDetail,
   getChatSummary,
   default as onlineApiClient
 } from './onlineApi'

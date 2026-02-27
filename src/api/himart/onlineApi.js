@@ -223,6 +223,20 @@ export const getOrderList = async (
 }
 
 /**
+ * 상품 상세 조회
+ * GET /v1/product/detail
+ *
+ * @param {string} goodsNo - 상품번호
+ * @returns {Promise<object>}
+ */
+export const getProductDetail = async (goodsNo) => {
+  const response = await onlineApiClient.get('/v1/product/detail', {
+    params: { goodsNo }
+  })
+  return response.data
+}
+
+/**
  * AI 챗봇 지난 대화 요약
  * GET /ai/abstraction/v1/chat/summary
  *

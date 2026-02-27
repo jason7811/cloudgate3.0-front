@@ -477,7 +477,7 @@ export default function HimartapiPage() {
           </>
         ) : (
           <>
-            온라인API: http://aigateway-dev.e-himart.co.kr:8000/
+            온라인API: http://aigateway-dev.e-himart.co.kr/
             <br />
             개발 환경: Next.js rewrites로 프록시 | 프로덕션: 직접 호출
           </>

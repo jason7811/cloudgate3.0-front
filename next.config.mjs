@@ -44,7 +44,7 @@ const nextConfig = {
         },
         {
           source: withPrefix('/onlineapi/:path*'),
-          destination: 'http://aigateway-dev.e-himart.co.kr:8000/:path*'
+          destination: 'http://aigateway-dev.e-himart.co.kr/:path*'
         }
       ]
     }

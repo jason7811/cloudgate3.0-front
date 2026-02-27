@@ -1,8 +1,8 @@
 /**
  * 하이마트 온라인API
  *
- * - localhost (pnpm run dev) → 프록시 사용: /onlineapi/* → Next.js rewrites → aigateway-dev.e-himart.co.kr:8000
- * - 그 외 (스테이징/실서비스) → 직접 호출: http://aigateway-dev.e-himart.co.kr:8000 (API 서버 CORS 허용 필요)
+ * - localhost (pnpm run dev) → 프록시 사용: /onlineapi/* → Next.js rewrites → aigateway-dev.e-himart.co.kr
+ * - 그 외 (스테이징/실서비스) → 직접 호출: http://aigateway-dev.e-himart.co.kr (API 서버 CORS 허용 필요)
  * - 인증: X-Gateway-Auth (Bearer), Authority
  * - 환경 변수: NEXT_PUBLIC_ONLINE_API_BASE_URL(직접호출 시), NEXT_PUBLIC_X_GATEWAY_AUTH, NEXT_PUBLIC_API_GATEWAY_AUTHORITY
  */
@@ -15,7 +15,7 @@ const basePath =
 const ONLINE_API_DIRECT_URL =
   typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_ONLINE_API_BASE_URL
     ? process.env.NEXT_PUBLIC_ONLINE_API_BASE_URL
-    : 'http://aigateway-dev.e-himart.co.kr:8000'
+    : 'http://aigateway-dev.e-himart.co.kr'
 
 /**
  * 실행 환경에 따른 BASE_URL 결정 (CORS 회피를 위해 localhost도 프록시 사용)

@@ -11,6 +11,7 @@ import CustomTable, { getStoredRowsPerPage } from '@/components/display/CustomTa
 import { SearchFilterBoxNew } from '@/components/forms/SearchFilterBox'
 import ticketApi from '@/api/ticketApi'
 import { createTableColumns } from '../_components/tableColumns'
+import BulkApplyDialog from '../_components/BulkApplyDialog'
 import { getInitialDateRange } from '../_components/utils'
 
 // detail 복귀 시 테이블 페이지 복원용 sessionStorage 키
@@ -26,6 +27,8 @@ export default function AllTicketsPage() {
   const [searchData, setSearchData] = useState({})
   const [searchKey, setSearchKey] = useState(0)
   const [restorePage, setRestorePage] = useState(null)
+  const [bulkApplyOpen, setBulkApplyOpen] = useState(false)
+  const [bulkApplyTicketIds, setBulkApplyTicketIds] = useState([])
   const hasSearchedRef = useRef(false)
   const searchDataRef = useRef(searchData)
   searchDataRef.current = searchData
@@ -330,12 +333,19 @@ export default function AllTicketsPage() {
           // TODO: 삭제 처리
         }
       } else if (data.id === 'applyAll') {
-        // TODO: 일괄적용
+        if (data.selected?.length > 0) {
+          const rows = tableData.filter(r => data.selected.includes(r.id))
+          const labels = rows.map(r =>
+            r.dispId ? `#${String(r.dispId).replace(/^#/, '')}` : `#${r.id}`
+          )
+          setBulkApplyTicketIds(labels)
+          setBulkApplyOpen(true)
+        }
       } else if (data.id === 'mergeTickets') {
         // TODO: 병합
       }
     },
-    [router]
+    [router, tableData]
   )
 
   return (
@@ -373,6 +383,13 @@ export default function AllTicketsPage() {
           </Grid>
         </BaseCard>
       </Grid>
+
+      {/* 티켓 일괄 적용 (UI 전용) */}
+      <BulkApplyDialog
+        open={bulkApplyOpen}
+        onClose={() => setBulkApplyOpen(false)}
+        ticketIds={bulkApplyTicketIds}
+      />
     </Grid>
   )
 }

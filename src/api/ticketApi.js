@@ -66,6 +66,13 @@ const api = {
    */
   getTicketEnums() {
     return authRequest.get('/gateway/ticket/enums')
+  },
+  /**
+   * 브랜드 티켓 삭제
+   * @param {{ brandId: string|number, sendData?: object }} data - brandId 경로 파라미터, sendData 쿼리 파라미터 (예: { ticketIds })
+   */
+  deleteTickets(data) {
+    return authRequest.delete(`/api/v1/brand/${data.brandId}/tickets`, { params: data.sendData })
   }
 }
 

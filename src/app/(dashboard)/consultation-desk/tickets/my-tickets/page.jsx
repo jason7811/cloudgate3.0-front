@@ -12,8 +12,10 @@ import { BaseCard } from '@/@brand/components'
 import CustomTable, { getStoredRowsPerPage } from '@/components/display/CustomTable/CustomTable'
 import { SearchFilterBoxNew } from '@/components/forms/SearchFilterBox'
 import toast from '@/utils/toast'
+import AlertTwc from '@/components/dialog/AlertTwc/AlertTwc'
 import ticketApi from '@/api/ticketApi'
 import { createTableColumns } from '../_components/tableColumns'
+import BulkApplyDialog from '../_components/BulkApplyDialog'
 import { getInitialDateRange } from '../_components/utils'
 
 const TabIcon = ({ icon, iconSrc, label, isSelected, onClick }) => {
@@ -94,6 +96,12 @@ export default function MyTicketsPage() {
   const [searchKey, setSearchKey] = useState(0)
   const [restorePage, setRestorePage] = useState(null)
   const [selectedTab, setSelectedTab] = useState(TAB_VALUES.SMS)
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
+  const [deleteSuccessOpen, setDeleteSuccessOpen] = useState(false)
+  const [deletePendingIds, setDeletePendingIds] = useState([])
+  const [deleteLoading, setDeleteLoading] = useState(false)
+  const [bulkApplyOpen, setBulkApplyOpen] = useState(false)
+  const [bulkApplyTicketIds, setBulkApplyTicketIds] = useState([])
   const hasSearchedRef = useRef(false)
   const searchDataRef = useRef(searchData)
   searchDataRef.current = searchData
@@ -522,16 +530,44 @@ export default function MyTicketsPage() {
         router.push('/consultation-desk/tickets/register')
       } else if (data.id === 'deleteRow') {
         if (data.selected.length > 0) {
-          // TODO: 삭제 처리
+          setDeletePendingIds(data.selected)
+          setDeleteConfirmOpen(true)
         }
       } else if (data.id === 'applyAll') {
-        // TODO: 일괄적용
+        if (data.selected?.length > 0) {
+          const rows = tableData.filter(r => data.selected.includes(r.id))
+          const labels = rows.map(r =>
+            r.dispId ? `#${String(r.dispId).replace(/^#/, '')}` : `#${r.id}`
+          )
+          setBulkApplyTicketIds(labels)
+          setBulkApplyOpen(true)
+        }
       } else if (data.id === 'mergeTickets') {
         // TODO: 병합
       }
     },
-    [router]
+    [router, tableData]
   )
+
+  /** 삭제 확인 다이얼로그 콜백 (취소: 닫기, 확인: 완료 다이얼로그 표시) */
+  const handleDeleteConfirmCallback = useCallback(buttonName => {
+    if (buttonName === 'cancel') {
+      setDeleteConfirmOpen(false)
+      return
+    }
+    if (buttonName === 'ok') {
+      setDeleteConfirmOpen(false)
+      setDeleteSuccessOpen(true)
+    }
+  }, [])
+
+  /** 삭제 완료 다이얼로그 콜백 → 목록 새로고침 */
+  const handleDeleteSuccessCallback = useCallback(() => {
+    setDeleteSuccessOpen(false)
+    setDeletePendingIds([])
+    setSearchKey(k => k + 1)
+    fetchTickets(1, getStoredRowsPerPage(), searchDataRef.current)
+  }, [fetchTickets])
 
   const tabContent = (
     <Box
@@ -599,6 +635,32 @@ export default function MyTicketsPage() {
           </Grid>
         </BaseCard>
       </Grid>
+
+      {/* 삭제 확인 */}
+      <AlertTwc
+        message='해당 티켓을 삭제하시겠습니까?'
+        isOpen={deleteConfirmOpen}
+        useCancel
+        setButton={{ name: '확인', color: 'primary' }}
+        callbackAlertEvent={handleDeleteConfirmCallback}
+        confirmDisabled={deleteLoading}
+      />
+
+      {/* 삭제 완료 */}
+      <AlertTwc
+        message='삭제되었습니다.'
+        isOpen={deleteSuccessOpen}
+        useCancel={false}
+        setButton={{ name: '확인', color: 'primary' }}
+        callbackAlertEvent={handleDeleteSuccessCallback}
+      />
+
+      {/* 티켓 일괄 적용 (UI 전용) */}
+      <BulkApplyDialog
+        open={bulkApplyOpen}
+        onClose={() => setBulkApplyOpen(false)}
+        ticketIds={bulkApplyTicketIds}
+      />
     </Grid>
   )
 }

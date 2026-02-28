@@ -5,7 +5,9 @@ import { useSelector } from 'react-redux'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
 
+import Box from '@mui/material/Box'
 import Grid from '@mui/material/Grid2'
+import Typography from '@mui/material/Typography'
 import { BaseCard } from '@/@brand/components'
 import CustomTable, { getStoredRowsPerPage } from '@/components/display/CustomTable/CustomTable'
 import { SearchFilterBoxNew } from '@/components/forms/SearchFilterBox'
@@ -13,6 +15,70 @@ import toast from '@/utils/toast'
 import ticketApi from '@/api/ticketApi'
 import { createTableColumns } from '../_components/tableColumns'
 import { getInitialDateRange } from '../_components/utils'
+
+const TabIcon = ({ icon, iconSrc, label, isSelected, onClick }) => {
+  return (
+    <Box
+      onClick={onClick}
+      sx={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: '10px',
+        cursor: onClick ? 'pointer' : 'default',
+        ...(!isSelected && {
+          '&:hover > *:first-child': {
+            backgroundColor: 'customColors.outlineBorder'
+          },
+          '&:hover > *:last-child': {
+            fontWeight: 600
+          }
+        })
+      }}
+    >
+      <Box
+        sx={{
+          p: 2,
+          width: 40,
+          height: 40,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: isSelected ? 'primary.main' : 'action.focus',
+          borderRadius: '6px',
+          ...(isSelected && { boxShadow: '0px 2px 6px 0px rgba(0,0,0,0.15)' })
+        }}
+      >
+        {iconSrc ? (
+          <Box
+            component='img'
+            src={iconSrc}
+            alt=''
+            sx={{
+              width: 24,
+              height: 24,
+              objectFit: 'contain',
+              ...(isSelected && { filter: 'brightness(0) invert(1)' })
+            }}
+          />
+        ) : (
+          <i
+            className={icon}
+            style={{
+              fontSize: '24px',
+              color: isSelected ? 'var(--mui-palette-primary-contrastText)' : 'var(--mui-palette-secondary-main)'
+            }}
+          />
+        )}
+      </Box>
+      <Typography variant='h6' color={isSelected ? 'primary.main' : 'text.primary'}>
+        {label}
+      </Typography>
+    </Box>
+  )
+}
+
+const TAB_VALUES = { SMS: 'sms', KAKAO: 'kakao' }
 
 // detail 복귀 시 테이블 페이지 복원용 sessionStorage 키
 const STORAGE_RETURNING_TO = 'ticketList_returningToList'
@@ -27,9 +93,12 @@ export default function MyTicketsPage() {
   const [searchData, setSearchData] = useState({})
   const [searchKey, setSearchKey] = useState(0)
   const [restorePage, setRestorePage] = useState(null)
+  const [selectedTab, setSelectedTab] = useState(TAB_VALUES.SMS)
   const hasSearchedRef = useRef(false)
   const searchDataRef = useRef(searchData)
   searchDataRef.current = searchData
+
+  const handleTabClick = useCallback(value => () => setSelectedTab(value), [])
 
   const initialPage = restorePage ?? 1
 
@@ -45,9 +114,8 @@ export default function MyTicketsPage() {
     return getInitialDateRange(dateRangeDefaultDays)
   }, [])
 
-  // 검색 필터 리스트 정의
-  // commonField 사용법: 먼저 ...commonField 로 펼친 뒤, 해당 항목만 다른 값이면 뒤에 덮어쓰기
-  // select 옵션: data(배열) 또는 dataSource('brandInfos') — dataSource 시 SearchFilterBoxNew에서 Redux 참조
+  // 검색 필터 리스트 정의 (탭에 따라 전체가 바뀜: SMS용 / 카카오톡 알림톡용)
+  // 탭 전환 시 searchList 전체가 교체되므로, 탭별로 완전히 다른 필드 구성을 넣을 수 있음
   const searchList = useMemo(() => {
     const commonField = {
       required: false,
@@ -56,7 +124,8 @@ export default function MyTicketsPage() {
       breakpoints: { xs: 12, sm: 12 }
     }
 
-    return [
+    // SMS 탭용 검색 필터 (전체 목록)
+    const searchListSms = [
       {
         ...commonField,
         id: 'brandIds',
@@ -165,13 +234,121 @@ export default function MyTicketsPage() {
         id: 'consultationType',
         type: 'consultationType',
         label: '상담 유형',
-        defaultMode: 'search', // 'cascade': 3단 선택 먼저, 'search': 전체 검색 입력 먼저
+        defaultMode: 'search',
         defaultValue: '',
         breakpoints: { xs: 12, sm: 6 },
         expandable: true
       }
     ]
-  }, [initialDateRange])
+
+    // 카카오톡 알림톡 탭용 (지점선택 없음, searchListSms와 동일한 방식으로 구성)
+    const searchListKakao = [
+      {
+        ...commonField,
+        id: 'dateRange',
+        type: 'datePreset',
+        label: '검색 기간',
+        presets: [
+          { label: '오늘', days: 0 },
+          { label: '3일', days: 3 },
+          { label: '7일', days: 7 },
+          { label: '1개월', days: '1m' }
+        ],
+        defaultDays: '1m',
+        defaultValue: initialDateRange,
+        breakpoints: { xs: 12, sm: 6 }
+      },
+      {
+        ...commonField,
+        id: 'customerKeyword',
+        type: 'textField',
+        label: '고급 검색',
+        placeholder: '이름, 전화번호, 이메일을 검색하세요.',
+        showSearchIcon: true,
+        defaultValue: '',
+        breakpoints: { xs: 12, sm: 6 }
+      },
+      {
+        ...commonField,
+        id: 'ticketKeyword',
+        type: 'textField',
+        label: '티켓 검색',
+        placeholder: 'ID, 제목, 메모, 알림톡 템플릿을 검색하세요.',
+        showSearchIcon: true,
+        defaultValue: '',
+        breakpoints: { xs: 12, sm: 6 }
+      },
+      {
+        ...commonField,
+        id: 'ticketIncomingChannels',
+        type: 'checkbox',
+        label: '인입채널',
+        useAll: true,
+        data: [
+          { id: 'TALK', name: '톡' },
+          { id: 'CHAT_BOT', name: '챗봇' },
+          { id: 'MEMO', name: '메모' },
+          { id: 'MESSAGE', name: '메시지' }
+        ],
+        defaultValue: 'TALK,CHAT_BOT,MEMO,MESSAGE',
+        breakpoints: { xs: 12, sm: 6, md: 4 },
+        expandable: true
+      },
+      {
+        ...commonField,
+        id: 'ticketStatuses',
+        type: 'checkbox',
+        label: '티켓상태',
+        data: [
+          { id: 'ACTIVE', name: '활성' },
+          { id: 'INACTIVE', name: '비활성' },
+          { id: 'RESOLVED', name: '해결' },
+          { id: 'PENDING', name: '보류' }
+        ],
+        defaultValue: 'ACTIVE,INACTIVE,RESOLVED,PENDING',
+        breakpoints: { xs: 12, sm: 6, md: 4 },
+        expandable: true
+      },
+      {
+        ...commonField,
+        id: 'ticketPriorities',
+        type: 'checkbox',
+        label: '우선순위',
+        data: [
+          { id: 'EMERGENCY', name: '긴급' },
+          { id: 'HIGH', name: '높음' },
+          { id: 'NORMAL', name: '보통' },
+          { id: 'LOW', name: '낮음' }
+        ],
+        defaultValue: 'EMERGENCY,HIGH,NORMAL,LOW',
+        breakpoints: { xs: 12, sm: 6, md: 4 },
+        expandable: true
+      },
+      {
+        ...commonField,
+        id: 'ticketTagIds',
+        type: 'tagSearch',
+        label: '태그 검색',
+        placeholder: '태그를 입력하세요',
+        debounceMs: 500,
+        defaultValue: '',
+        breakpoints: { xs: 12, sm: 6 },
+        expandable: true
+      },
+      {
+        ...commonField,
+        id: 'consultationType',
+        type: 'consultationType',
+        label: '상담 유형',
+        defaultMode: 'search',
+        defaultValue: '',
+        breakpoints: { xs: 12, sm: 6 },
+        expandable: true
+      }
+    ]
+
+    return selectedTab === TAB_VALUES.KAKAO ? searchListKakao : searchListSms
+  }, [initialDateRange, selectedTab])
 
   // searchList의 defaultValue만으로 구성한 초기 검색 payload (SearchFilterBoxNew getInitData + datePreset 변환과 동일)
   const initialSearchPayload = useMemo(() => {
@@ -356,6 +533,35 @@ export default function MyTicketsPage() {
     [router]
   )
 
+  const tabContent = (
+    <Box
+      sx={{
+        display: 'flex',
+        justifyContent: 'start',
+        alignItems: 'center',
+        py: '15px',
+        px: '30px',
+        gap: '30px',
+        borderBottom: '1px solid var(--mui-palette-divider)'
+      }}
+    >
+      <TabIcon
+        icon='tabler-mail'
+        label='SMS'
+        value={TAB_VALUES.SMS}
+        isSelected={selectedTab === TAB_VALUES.SMS}
+        onClick={handleTabClick(TAB_VALUES.SMS)}
+      />
+      <TabIcon
+        iconSrc='/images/icon/kakao_tonal_icon.svg'
+        label='카카오톡 알림톡'
+        value={TAB_VALUES.KAKAO}
+        isSelected={selectedTab === TAB_VALUES.KAKAO}
+        onClick={handleTabClick(TAB_VALUES.KAKAO)}
+      />
+    </Box>
+  )
+
   return (
     <Grid container rowSpacing={6}>
       <Grid size={12}>
@@ -366,6 +572,7 @@ export default function MyTicketsPage() {
           onReset={handleReset}
           onRealtimeChange={handleRealtimeChange}
           fullWidth={true}
+          tabContent={tabContent}
         />
       </Grid>
 

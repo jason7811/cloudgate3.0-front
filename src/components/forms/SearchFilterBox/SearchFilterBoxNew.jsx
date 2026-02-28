@@ -59,7 +59,8 @@ const SearchFilterBoxNew = ({
   onReset,
   onRealtimeChange,
   fullWidth = false,
-  leftContent
+  leftContent,
+  tabContent
 }) => {
   const [searchData, setSearchData] = useState({})
   const [isExpanded, setIsExpanded] = useState(false)
@@ -342,6 +343,7 @@ const SearchFilterBoxNew = ({
 
   return (
     <BaseCard fullWidth={fullWidth}>
+      {tabContent}
       <Grid
         container
         sx={{

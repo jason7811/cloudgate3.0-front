@@ -366,7 +366,6 @@ export default function MyTicketsPage() {
           onReset={handleReset}
           onRealtimeChange={handleRealtimeChange}
           fullWidth={true}
-          leftContent={'brandSelect'}
         />
       </Grid>
 

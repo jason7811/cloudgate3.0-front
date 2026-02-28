@@ -342,60 +342,103 @@ const SearchFilterBoxNew = ({
 
   return (
     <BaseCard fullWidth={fullWidth}>
-      <Grid container>
-        {/* 로고 & 지점선택 */}
-        <Grid size={12}>
-          <BaseCardContent>
-            {leftContent === 'brandSelect' ? (
-              <Box sx={{ display: 'flex', alignItems: 'stretch' }}>
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
-                    <Box
-                      component='img'
-                      src='/images/symbol/himart_symbol.svg'
-                      alt=''
-                      sx={{ width: 36, height: 36, flexShrink: 0 }}
-                    />
-                    <Box>
-                      <Typography variant='subtitle1' fontWeight={600}>
-                        지점 선택
-                      </Typography>
-                      <Typography variant='body2' color='text.secondary'>
-                        지점 선택 후 조회 가능합니다.
-                      </Typography>
+      <Grid
+        container
+        sx={{
+          flexDirection: { xs: 'column', lg: 'row' },
+          alignItems: { lg: 'stretch' }
+        }}
+      >
+        {leftContent && (
+          <>
+            {/* 1번 그리드: 로고 & 지점선택 (lg 이상 시 300px 고정) */}
+            <Grid
+              size={{ xs: 12, lg: 'auto' }}
+              sx={theme => ({
+                minWidth: 0,
+                [theme.breakpoints.up('lg')]: {
+                  width: 300,
+                  minWidth: 300,
+                  maxWidth: 300,
+                  flexShrink: 0
+                }
+              })}
+            >
+              <BaseCardContent>
+                {leftContent === 'brandSelect' ? (
+                  <Box sx={{ display: 'flex', alignItems: 'stretch' }}>
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+                        <Box
+                          component='img'
+                          src='/images/symbol/himart_symbol.svg'
+                          alt=''
+                          sx={{ width: 36, height: 36, flexShrink: 0 }}
+                        />
+                        <Box>
+                          <Typography variant='subtitle1' fontWeight={600}>
+                            지점 선택
+                          </Typography>
+                          <Typography variant='body2' color='text.secondary'>
+                            지점 선택 후 조회 가능합니다.
+                          </Typography>
+                        </Box>
+                      </Box>
+                      <SelectTwc
+                        listData={{
+                          id: 'brandIds',
+                          label: '지점명',
+                          placeholder: '지점 선택',
+                          data: brandOptions
+                        }}
+                        value={searchData.brandIds ?? ''}
+                        useAll={true}
+                        isDisabled={false}
+                        callbackData={handleSelectChange}
+                      />
                     </Box>
                   </Box>
-                  <SelectTwc
-                    listData={{
-                      id: 'brandIds',
-                      label: '지점명',
-                      placeholder: '지점 선택',
-                      data: brandOptions
-                    }}
-                    value={searchData.brandIds ?? ''}
-                    useAll={true}
-                    isDisabled={false}
-                    callbackData={handleSelectChange}
-                  />
-                </Box>
-              </Box>
-            ) : (
-              leftContent
-            )}
-          </BaseCardContent>
-        </Grid>
-        {/* 구분선 가로 또는 세로 */}
-        <Grid size={12}>
-          <Box
-            sx={{
-              height: 0,
-              borderTop: '1px solid',
-              mx: 6
-            }}
-          />
-        </Grid>
-        {/* 메인 검색필터 */}
-        <Grid size={12}>
+                ) : (
+                  leftContent
+                )}
+              </BaseCardContent>
+            </Grid>
+            {/* 2번 그리드: 구분선 (xs=가로선, lg=세로선) */}
+            <Grid size={{ xs: 12, lg: 'auto' }} sx={{ display: { xs: 'block', lg: 'flex' }, alignItems: 'stretch' }}>
+              <Box
+                sx={theme => ({
+                  height: 0,
+                  borderTop: '1px solid',
+                  borderColor: 'divider',
+                  mx: 6,
+                  // lg: 세로 구분선
+                  [theme.breakpoints.up('lg')]: {
+                    height: 'auto',
+                    alignSelf: 'stretch',
+                    width: 0,
+                    minWidth: 0,
+                    borderTop: 'none',
+                    borderLeft: '1px solid',
+                    borderColor: 'divider',
+                    mx: 0,
+                    my: 3
+                  }
+                })}
+              />
+            </Grid>
+          </>
+        )}
+        {/* 3번 그리드: 메인 검색필터 (lg 이상 시 1·2번 제외 나머지 공간 전체 사용) */}
+        <Grid
+          size={{ xs: 12, lg: 'auto' }}
+          sx={theme => ({
+            minWidth: 0,
+            [theme.breakpoints.up('lg')]: {
+              flex: 1,
+              minWidth: 0
+            }
+          })}
+        >
           <BaseCardContent sx={{ pb: 2 }}>
             <Grid container spacing={4} sx={{ alignItems: 'flex-end' }}>
               {searchList.filter(item => isVisible(item) && !item.expandable).map(item => renderFilter(item))}

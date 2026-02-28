@@ -23,6 +23,7 @@ import Button from '@mui/material/Button'
 import Collapse from '@mui/material/Collapse'
 import Grid from '@mui/material/Grid2'
 import InputAdornment from '@mui/material/InputAdornment'
+import Typography from '@mui/material/Typography'
 import CustomTextField from '@/@core/components/mui/TextField'
 import { SelectTwc } from '@/components/forms/SelectTwc'
 import { CheckboxTwc } from '@/components/forms/Checkbox'
@@ -49,6 +50,7 @@ import { AgentSearch } from '@/components/forms/AgentSearch'
  * @param {function} [onReset] - 초기화 클릭 시 (resetData) => void
  * @param {function} [onRealtimeChange] - 실시간 필터 변경 시 (id, value) => void. tagSearch 등에서 사용
  * @param {boolean} [fullWidth=false] - true: 가로 full
+ * @param {React.ReactNode|'brandSelect'} [leftContent] - 카드 왼쪽에 표시할 컨텐츠. 'brandSelect'면 지점(브랜드) 셀렉트 표시
  */
 const SearchFilterBoxNew = ({
   searchList = [],
@@ -56,7 +58,8 @@ const SearchFilterBoxNew = ({
   initialSearchData,
   onReset,
   onRealtimeChange,
-  fullWidth = false
+  fullWidth = false,
+  leftContent
 }) => {
   const [searchData, setSearchData] = useState({})
   const [isExpanded, setIsExpanded] = useState(false)
@@ -339,81 +342,136 @@ const SearchFilterBoxNew = ({
 
   return (
     <BaseCard fullWidth={fullWidth}>
-      {/* 상단: 기본 필터 + 더보기 버튼 */}
-      <BaseCardContent sx={{ pb: 2 }}>
-        <Grid container spacing={4} sx={{ alignItems: 'flex-end' }}>
-          {searchList.filter(item => isVisible(item) && !item.expandable).map(item => renderFilter(item))}
-
-          {hasAdvancedFilters && (
-            <Grid size={12}>
-              <Button
-                variant='text'
-                onClick={() => setIsExpanded(prev => !prev)}
-                startIcon={
-                  <i
-                    className={isExpanded ? 'tabler-circle-minus' : 'tabler-circle-plus'}
-                    style={{ fontSize: '16px', color: 'var(--mui-palette-primary-main)' }}
+      <Grid container>
+        {/* 로고 & 지점선택 */}
+        <Grid size={12}>
+          <BaseCardContent>
+            {leftContent === 'brandSelect' ? (
+              <Box sx={{ display: 'flex', alignItems: 'stretch' }}>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+                    <Box
+                      component='img'
+                      src='/images/symbol/himart_symbol.svg'
+                      alt=''
+                      sx={{ width: 36, height: 36, flexShrink: 0 }}
+                    />
+                    <Box>
+                      <Typography variant='subtitle1' fontWeight={600}>
+                        지점 선택
+                      </Typography>
+                      <Typography variant='body2' color='text.secondary'>
+                        지점 선택 후 조회 가능합니다.
+                      </Typography>
+                    </Box>
+                  </Box>
+                  <SelectTwc
+                    listData={{
+                      id: 'brandIds',
+                      label: '지점명',
+                      placeholder: '지점 선택',
+                      data: brandOptions
+                    }}
+                    value={searchData.brandIds ?? ''}
+                    useAll={true}
+                    isDisabled={false}
+                    callbackData={handleSelectChange}
                   />
-                }
-                sx={{ color: 'var(--mui-palette-text-primary)', textTransform: 'none' }}
-              >
-                {isExpanded ? '닫기' : '더보기'}
-              </Button>
-            </Grid>
-          )}
+                </Box>
+              </Box>
+            ) : (
+              leftContent
+            )}
+          </BaseCardContent>
         </Grid>
-      </BaseCardContent>
+        {/* 구분선 가로 또는 세로 */}
+        <Grid size={12}>
+          <Box
+            sx={{
+              height: 0,
+              borderTop: '1px solid',
+              mx: 6
+            }}
+          />
+        </Grid>
+        {/* 메인 검색필터 */}
+        <Grid size={12}>
+          <BaseCardContent sx={{ pb: 2 }}>
+            <Grid container spacing={4} sx={{ alignItems: 'flex-end' }}>
+              {searchList.filter(item => isVisible(item) && !item.expandable).map(item => renderFilter(item))}
 
-      {/* 확장 영역: expandable 필터 (더보기 클릭 시 표시) */}
-      <BaseCardContent sx={{ px: 0, py: 0, marginBottom: isExpanded ? 2 : 0 }}>
-        <Box
-          sx={{
-            backgroundColor: isExpanded ? '#F7F7F7' : 'transparent',
-            pt: isExpanded ? 5 : 0,
-            pb: isExpanded ? 5 : 0,
-            px: 6,
-            transition: 'background-color 200ms ease, padding-bottom 200ms ease'
-          }}
-        >
-          <Collapse
-            in={isExpanded}
-            timeout={200}
-            unmountOnExit={false}
-            onEntering={() => setContentOpacity(1)}
-            onExiting={() => setContentOpacity(0)}
-          >
-            <Grid
-              container
-              spacing={4}
-              sx={{ alignItems: 'flex-end', opacity: contentOpacity, transition: 'opacity 200ms ease' }}
-            >
-              {searchList.filter(item => isVisible(item) && item.expandable).map(item => renderFilter(item))}
-            </Grid>
-          </Collapse>
-        </Box>
-      </BaseCardContent>
-
-      <BaseCardContent>
-        <Grid container>
-          <Grid size={12}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
-              {onReset && (
-                <Button variant='tonal' color='secondary' onClick={handleReset} sx={{ textTransform: 'none' }}>
-                  검색 초기화
-                </Button>
+              {hasAdvancedFilters && (
+                <Grid size={12}>
+                  <Button
+                    variant='text'
+                    onClick={() => setIsExpanded(prev => !prev)}
+                    startIcon={
+                      <i
+                        className={isExpanded ? 'tabler-circle-minus' : 'tabler-circle-plus'}
+                        style={{ fontSize: '16px', color: 'var(--mui-palette-primary-main)' }}
+                      />
+                    }
+                    sx={{ color: 'var(--mui-palette-text-primary)', textTransform: 'none' }}
+                  >
+                    {isExpanded ? '닫기' : '더보기'}
+                  </Button>
+                </Grid>
               )}
-              <Button
-                variant='contained'
-                color='primary'
-                onClick={handleSearch}
-                sx={{ textTransform: 'none', ml: onReset ? 'auto' : 0 }}
+            </Grid>
+          </BaseCardContent>
+
+          {/* 확장 영역: expandable 필터 (더보기 클릭 시 표시) */}
+          <BaseCardContent sx={{ px: 0, py: 0, marginBottom: isExpanded ? 2 : 0 }}>
+            <Box
+              sx={{
+                backgroundColor: isExpanded ? '#F7F7F7' : 'transparent',
+                pt: isExpanded ? 5 : 0,
+                pb: isExpanded ? 5 : 0,
+                px: 6,
+                transition: 'background-color 200ms ease, padding-bottom 200ms ease'
+              }}
+            >
+              <Collapse
+                in={isExpanded}
+                timeout={200}
+                unmountOnExit={false}
+                onEntering={() => setContentOpacity(1)}
+                onExiting={() => setContentOpacity(0)}
               >
-                검색
-              </Button>
+                <Grid
+                  container
+                  spacing={4}
+                  sx={{ alignItems: 'flex-end', opacity: contentOpacity, transition: 'opacity 200ms ease' }}
+                >
+                  {searchList.filter(item => isVisible(item) && item.expandable).map(item => renderFilter(item))}
+                </Grid>
+              </Collapse>
             </Box>
-          </Grid>
+          </BaseCardContent>
+
+          <BaseCardContent>
+            <Grid container>
+              <Grid size={12}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
+                  {onReset && (
+                    <Button variant='tonal' color='secondary' onClick={handleReset} sx={{ textTransform: 'none' }}>
+                      검색 초기화
+                    </Button>
+                  )}
+                  <Button
+                    variant='contained'
+                    color='primary'
+                    onClick={handleSearch}
+                    sx={{ textTransform: 'none', ml: onReset ? 'auto' : 0 }}
+                  >
+                    검색
+                  </Button>
+                </Box>
+              </Grid>
+            </Grid>
+          </BaseCardContent>
         </Grid>
-      </BaseCardContent>
+      </Grid>
     </BaseCard>
   )
 }

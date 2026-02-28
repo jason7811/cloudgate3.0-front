@@ -332,9 +332,7 @@ export default function MyTicketsPage() {
       const dispId = row?.dispId
       if (dispId != null) {
         const dispIdParam = String(dispId).replace(/#/g, '')
-        router.push(
-          `/consultation-desk/tickets/detail?id=${encodeURIComponent(dispIdParam)}&fromList=my`
-        )
+        router.push(`/consultation-desk/tickets/detail?id=${encodeURIComponent(dispIdParam)}&fromList=my`)
       }
     },
     [router]
@@ -368,6 +366,7 @@ export default function MyTicketsPage() {
           onReset={handleReset}
           onRealtimeChange={handleRealtimeChange}
           fullWidth={true}
+          leftContent={'brandSelect'}
         />
       </Grid>
 

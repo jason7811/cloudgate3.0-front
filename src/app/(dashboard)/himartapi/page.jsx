@@ -29,6 +29,11 @@ import {
   getConsultHistory,
   getSalesProductInfo,
   getSttinfoselect,
+  getItemLclSelect,
+  getItemMclSelect,
+  getItemSclSelect,
+  getSrchItemListSelect,
+  getSrchPrdListSelect,
   getOrderList,
   getProductDetail,
   getChatSummary
@@ -83,6 +88,73 @@ const OFFLINE_API_CONFIGS = [
         defaultValue: '2024052915224283082006',
         placeholder: '예: 2024052915224283082006'
       }
+    ],
+    category: 'LIST'
+  },
+  {
+    id: 'srchPrdListSelect',
+    name: '모델 검색',
+    description: 'POST /srchprdlistselect - 상품 검색 목록을 조회합니다',
+    apiFunction: getSrchPrdListSelect,
+    params: [
+      { key: 'prdSrch', label: 'prdSrch', defaultValue: '1', placeholder: '예: 1' },
+      { key: 'minAmount', label: 'minAmount', defaultValue: '1', placeholder: '예: 1' },
+      { key: 'maxAmount', label: 'maxAmount', defaultValue: '1000000000', placeholder: '예: 1000000000' },
+      { key: 'rePrdName', label: 'rePrdName', defaultValue: 'SR', placeholder: '예: SR' },
+      { key: 'cproductyn', label: 'cproductyn', defaultValue: 'N', placeholder: 'Y/N' },
+      { key: 'inventoryYn', label: 'inventoryYn', defaultValue: 'N', placeholder: 'Y/N' },
+      { key: 'dctnDt', label: 'dctnDt', defaultValue: '', placeholder: 'YYYYMMDD' },
+      { key: 'sorting', label: 'sorting', defaultValue: '1', placeholder: '예: 1' },
+      { key: 'subscrtnYn', label: 'subscrtnYn', defaultValue: 'N', placeholder: 'Y/N' },
+      { key: 'onlineYn', label: 'onlineYn', defaultValue: 'N', placeholder: 'Y/N' },
+      { key: 'hiliYn', label: 'hiliYn', defaultValue: 'N', placeholder: 'Y/N' },
+      { key: 'BRCH_ID', label: 'BRCH_ID', defaultValue: 'A6123E', placeholder: '예: A6123E' }
+    ],
+    category: 'LIST'
+  },
+  {
+    id: 'itemLclSelect',
+    name: '품목대분류조회',
+    description: 'POST /itemlclselect - 품목 대분류 목록을 조회합니다',
+    apiFunction: getItemLclSelect,
+    params: [],
+    category: 'LIST'
+  },
+  {
+    id: 'itemMclSelect',
+    name: '품목중분류조회',
+    description: 'POST /itemmclselect - 품목 중분류 목록을 조회합니다',
+    apiFunction: getItemMclSelect,
+    params: [{ key: 'lclCd', label: 'lclCd', defaultValue: '0001', placeholder: '예: 0001' }],
+    category: 'LIST'
+  },
+  {
+    id: 'itemSclSelect',
+    name: '품목소분류조회',
+    description: 'POST /itemsclselect - 품목 소분류 목록을 조회합니다',
+    apiFunction: getItemSclSelect,
+    params: [{ key: 'mclCd', label: 'mclCd', defaultValue: '0001', placeholder: '예: 0001' }],
+    category: 'LIST'
+  },
+  {
+    id: 'srchItemListSelect',
+    name: '품목검색',
+    description: 'POST /srchitemlistselect - 품목 검색 목록을 조회합니다',
+    apiFunction: getSrchItemListSelect,
+    params: [
+      { key: 'mclCd', label: 'mclCd', defaultValue: '0001', placeholder: '예: 0001' },
+      { key: 'sclCd', label: 'sclCd', defaultValue: '', placeholder: '소분류코드(전체 시 공백)' },
+      { key: 'minAmount', label: 'minAmount', defaultValue: '1', placeholder: '예: 1' },
+      { key: 'maxAmount', label: 'maxAmount', defaultValue: '1000000', placeholder: '예: 1000000' },
+      { key: 'cproductyn', label: 'cproductyn', defaultValue: 'N', placeholder: 'Y/N' },
+      { key: 'inventoryYn', label: 'inventoryYn', defaultValue: 'N', placeholder: 'Y/N' },
+      { key: 'dctnDt', label: 'dctnDt', defaultValue: '', placeholder: 'YYYYMMDD' },
+      { key: 'sorting', label: 'sorting', defaultValue: '1', placeholder: '예: 1' },
+      { key: 'subscrtnYn', label: 'subscrtnYn', defaultValue: 'N', placeholder: 'Y/N' },
+      { key: 'onlineYn', label: 'onlineYn', defaultValue: 'N', placeholder: 'Y/N' },
+      { key: 'hiliYn', label: 'hiliYn', defaultValue: 'N', placeholder: 'Y/N' },
+      { key: 'energyYn', label: 'energyYn', defaultValue: 'N', placeholder: 'Y/N' },
+      { key: 'BRCH_ID', label: 'BRCH_ID', defaultValue: 'A6123E', placeholder: '예: A6123E' }
     ],
     category: 'LIST'
   }

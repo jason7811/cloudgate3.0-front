@@ -12,6 +12,11 @@ export {
   getConsultHistory,
   getSalesProductInfo,
   getSttinfoselect,
+  getItemLclSelect,
+  getItemMclSelect,
+  getItemSclSelect,
+  getSrchItemListSelect,
+  getSrchPrdListSelect,
   postOfflineApi,
   postExternalApi,
   default as offlineApiClient

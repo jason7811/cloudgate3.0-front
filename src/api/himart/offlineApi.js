@@ -12,9 +12,7 @@ const basePath =
 
 function getBaseURL() {
   if (typeof window === 'undefined') return `${basePath}/aichatapi`
-  return window.location.hostname === 'localhost'
-    ? `${basePath}/aichatapi`
-    : 'https://tess.himart.co.kr/aichatapi'
+  return window.location.hostname === 'localhost' ? `${basePath}/aichatapi` : 'https://tess.himart.co.kr/aichatapi'
 }
 
 const BASE_URL = getBaseURL()
@@ -32,9 +30,7 @@ const offlineApiClient = axios.create({
 
 offlineApiClient.interceptors.request.use(
   config => {
-    console.log(
-      `[Himart 오프라인 API] ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`
-    )
+    console.log(`[Himart 오프라인 API] ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`)
     return config
   },
   error => Promise.reject(error)
@@ -42,9 +38,7 @@ offlineApiClient.interceptors.request.use(
 
 offlineApiClient.interceptors.response.use(
   response => {
-    console.log(
-      `[Himart 오프라인 API] Response ${response.status} ${response.config.url}`
-    )
+    console.log(`[Himart 오프라인 API] Response ${response.status} ${response.config.url}`)
     return response
   },
   error => {
@@ -82,8 +76,7 @@ offlineApiClient.interceptors.response.use(
       throw error
     }
 
-    error.userMessage =
-      '외부 시스템 응답 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.'
+    error.userMessage = '외부 시스템 응답 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.'
     throw error
   }
 )
@@ -120,6 +113,132 @@ export const getSalesProductInfo = async prdId => {
 export const getSttinfoselect = async callId => {
   const response = await offlineApiClient.post('/sttinfoselect', {
     CALL_ID: callId
+  })
+  return response.data
+}
+
+/**
+ * 상품 검색 목록 조회 (srchprdlistselect)
+ * @param {string} [prdSrch='1']
+ * @param {string} [minAmount='1']
+ * @param {string} [maxAmount='1000000000']
+ * @param {string} [rePrdName='']
+ * @param {string} [cproductyn='']
+ * @param {string} [inventoryYn='']
+ * @param {string} [dctnDt='']
+ * @param {string} [sorting='1']
+ * @param {string} [subscrtnYn='']
+ * @param {string} [onlineYn='']
+ * @param {string} [hiliYn='']
+ * @param {string} [BRCH_ID='']
+ * @returns {Promise<Object>}
+ */
+export const getSrchPrdListSelect = async (
+  prdSrch = '1',
+  minAmount = '1',
+  maxAmount = '1000000000',
+  rePrdName = '',
+  cproductyn = '',
+  inventoryYn = '',
+  dctnDt = '',
+  sorting = '1',
+  subscrtnYn = '',
+  onlineYn = '',
+  hiliYn = '',
+  BRCH_ID = ''
+) => {
+  const response = await offlineApiClient.post('/srchprdlistselect', {
+    prdSrch,
+    minAmount,
+    maxAmount,
+    rePrdName,
+    cproductyn,
+    inventoryYn,
+    dctnDt,
+    sorting,
+    subscrtnYn,
+    onlineYn,
+    hiliYn,
+    BRCH_ID
+  })
+  return response.data
+}
+
+/**
+ * 품목대분류조회 (itemlclselect)
+ * @returns {Promise<Object>}
+ */
+export const getItemLclSelect = async () => {
+  const response = await offlineApiClient.post('/itemlclselect', {})
+  return response.data
+}
+
+/**
+ * 품목중분류조회 (itemmclselect)
+ * @param {string} [lclCd='0001']
+ * @returns {Promise<Object>}
+ */
+export const getItemMclSelect = async (lclCd = '0001') => {
+  const response = await offlineApiClient.post('/itemmclselect', { lclCd })
+  return response.data
+}
+
+/**
+ * 품목소분류조회 (itemsclselect)
+ * @param {string} [mclCd='0001']
+ * @returns {Promise<Object>}
+ */
+export const getItemSclSelect = async (mclCd = '0001') => {
+  const response = await offlineApiClient.post('/itemsclselect', { mclCd })
+  return response.data
+}
+
+/**
+ * 품목검색 (srchitemlistselect)
+ * @param {string} [mclCd='0001']
+ * @param {string} [sclCd='']
+ * @param {string} [minAmount='1']
+ * @param {string} [maxAmount='1000000']
+ * @param {string} [cproductyn='']
+ * @param {string} [inventoryYn='']
+ * @param {string} [dctnDt='']
+ * @param {string} [sorting='1']
+ * @param {string} [subscrtnYn='']
+ * @param {string} [onlineYn='']
+ * @param {string} [hiliYn='']
+ * @param {string} [energyYn='']
+ * @param {string} [BRCH_ID='A6123E']
+ * @returns {Promise<Object>}
+ */
+export const getSrchItemListSelect = async (
+  mclCd = '0001',
+  sclCd = '',
+  minAmount = '1',
+  maxAmount = '1000000',
+  cproductyn = '',
+  inventoryYn = '',
+  dctnDt = '',
+  sorting = '1',
+  subscrtnYn = '',
+  onlineYn = '',
+  hiliYn = '',
+  energyYn = '',
+  BRCH_ID = 'A6123E'
+) => {
+  const response = await offlineApiClient.post('/srchitemlistselect', {
+    mclCd,
+    sclCd,
+    minAmount,
+    maxAmount,
+    cproductyn,
+    inventoryYn,
+    dctnDt,
+    sorting,
+    subscrtnYn,
+    onlineYn,
+    hiliYn,
+    energyYn,
+    BRCH_ID
   })
   return response.data
 }
